@@ -5,6 +5,11 @@
       "has": [{ "type": "host", "value": "subscribe.dandydesign.ca" }],
       "dest": "/subscribe/index.html"
     },
+    { "src": "/ux-portfolios-for-inspiration/?", "status": 307, "headers": { "Location": "/ux-portfolios?key=vault-7h2k9p" } },
+    { "src": "/subscription-confirmed/?", "status": 307, "headers": { "Location": "/resources?key=vault-7h2k9p" } },
+    { "src": "/ux-resources/?", "status": 307, "headers": { "Location": "/resources" } },
+    { "src": "/blog(/.*)?", "status": 307, "headers": { "Location": "/" } },
+    { "src": "/projects/skincertify/?", "status": 307, "headers": { "Location": "/" } },
     { "handle": "filesystem" }
   ]
 }
