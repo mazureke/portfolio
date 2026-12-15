@@ -140,11 +140,15 @@
     }
 
 
+    /* ── Tighter hero on this page so the resources sit higher ── */
+    .page-hero { padding: 88px 0 28px; margin-bottom: 8px; }
+    @media (max-width: 768px) { .page-hero { padding: 80px 0 20px; margin-bottom: 4px; } }
+
     /* ── Layout: sidebar (areas + search) and content (filters + cards) ── */
-    .res-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; align-items: start; }
+    .res-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; align-items: start; padding-top: 8px; }
     .res-content { min-width: 0; }
-    .res-sidebar { position: sticky; top: 80px; display: flex; flex-direction: column; gap: 20px; }
-    .res-toolbar { position: sticky; top: 64px; z-index: 5; background: var(--bg); padding: 16px 0 12px; margin-bottom: 16px; }
+    .res-sidebar { position: sticky; top: 20px; padding-top: 20px; display: flex; flex-direction: column; gap: 20px; }
+    .res-toolbar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 20px 0 12px; margin-bottom: 16px; }
     .res-toolbar-row { display: flex; align-items: center; gap: 12px; }
     .res-toolbar .res-filters { margin-bottom: 0; flex: 1 1 auto; min-width: 0; }
     .res-toolbar .res-filter { padding: 8px 16px; }
@@ -203,8 +207,9 @@
     .res-content .res-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 
     @media (max-width: 900px) {
-      .res-layout { grid-template-columns: 1fr; gap: 24px; }
-      .res-sidebar { position: static; }
+      .res-layout { grid-template-columns: 1fr; gap: 4px; padding-top: 0; }
+      .res-toolbar { padding-top: 12px; }
+      .res-sidebar { position: static; padding-top: 12px; }
       .res-areas { display: none; }
       .res-area-select { display: block; }
       .res-toolbar-row { flex-direction: column-reverse; align-items: stretch; gap: 10px; }
@@ -1042,7 +1047,7 @@
     areaSelect.addEventListener('change', () => setArea(areaSelect.value));
     function scrollToContentTop() {
       const content = document.querySelector('.res-content');
-      const top = content.getBoundingClientRect().top + window.scrollY - 64;
+      const top = content.getBoundingClientRect().top + window.scrollY;
       if (window.scrollY > top) window.scrollTo({ top: top, behavior: 'smooth' });
     }
     filterBtns.forEach(btn => btn.addEventListener('click', () => { setCat(btn.dataset.cat); scrollToContentTop(); }));
