@@ -263,6 +263,10 @@ body {
   .nav-links a::after { display: none; }
 }
 
+/* ============ HEADINGS: always lowercase (brand) ============ */
+/* Visual only: screen readers still read the original text. Labels (caps) are not headings and stay as they are. */
+h1, h2, h3, h4 { text-transform: lowercase; }
+
 /* ============ FOOTER ============ */
 .footer { background: var(--bg); color: var(--dark); padding: 64px 0 40px; }
 .footer-inner { max-width: 1120px; margin: 0 auto; padding: 0 24px; }

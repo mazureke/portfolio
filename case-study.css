@@ -62,7 +62,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offs
 @media (max-width:1040px){.totop{display:none}}
 
 /* ===== MAIN ===== */
-main{padding:44px 0 140px;min-width:0}
+main{padding:108px 0 140px;min-width:0}
 .prose{max-width:var(--prose)}
 .prose p{margin:0 0 1.2em}
 .prose p:last-child{margin-bottom:0}
