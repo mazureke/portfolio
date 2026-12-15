@@ -493,18 +493,18 @@
 
           <nav class="res-areas" aria-label="Resource areas">
             <ul role="list">
+              <li><a href="?area=vault" class="res-area res-area--vault" data-area="vault" data-panel="tab-vault" data-gated id="vaultTab"><span class="res-area-name">The Vault<svg class="vault-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" fill="none"/></svg><span class="vault-sr-only vault-lock-label"> (subscribers only)</span></span><span class="res-area-count">20<span class="vault-sr-only"> resources</span></span></a></li>
               <li><a href="?area=tools" class="res-area" data-area="tools" data-panel="tab-tools" aria-current="page"><span>My tool stack</span><span class="res-area-count">9<span class="vault-sr-only"> resources</span></span></a></li>
               <li><a href="?area=courses" class="res-area" data-area="courses" data-panel="tab-courses"><span>Courses &amp; learning</span><span class="res-area-count">3<span class="vault-sr-only"> resources</span></span></a></li>
-              <li><a href="?area=vault" class="res-area res-area--vault" data-area="vault" data-panel="tab-vault" data-gated id="vaultTab"><span class="res-area-name">The Vault<svg class="vault-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" fill="none"/></svg><span class="vault-sr-only vault-lock-label"> (subscribers only)</span></span><span class="res-area-count">20<span class="vault-sr-only"> resources</span></span></a></li>
             </ul>
           </nav>
 
           <div class="res-area-select">
             <label class="res-area-select-label" for="resAreaSelect">Show</label>
             <select id="resAreaSelect">
+              <option value="vault">The Vault (20)</option>
               <option value="tools">My tool stack (9)</option>
               <option value="courses">Courses &amp; learning (3)</option>
-              <option value="vault">The Vault (20)</option>
             </select>
           </div>
         </aside>
@@ -1109,7 +1109,7 @@
       const params = new URLSearchParams(location.search);
       const cameWithKey = params.get('key') === VAULT_TOKEN;
       if (isUnlocked()) grantAccess();
-      const area = params.get('area') || (cameWithKey ? 'vault' : 'tools');
+      const area = params.get('area') || (isUnlocked() ? 'vault' : 'tools');
       if (area === 'vault' && params.get('cat')) state.cat = params.get('cat');
       const opened = setArea(area, { sync: cameWithKey });
       if (!opened) setArea('tools', { sync: false });
