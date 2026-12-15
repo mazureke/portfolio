@@ -165,7 +165,6 @@
     .res-area:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
     .res-area[aria-current="page"] { background: var(--beige); color: var(--dark); font-weight: 700; }
     .res-area-name { display: inline-flex; align-items: center; gap: var(--space-xs); }
-    .res-area-count { font-size: var(--fs-label); font-weight: 400; color: var(--text-3); }
     body:not(.vault-locked) .vault-lock-label { display: none; }
     .res-area-select { display: none; }
     .res-area-select-label { font-size: var(--fs-small); font-weight: 700; color: var(--dark); }
@@ -476,18 +475,18 @@
         <aside class="res-sidebar">
           <nav class="res-areas" aria-label="Resource areas">
             <ul role="list">
-              <li><a href="?area=vault" class="res-area res-area--vault" data-area="vault" data-panel="tab-vault" data-gated id="vaultTab"><span class="res-area-name">the vault<svg class="vault-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" fill="none"/></svg><span class="vault-sr-only vault-lock-label"> (subscribers only)</span></span><span class="res-area-count">22<span class="vault-sr-only"> resources</span></span></a></li>
-              <li><a href="?area=tools" class="res-area" data-area="tools" data-panel="tab-tools" aria-current="page"><span>my tool stack</span><span class="res-area-count">9<span class="vault-sr-only"> resources</span></span></a></li>
-              <li><a href="?area=courses" class="res-area" data-area="courses" data-panel="tab-courses"><span>courses &amp; learning</span><span class="res-area-count">3<span class="vault-sr-only"> resources</span></span></a></li>
+              <li><a href="?area=vault" class="res-area res-area--vault" data-area="vault" data-panel="tab-vault" data-gated id="vaultTab"><span class="res-area-name">the vault<svg class="vault-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" fill="none"/></svg><span class="vault-sr-only vault-lock-label"> (subscribers only)</span></span></a></li>
+              <li><a href="?area=tools" class="res-area" data-area="tools" data-panel="tab-tools" aria-current="page"><span>my tool stack</span></a></li>
+              <li><a href="?area=courses" class="res-area" data-area="courses" data-panel="tab-courses"><span>courses &amp; learning</span></a></li>
             </ul>
           </nav>
 
           <div class="res-area-select">
             <label class="res-area-select-label" for="resAreaSelect">Show</label>
             <select id="resAreaSelect">
-              <option value="vault">the vault (22)</option>
-              <option value="tools">my tool stack (9)</option>
-              <option value="courses">courses &amp; learning (3)</option>
+              <option value="vault">the vault</option>
+              <option value="tools">my tool stack</option>
+              <option value="courses">courses &amp; learning</option>
             </select>
           </div>
         </aside>
