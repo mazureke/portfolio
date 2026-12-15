@@ -28,7 +28,7 @@ h3{font-size:17px;line-height:1.45;letter-spacing:-.008em;font-weight:700;margin
 .shell{max-width:var(--max);margin:0 auto;padding:0 48px;display:grid;grid-template-columns:var(--rail) 1fr;gap:80px}
 @media (max-width:1040px){.shell{grid-template-columns:1fr;gap:0;padding:0 24px}}
 
-a:focus-visible,button:focus-visible{outline:2px solid var(--purple);outline-offset:3px;border-radius:4px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:4px}
 
 /* ===== SIDEBAR ===== */
 .side{position:sticky;top:76px;align-self:start;height:calc(100vh - 76px);padding:44px 0;display:flex;flex-direction:column;gap:36px}
@@ -117,8 +117,8 @@ figcaption{margin:0;padding:18px clamp(20px,2.2vw,28px) 22px;background:var(--of
 figcaption b{color:var(--ink);font-weight:700}
 
 /* ===== CARD — one treatment, one width, used everywhere ===== */
-.card{background:var(--off-white);border-radius:16px;padding:clamp(24px,2.4vw,32px);width:100%}
-.card.accent{background:var(--off-white)}
+.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:clamp(24px,2.4vw,32px);width:100%}
+.card.accent{background:var(--white)}
 .card p{margin:0 0 .7em;font-size:16px;line-height:1.7;color:var(--ink-soft);max-width:38rem}
 .card p:last-child{margin-bottom:0}
 .card b{color:var(--ink);font-weight:700}
@@ -126,7 +126,7 @@ figcaption b{color:var(--ink);font-weight:700}
 
 /* ===== OPTIONS ===== */
 .opt{display:grid;grid-template-columns:40px 1fr;gap:20px;align-items:start}
-.opt .n{font-weight:700;font-size:15px;color:var(--periwinkle);padding-top:3px}
+.opt .n{font-weight:700;font-size:15px;color:var(--dark);padding-top:3px}
 .tradeoff b{color:var(--ink);font-weight:700}
 
 /* ===== SPLIT — text left, images stacked right (Karolis) =====

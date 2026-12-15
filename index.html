@@ -35,7 +35,7 @@
       font-weight: 600;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: #64605A; /* 5.4:1 on #f2ede4 — WCAG AA */
+      color: var(--text-2); /* 5.4:1 on #f2ede4 — WCAG AA */
       margin-bottom: 20px;
     }
     .hero-name {
@@ -48,7 +48,7 @@
     .hero-desc {
       font-size: 17px;
       line-height: 1.75;
-      color: #5C5752; /* 6.2:1 on #f2ede4 — WCAG AA */
+      color: var(--text-2); /* 6.2:1 on #f2ede4 — WCAG AA */
       max-width: 480px;
       margin: 0 auto 36px;
     }
@@ -64,7 +64,7 @@
       cursor: pointer;
     }
     .hero-cta:hover { gap: 14px; border-bottom-color: rgba(26,26,26,0.35); } /* fade underline only — text stays at full contrast */
-    .hero-cta:focus-visible { outline: 2px solid var(--purple); outline-offset: 4px; border-radius: 2px; }
+    .hero-cta:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 2px; }
 
     /* ── Hero watermark experiment ──────────────────────────────────────────
        REVERT: remove 'hero-watermark-on' from <section class="hero-desk">
@@ -330,7 +330,7 @@
       font-weight: 600;
       line-height: 1.4;
       font-style: italic;
-      color: #1A1A1A;
+      color: var(--dark);
     }
     a.di-sticky {
       pointer-events: auto;
@@ -431,7 +431,7 @@
       text-align: center;
       margin-top: 8px;
       margin-bottom: 0;
-      color: #6B6B6B; /* 5.3:1 on #fff — WCAG AA */
+      color: var(--text-3); /* 5.3:1 on #fff — WCAG AA */
       font-style: italic;
     }
 

@@ -52,33 +52,30 @@
     .links-bio {
       font-size: 15px;
       line-height: 1.6;
-      color: var(--dark);
-      opacity: 0.5;
+      color: var(--text-3);
       margin-bottom: 28px;
     }
     .links-divider {
       width: 28px;
       height: 2px;
-      background: var(--coral);
+      background: var(--accent);
       border-radius: 2px;
       margin-bottom: 24px;
     }
     .links-work-label {
       font-size: 13px;
-      color: var(--dark);
-      opacity: 0.45;
+      color: var(--text-3);
       margin-bottom: 6px;
     }
     .links-work-link {
       font-size: 14px;
       font-weight: 600;
-      color: var(--dark);
+      color: var(--text-2);
       text-decoration: none;
-      opacity: 0.75;
       transition: opacity 0.2s;
     }
-    .links-work-link:hover { opacity: 1; }
-    .links-work-link:focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; border-radius: 2px; opacity: 1; }
+    .links-work-link:hover { opacity: 1; color: var(--dark); }
+    .links-work-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; opacity: 1; }
 
     /* ====== SECTIONS ====== */
     .links-sections {
@@ -91,14 +88,13 @@
       font-size: 12px;
       font-weight: 600;
       letter-spacing: 0.04em;
-      color: var(--dark);
-      opacity: 0.4;
+      color: var(--text-3);
       margin-bottom: 10px;
     }
 
     /* ====== CARD BASE ====== */
     .b-card {
-      background: var(--bg);
+      background: var(--white);
       border: 1.5px solid var(--line);
       border-radius: 20px;
       padding: 22px;
@@ -108,11 +104,11 @@
       overflow: hidden;
       text-decoration: none;
       color: var(--dark);
-      transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s ease;
+      transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
     }
-    a.b-card:hover { transform: translateY(-5px); box-shadow: 0 18px 48px rgba(0,0,0,0.1); }
+    a.b-card:hover { transform: translateY(-3px); border-color: var(--text-3); }
     a.b-card:active { transform: translateY(-2px); }
-    a.b-card:focus-visible { outline: 3px solid var(--purple); outline-offset: 3px; border-radius: 20px; }
+    a.b-card:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 20px; }
 
     /* Arrow badge (absolute, top-right) */
     .b-arrow {
@@ -138,7 +134,7 @@
     }
     .b-icon--link {
       background: var(--line);
-      color: rgba(26,26,26,0.6);
+      color: var(--text-3);
     }
     .b-icon svg { width: 16px; height: 16px; }
 
@@ -152,13 +148,13 @@
     }
     .b-sub {
       font-size: 12px;
-      opacity: 0.55;
+      color: var(--text-3);
       line-height: 1.45;
       margin-top: 4px;
     }
     .b-domain {
       font-size: 11px;
-      opacity: 0.35;
+      color: var(--text-3);
       margin-top: 3px;
     }
     .b-count {
@@ -171,7 +167,7 @@
     .b-quote {
       font-size: 14px;
       line-height: 1.7;
-      opacity: 0.75;
+      color: var(--text-2);
       font-style: italic;
     }
 
@@ -248,10 +244,10 @@
     }
 
     /* ====== COLOR VARIANTS ====== */
-    .b-card--periwinkle { background: var(--periwinkle); color: #fff; }
-    .b-card--coral      { background: var(--coral);      color: #fff; }
+    .b-card--periwinkle { background: var(--white); border: 1px solid var(--periwinkle); color: var(--dark); }
+    .b-card--coral      { background: var(--white);      border: 1px solid var(--coral);      color: var(--dark); }
     .b-card--periwinkle .b-sub,
-    .b-card--coral .b-sub   { opacity: 0.72; }
+    .b-card--coral .b-sub   { color: var(--text-2); }
     .b-card--periwinkle .b-arrow,
     .b-card--coral .b-arrow { opacity: 0.38; }
     a.b-card--periwinkle:hover .b-arrow,
