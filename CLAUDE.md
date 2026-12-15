@@ -31,7 +31,10 @@ All assets live in `brand_assets/`:
 - `--periwinkle: #6B77C8`
 - `--purple: #6347E8`
 - `--mint: #7DD4B0`
-- `--dark: #1A1A1A`
+- `--dark: #1A1A1A` — text step 1 (titles, main text, dark buttons)
+- `--text-2: #474747` — text step 2 (secondary text)
+- `--text-3: #6B6B6B` — text step 3 (lightest text; don't go lighter, it fails WCAG AA on --bg)
+- Style reference: Timeleft iOS on Mobbin — neutral grey text steps, warmth in the manila background and beige surfaces, white cards
 - `--white: #FFFFFF`
 - `--off-white: #F5F1EA`
 - `--bg: #F8F6F1` — page background (matches Figma posts)

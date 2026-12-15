@@ -87,8 +87,10 @@
   --periwinkle: #6B77C8;
   --purple:     #6347E8;
   --mint:       #7DD4B0;
-  --dark:       #2C1A0E;
-  --muted:      rgba(44,26,14,0.7);   /* --dark at 70%: passes WCAG AA (6:1) on the page and on white */
+  --dark:       #1A1A1A;   /* text step 1: titles and main text; also dark buttons and active states */
+  --text-2:     #474747;   /* text step 2: secondary text (9.3:1 on white, 8.6:1 on --bg) */
+  --text-3:     #6B6B6B;   /* text step 3: lightest text (5.3:1 on white, 4.9:1 on --bg) */
+  --muted:      var(--text-3);   /* alias kept for existing styles */
   --white:      #FFFFFF;
   --off-white:  #F5F1EA;   /* warm surface — hsl(26,33%,94%) */
   --bg:         #F8F6F1;   /* page background: warm off-white, matches her Figma posts */

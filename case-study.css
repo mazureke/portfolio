@@ -6,9 +6,9 @@
 :root{
   /* brand tokens come from styles.css; these are case-study layout only */
   --ink:var(--dark);
-  --ink-soft:rgba(44,26,14,.66);
-  --rule:rgba(44,26,14,.14);
-  --tint:rgba(44,26,14,.07);
+  --ink-soft:var(--text-2);
+  --rule:rgba(26,26,26,.14);
+  --tint:rgba(26,26,26,.07);
   --max:1280px; --prose:100%; --rail:210px;
 }
 *{box-sizing:border-box}
