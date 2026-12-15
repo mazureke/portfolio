@@ -122,7 +122,7 @@
     .res-card-desc {
       font-size: 13px;
       line-height: 1.65;
-      opacity: 0.5;
+      color: var(--dark);
       flex: 1;
     }
     .res-card-footer {
@@ -244,49 +244,6 @@
       margin-bottom: 18px;
     }
 
-    /* ── Book a session banner ── */
-    .divider-section {
-      background: var(--dark);
-      color: white;
-      border-radius: var(--radius-xl);
-      padding: 48px 64px;
-      margin: 80px 0 64px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 40px;
-      flex-wrap: wrap;
-    }
-    .divider-section h2 {
-      font-family: 'ITC Avant Garde', sans-serif;
-      font-weight: 800;
-      font-size: 28px;
-      letter-spacing: -0.03em;
-      margin-bottom: 6px;
-    }
-    .divider-section p {
-      font-size: 14px;
-      opacity: 0.5;
-      max-width: 420px;
-      line-height: 1.65;
-    }
-    .book-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--purple);
-      color: white;
-      padding: 14px 28px;
-      border-radius: 100px;
-      font-size: 14px;
-      font-weight: 600;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s;
-    }
-    .book-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(99,71,232,0.35); }
-    .book-btn:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
-    .book-btn:active { transform: translateY(0); }
 
     /* ── Tabs ── */
     .res-tabs {
@@ -320,11 +277,9 @@
     /* ── Responsive ── */
     @media (max-width: 768px) {
       .res-grid { grid-template-columns: repeat(2, 1fr); }
-      .divider-section { padding: 40px 32px; }
     }
     @media (max-width: 520px) {
       .res-grid { grid-template-columns: 1fr; }
-      .divider-section { padding: 32px 24px; }
       .res-tabs { flex-wrap: wrap; }
     }
 
@@ -959,15 +914,6 @@
       </div>
 
         </div>
-      </div>
-
-      <!-- BOOK A SESSION BANNER -->
-      <div class="divider-section">
-        <div>
-          <h2>Need 1:1 support?</h2>
-          <p>Portfolio reviews, career coaching, interview prep — let's work together.</p>
-        </div>
-        <a href="/ux-help" class="book-btn">Book a session →</a>
       </div>
 
     </div>
