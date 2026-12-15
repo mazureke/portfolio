@@ -70,7 +70,7 @@ document.querySelectorAll('.nav-links a').forEach(a => {
 // Glues the last 3 words with non-breaking spaces so they always wrap together (BRAND.md, Page headers).
 (function () {
   const MIN_WORDS = 3;
-  document.querySelectorAll('.page-lead, .pf-lead, .m-hero-lead, .cs-lead, .claim').forEach(el => {
+  document.querySelectorAll('.page-lead, .pf-lead, .m-hero-lead, .cs-lead, .claim, .sub-lead').forEach(el => {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
