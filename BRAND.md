@@ -1,0 +1,114 @@
+# dandydesign.ca brand
+
+The brand rules for Emilie Mazurek's portfolio site. The tokens live in `styles.css` (`:root`), and this file explains how to use them.
+
+**The code is the source of truth.** Change a token in `styles.css` first, then update this file in the same commit.
+
+**Style reference:** Timeleft iOS on Mobbin. Manila background, white cards, grey borders, neutral grey text, and colour only as small accents.
+
+## Colour
+
+### Neutrals
+| Token | Hex | Use |
+|---|---|---|
+| `--bg` | #F8F6F1 | Page background (matches her Figma posts) |
+| `--white` | #FFFFFF | Cards |
+| `--off-white` | #F5F1EA | Warm surfaces, "Needs email" tag |
+| `--line` | #D9D9D9 | Borders on cards, pills and inputs |
+| `--dark` | #1A1A1A | Text step 1: titles, main text, dark buttons, active pills |
+| `--text-2` | #474747 | Text step 2: secondary text, lead paragraphs |
+| `--text-3` | #6B6B6B | Text step 3: the lightest text allowed (4.9:1 on `--bg`) |
+
+- Never fade text with `opacity`. Use `--text-2` or `--text-3`.
+- Never go lighter than `--text-3`: it would fail WCAG AA.
+
+### Brand colours
+Order of preference: pink, mint, periwinkle, purple, coral.
+
+| Token | Hex | Tint (15%) |
+|---|---|---|
+| `--pink` | #F07DB5 | `--pink-tint` #FDECF4 |
+| `--mint` | #7DD4B0 | `--mint-tint` #ECF9F3 |
+| `--periwinkle` | #6B77C8 | `--periwinkle-tint` #E9EBF7 |
+| `--purple` | #6347E8 | `--purple-tint` #E8E3FC |
+| `--coral` | #E8584A | `--coral-tint` #FCE6E4 |
+
+- **Pink is the one main accent** (`--accent`). Use it only as a fill behind dark text: no pink text, and no white text on pink.
+- **Deep pink `--accent-strong` #C01669** is for links and key words only, not outlines or fills.
+- **Coral means warnings and danger.** It's the last choice for anything else.
+- **Pen ink `--ink-pen` #284283** (navy) is for handwritten titles and hand-drawn arrows.
+- **No brand colour as small text on `--bg`**, except purple and deep pink. Pink, mint, periwinkle and coral all fail contrast.
+
+### Tags and pills
+- **Recipe:** tint fill + `1px solid` outline in the full brand colour + `--dark` text. Soft colour for telling things apart, never bold fills.
+- **One label, one look:** the same label always looks the same everywhere.
+- **Vault labels:**
+  - Made by me → pink
+  - Tried & true → mint
+  - Testing → periwinkle
+  - Caught my eye → purple
+  - Needs email → neutral (`--off-white` fill, `--line` outline)
+- **Home case study pills** are neutral (white, grey outline).
+
+### Focus
+- Focus rings and selected outlines are 2px near-black (`--focus`), on every element.
+
+## Type
+- **Font:** ITC Avant Garde Gothic (licensed), self-hosted from `brand_assets/Typography/`. Book and Demi load from rebuilt `.woff2` files, because the original CE `.otf` files fail in Chrome.
+- **Not Avant Garde:** handwritten titles (system handwriting stack) and code (monospace).
+- **No Google Fonts.**
+
+| Token | Size | Weight | Use |
+|---|---|---|---|
+| `--fs-h1` | clamp(44–72px) | Bold 800 | One per page |
+| `--fs-h2` | clamp(24–28px) | Bold 800 | Section titles |
+| `--fs-h3` | 20px | Bold 800 | Card titles (real `<h3>`s) |
+| `--fs-h4` | 17px | Bold 800 | Small headings |
+| `--fs-lead` | 20px | Book 400, `--text-2` | Intro paragraph under a title (a `<p>`) |
+| `--fs-body` | 17px | Book 400, line-height 1.75 | Body text |
+| `--fs-small` | 14px | Book 400 (Demi 700 for buttons and links) | Meta, descriptions |
+| `--fs-label` | 12px | Book 400, caps, letter-spaced | Labels |
+
+- Never add a size. Use a token.
+
+### Lowercase voice
+Write it into the HTML text, not CSS, so names keep their capitals.
+- **Lowercase:** headings h1–h4, menu and footer links, the resources sidebar, filter pills, "emilie mazurek", "the vault".
+- **Keep capitals:**
+  - brand, product, company and people names as officially written (Claude, Figma, Lyssna, VEERUM, Barstool Sports Store)
+  - acronyms (UX, AI, PDF, ATS, ROI, KPIs)
+  - the pronoun "I"
+  - titles of other people's work
+- **Caps labels** stay caps.
+
+## Shape and space
+- **Corners (3 tokens only):**
+  - `--radius-sm` 8px: inputs, icon tiles, code, sidebar rows
+  - `--radius-card` 16px: cards, images, panels
+  - `--radius-pill`: tags, pills, buttons
+  - Circles use 50%.
+- **Spacing (6 steps only):** `--space-xs` 8 · `--space-s` 16 · `--space-m` 24 · `--space-l` 32 · `--space-xl` 48 · `--space-section` 64–96 between page sections.
+  - Pill, button, input and tag padding stay inside each component.
+- **Menu clearance:** page tops use `calc(var(--nav-h) + …)`, where `--nav-h` is 64px.
+- **Widths:**
+  - Reading pages use `.container` (1120px).
+  - Gallery pages (Resources, UX portfolios) add `page-wide` to `<body>` (1360px), with the menu and footer widened to match.
+
+## Components
+- **Cards:** always white with a `--line` border.
+  - Hover: border goes `--text-3` plus `translateY(-3px)`.
+  - No drop shadows. Shadows only on floating layers (menus, modals).
+- **Buttons:** pills. The main button is solid near-black.
+- **Menu:** on every page. Rainbow logo, then work · about · community · resources, all lowercase, no button.
+  - The background fades in with scroll (`--nav-p`, set by `nav.js`): clear at the top, solid `--bg` once content scrolls under it, no bottom line.
+  - Home only: hidden over the desk, and it slides in after.
+  - Over the About hero photo: a dark scrim with white logo and links, fading to the normal colours across the last 140px of the photo.
+- **Footer** on every page: work · about · community · resources · links. `/links` is in the footer only.
+- **Case studies:** each one's colour only shows on the "Next case study" bar (`card-pink` Barstool, `card-mint` Proposify, `card-purple` Max Retail, `card-periwinkle` VEERUM). A full case study rework is planned.
+
+## Assets (`brand_assets/`)
+- `Emilie rainbow@3x.png`: menu logo.
+- `Emilie Black@3x.png`: footer logo (inverted to white), and the white menu logo over photos.
+- `Rainbow Favicon Bold@3x.png`: favicon.
+- `images/DSC03735.jpg`: hero headshot (full-body swing photo).
+- `images/DSC03711.jpg`: alternate headshot (closer crop, golden hour).
