@@ -100,11 +100,33 @@
       margin-top: 3px;
     }
 
+    /* ── Cards-per-row toggle (phones only) ── */
+    .pf-toolbar { display: none; }
+    .pf-view {
+      display: inline-flex; gap: 4px; padding: 4px;
+      border: 1.5px solid var(--line); border-radius: 100px; background: var(--white);
+    }
+    .pf-view-btn {
+      font: inherit; font-size: 13px; font-weight: 700; color: var(--dark);
+      padding: 7px 14px; border-radius: 100px; border: 0; background: transparent;
+      cursor: pointer; transition: background-color 0.2s, color 0.2s;
+    }
+    .pf-view-btn:hover { background: var(--off-white); }
+    .pf-view-btn:active { transform: scale(0.97); }
+    .pf-view-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .pf-view-btn[aria-pressed="true"] { background: var(--dark); color: var(--white); }
+
     @media (max-width: 860px) {
       .pf-grid { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 540px) {
+      .pf-toolbar { display: flex; justify-content: flex-end; margin-bottom: 20px; }
       .pf-grid { grid-template-columns: 1fr; gap: 24px; }
+      .pf-grid.pf-grid--2up { grid-template-columns: repeat(2, 1fr); gap: 20px 12px; }
+      .pf-grid--2up .pf-thumb { margin-bottom: 10px; border-radius: 10px; }
+      .pf-grid--2up .pf-name { font-size: 14px; }
+      .pf-grid--2up .pf-cta { display: none; }
+      .pf-grid--2up .pf-domain { font-size: 11px; overflow-wrap: anywhere; }
     }
   </style>
 </head>
@@ -139,6 +161,12 @@
     </div>
 
     <div class="container">
+      <div class="pf-toolbar">
+        <div class="pf-view" role="group" aria-label="Cards per row">
+          <button type="button" class="pf-view-btn" data-cols="1" aria-pressed="true">1 per row</button>
+          <button type="button" class="pf-view-btn" data-cols="2" aria-pressed="false">2 per row</button>
+        </div>
+      </div>
       <div class="pf-grid">
         <a href="https://www.miranda-yang.space/" target="_blank" rel="noopener" class="pf-card">
           <div class="pf-thumb">
@@ -847,6 +875,21 @@
     </div>
   </footer>
 
+  <script>
+    (function () {
+      var KEY = 'em_pf_cols', grid = document.querySelector('.pf-grid');
+      var btns = document.querySelectorAll('.pf-view-btn');
+      function set(cols, save) {
+        grid.classList.toggle('pf-grid--2up', cols === '2');
+        btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cols === cols)); });
+        if (save) { try { localStorage.setItem(KEY, cols); } catch (e) {} }
+      }
+      var saved = null;
+      try { saved = localStorage.getItem(KEY); } catch (e) {}
+      if (saved === '2') set('2', false);
+      btns.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.cols, true); }); });
+    })();
+  </script>
   <script src="/nav.js"></script>
 </body>
 </html>
