@@ -279,6 +279,7 @@ body {
 .work-card-claim { font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: clamp(17px, 1.7vw, 23px); letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 8px; }
 .work-card-meta { font-size: 13px; line-height: 1.55; color: var(--text-3); }
 .work-card-aside { display: flex; align-items: center; gap: 20px; }
+.work-card[class*="card-"] .work-card-pill { background: var(--cs-tint); border-color: var(--cs-color); color: var(--dark); }
 .work-card-tags { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .work-card-pill {
   font-size: 11px;
