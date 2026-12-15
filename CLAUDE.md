@@ -36,6 +36,7 @@ All assets live in `brand_assets/`:
 - `--off-white: #F5F1EA`
 - `--bg: #F8F6F1` — page background (matches Figma posts)
 - `--line: #D9D9D9` — borders on cards, pills and inputs (matches Figma posts)
+- `--ink-pen: #284283` — navy pen ink for handwritten titles and hand-drawn arrows
 
 **Typography:**
 - Font: ITC Avant Garde Gothic (self-hosted from `brand_assets/Typography/`)
