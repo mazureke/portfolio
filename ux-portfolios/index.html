@@ -43,8 +43,9 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 20px;
-      padding-bottom: 100px;
+      padding-bottom: 48px;
     }
+    .pf-footnote { font-size: 13px; font-weight: 600; color: var(--text-3); text-align: center; padding: 0 0 100px; margin: 0; }
     .pf-card {
       display: flex;
       flex-direction: column;
@@ -925,6 +926,8 @@
           <p class="pf-domain">perryw.ca</p>
         </a>
       </div>
+      <!-- Count updates itself; change the date when the list changes. -->
+      <p class="pf-footnote"><span id="pfTotal">62</span> portfolios · Updated Dec 2026</p>
     </div>
   </main>
 
@@ -979,6 +982,7 @@
       var status = document.getElementById('pfStatus');
       var empty = document.getElementById('pfEmpty');
       var state = { type: 'all', style: 'all' };
+      document.getElementById('pfTotal').textContent = cards.length;
       function apply() {
         var shown = 0;
         cards.forEach(function (c) {
