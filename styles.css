@@ -93,6 +93,7 @@
   --muted:      var(--text-3);   /* alias kept for existing styles */
   --white:      #FFFFFF;
   --off-white:  #F5F1EA;   /* warm surface — hsl(26,33%,94%) */
+  --beige:      #EDE6DA;   /* selected rows in side menus */
   --bg:         #F8F6F1;   /* page background: warm off-white, matches her Figma posts */
   --line:       #D9D9D9;   /* borders on cards, pills and inputs: matches her Figma posts */
   --accent:     var(--pink);   /* main accent: fills behind dark text only (6.9:1) — badges, highlights, tags, tints */

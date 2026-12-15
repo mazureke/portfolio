@@ -14,6 +14,7 @@ The brand rules for Emilie Mazurek's portfolio site. The tokens live in `styles.
 | `--bg` | #F8F6F1 | Page background (matches her Figma posts) |
 | `--white` | #FFFFFF | Cards |
 | `--off-white` | #F5F1EA | Warm surfaces, "Needs email" tag |
+| `--beige` | #EDE6DA | Selected row in a side menu (with bold dark text) |
 | `--line` | #D9D9D9 | Borders on cards, pills and inputs |
 | `--dark` | #1A1A1A | Text step 1: titles, main text, dark buttons, active pills |
 | `--text-2` | #474747 | Text step 2: secondary text, lead paragraphs |
