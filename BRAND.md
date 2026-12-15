@@ -94,6 +94,11 @@ Write it into the HTML text, not CSS, so names keep their capitals.
 - **Widths:**
   - Reading pages use `.container` (1120px).
   - Gallery pages (Resources, UX portfolios) add `page-wide` to `<body>` (1360px), with the menu and footer widened to match.
+- **Page headers:**
+  - Titles go up to `--measure-title` (75%, three of four columns). No `<br>` to force a break, unless it sets up a styled second line (UX help, subscribe).
+  - Intros go up to `--measure-lead` (37.5em: 750px at the 20px lead size, about 80 characters at any size, the WCAG 1.4.8 limit).
+  - Both use `text-wrap: balance`, so a line that runs over splits into two even lines instead of leaving one word alone.
+  - To keep an intro on one line, write it in about 80 characters or fewer.
 
 ## Components
 - **Cards:** always white with a `--line` border.

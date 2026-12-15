@@ -18,7 +18,7 @@ img{max-width:100%;display:block}
 ::selection{background:var(--tint)}
 
 /* ===== TYPE SCALE ===== */
-.display{font-size:var(--fs-h1);line-height:1.12;letter-spacing:-.02em;font-weight:700;margin:0;max-width:22ch}
+.display{font-size:var(--fs-h1);line-height:1.12;letter-spacing:-.02em;font-weight:700;margin:0;max-width:var(--measure-title);text-wrap:balance}
 h2{font-size:var(--fs-h2);line-height:1.3;letter-spacing:-.012em;font-weight:700;margin:0 0 var(--space-s);max-width:var(--prose)}
 h3{font-size:var(--fs-h4);line-height:1.45;letter-spacing:-.008em;font-weight:700;margin:0 0 var(--space-xs)}
 .ui{font-size:var(--fs-label);line-height:1.5;letter-spacing:.09em;text-transform:uppercase;font-weight: 400;color:var(--ink-soft)}
@@ -69,7 +69,7 @@ main{padding:108px 0 140px;min-width:0}
 
 /* ===== MASTHEAD ===== */
 .eyebrow{margin:0 0 var(--space-m)}
-.claim{max-width:38rem;margin:var(--space-m) 0 var(--space-xl)}
+.claim{max-width:var(--measure-lead);text-wrap:balance;margin:var(--space-m) 0 var(--space-xl)}
 .claim b{font-weight:700;color:var(--ink)}
 .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-l);margin:0 0 var(--space-xl)}
 @media (max-width:720px){.meta{grid-template-columns:repeat(2,1fr);gap:var(--space-m)}}

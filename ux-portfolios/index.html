@@ -43,9 +43,9 @@
     /* ── Compact header (cards start sooner) ── */
     .pf-hero { padding: calc(var(--nav-h) + var(--space-l)) 0 var(--space-l); }
     .pf-hero .pf-back { margin-bottom: var(--space-m); }
-    .pf-title { font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: clamp(30px, 3.6vw, 44px); letter-spacing: -0.03em; line-height: 1.05; }
+    .pf-title { font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: clamp(30px, 3.6vw, 44px); letter-spacing: -0.03em; line-height: 1.05; max-width: var(--measure-title); }
     .pf-note { font-size: var(--fs-small); color: var(--text-3); margin-top: var(--space-xs); }
-    .pf-lead { font-size: var(--fs-body); line-height: 1.6; color: var(--text-2); max-width: 620px; margin-top: var(--space-xs); }
+    .pf-lead { font-size: var(--fs-body); line-height: 1.6; color: var(--text-2); max-width: var(--measure-lead); text-wrap: balance; margin-top: var(--space-xs); }
 
     /* ── Toolbar: one slim row, sticky under the menu ── */
     .pf-toolbar {
