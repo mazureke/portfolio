@@ -144,6 +144,76 @@
       line-height: 1.6;
     }
 
+
+    /* ── Layout: sidebar (areas + search) and content (filters + cards) ── */
+    .res-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; align-items: start; }
+    .res-content { min-width: 0; }
+    .res-sidebar { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 20px; }
+    .res-search { position: relative; }
+    .res-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--dark); opacity: 0.7; pointer-events: none; }
+    .res-search-input {
+      width: 100%; box-sizing: border-box; padding: 11px 12px 11px 36px;
+      font: inherit; font-size: 14px; color: var(--dark);
+      background: var(--white); border: 1.5px solid #CEB897; border-radius: 12px;
+    }
+    .res-search-input::placeholder { color: #6E6660; }
+    .res-search-input:hover { border-color: var(--dark); }
+    .res-search-input:focus-visible { outline: 2px solid var(--periwinkle); outline-offset: 2px; border-color: var(--periwinkle); }
+    .res-areas ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+    .res-area {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 12px; border-radius: 12px;
+      font-size: 14px; font-weight: 700; color: var(--dark); text-decoration: none;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .res-area:hover { background: rgba(26,26,26,0.06); }
+    .res-area:active { background: rgba(26,26,26,0.1); }
+    .res-area:focus-visible { outline: 2px solid var(--periwinkle); outline-offset: 2px; }
+    .res-area[aria-current="page"] { background: var(--dark); color: var(--white); }
+    .res-area-name { display: inline-flex; align-items: center; gap: 7px; }
+    .res-area-count { font-size: 12px; font-weight: 600; color: inherit; opacity: 0.8; }
+    .res-area[aria-current="page"] .vault-lock { color: rgba(255,255,255,0.85); }
+    body:not(.vault-locked) .vault-lock-label { display: none; }
+    .res-area-select { display: none; }
+    .res-area-select-label { font-size: 13px; font-weight: 700; color: var(--dark); }
+    .res-area-select select {
+      width: 100%; margin-top: 6px; padding: 11px 12px; font: inherit; font-size: 15px; font-weight: 600;
+      color: var(--dark); background: var(--white); border: 1.5px solid #CEB897; border-radius: 12px;
+    }
+    .res-area-select select:focus-visible { outline: 2px solid var(--periwinkle); outline-offset: 2px; }
+
+    .res-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+    .res-filters[hidden] { display: none; }
+    .res-filter {
+      font: inherit; font-size: 13px; font-weight: 700; color: var(--dark);
+      padding: 9px 18px; border-radius: 100px; border: 1.5px solid #CEB897; background: var(--white);
+      cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .res-filter:hover { border-color: var(--dark); }
+    .res-filter:active { transform: scale(0.97); }
+    .res-filter:focus-visible { outline: 2px solid var(--periwinkle); outline-offset: 2px; }
+    .res-filter[aria-pressed="true"] { background: var(--dark); border-color: var(--dark); color: var(--white); }
+    .res-status { font-size: 13px; font-weight: 600; color: var(--dark); margin: 0 0 16px; }
+    .res-status:empty { display: none; }
+    .res-empty { font-size: 15px; color: var(--dark); padding: 32px 0; }
+    .res-empty-reset { font: inherit; color: var(--purple); text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; }
+    .res-empty-reset:hover { color: var(--dark); }
+    .res-empty-reset:focus-visible { outline: 2px solid var(--periwinkle); outline-offset: 2px; }
+    .res-card[hidden], .res-section[hidden] { display: none !important; }
+    .res-content .res-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+
+    @media (max-width: 900px) {
+      .res-layout { grid-template-columns: 1fr; gap: 24px; }
+      .res-sidebar { position: static; }
+      .res-areas { display: none; }
+      .res-area-select { display: block; }
+      .res-filters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+      .res-filter { white-space: nowrap; }
+      .res-content .res-grid { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 601px) and (max-width: 900px) {
+      .res-content .res-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     /* ── Vault tab: intro + tag badge ── */
     .res-tags .res-tag { margin-bottom: 0; }
     .res-tags { margin-bottom: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; align-self: flex-start; }
@@ -456,15 +526,47 @@
 
     <div class="container" style="padding-bottom:100px">
 
-      <!-- TAB NAV -->
-      <div class="res-tabs" role="tablist" aria-label="Resource categories">
-        <button class="res-tab active" role="tab" aria-selected="true" aria-controls="tab-tools" data-panel="tab-tools">My Tool Stack</button>
-        <button class="res-tab" role="tab" aria-selected="false" aria-controls="tab-courses" data-panel="tab-courses">Courses &amp; Learning</button>
-        <button class="res-tab res-tab--vault" role="tab" aria-selected="false" aria-controls="tab-vault" data-panel="tab-vault" data-gated id="vaultTab">The Vault<svg class="vault-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
-      </div>
+      <div class="res-layout">
+
+        <!-- SIDEBAR: search + areas -->
+        <aside class="res-sidebar">
+          <div class="res-search">
+            <label class="vault-sr-only" for="resSearch">Search resources</label>
+            <svg class="res-search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input type="search" id="resSearch" class="res-search-input" placeholder="Search resources" autocomplete="off">
+          </div>
+
+          <nav class="res-areas" aria-label="Resource areas">
+            <ul role="list">
+              <li><a href="?area=tools" class="res-area" data-area="tools" data-panel="tab-tools" aria-current="page"><span>My tool stack</span><span class="res-area-count">9<span class="vault-sr-only"> resources</span></span></a></li>
+              <li><a href="?area=courses" class="res-area" data-area="courses" data-panel="tab-courses"><span>Courses &amp; learning</span><span class="res-area-count">3<span class="vault-sr-only"> resources</span></span></a></li>
+              <li><a href="?area=vault" class="res-area res-area--vault" data-area="vault" data-panel="tab-vault" data-gated id="vaultTab"><span class="res-area-name">The Vault<svg class="vault-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" fill="none"/></svg><span class="vault-sr-only vault-lock-label"> (subscribers only)</span></span><span class="res-area-count">20<span class="vault-sr-only"> resources</span></span></a></li>
+            </ul>
+          </nav>
+
+          <div class="res-area-select">
+            <label class="res-area-select-label" for="resAreaSelect">Show</label>
+            <select id="resAreaSelect">
+              <option value="tools">My tool stack (9)</option>
+              <option value="courses">Courses &amp; learning (3)</option>
+              <option value="vault">The Vault (20)</option>
+            </select>
+          </div>
+        </aside>
+
+        <div class="res-content">
+          <div class="res-filters" id="resFilters" role="group" aria-label="Filter the Vault by category" hidden>
+            <button type="button" class="res-filter" data-cat="all" aria-pressed="true">All</button>
+            <button type="button" class="res-filter" data-cat="claude-skills" aria-pressed="false">Claude skills</button>
+            <button type="button" class="res-filter" data-cat="portfolio" aria-pressed="false">Portfolio, resume &amp; storytelling</button>
+            <button type="button" class="res-filter" data-cat="templates" aria-pressed="false">Templates &amp; frameworks</button>
+            <button type="button" class="res-filter" data-cat="visual" aria-pressed="false">Visual design</button>
+          </div>
+          <p class="res-status" id="resStatus" aria-live="polite"></p>
+          <p class="res-empty" id="resEmpty" hidden>No matches. Try another word, or <button type="button" class="res-empty-reset" id="resEmptyReset">clear the search</button>.</p>
 
       <!-- MY TOOL STACK -->
-      <div id="tab-tools" class="res-tab-panel" role="tabpanel">
+      <div id="tab-tools" class="res-tab-panel">
         <div class="res-grid">
 
           <a href="https://mobbin.com/?via=emilie" target="_blank" rel="noopener" class="res-card">
@@ -589,7 +691,7 @@
       </div>
 
       <!-- COURSES & LEARNING -->
-      <div id="tab-courses" class="res-tab-panel" role="tabpanel" hidden>
+      <div id="tab-courses" class="res-tab-panel" hidden>
         <div class="res-grid">
 
           <a href="https://www.nngroup.com/courses/" target="_blank" rel="noopener" class="res-card">
@@ -635,10 +737,10 @@
       </div>
 
       <!-- THE VAULT (gated) -->
-      <div id="tab-vault" class="res-tab-panel" role="tabpanel" hidden>
+      <div id="tab-vault" class="res-tab-panel" hidden>
         <p class="vault-intro">Boom — you're in. This is my personal stash of favourites and freebies that have caught my eye. More land here as I find them.</p>
 
-        <section class="res-section" aria-label="Claude skills">
+        <section class="res-section" aria-label="Claude skills" data-cat="claude-skills">
           <div class="res-section-header">
             <span class="res-dot res-dot--purple" aria-hidden="true"></span>
             <h2 class="res-section-label">Claude skills</h2>
@@ -710,7 +812,7 @@
           </div>
         </section>
 
-        <section class="res-section" aria-label="Portfolio, resume and storytelling">
+        <section class="res-section" aria-label="Portfolio, resume and storytelling" data-cat="portfolio">
           <div class="res-section-header">
             <span class="res-dot res-dot--coral" aria-hidden="true"></span>
             <h2 class="res-section-label">Portfolio, resume &amp; storytelling</h2>
@@ -773,7 +875,7 @@
           </div>
         </section>
 
-        <section class="res-section" aria-label="Templates and frameworks">
+        <section class="res-section" aria-label="Templates and frameworks" data-cat="templates">
           <div class="res-section-header">
             <span class="res-dot res-dot--mint" aria-hidden="true"></span>
             <h2 class="res-section-label">Templates &amp; frameworks</h2>
@@ -818,7 +920,7 @@
           </div>
         </section>
 
-        <section class="res-section" aria-label="Visual design">
+        <section class="res-section" aria-label="Visual design" data-cat="visual">
           <div class="res-section-header">
             <span class="res-dot res-dot--periwinkle" aria-hidden="true"></span>
             <h2 class="res-section-label">Visual design</h2>
@@ -854,6 +956,9 @@
           </div>
         </section>
 
+      </div>
+
+        </div>
       </div>
 
       <!-- BOOK A SESSION BANNER -->
@@ -920,18 +1025,18 @@
     const VAULT_KEY = 'em_vault_unlocked';
     const SHOW_EMAIL_FALLBACK = true; // flip to false to drop the "already subscribed?" box
 
-    const resTabs = document.querySelectorAll('.res-tab');
+    const areaLinks = Array.from(document.querySelectorAll('.res-area'));
     const resPanels = document.querySelectorAll('.res-tab-panel');
     const vaultTab = document.getElementById('vaultTab');
     const modal = document.getElementById('vaultModal');
-
-    function showPanel(tab) {
-      resTabs.forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
-      resPanels.forEach(p => { p.hidden = true; });
-      tab.classList.add('active');
-      tab.setAttribute('aria-selected', 'true');
-      document.getElementById(tab.dataset.panel).hidden = false;
-    }
+    const areaSelect = document.getElementById('resAreaSelect');
+    const filtersEl = document.getElementById('resFilters');
+    const filterBtns = Array.from(document.querySelectorAll('.res-filter'));
+    const searchInput = document.getElementById('resSearch');
+    const statusEl = document.getElementById('resStatus');
+    const emptyEl = document.getElementById('resEmpty');
+    const AREAS = ['tools', 'courses', 'vault'];
+    const state = { area: 'tools', cat: 'all', q: '' };
 
     function isUnlocked() {
       const key = new URLSearchParams(location.search).get('key');
@@ -943,15 +1048,67 @@
       document.body.classList.remove('vault-locked');
     }
 
-    // ── Tab switching (Vault opens the modal while locked) ────────────
-    resTabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        if (tab.dataset.gated !== undefined && document.body.classList.contains('vault-locked')) {
-          openModal();
-          return;
-        }
-        showPanel(tab);
+    // ── Filtering: area + category + search ───────────────────────────
+    function applyFilters() {
+      const panel = document.getElementById('tab-' + state.area);
+      const q = state.q.trim().toLowerCase();
+      let shown = 0;
+      panel.querySelectorAll('.res-card').forEach(card => {
+        const section = card.closest('.res-section');
+        const catOk = state.cat === 'all' || !section || section.dataset.cat === state.cat;
+        const qOk = !q || card.textContent.toLowerCase().includes(q);
+        card.hidden = !(catOk && qOk);
+        if (!card.hidden) shown++;
       });
+      panel.querySelectorAll('.res-section').forEach(section => {
+        section.hidden = !Array.from(section.querySelectorAll('.res-card')).some(c => !c.hidden);
+      });
+      emptyEl.hidden = shown > 0;
+      statusEl.textContent = (q || state.cat !== 'all') ? shown + (shown === 1 ? ' resource' : ' resources') + ' shown' : '';
+    }
+
+    function syncUrl() {
+      const params = new URLSearchParams(location.search);
+      params.delete('key');
+      params.set('area', state.area);
+      if (state.area === 'vault' && state.cat !== 'all') params.set('cat', state.cat); else params.delete('cat');
+      history.replaceState(null, '', location.pathname + '?' + params.toString());
+    }
+
+    function setCat(cat, opts) {
+      state.cat = filterBtns.some(b => b.dataset.cat === cat) ? cat : 'all';
+      filterBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat)));
+      applyFilters();
+      if (!opts || opts.sync !== false) syncUrl();
+    }
+
+    function setArea(area, opts) {
+      if (!AREAS.includes(area)) area = 'tools';
+      if (area === 'vault' && document.body.classList.contains('vault-locked')) {
+        areaSelect.value = state.area;
+        openModal();
+        return false;
+      }
+      state.area = area;
+      areaLinks.forEach(l => {
+        if (l.dataset.area === area) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current');
+      });
+      areaSelect.value = area;
+      resPanels.forEach(p => { p.hidden = p.id !== 'tab-' + area; });
+      filtersEl.hidden = area !== 'vault';
+      if (area !== 'vault') state.cat = 'all';
+      setCat(state.cat, { sync: false });
+      if (!opts || opts.sync !== false) syncUrl();
+      return true;
+    }
+
+    areaLinks.forEach(link => link.addEventListener('click', e => { e.preventDefault(); setArea(link.dataset.area); }));
+    areaSelect.addEventListener('change', () => setArea(areaSelect.value));
+    filterBtns.forEach(btn => btn.addEventListener('click', () => setCat(btn.dataset.cat)));
+    searchInput.addEventListener('input', () => { state.q = searchInput.value; applyFilters(); });
+    searchInput.addEventListener('keydown', e => { if (e.key === 'Escape' && searchInput.value) { searchInput.value = ''; state.q = ''; applyFilters(); } });
+    document.getElementById('resEmptyReset').addEventListener('click', () => {
+      searchInput.value = ''; state.q = ''; applyFilters(); searchInput.focus();
     });
 
     // ── Modal open/close + focus management ───────────────────────────
@@ -997,18 +1154,20 @@
         err.hidden = true;
         grantAccess();
         closeModal();
-        showPanel(vaultTab);
+        setArea('vault');
       });
     }
 
-    // ── On load: unlock via secret link or remembered flag ────────────
-    if (isUnlocked()) {
-      grantAccess();
-      // Arriving via the secret "?key=" link lands them straight in the Vault.
-      if (new URLSearchParams(location.search).get('key') === VAULT_TOKEN) {
-        showPanel(vaultTab);
-      }
-    }
+    // ── On load: unlock via secret link or remembered flag, then read ?area=&cat= ──
+    (function init() {
+      const params = new URLSearchParams(location.search);
+      const cameWithKey = params.get('key') === VAULT_TOKEN;
+      if (isUnlocked()) grantAccess();
+      const area = params.get('area') || (cameWithKey ? 'vault' : 'tools');
+      if (area === 'vault' && params.get('cat')) state.cat = params.get('cat');
+      const opened = setArea(area, { sync: cameWithKey });
+      if (!opened) setArea('tools', { sync: false });
+    })();
   </script>
 </body>
 </html>
