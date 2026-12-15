@@ -41,8 +41,8 @@
     }
 
     .sub-eyebrow {
-      font-size: 11px;
-      font-weight: 700;
+      font-size: var(--fs-label);
+      font-weight: 400;
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--accent-strong);
@@ -52,7 +52,7 @@
     .sub-h1 {
       font-family: 'ITC Avant Garde', sans-serif;
       font-weight: 800;
-      font-size: clamp(44px, 6.5vw, 80px);
+      font-size: var(--fs-h1);
       letter-spacing: -0.03em;
       line-height: 0.96;
       color: var(--dark);
@@ -65,7 +65,7 @@
     }
 
     .sub-lead {
-      font-size: 16px;
+      font-size: var(--fs-body);
       line-height: 1.75;
       color: var(--text-3);
       max-width: 400px;
@@ -75,7 +75,7 @@
     /* Handwritten blue-ink subhead — matches the arrow */
     .sub-lead--ink {
       font-family: 'Segoe Print', 'Bradley Hand', 'Apple Chancery', cursive;
-      font-size: 21px;
+      font-size: var(--fs-lead);
       line-height: 1.55;
       color: var(--ink-pen);
       opacity: 1;
@@ -114,8 +114,8 @@
     }
 
     .sub-label {
-      font-size: 10px;
-      font-weight: 700;
+      font-size: var(--fs-label);
+      font-weight: 400;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--text-3);
@@ -123,7 +123,7 @@
 
     .sub-input {
       font-family: 'ITC Avant Garde', sans-serif;
-      font-size: 15px;
+      font-size: var(--fs-small);
       font-weight: 400;
       color: var(--dark);
       background: var(--white);
@@ -152,7 +152,7 @@
       width: 100%;
       padding: 15px 20px;
       font-family: 'ITC Avant Garde', sans-serif;
-      font-size: 15px;
+      font-size: var(--fs-small);
       font-weight: 700;
       letter-spacing: -0.01em;
       color: var(--white);
@@ -184,13 +184,13 @@
     }
 
     .sub-error {
-      font-size: 12px;
+      font-size: var(--fs-label);
       color: var(--accent-strong);
       display: none;
     }
 
     .sub-fine {
-      font-size: 11px;
+      font-size: var(--fs-label);
       color: var(--text-3);
       margin-top: 14px;
       line-height: 1.6;
