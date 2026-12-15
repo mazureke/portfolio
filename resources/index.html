@@ -153,13 +153,13 @@
     .res-toolbar .res-filters { margin-bottom: 0; flex: 1 1 auto; min-width: 0; }
     .res-toolbar .res-filter { padding: 8px 16px; }
     .res-search { position: relative; flex: 0 0 180px; margin-left: auto; }
-    .res-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--dark); opacity: 0.7; pointer-events: none; }
+    .res-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-2); pointer-events: none; }
     .res-search-input {
       width: 100%; box-sizing: border-box; padding: 9px 14px 9px 34px;
       font: inherit; font-size: 13px; color: var(--dark);
       background: var(--white); border: 1.5px solid var(--line); border-radius: 100px;
     }
-    .res-search-input::placeholder { color: #6E6660; }
+    .res-search-input::placeholder { color: var(--text-3); }
     .res-search-input:hover { border-color: var(--dark); }
     .res-search-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--focus); }
     .res-areas ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -260,8 +260,7 @@
       border-radius: 100px;
       border: 1.5px solid var(--line);
       background: transparent;
-      color: var(--dark);
-      opacity: 0.45;
+      color: var(--text-3);
       cursor: pointer;
       transition: opacity 0.2s, background 0.2s, color 0.2s, border-color 0.2s;
     }
@@ -342,8 +341,7 @@
       background: transparent;
       font-size: 26px;
       line-height: 1;
-      color: var(--dark);
-      opacity: 0.4;
+      color: var(--text-3);
       cursor: pointer;
       border-radius: 50%;
       transition: opacity 0.2s, transform 0.15s;
@@ -363,8 +361,7 @@
     .vault-modal-desc {
       font-size: 15px;
       line-height: 1.7;
-      color: var(--dark);
-      opacity: 0.6;
+      color: var(--text-3);
       margin-bottom: 26px;
     }
     .vault-modal-cta {
@@ -394,8 +391,7 @@
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--dark);
-      opacity: 0.45;
+      color: var(--text-3);
       margin-bottom: 12px;
     }
     .vault-modal-form { display: flex; gap: 8px; }
