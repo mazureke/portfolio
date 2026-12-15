@@ -481,7 +481,7 @@
           <div class="res-area-select">
             <label class="res-area-select-label" for="resAreaSelect">Show</label>
             <select id="resAreaSelect">
-              <option value="vault">the vault (20)</option>
+              <option value="vault">the vault (22)</option>
               <option value="tools">my tool stack (9)</option>
               <option value="courses">courses &amp; learning (3)</option>
             </select>
@@ -492,7 +492,6 @@
           <div class="res-toolbar">
             <div class="res-toolbar-row">
               <div class="res-filters" id="resFilters" role="group" aria-label="Filter the Vault by category" hidden>
-                <button type="button" class="res-filter" data-cat="all" aria-pressed="true">all</button>
                 <button type="button" class="res-filter" data-cat="claude-skills" aria-pressed="false">Claude skills</button>
                 <button type="button" class="res-filter" data-cat="portfolio" aria-pressed="false">portfolio &amp; resume</button>
                 <button type="button" class="res-filter" data-cat="templates" aria-pressed="false">templates</button>
@@ -1051,7 +1050,7 @@
       const top = content.getBoundingClientRect().top + window.scrollY - 64;
       if (window.scrollY > top) window.scrollTo({ top: top, behavior: 'smooth' });
     }
-    filterBtns.forEach(btn => btn.addEventListener('click', () => { setCat(btn.dataset.cat); scrollToContentTop(); }));
+    filterBtns.forEach(btn => btn.addEventListener('click', () => { setCat(state.cat === btn.dataset.cat ? 'all' : btn.dataset.cat); scrollToContentTop(); }));
     searchInput.addEventListener('input', () => { state.q = searchInput.value; applyFilters(); scrollToContentTop(); });
     searchInput.addEventListener('keydown', e => { if (e.key === 'Escape' && searchInput.value) { searchInput.value = ''; state.q = ''; applyFilters(); } });
     document.getElementById('resEmptyReset').addEventListener('click', () => {
