@@ -14,15 +14,15 @@
     .links-page {
       min-height: 100vh;
       background: var(--bg);
-      padding-bottom: 80px;
+      padding-bottom: var(--space-section);
     }
     .links-layout {
       max-width: 1040px;
       margin: 0 auto;
-      padding: 120px 24px 0;
+      padding: var(--space-section) var(--space-m) 0;
       display: grid;
       grid-template-columns: 1fr 2fr;
-      gap: 32px;
+      gap: var(--space-l);
       align-items: start;
     }
 
@@ -38,7 +38,7 @@
       border-radius: 50%;
       object-fit: cover;
       object-position: center top;
-      margin-bottom: 22px;
+      margin-bottom: var(--space-m);
       box-shadow: 0 6px 28px rgba(0,0,0,0.18);
     }
     .links-name {
@@ -46,26 +46,26 @@
       font-weight: 800;
       font-size: var(--fs-h2);
       letter-spacing: -0.03em;
-      margin-bottom: 10px;
+      margin-bottom: var(--space-xs);
       color: var(--dark);
     }
     .links-bio {
       font-size: var(--fs-small);
       line-height: 1.6;
       color: var(--text-3);
-      margin-bottom: 28px;
+      margin-bottom: var(--space-l);
     }
     .links-divider {
       width: 28px;
       height: 2px;
       background: var(--accent);
       border-radius: 2px;
-      margin-bottom: 24px;
+      margin-bottom: var(--space-m);
     }
     .links-work-label {
       font-size: var(--fs-small);
       color: var(--text-3);
-      margin-bottom: 6px;
+      margin-bottom: var(--space-xs);
     }
     .links-work-link {
       font-size: var(--fs-small);
@@ -82,14 +82,14 @@
       padding-top: 0;
       display: flex;
       flex-direction: column;
-      gap: 36px;
+      gap: var(--space-l);
     }
     .bento-label {
       font-size: var(--fs-small);
       font-weight: 700;
       letter-spacing: 0.04em;
       color: var(--text-3);
-      margin-bottom: 10px;
+      margin-bottom: var(--space-xs);
     }
 
     /* ====== CARD BASE ====== */
@@ -97,7 +97,7 @@
       background: var(--white);
       border: 1.5px solid var(--line);
       border-radius: var(--radius-card);
-      padding: 22px;
+      padding: var(--space-m);
       display: flex;
       flex-direction: column;
       position: relative;
@@ -150,7 +150,7 @@
       font-size: var(--fs-label);
       color: var(--text-3);
       line-height: 1.45;
-      margin-top: 4px;
+      margin-top: var(--space-xs);
     }
     .b-domain {
       font-size: var(--fs-label);
@@ -175,20 +175,20 @@
     .bento-uxhelp {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: var(--space-xs);
       align-items: start;
     }
     .uxhelp-col {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: var(--space-xs);
     }
     /* Full-width bottom row for the 4 small cards */
     .uxhelp-bottom-row {
       grid-column: 1 / -1;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+      gap: var(--space-xs);
     }
     /* Quote card matches the height of social cards */
     .b-card--quote {
@@ -199,7 +199,7 @@
     .bento-2col {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: var(--space-xs);
     }
     /* Featured tall card */
     .b-card--tall {
@@ -213,9 +213,9 @@
     .b-card--row {
       flex-direction: row;
       align-items: center;
-      gap: 14px;
-      margin-top: 10px;
-      padding: 18px 22px;
+      gap: var(--space-s);
+      margin-top: var(--space-xs);
+      padding: var(--space-s) var(--space-m);
     }
     .b-card--row .b-title { font-size: var(--fs-small); }
 
@@ -223,12 +223,12 @@
     .bento-4col {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+      gap: var(--space-xs);
     }
     .b-card--social {
       min-height: 155px;
       justify-content: space-between;
-      gap: 6px;
+      gap: var(--space-xs);
     }
     .b-card--social .b-domain { margin-top: auto; }
 
@@ -236,7 +236,7 @@
     .bento-2col-eq {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: var(--space-xs);
     }
     .b-card--work {
       min-height: 160px;
@@ -257,7 +257,7 @@
     .bento-colstack {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: var(--space-xs);
     }
     /* Prevent double spacing when row cards are inside a colstack */
     .bento-colstack .b-card--row { margin-top: 0; }
@@ -285,7 +285,7 @@
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       border-radius: var(--radius-sm);
-      padding: 5px 10px;
+      padding: var(--space-xs) var(--space-xs);
       font-size: var(--fs-small);
       font-weight: 700;
       color: var(--dark);
@@ -298,13 +298,13 @@
     @media (max-width: 820px) {
       .links-layout {
         grid-template-columns: 1fr;
-        gap: 24px;
+        gap: var(--space-m);
       }
       .links-sidebar {
         display: flex;
         flex-direction: row;
         align-items: center;
-        gap: 18px;
+        gap: var(--space-s);
         flex-wrap: wrap;
       }
       .links-avatar { margin-bottom: 0; width: 72px; height: 72px; }

@@ -19,20 +19,20 @@ img{max-width:100%;display:block}
 
 /* ===== TYPE SCALE ===== */
 .display{font-size:var(--fs-h1);line-height:1.12;letter-spacing:-.02em;font-weight:700;margin:0;max-width:22ch}
-h2{font-size:var(--fs-h2);line-height:1.3;letter-spacing:-.012em;font-weight:700;margin:0 0 18px;max-width:var(--prose)}
-h3{font-size:var(--fs-h4);line-height:1.45;letter-spacing:-.008em;font-weight:700;margin:0 0 10px}
+h2{font-size:var(--fs-h2);line-height:1.3;letter-spacing:-.012em;font-weight:700;margin:0 0 var(--space-s);max-width:var(--prose)}
+h3{font-size:var(--fs-h4);line-height:1.45;letter-spacing:-.008em;font-weight:700;margin:0 0 var(--space-xs)}
 .ui{font-size:var(--fs-label);line-height:1.5;letter-spacing:.09em;text-transform:uppercase;font-weight: 400;color:var(--ink-soft)}
 .lead{font-size:var(--fs-lead);line-height:1.5;font-weight:400;color:var(--ink-soft)}
 
 /* ===== SHELL ===== */
-.shell{max-width:var(--max);margin:0 auto;padding:0 48px;display:grid;grid-template-columns:var(--rail) 1fr;gap:80px}
-@media (max-width:1040px){.shell{grid-template-columns:1fr;gap:0;padding:0 24px}}
+.shell{max-width:var(--max);margin:0 auto;padding:0 var(--space-xl);display:grid;grid-template-columns:var(--rail) 1fr;gap:var(--space-section)}
+@media (max-width:1040px){.shell{grid-template-columns:1fr;gap:0;padding:0 var(--space-m)}}
 
 a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:4px}
 
 /* ===== SIDEBAR ===== */
-.side{position:sticky;top:76px;align-self:start;height:calc(100vh - 76px);padding:44px 0;display:flex;flex-direction:column;gap:36px}
-@media (max-width:1040px){.side{position:static;height:auto;padding:28px 0 0}}
+.side{position:sticky;top:76px;align-self:start;height:calc(100vh - 76px);padding:var(--space-xl) 0;display:flex;flex-direction:column;gap:var(--space-l)}
+@media (max-width:1040px){.side{position:static;height:auto;padding:var(--space-l) 0 0}}
 .side .mark{width:116px}
 /* Left-rail indicator — the docs-sidebar pattern (Stripe, Tailwind, MDN).
    The rail groups the items so they read as one list of links; the active
@@ -41,7 +41,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offs
 .toc{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;
   border-left:1px solid var(--rule)}
 .toc a{position:relative;display:flex;align-items:center;min-height:44px;
-  padding:6px 0 6px 18px;text-decoration:none;
+  padding:var(--space-xs) 0 var(--space-xs) var(--space-s);text-decoration:none;
   font-size:var(--fs-small);font-weight:500;line-height:1.35;color:var(--ink-soft)}
 .toc a::before{content:"";position:absolute;left:-1px;top:8px;bottom:8px;width:2px;
   background:transparent;border-radius:2px;transition:opacity .15s ease}
@@ -68,23 +68,23 @@ main{padding:108px 0 140px;min-width:0}
 .prose p:last-child{margin-bottom:0}
 
 /* ===== MASTHEAD ===== */
-.eyebrow{margin:0 0 26px}
-.claim{max-width:38rem;margin:26px 0 64px}
+.eyebrow{margin:0 0 var(--space-m)}
+.claim{max-width:38rem;margin:var(--space-m) 0 var(--space-xl)}
 .claim b{font-weight:700;color:var(--ink)}
-.meta{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin:0 0 60px}
-@media (max-width:720px){.meta{grid-template-columns:repeat(2,1fr);gap:26px}}
-.meta dt{margin-bottom:8px}
+.meta{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-l);margin:0 0 var(--space-xl)}
+@media (max-width:720px){.meta{grid-template-columns:repeat(2,1fr);gap:var(--space-m)}}
+.meta dt{margin-bottom:var(--space-xs)}
 .meta dd{margin:0;font-size:var(--fs-body);line-height:1.5;font-weight:500}
 
 /* ===== SECTIONS ===== */
 section{padding-top:clamp(64px,6.5vw,104px);scroll-margin-top:92px}
-.label{margin:0 0 14px}
+.label{margin:0 0 var(--space-s)}
 
 /* ===== FIGURES ===== */
-figure{margin:48px 0 0}
+figure{margin:var(--space-xl) 0 0}
 /* Cards and figures share one content width — same left edge, same right edge.
    (An earlier asymmetric breakout on figures broke this; alignment wins.) */
-figure + .prose{margin-top:32px}
+figure + .prose{margin-top:var(--space-l)}
 /* DEFAULT: the image fills the frame. No padding, no visible container.
    Use .pad ONLY when the image has no background of its own — a UI fragment,
    a transparent PNG, an odd aspect that would otherwise float. The container
@@ -122,10 +122,10 @@ figcaption b{color:var(--ink);font-weight:700}
 .card p{margin:0 0 .7em;font-size:var(--fs-body);line-height:1.7;color:var(--ink-soft);max-width:38rem}
 .card p:last-child{margin-bottom:0}
 .card b{color:var(--ink);font-weight:700}
-.stack{display:flex;flex-direction:column;gap:16px;margin-top:36px}
+.stack{display:flex;flex-direction:column;gap:var(--space-s);margin-top:var(--space-l)}
 
 /* ===== OPTIONS ===== */
-.opt{display:grid;grid-template-columns:40px 1fr;gap:20px;align-items:start}
+.opt{display:grid;grid-template-columns:40px 1fr;gap:var(--space-m);align-items:start}
 .opt .n{font-weight:700;font-size:var(--fs-h4);color:var(--dark);padding-top:3px}
 .tradeoff b{color:var(--ink);font-weight:700}
 
@@ -135,31 +135,31 @@ figcaption b{color:var(--ink);font-weight:700}
 .split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   gap:clamp(28px,3.5vw,56px);align-items:start}
 .split > *:first-child{grid-column:span 2}
-@media (max-width:900px){.split{grid-template-columns:1fr;gap:28px}}
+@media (max-width:900px){.split{grid-template-columns:1fr;gap:var(--space-l)}}
 .split > figure{margin:0;display:flex;flex-direction:column;gap:1px}
 .split .frame img{max-height:none}
 .split .prose{max-width:none}
 
 /* ===== FINDINGS ===== */
-.finding{margin-top:64px}
-.finding .ui{margin:0 0 10px}
+.finding{margin-top:var(--space-xl)}
+.finding .ui{margin:0 0 var(--space-xs)}
 
 /* ===== GRIDS — cards side by side, equal width and height ===== */
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-s);align-items:stretch}
 @media (max-width:760px){.grid-2{grid-template-columns:1fr}}
-.stats{margin:0 0 44px}
-.grid-2 .card h3{font-size:var(--fs-h3);line-height:1.3;margin-bottom:10px}
+.stats{margin:0 0 var(--space-xl)}
+.grid-2 .card h3{font-size:var(--fs-h3);line-height:1.3;margin-bottom:var(--space-xs)}
 
 /* ===== PULL QUOTE — a card, not a rule ===== */
-blockquote{margin:48px 0;padding:clamp(24px,2.4vw,32px);background:var(--off-white);border-radius:var(--radius-card)}
-blockquote p{margin:0 0 14px;font-size:var(--fs-lead);line-height:1.5;font-weight:500;color:var(--ink)}
+blockquote{margin:var(--space-xl) 0;padding:clamp(24px,2.4vw,32px);background:var(--off-white);border-radius:var(--radius-card)}
+blockquote p{margin:0 0 var(--space-s);font-size:var(--fs-lead);line-height:1.5;font-weight:500;color:var(--ink)}
 blockquote cite{font-style:normal;font-size:var(--fs-small);font-weight:500;color:var(--ink-soft)}
 
 /* ===== END OF STORY =====
    Page furniture must not share a component with content. The impact cards
    are the argument; everything below is navigation, so it drops the card,
    stays on white, and shrinks. */
-.next{margin-top:clamp(88px,9vw,128px);display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.next{margin-top:clamp(88px,9vw,128px);display:flex;flex-direction:column;gap:var(--space-xs);align-items:flex-start}
 .next a{font-size:var(--fs-body);font-weight:500;letter-spacing:0;color:var(--ink);text-decoration:none;
   transition:transform .18s ease;display:inline-block}
 .next a:hover{transform:translateX(3px)}

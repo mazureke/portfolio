@@ -22,16 +22,16 @@
       width: 100%;
       max-width: 1080px;
       margin: 0 auto;
-      padding: 80px 24px;
+      padding: var(--space-section) var(--space-m);
       display: grid;
       grid-template-columns: 1fr 400px;
-      gap: 56px;
+      gap: var(--space-xl);
       align-items: start;
     }
 
     /* Right column sits lower than the heading — diagonal composition */
     .sub-form-col {
-      margin-top: 230px;
+      margin-top: var(--space-section);
     }
 
     /* ── Left: hero text ── */
@@ -46,7 +46,7 @@
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--accent-strong);
-      margin-bottom: 24px;
+      margin-bottom: var(--space-m);
     }
 
     .sub-h1 {
@@ -56,7 +56,7 @@
       letter-spacing: -0.03em;
       line-height: 0.96;
       color: var(--dark);
-      margin-bottom: 28px;
+      margin-bottom: var(--space-l);
     }
 
     .sub-h1 em {
@@ -69,7 +69,7 @@
       line-height: 1.75;
       color: var(--text-3);
       max-width: 400px;
-      margin-bottom: 40px;
+      margin-bottom: var(--space-xl);
     }
 
     /* Handwritten blue-ink subhead — matches the arrow */
@@ -80,7 +80,7 @@
       color: var(--ink-pen);
       opacity: 1;
       max-width: 440px;
-      margin-bottom: 6px;
+      margin-bottom: var(--space-xs);
     }
 
     /* Sketch arrow: tail leaves the paragraph, tip reaches right toward the
@@ -104,13 +104,13 @@
     .sub-form {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: var(--space-s);
     }
 
     .sub-field {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: var(--space-xs);
     }
 
     .sub-label {
@@ -148,7 +148,7 @@
 
     /* Full-width submit — revealed once every field has text */
     .sub-submit {
-      margin-top: 4px;
+      margin-top: var(--space-xs);
       width: 100%;
       padding: 15px 20px;
       font-family: 'ITC Avant Garde', sans-serif;
@@ -192,7 +192,7 @@
     .sub-fine {
       font-size: var(--fs-label);
       color: var(--text-3);
-      margin-top: 14px;
+      margin-top: var(--space-s);
       line-height: 1.6;
     }
 
@@ -200,8 +200,8 @@
     @media (max-width: 860px) {
       .sub-layout {
         grid-template-columns: 1fr;
-        gap: 28px;
-        padding: 64px 24px;
+        gap: var(--space-l);
+        padding: var(--space-xl) var(--space-m);
         align-items: start;
       }
 
