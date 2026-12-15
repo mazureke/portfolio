@@ -69,7 +69,7 @@ main{padding:108px 0 140px;min-width:0}
 
 /* ===== MASTHEAD ===== */
 .eyebrow{margin:0 0 var(--space-m)}
-.claim{max-width:var(--measure-lead);text-wrap:balance;margin:var(--space-m) 0 var(--space-xl)}
+.claim{max-width:var(--measure-lead);text-wrap:pretty;margin:var(--space-m) 0 var(--space-xl)}
 .claim b{font-weight:700;color:var(--ink)}
 .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-l);margin:0 0 var(--space-xl)}
 @media (max-width:720px){.meta{grid-template-columns:repeat(2,1fr);gap:var(--space-m)}}

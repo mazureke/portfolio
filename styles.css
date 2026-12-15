@@ -106,8 +106,8 @@
   --coral-tint:      #FCE6E4;
   --purple-tint:     #E8E3FC;
   /* Type scale — 8 styles, all ITC Avant Garde. Headings match their HTML level (one h1 per page). */
-  --fs-h1:    clamp(44px, 6vw, 72px);  /* Bold 800 */
-  --fs-h2:    clamp(24px, 2.6vw, 28px);/* Bold 800 */
+  --fs-h1:    72px;  /* Bold 800. Steps, never fluid: 72 desktop, 56 tablet, 44 phone */
+  --fs-h2:    28px;  /* Bold 800. Steps: 28 desktop and tablet, 24 phone */
   --fs-h3:    20px;                     /* Bold 800 */
   --fs-h4:    17px;                     /* Bold 800 */
   --fs-lead:  20px;                     /* Book 400, --text-2: intro paragraph under a title (a <p>, not a heading) */
@@ -131,6 +131,10 @@
   --radius-card: 16px;
   --radius-pill: 999px;
 }
+
+/* Type sizes step down at fixed breakpoints only (no fluid scaling) */
+@media (max-width: 1023px) { :root { --fs-h1: 56px; } }
+@media (max-width: 639px)  { :root { --fs-h1: 44px; --fs-h2: 24px; } }
 
 /* ============ RESET ============ */
 *, *::before, *::after { box-sizing: border-box; }
@@ -359,7 +363,7 @@ body {
 .cs-back:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 2px; opacity: 1; }
 .cs-tag { font-size: var(--fs-label); font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3); margin-bottom: var(--space-s); }
 .cs-title { font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: var(--fs-h1); letter-spacing: -0.03em; line-height: 1.0; margin-bottom: var(--space-m); max-width: var(--measure-title); }
-.cs-lead { font-size: var(--fs-lead); line-height: 1.75; color: var(--text-3); max-width: var(--measure-lead); text-wrap: balance; }
+.cs-lead { font-size: var(--fs-lead); line-height: 1.75; color: var(--text-3); max-width: var(--measure-lead); text-wrap: pretty; }
 
 .cs-overview {
   display: grid;
@@ -412,7 +416,7 @@ body {
 /* ============ PAGE HERO ============ */
 .page-hero { padding: calc(var(--nav-h) + var(--space-xl)) 0 var(--space-xl); border-bottom: 1px solid var(--border); margin-bottom: var(--space-xl); }
 .page-title { font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: var(--fs-h1); letter-spacing: -0.03em; line-height: 1.0; max-width: var(--measure-title); }
-.page-lead { font-size: var(--fs-lead); line-height: 1.75; color: var(--muted); max-width: var(--measure-lead); text-wrap: balance; margin-top: var(--space-s); }
+.page-lead { font-size: var(--fs-lead); line-height: 1.75; color: var(--muted); max-width: var(--measure-lead); text-wrap: pretty; margin-top: var(--space-s); }
 
 /* ============ COMMUNITY PAGE ============ */
 .resource-section { margin-bottom: var(--space-section); }

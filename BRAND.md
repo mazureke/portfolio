@@ -61,8 +61,8 @@ Order of preference: pink, mint, periwinkle, purple, coral.
 
 | Token | Size | Weight | Use |
 |---|---|---|---|
-| `--fs-h1` | clamp(44–72px) | Bold 800 | One per page |
-| `--fs-h2` | clamp(24–28px) | Bold 800 | Section titles |
+| `--fs-h1` | 72 / 56 / 44px | Bold 800 | One per page |
+| `--fs-h2` | 28 / 24px | Bold 800 | Section titles |
 | `--fs-h3` | 20px | Bold 800 | Card titles (real `<h3>`s) |
 | `--fs-h4` | 17px | Bold 800 | Small headings |
 | `--fs-lead` | 20px | Book 400, `--text-2` | Intro paragraph under a title (a `<p>`) |
@@ -71,6 +71,7 @@ Order of preference: pink, mint, periwinkle, purple, coral.
 | `--fs-label` | 12px | Book 400, caps, letter-spaced | Labels |
 
 - Never add a size. Use a token.
+- **Heading sizes step, they never scale fluidly.** `--fs-h1` is 72px from 1024px wide, 56px from 640px, and 44px below. `--fs-h2` is 28px, then 24px below 640px.
 
 ### Lowercase voice
 Write it into the HTML text, not CSS, so names keep their capitals.
@@ -97,7 +98,7 @@ Write it into the HTML text, not CSS, so names keep their capitals.
 - **Page headers:**
   - Titles go up to `--measure-title` (75%, three of four columns). No `<br>` to force a break, unless it sets up a styled second line (UX help, subscribe).
   - Intros go up to `--measure-lead` (37.5em: 750px at the 20px lead size, about 80 characters at any size, the WCAG 1.4.8 limit).
-  - Both use `text-wrap: balance`, so a line that runs over splits into two even lines instead of leaving one word alone.
+  - Titles use `text-wrap: balance` (even lines). Intros use `text-wrap: pretty`: they fill to the limit, and only a lone last word gets moved down.
   - To keep an intro on one line, write it in about 80 characters or fewer.
 
 ## Components
