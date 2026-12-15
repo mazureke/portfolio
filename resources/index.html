@@ -149,10 +149,10 @@
     .res-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; align-items: start; }
     .res-content { min-width: 0; }
     .res-sidebar { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 20px; }
-    .res-search { position: relative; }
-    .res-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--dark); opacity: 0.7; pointer-events: none; }
+    .res-search { position: relative; margin-bottom: 16px; }
+    .res-search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--dark); opacity: 0.7; pointer-events: none; }
     .res-search-input {
-      width: 100%; box-sizing: border-box; padding: 11px 12px 11px 36px;
+      width: 100%; box-sizing: border-box; padding: 13px 14px 13px 40px;
       font: inherit; font-size: 14px; color: var(--dark);
       background: var(--white); border: 1.5px solid #CEB897; border-radius: 12px;
     }
@@ -485,12 +485,6 @@
 
         <!-- SIDEBAR: search + areas -->
         <aside class="res-sidebar">
-          <div class="res-search">
-            <label class="vault-sr-only" for="resSearch">Search resources</label>
-            <svg class="res-search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            <input type="search" id="resSearch" class="res-search-input" placeholder="Search resources" autocomplete="off">
-          </div>
-
           <nav class="res-areas" aria-label="Resource areas">
             <ul role="list">
               <li><a href="?area=vault" class="res-area res-area--vault" data-area="vault" data-panel="tab-vault" data-gated id="vaultTab"><span class="res-area-name">The Vault<svg class="vault-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" fill="none"/></svg><span class="vault-sr-only vault-lock-label"> (subscribers only)</span></span><span class="res-area-count">20<span class="vault-sr-only"> resources</span></span></a></li>
@@ -510,6 +504,12 @@
         </aside>
 
         <div class="res-content">
+          <div class="res-search">
+            <label class="vault-sr-only" for="resSearch">Search resources</label>
+            <svg class="res-search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input type="search" id="resSearch" class="res-search-input" placeholder="Search resources in this section" autocomplete="off">
+          </div>
+
           <div class="res-filters" id="resFilters" role="group" aria-label="Filter the Vault by category" hidden>
             <button type="button" class="res-filter" data-cat="all" aria-pressed="true">All</button>
             <button type="button" class="res-filter" data-cat="claude-skills" aria-pressed="false">Claude skills</button>
