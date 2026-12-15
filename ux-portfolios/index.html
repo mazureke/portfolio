@@ -93,7 +93,12 @@
       white-space: nowrap;
       transition: opacity 0.2s;
     }
-    .pf-card:hover .pf-cta { opacity: 0.9; }
+    /* "View →" and the web address show on hover/focus only, on devices that can hover */
+    @media (hover: hover) {
+      .pf-cta, .pf-domain { opacity: 0; transition: opacity 0.2s; }
+      .pf-card:hover .pf-cta, .pf-card:hover .pf-domain,
+      .pf-card:focus-visible .pf-cta, .pf-card:focus-visible .pf-domain { opacity: 1; }
+    }
     .pf-domain {
       font-size: var(--fs-label);
       color: var(--text-3);
