@@ -65,3 +65,27 @@ document.querySelectorAll('.nav-links a').forEach(a => {
   window.addEventListener('scroll', update, { passive: true });
   window.addEventListener('resize', update);
 })();
+
+// Intro paragraphs: never leave fewer than 3 words on the last line.
+// Glues the last 3 words with non-breaking spaces so they always wrap together (BRAND.md, Page headers).
+(function () {
+  const MIN_WORDS = 3;
+  document.querySelectorAll('.page-lead, .pf-lead, .m-hero-lead, .cs-lead, .claim').forEach(el => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    let toJoin = MIN_WORDS - 1;
+    let seenWord = false;
+    for (let i = nodes.length - 1; i >= 0 && toJoin > 0; i--) {
+      const chars = nodes[i].nodeValue.split('');
+      for (let j = chars.length - 1; j >= 0 && toJoin > 0; j--) {
+        if (/\s/.test(chars[j])) {
+          if (seenWord) { chars[j] = ' '; toJoin--; seenWord = false; }
+        } else {
+          seenWord = true;
+        }
+      }
+      nodes[i].nodeValue = chars.join('');
+    }
+  });
+})();

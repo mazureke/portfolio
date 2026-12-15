@@ -98,7 +98,8 @@ Write it into the HTML text, not CSS, so names keep their capitals.
 - **Page headers:**
   - Titles go up to `--measure-title` (75%, three of four columns). No `<br>` to force a break, unless it sets up a styled second line (UX help, subscribe).
   - Intros go up to `--measure-lead` (37.5em: 750px at the 20px lead size, about 80 characters at any size, the WCAG 1.4.8 limit).
-  - Titles use `text-wrap: balance` (even lines). Intros use `text-wrap: pretty`: they fill to the limit, and only a lone last word gets moved down.
+  - Titles use `text-wrap: balance` (even lines). Intros fill to the limit (`text-wrap: pretty`).
+  - **Orphan rule:** an intro's last line always has at least 3 words. `nav.js` glues the last 3 words together, so they wrap as a group.
   - To keep an intro on one line, write it in about 80 characters or fewer.
 
 ## Components
