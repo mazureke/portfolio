@@ -143,7 +143,15 @@
     .pf-empty-reset:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
     /* ── Cards-per-row toggle (phones only) ── */
-    .pf-view { display: none !important; }
+    .pf-view--phone { display: none !important; }
+    @media (min-width: 861px) {
+      .pf-grid.pf-grid--d2 { grid-template-columns: repeat(2, 1fr); gap: 28px; }
+      .pf-grid.pf-grid--d4 { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+      .pf-grid--d4 .pf-name { font-size: 15px; }
+    }
+    @media (max-width: 860px) {
+      .pf-view--desk { display: none !important; }
+    }
     .pf-view {
       display: inline-flex; gap: 4px; padding: 4px;
       border: 1.5px solid var(--line); border-radius: var(--radius-pill); background: var(--white);
@@ -162,7 +170,7 @@
       .pf-grid { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 540px) {
-      .pf-view { display: inline-flex !important; }
+      .pf-view--phone { display: inline-flex !important; }
       .pf-filter-label { min-width: 0; width: 100%; }
       .pf-filter { padding: 8px 14px; }
       .pf-grid { grid-template-columns: 1fr; gap: 24px; }
@@ -225,9 +233,14 @@
         </div>
         <div class="pf-controls-foot">
           <p class="pf-status" id="pfStatus" aria-live="polite">Showing all 62 portfolios</p>
-          <div class="pf-view" role="group" aria-label="Cards per row">
+          <div class="pf-view pf-view--phone" role="group" aria-label="Cards per row" data-key="em_pf_cols" data-default="1">
             <button type="button" class="pf-view-btn" data-cols="1" aria-pressed="true">1 per row</button>
             <button type="button" class="pf-view-btn" data-cols="2" aria-pressed="false">2 per row</button>
+          </div>
+          <div class="pf-view pf-view--desk" role="group" aria-label="Cards per row" data-key="em_pf_cols_desk" data-default="3">
+            <button type="button" class="pf-view-btn" data-cols="2" aria-pressed="false">2 per row</button>
+            <button type="button" class="pf-view-btn" data-cols="3" aria-pressed="true">3 per row</button>
+            <button type="button" class="pf-view-btn" data-cols="4" aria-pressed="false">4 per row</button>
           </div>
         </div>
       </div>
@@ -960,17 +973,23 @@
 
   <script>
     (function () {
-      var KEY = 'em_pf_cols', grid = document.querySelector('.pf-grid');
-      var btns = document.querySelectorAll('.pf-view-btn');
-      function set(cols, save) {
-        grid.classList.toggle('pf-grid--2up', cols === '2');
-        btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cols === cols)); });
-        if (save) { try { localStorage.setItem(KEY, cols); } catch (e) {} }
-      }
-      var saved = null;
-      try { saved = localStorage.getItem(KEY); } catch (e) {}
-      if (saved === '2') set('2', false);
-      btns.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.cols, true); }); });
+      // Phones: 1 / 2 per row. Desktop: 2 / 3 / 4 per row. Each choice is remembered separately.
+      var grid = document.querySelector('.pf-grid');
+      document.querySelectorAll('.pf-view').forEach(function (group) {
+        var KEY = group.dataset.key, phone = group.classList.contains('pf-view--phone');
+        var btns = group.querySelectorAll('.pf-view-btn');
+        function set(cols, save) {
+          if (phone) grid.classList.toggle('pf-grid--2up', cols === '2');
+          else { grid.classList.toggle('pf-grid--d2', cols === '2'); grid.classList.toggle('pf-grid--d4', cols === '4'); }
+          btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cols === cols)); });
+          if (save) { try { localStorage.setItem(KEY, cols); } catch (e) {} }
+        }
+        var saved = null;
+        try { saved = localStorage.getItem(KEY); } catch (e) {}
+        var ok = Array.prototype.some.call(btns, function (b) { return b.dataset.cols === saved; });
+        set(ok ? saved : group.dataset.default, false);
+        btns.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.cols, true); }); });
+      });
     })();
 
     (function () {
