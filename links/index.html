@@ -59,7 +59,7 @@
     .links-divider {
       width: 28px;
       height: 2px;
-      background: var(--coral);
+      background: var(--accent);
       border-radius: 2px;
       margin-bottom: 24px;
     }
@@ -78,7 +78,7 @@
       transition: opacity 0.2s;
     }
     .links-work-link:hover { opacity: 1; }
-    .links-work-link:focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; border-radius: 2px; opacity: 1; }
+    .links-work-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; opacity: 1; }
 
     /* ====== SECTIONS ====== */
     .links-sections {
@@ -112,7 +112,7 @@
     }
     a.b-card:hover { transform: translateY(-5px); box-shadow: 0 18px 48px rgba(0,0,0,0.1); }
     a.b-card:active { transform: translateY(-2px); }
-    a.b-card:focus-visible { outline: 3px solid var(--purple); outline-offset: 3px; border-radius: 20px; }
+    a.b-card:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 20px; }
 
     /* Arrow badge (absolute, top-right) */
     .b-arrow {
@@ -248,8 +248,8 @@
     }
 
     /* ====== COLOR VARIANTS ====== */
-    .b-card--periwinkle { background: var(--periwinkle); color: #fff; }
-    .b-card--coral      { background: var(--coral);      color: #fff; }
+    .b-card--periwinkle { background: var(--periwinkle-tint); border: 1px solid var(--periwinkle); color: var(--dark); }
+    .b-card--coral      { background: var(--coral-tint);      border: 1px solid var(--coral);      color: var(--dark); }
     .b-card--periwinkle .b-sub,
     .b-card--coral .b-sub   { opacity: 0.72; }
     .b-card--periwinkle .b-arrow,
