@@ -158,15 +158,13 @@ body {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+/* Home only: the menu hides over the desk scene and slides in once you scroll past it */
+.nav.nav--auto-hide:not(.nav--visible) {
   opacity: 0;
   transform: translateY(-8px);
   pointer-events: none;
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
-.nav.nav--visible {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
 }
 .nav-inner {
   max-width: 1120px;

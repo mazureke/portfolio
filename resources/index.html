@@ -137,8 +137,8 @@
     /* ── Layout: sidebar (areas + search) and content (filters + cards) ── */
     .res-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; align-items: start; padding-top: 8px; }
     .res-content { min-width: 0; }
-    .res-sidebar { position: sticky; top: 0; padding-top: 19px; display: flex; flex-direction: column; gap: 20px; }
-    .res-toolbar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 20px 0 12px; margin-bottom: 16px; }
+    .res-sidebar { position: sticky; top: 64px; padding-top: 19px; display: flex; flex-direction: column; gap: 20px; }
+    .res-toolbar { position: sticky; top: 64px; z-index: 5; background: var(--bg); padding: 20px 0 12px; margin-bottom: 16px; }
     .res-toolbar-row { display: flex; align-items: center; gap: 12px; }
     .res-toolbar .res-filters { margin-bottom: 0; flex: 1 1 auto; min-width: 0; }
     .res-toolbar .res-filter { padding: 8px 16px; }
@@ -1030,7 +1030,7 @@
     areaSelect.addEventListener('change', () => setArea(areaSelect.value));
     function scrollToContentTop() {
       const content = document.querySelector('.res-content');
-      const top = content.getBoundingClientRect().top + window.scrollY;
+      const top = content.getBoundingClientRect().top + window.scrollY - 64;
       if (window.scrollY > top) window.scrollTo({ top: top, behavior: 'smooth' });
     }
     filterBtns.forEach(btn => btn.addEventListener('click', () => { setCat(btn.dataset.cat); scrollToContentTop(); }));
