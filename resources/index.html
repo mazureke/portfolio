@@ -35,7 +35,10 @@
     .res-dot--coral      { background: var(--coral); }
     .res-dot--periwinkle { background: var(--periwinkle); }
     .res-dot--mint       { background: var(--mint); }
+    .res-dot--purple     { background: var(--purple); }
     .res-section-label {
+      margin: 0;
+      font-family: inherit;
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.1em;
@@ -625,9 +628,87 @@
 
       <!-- THE VAULT (gated) -->
       <div id="tab-vault" class="res-tab-panel" role="tabpanel" hidden>
-        <p class="vault-intro">Boom — you're in. Here are a few of my favourites to get you started. More land here as I find them.</p>
-        <div class="res-grid">
+        <p class="vault-intro">Boom — you're in. This is my personal stash of free things that caught my eye. More land here as I find them.</p>
 
+        <section class="res-section" aria-label="Claude skills">
+          <div class="res-section-header">
+            <span class="res-dot res-dot--purple" aria-hidden="true"></span>
+            <h2 class="res-section-label">Claude skills</h2>
+            <span class="res-section-count">7</span>
+          </div>
+          <div class="res-grid">
+          <a href="/case-study-to-presentation" class="res-card res-card--vault">
+            <span class="res-tag">Free</span>
+            <p class="res-card-name">UX case study to presentation</p>
+            <p class="res-card-desc">My Claude skill that strips your case study down to the story beats, suggests a visual for each slide and writes your speaker notes.</p>
+            <div class="res-card-footer">
+              <span class="res-card-cta">Get the skill →</span>
+            </div>
+          </a>
+
+          <a href="https://www.linkedin.com/feed/update/urn:li:activity:7531423890363990016/" target="_blank" rel="noopener" class="res-card res-card--vault">
+            <span class="res-tag">Free</span>
+            <p class="res-card-name">Portfolio analytics skill</p>
+            <p class="res-card-desc">Hang Xu&#39;s skill shows if a company opened your portfolio, how long they stayed and where they dropped off. The one I&#39;m most excited to try while I rework my portfolio. For coded portfolios.</p>
+            <div class="res-card-footer">
+              <span class="res-card-cta">See the post →</span>
+            </div>
+          </a>
+
+          <a href="https://designcareer.guide/ux-audit-skill/" target="_blank" rel="noopener" class="res-card res-card--vault">
+            <span class="res-tag">Free</span>
+            <p class="res-card-name">UX audit skill</p>
+            <p class="res-card-desc">Dan Winer&#39;s skill checks your screenshots against 15+ usability frameworks and gives you findings rated by severity, with the heuristic cited.</p>
+            <div class="res-card-footer">
+              <span class="res-card-cta">Get the skill →</span>
+            </div>
+          </a>
+
+          <a href="https://www.linkedin.com/feed/update/urn:li:activity:7434530536825450498/" target="_blank" rel="noopener" class="res-card res-card--vault">
+            <span class="res-tag">Free</span>
+            <p class="res-card-name">AI feature design skill</p>
+            <p class="res-card-desc">Patricia Reiners&#39; 6 steps from &ldquo;should this even exist?&rdquo; to a concept deck. Share this with your PM, or anyone sending you unsolicited prototypes 😉</p>
+            <div class="res-card-footer">
+              <span class="res-card-cta">See the post →</span>
+            </div>
+          </a>
+
+          <a href="https://github.com/Owl-Listener/designer-skills" target="_blank" rel="noopener" class="res-card res-card--vault">
+            <span class="res-tag">Free</span>
+            <p class="res-card-name">63 free design skills</p>
+            <p class="res-card-desc">Marie Claire Dean&#39;s collection covers research, systems, UI, interaction and delivery. If you&#39;re just starting out with Claude and want to build your tool stack, start here.</p>
+            <div class="res-card-footer">
+              <span class="res-card-cta">Get the skills →</span>
+            </div>
+          </a>
+
+          <a href="https://github.com/anthropics/skills/tree/main/skills/frontend-design" target="_blank" rel="noopener" class="res-card res-card--vault">
+            <span class="res-tag">Free</span>
+            <p class="res-card-name">Frontend Design skill</p>
+            <p class="res-card-desc">Anthropic&#39;s own skill that stops Claude from defaulting to generic-looking UI.</p>
+            <div class="res-card-footer">
+              <span class="res-card-cta">Get the skill →</span>
+            </div>
+          </a>
+
+          <a href="https://www.lyssna.com/ai-skills/" target="_blank" rel="noopener" class="res-card res-card--vault">
+            <span class="res-tag">Free</span>
+            <p class="res-card-name">Lyssna&#39;s AI research skills</p>
+            <p class="res-card-desc">5 free AI skills built by researchers. They catch what most AI tools miss, like small sample sizes, leading questions and the minority view.</p>
+            <div class="res-card-footer">
+              <span class="res-card-cta">Get the skills →</span>
+            </div>
+          </a>
+          </div>
+        </section>
+
+        <section class="res-section" aria-label="Portfolio and storytelling">
+          <div class="res-section-header">
+            <span class="res-dot res-dot--coral" aria-hidden="true"></span>
+            <h2 class="res-section-label">Portfolio &amp; storytelling</h2>
+            <span class="res-section-count">3</span>
+          </div>
+          <div class="res-grid">
           <a href="/ux-portfolios" class="res-card res-card--vault">
             <span class="res-tag">Free</span>
             <p class="res-card-name">+50 UX portfolios for inspiration</p>
@@ -646,15 +727,6 @@
             </div>
           </a>
 
-          <a href="https://www.youtube.com/watch?v=xzyvO71XEaA" target="_blank" rel="noopener" class="res-card res-card--vault">
-            <span class="res-tag">Free</span>
-            <p class="res-card-name">Satori Graphics on YouTube</p>
-            <p class="res-card-desc">UI and visual design didn't come naturally to me. After this 10-minute video, things started clicking for the first time.</p>
-            <div class="res-card-footer">
-              <span class="res-card-cta">Watch now →</span>
-            </div>
-          </a>
-
           <a href="https://www.uxstorytelling.io/" target="_blank" rel="noopener" class="res-card res-card--vault">
             <span class="res-tag">Free</span>
             <p class="res-card-name">UX storytelling guide</p>
@@ -663,26 +735,27 @@
               <span class="res-card-cta">Read now →</span>
             </div>
           </a>
+          </div>
+        </section>
 
-          <a href="/case-study-to-presentation" class="res-card res-card--vault">
+        <section class="res-section" aria-label="Visual design">
+          <div class="res-section-header">
+            <span class="res-dot res-dot--periwinkle" aria-hidden="true"></span>
+            <h2 class="res-section-label">Visual design</h2>
+            <span class="res-section-count">1</span>
+          </div>
+          <div class="res-grid">
+          <a href="https://www.youtube.com/watch?v=xzyvO71XEaA" target="_blank" rel="noopener" class="res-card res-card--vault">
             <span class="res-tag">Free</span>
-            <p class="res-card-name">UX case study to presentation</p>
-            <p class="res-card-desc">My Claude skill that strips your case study down to the story beats, suggests a visual for each slide and writes your speaker notes.</p>
+            <p class="res-card-name">Satori Graphics on YouTube</p>
+            <p class="res-card-desc">UI and visual design didn&#39;t come naturally to me. After this 10-minute video, things started clicking for the first time.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Get the skill →</span>
+              <span class="res-card-cta">Watch now →</span>
             </div>
           </a>
+          </div>
+        </section>
 
-          <a href="https://www.lyssna.com/ai-skills/" target="_blank" rel="noopener" class="res-card res-card--vault">
-            <span class="res-tag">Free</span>
-            <p class="res-card-name">Lyssna's AI research skills</p>
-            <p class="res-card-desc">5 free AI skills built by researchers. They catch what most AI tools miss, like small sample sizes, leading questions and the minority view.</p>
-            <div class="res-card-footer">
-              <span class="res-card-cta">Get the skills →</span>
-            </div>
-          </a>
-
-        </div>
       </div>
 
       <!-- BOOK A SESSION BANNER -->
