@@ -100,6 +100,15 @@
       margin-top: 3px;
     }
 
+    /* ── "New" tag: shows for 30 days after data-added ── */
+    .pf-new {
+      position: absolute; top: 10px; left: 10px; z-index: 1;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      color: var(--dark); background: var(--mint-tint); border: 1px solid var(--mint);
+      padding: 3px 9px; border-radius: 100px;
+    }
+    .pf-new[hidden] { display: none; }
+
     /* ── Filters ── */
     .pf-controls { margin-bottom: 32px; }
     .pf-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
@@ -212,9 +221,11 @@
         </div>
       </div>
       <p class="pf-empty" id="pfEmpty" hidden>No portfolios match both filters. <button type="button" class="pf-empty-reset" id="pfReset">Clear filters</button></p>
+      <!-- New portfolios go at the top. Add data-added="YYYY-MM-DD" and <span class="pf-new" hidden>New</span> in .pf-thumb: the tag shows for 30 days. -->
       <div class="pf-grid">
-        <a href="https://www.miranda-yang.space/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="playful">
+        <a href="https://www.miranda-yang.space/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="playful">
           <div class="pf-thumb">
+            <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/miranda-yang.png" alt="Miranda Yang — portfolio screenshot" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/wait/8/noanimate/https://www.miranda-yang.space/'">
           </div>
@@ -224,8 +235,9 @@
           </div>
           <p class="pf-domain">miranda-yang.space</p>
         </a>
-        <a href="https://mattphillipsdesign.com/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="playful immersive">
+        <a href="https://mattphillipsdesign.com/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="playful immersive">
           <div class="pf-thumb">
+            <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/matt-phillips.png" alt="Matt Phillips — portfolio screenshot" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/wait/8/noanimate/https://mattphillipsdesign.com/'">
           </div>
@@ -235,8 +247,9 @@
           </div>
           <p class="pf-domain">mattphillipsdesign.com</p>
         </a>
-        <a href="https://ameliazhang.vercel.app/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="playful immersive">
+        <a href="https://ameliazhang.vercel.app/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="playful immersive">
           <div class="pf-thumb">
+            <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/amelia-zhang.png" alt="Amelia Zhang — portfolio screenshot" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/wait/8/noanimate/https://ameliazhang.vercel.app/'">
           </div>
@@ -246,8 +259,9 @@
           </div>
           <p class="pf-domain">ameliazhang.vercel.app</p>
         </a>
-        <a href="https://www.korolev.uk/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="bold">
+        <a href="https://www.korolev.uk/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="bold">
           <div class="pf-thumb">
+            <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/vitalik-korolev.png" alt="Vitalik Korolev — portfolio screenshot" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/wait/8/noanimate/https://www.korolev.uk/'">
           </div>
@@ -257,8 +271,9 @@
           </div>
           <p class="pf-domain">korolev.uk</p>
         </a>
-        <a href="https://www.shapeshyft.co.uk/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="minimal">
+        <a href="https://www.shapeshyft.co.uk/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="minimal">
           <div class="pf-thumb">
+            <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/shapeshyft.png" alt="Shapeshyft — portfolio screenshot" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/wait/8/noanimate/https://www.shapeshyft.co.uk/'">
           </div>
@@ -268,8 +283,9 @@
           </div>
           <p class="pf-domain">shapeshyft.co.uk</p>
         </a>
-        <a href="https://pacomepertant.com/" target="_blank" rel="noopener" class="pf-card" data-type="motion" data-style="immersive">
+        <a href="https://pacomepertant.com/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="motion" data-style="immersive">
           <div class="pf-thumb">
+            <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/pacome-pertant.png" alt="Pacôme Pertant — portfolio screenshot" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/wait/8/noanimate/https://pacomepertant.com/'">
           </div>
@@ -279,8 +295,9 @@
           </div>
           <p class="pf-domain">pacomepertant.com</p>
         </a>
-        <a href="https://www.hamzaalabou.com/" target="_blank" rel="noopener" class="pf-card" data-type="engineer" data-style="minimal">
+        <a href="https://www.hamzaalabou.com/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="engineer" data-style="minimal">
           <div class="pf-thumb">
+            <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/hamza-alabou.png" alt="Hamza Alabou — portfolio screenshot" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/wait/8/noanimate/https://www.hamzaalabou.com/'">
           </div>
@@ -290,8 +307,9 @@
           </div>
           <p class="pf-domain">hamzaalabou.com</p>
         </a>
-        <a href="https://harin.design/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="minimal">
+        <a href="https://harin.design/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="minimal">
           <div class="pf-thumb">
+            <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/harin-nitisvaar.png" alt="Harin Nitisvaar — portfolio screenshot" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/wait/8/noanimate/https://harin.design/'">
           </div>
@@ -301,8 +319,9 @@
           </div>
           <p class="pf-domain">harin.design</p>
         </a>
-        <a href="https://meganyap.me/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="playful">
+        <a href="https://meganyap.me/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="playful">
           <div class="pf-thumb">
+            <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/megan-yap.png" alt="Megan Yap — portfolio screenshot" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/wait/8/noanimate/https://meganyap.me/'">
           </div>
@@ -312,8 +331,9 @@
           </div>
           <p class="pf-domain">meganyap.me</p>
         </a>
-        <a href="https://www.calebwu.ca/" target="_blank" rel="noopener" class="pf-card" data-type="engineer" data-style="playful">
+        <a href="https://www.calebwu.ca/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="engineer" data-style="playful">
           <div class="pf-thumb">
+            <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/caleb-wu.png" alt="Caleb Wu — portfolio screenshot" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/wait/8/noanimate/https://www.calebwu.ca/'">
           </div>
@@ -323,8 +343,9 @@
           </div>
           <p class="pf-domain">calebwu.ca</p>
         </a>
-        <a href="https://airladesigns.com/" target="_blank" rel="noopener" class="pf-card" data-type="brand" data-style="immersive">
+        <a href="https://airladesigns.com/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="brand" data-style="immersive">
           <div class="pf-thumb">
+            <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/airla-fan.png" alt="Airla Fan — portfolio screenshot" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/wait/8/noanimate/https://airladesigns.com/'">
           </div>
@@ -334,8 +355,9 @@
           </div>
           <p class="pf-domain">airladesigns.com</p>
         </a>
-        <a href="https://tanyadesign.space/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="minimal">
+        <a href="https://tanyadesign.space/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-14" data-type="product" data-style="minimal">
           <div class="pf-thumb">
+            <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/tanya-singh.png" alt="Tanya Singh — portfolio screenshot" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://tanyadesign.space/'">
           </div>
@@ -345,8 +367,9 @@
           </div>
           <p class="pf-domain">tanyadesign.space</p>
         </a>
-        <a href="https://remygodet.fr/" target="_blank" rel="noopener" class="pf-card" data-type="brand motion" data-style="immersive">
+        <a href="https://remygodet.fr/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-14" data-type="brand motion" data-style="immersive">
           <div class="pf-thumb">
+            <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/remy-godet.png" alt="Rémy Godet — portfolio screenshot" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://remygodet.fr/'">
           </div>
@@ -356,8 +379,9 @@
           </div>
           <p class="pf-domain">remygodet.fr</p>
         </a>
-        <a href="https://www.allishachoi.com/" target="_blank" rel="noopener" class="pf-card" data-type="brand" data-style="bold">
+        <a href="https://www.allishachoi.com/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-14" data-type="brand" data-style="bold">
           <div class="pf-thumb">
+            <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/allisha-choi.png" alt="Allisha Choi — portfolio screenshot" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.allishachoi.com/'">
           </div>
@@ -933,6 +957,15 @@
       try { saved = localStorage.getItem(KEY); } catch (e) {}
       if (saved === '2') set('2', false);
       btns.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.cols, true); }); });
+    })();
+
+    (function () {
+      var now = Date.now(), DAY = 86400000;
+      document.querySelectorAll('.pf-card[data-added]').forEach(function (c) {
+        var t = Date.parse(c.dataset.added + 'T00:00:00');
+        var tag = c.querySelector('.pf-new');
+        if (tag && !isNaN(t) && now - t < 30 * DAY) tag.hidden = false;
+      });
     })();
 
     (function () {
