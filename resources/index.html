@@ -145,6 +145,14 @@
     }
 
     /* ── Vault tab: intro + tag badge ── */
+    .res-tags .res-tag { margin-bottom: 0; }
+    .res-tags { margin-bottom: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; align-self: flex-start; }
+    .res-tag.res-tag--made    { color: var(--dark); background: rgba(99,71,232,0.14); }
+    .res-tag.res-tag--tried   { color: var(--dark); background: rgba(125,212,176,0.35); }
+    .res-tag.res-tag--testing { color: var(--dark); background: rgba(107,119,200,0.18); }
+    .res-tag.res-tag--eye     { color: var(--dark); background: rgba(240,125,181,0.2); }
+    .res-gate { font-size: 11px; font-weight: 600; color: var(--dark); opacity: 0.55; }
+
     .vault-intro {
       font-size: 15px;
       line-height: 1.7;
@@ -638,7 +646,7 @@
           </div>
           <div class="res-grid">
           <a href="/case-study-to-presentation" class="res-card res-card--vault">
-            <span class="res-tag">Free</span>
+            <span class="res-tag res-tag--made">Made by me</span>
             <p class="res-card-name">UX case study to presentation</p>
             <p class="res-card-desc">My Claude skill that strips your case study down to the story beats, suggests a visual for each slide and writes your speaker notes.</p>
             <div class="res-card-footer">
@@ -647,7 +655,7 @@
           </a>
 
           <a href="https://resume.haxuco.chatgpt.site/" target="_blank" rel="noopener" class="res-card res-card--vault">
-            <span class="res-tag">Free</span>
+            <span class="res-tag res-tag--eye">Caught my eye</span>
             <p class="res-card-name">Portfolio analytics skill</p>
             <p class="res-card-desc">Hang Xu&#39;s skill shows if a company opened your portfolio, how long they stayed and where they dropped off. The one I&#39;m most excited to try while I rework my portfolio. For coded portfolios.</p>
             <div class="res-card-footer">
@@ -656,7 +664,7 @@
           </a>
 
           <a href="https://designcareer.guide/ux-audit-skill/" target="_blank" rel="noopener" class="res-card res-card--vault">
-            <span class="res-tag">Free · email</span>
+            <div class="res-tags"><span class="res-tag res-tag--eye">Caught my eye</span><span class="res-gate">Needs email</span></div>
             <p class="res-card-name">UX audit skill</p>
             <p class="res-card-desc">Dan Winer&#39;s skill checks your screenshots against 15+ usability frameworks and gives you findings rated by severity, with the heuristic cited.</p>
             <div class="res-card-footer">
@@ -665,7 +673,7 @@
           </a>
 
           <a href="https://github.com/Owl-Listener/designer-skills" target="_blank" rel="noopener" class="res-card res-card--vault">
-            <span class="res-tag">Free</span>
+            <span class="res-tag res-tag--eye">Caught my eye</span>
             <p class="res-card-name">63 free design skills</p>
             <p class="res-card-desc">Marie Claire Dean&#39;s collection covers research, systems, UI, interaction and delivery. If you&#39;re just starting out with Claude and want to build your tool stack, start here.</p>
             <div class="res-card-footer">
@@ -674,7 +682,7 @@
           </a>
 
           <a href="https://github.com/anthropics/skills/tree/main/skills/frontend-design" target="_blank" rel="noopener" class="res-card res-card--vault">
-            <span class="res-tag">Free</span>
+            <span class="res-tag res-tag--testing">Testing</span>
             <p class="res-card-name">Frontend Design skill</p>
             <p class="res-card-desc">Anthropic&#39;s own skill that stops Claude from defaulting to generic-looking UI.</p>
             <div class="res-card-footer">
@@ -683,7 +691,7 @@
           </a>
 
           <a href="https://github.com/accesslint/claude-marketplace" target="_blank" rel="noopener" class="res-card res-card--vault">
-            <span class="res-tag">Free</span>
+            <span class="res-tag res-tag--eye">Caught my eye</span>
             <p class="res-card-name">AccessLint accessibility skills</p>
             <p class="res-card-desc">Open-source skills that check a live site for accessibility issues against WCAG 2.2: contrast, alt text, keyboard access, focus and labels. For Claude Code users.</p>
             <div class="res-card-footer">
@@ -692,7 +700,7 @@
           </a>
 
           <a href="https://www.lyssna.com/ai-skills/" target="_blank" rel="noopener" class="res-card res-card--vault">
-            <span class="res-tag">Free</span>
+            <span class="res-tag res-tag--tried">Tried &amp; true</span>
             <p class="res-card-name">Lyssna&#39;s AI research skills</p>
             <p class="res-card-desc">5 free AI skills built by researchers. They catch what most AI tools miss, like small sample sizes, leading questions and the minority view.</p>
             <div class="res-card-footer">
@@ -710,7 +718,7 @@
           </div>
           <div class="res-grid">
           <a href="/ux-portfolios" class="res-card res-card--vault">
-            <span class="res-tag">Free</span>
+            <span class="res-tag res-tag--made">Made by me</span>
             <p class="res-card-name">+50 UX portfolios for inspiration</p>
             <p class="res-card-desc">My favourite UX portfolios, laid out visually so you can reference them again and again while building your own.</p>
             <div class="res-card-footer">
@@ -719,7 +727,7 @@
           </a>
 
           <a href="https://essays.uxdesign.cc/case-study-factory/" target="_blank" rel="noopener" class="res-card res-card--vault">
-            <span class="res-tag">Free</span>
+            <span class="res-tag res-tag--tried">Tried &amp; true</span>
             <p class="res-card-name">The case study factory</p>
             <p class="res-card-desc">My favourite article — the one I recommend again and again. It revolutionized the way I look at building a portfolio, tearing down all my preconceived notions.</p>
             <div class="res-card-footer">
@@ -728,7 +736,7 @@
           </a>
 
           <a href="https://www.uxstorytelling.io/guide" target="_blank" rel="noopener" class="res-card res-card--vault">
-            <span class="res-tag">Free · email</span>
+            <div class="res-tags"><span class="res-tag res-tag--tried">Tried &amp; true</span><span class="res-gate">Needs email</span></div>
             <p class="res-card-name">UX storytelling guide</p>
             <p class="res-card-desc">The secret sauce for landing jobs, getting promoted, and building a fulfilling design career. If you want to sharpen your storytelling, start here.</p>
             <div class="res-card-footer">
@@ -737,7 +745,7 @@
           </a>
 
           <a href="https://www.figma.com/community/plugin/1255146474787882010/mkitfpdf-pdf-export-with-text-and-vector-objects" target="_blank" rel="noopener" class="res-card res-card--vault">
-            <span class="res-tag">Free</span>
+            <span class="res-tag res-tag--testing">Testing</span>
             <p class="res-card-name">Figma resume to readable PDF</p>
             <p class="res-card-desc">Figma&#39;s own PDF export can scramble your text, so hiring software can&#39;t read it. This plugin keeps it as real text. The free version gives you 5 exports a month.</p>
             <div class="res-card-footer">
@@ -746,7 +754,7 @@
           </a>
 
           <a href="https://rxresu.me/ats-checker" target="_blank" rel="noopener" class="res-card res-card--vault">
-            <span class="res-tag">Free</span>
+            <span class="res-tag res-tag--eye">Caught my eye</span>
             <p class="res-card-name">ATS resume checker</p>
             <p class="res-card-desc">See exactly what hiring software reads from your resume PDF. Free, no account, and your file stays in your browser.</p>
             <div class="res-card-footer">
@@ -755,7 +763,7 @@
           </a>
 
           <a href="https://github.com/meetshahco/FORA" target="_blank" rel="noopener" class="res-card res-card--vault">
-            <span class="res-tag">Free</span>
+            <span class="res-tag res-tag--eye">Caught my eye</span>
             <p class="res-card-name">A landing page for every application</p>
             <p class="res-card-desc">Meet Shah&#39;s FORA turns a job description into a page made for that company: who you are, your work framed for them, and your first 90 days. For people comfortable with code.</p>
             <div class="res-card-footer">
@@ -773,7 +781,7 @@
           </div>
           <div class="res-grid">
           <a href="https://app.notion.com/p/odette-jansen/UX-Research-Templates-079c8453fb0d40039b7b7597dccb340f" target="_blank" rel="noopener" class="res-card res-card--vault">
-            <span class="res-tag">Free</span>
+            <span class="res-tag res-tag--eye">Caught my eye</span>
             <p class="res-card-name">36 UX research templates</p>
             <p class="res-card-desc">Odette Jansen&#39;s Notion templates for research plans, consent forms, surveys, usability tests and persona workshops.</p>
             <div class="res-card-footer">
@@ -782,7 +790,7 @@
           </a>
 
           <a href="https://www.uxdesigninstitute.com/blog/ux-kpis-and-how-to-measure-them/" target="_blank" rel="noopener" class="res-card res-card--vault">
-            <span class="res-tag">Free</span>
+            <span class="res-tag res-tag--eye">Caught my eye</span>
             <p class="res-card-name">UX KPIs and how to measure them</p>
             <p class="res-card-desc">The UX Design Institute&#39;s guide to the 7 UX metrics that matter most. A good start if you want to talk about impact, not just screens.</p>
             <div class="res-card-footer">
@@ -791,7 +799,7 @@
           </a>
 
           <a href="https://hvpandya.com/llm-design-systems" target="_blank" rel="noopener" class="res-card res-card--vault">
-            <span class="res-tag">Free</span>
+            <span class="res-tag res-tag--eye">Caught my eye</span>
             <p class="res-card-name">Make your design system AI-ready</p>
             <p class="res-card-desc">Hardik Pandya&#39;s guide to setting up specs and tokens so AI-made prototypes stay on-brand instead of drifting.</p>
             <div class="res-card-footer">
@@ -800,7 +808,7 @@
           </a>
 
           <a href="https://learningloop.io/playbooks/" target="_blank" rel="noopener" class="res-card res-card--vault">
-            <span class="res-tag">Free</span>
+            <span class="res-tag res-tag--eye">Caught my eye</span>
             <p class="res-card-name">Product playbooks</p>
             <p class="res-card-desc">Learning Loop&#39;s free library of validation experiments, business model patterns, persuasive design patterns and workshop exercises.</p>
             <div class="res-card-footer">
@@ -818,7 +826,7 @@
           </div>
           <div class="res-grid">
           <a href="https://www.youtube.com/watch?v=xzyvO71XEaA" target="_blank" rel="noopener" class="res-card res-card--vault">
-            <span class="res-tag">Free</span>
+            <span class="res-tag res-tag--tried">Tried &amp; true</span>
             <p class="res-card-name">Satori Graphics on YouTube</p>
             <p class="res-card-desc">UI and visual design didn&#39;t come naturally to me. After this 10-minute video, things started clicking for the first time.</p>
             <div class="res-card-footer">
@@ -827,7 +835,7 @@
           </a>
 
           <a href="https://www.typewolf.com/" target="_blank" rel="noopener" class="res-card res-card--vault">
-            <span class="res-tag">Free</span>
+            <span class="res-tag res-tag--tried">Tried &amp; true</span>
             <p class="res-card-name">Typewolf</p>
             <p class="res-card-desc">A library of real-world font use. Great for finding new typefaces and seeing what pairs well together.</p>
             <div class="res-card-footer">
@@ -836,7 +844,7 @@
           </a>
 
           <a href="https://motion.zajno.com/" target="_blank" rel="noopener" class="res-card res-card--vault">
-            <span class="res-tag">Free</span>
+            <span class="res-tag res-tag--eye">Caught my eye</span>
             <p class="res-card-name">Motion design principles</p>
             <p class="res-card-desc">Zajno&#39;s interactive guide to UI motion: easing, delay, morphing, masking, parallax and more, shown instead of explained.</p>
             <div class="res-card-footer">
