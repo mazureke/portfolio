@@ -82,7 +82,7 @@
    Nav · Footer · Section Headers · Work Cards · Case Study ·
    Page Hero · Community · Links · Responsive */
 :root {
-  --coral:      #E8584A;
+  --coral:      #E8584A;   /* warnings and danger only — last choice for anything else */
   --pink:       #F07DB5;
   --periwinkle: #6B77C8;
   --purple:     #6347E8;

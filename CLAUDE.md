@@ -26,7 +26,7 @@ All assets live in `brand_assets/`:
 
 ## Design System
 **Colors (exact hex — never use Tailwind defaults):**
-- `--coral: #E8584A`
+- `--coral: #E8584A` — warnings and danger only; last choice of the five for anything else
 - `--pink: #F07DB5`
 - `--periwinkle: #6B77C8`
 - `--purple: #6347E8`
@@ -43,7 +43,7 @@ All assets live in `brand_assets/`:
 - `--accent-strong: #C01669` — deep pink bonus for links and key words (not outlines)
 - `--focus: var(--dark)` — focus rings and selected outlines are near-black, 2px
 - Pill and tag tints: `--pink-tint #FDECF4`, `--mint-tint #ECF9F3`, `--periwinkle-tint #E9EBF7`, `--coral-tint #FCE6E4`, `--purple-tint #E8E3FC` (15% of each brand colour). Recipe: tint fill + `1px solid` outline in the full brand colour + `--dark` text. Soft colour for differentiation only; never bold fills.
-- Vault labels: Made by me → pink tint · Tried & true → mint tint · Testing → periwinkle tint · Caught my eye → coral tint · Needs email → neutral (`--off-white` fill, `--line` outline)
+- Vault labels: Made by me → pink tint · Tried & true → mint tint · Testing → periwinkle tint · Caught my eye → purple tint · Needs email → neutral (`--off-white` fill, `--line` outline)
 - Cards: always white (`--white`) with a `--line` border. Hover = border `--text-3` + `translateY(-3px)`, no drop shadows. Shadows only on floating layers (menus, modals).
 - Text: never fade text with `opacity`; use `--text-2` or `--text-3`.
 - `--ink-pen: #284283` — navy pen ink for handwritten titles and hand-drawn arrows
@@ -59,7 +59,7 @@ All assets live in `brand_assets/`:
 **Work card colors** (decided Dec 2026: all cards are white; home page case study pills are neutral — the same label always looks the same; case study colour only shows on the "Next case study" tag; a full case study rework is planned):
 - Max Retail → `card-purple`
 - VEERUM → `card-periwinkle`
-- Barstool Sports Store → `card-coral`
+- Barstool Sports Store → `card-pink` (not coral)
 - Proposify → `card-mint`
 
 ## Output Rules
