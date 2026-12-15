@@ -117,8 +117,8 @@ figcaption{margin:0;padding:18px clamp(20px,2.2vw,28px) 22px;background:var(--of
 figcaption b{color:var(--ink);font-weight:700}
 
 /* ===== CARD — one treatment, one width, used everywhere ===== */
-.card{background:var(--off-white);border-radius:16px;padding:clamp(24px,2.4vw,32px);width:100%}
-.card.accent{background:var(--off-white)}
+.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:clamp(24px,2.4vw,32px);width:100%}
+.card.accent{background:var(--white)}
 .card p{margin:0 0 .7em;font-size:16px;line-height:1.7;color:var(--ink-soft);max-width:38rem}
 .card p:last-child{margin-bottom:0}
 .card b{color:var(--ink);font-weight:700}
