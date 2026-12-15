@@ -6,10 +6,12 @@
   <script>
     (function () {
       var TOKEN = 'vault-7h2k9p', KEY = 'em_vault_unlocked';
+      var hasKey = false;
+      try { hasKey = new URLSearchParams(location.search).get('key') === TOKEN; } catch (e) {}
       try {
-        if (new URLSearchParams(location.search).get('key') === TOKEN) localStorage.setItem(KEY, '1');
-        if (localStorage.getItem(KEY) !== '1') location.replace('/resources');
-      } catch (e) { location.replace('/resources'); }
+        if (hasKey) localStorage.setItem(KEY, '1');
+        if (!hasKey && localStorage.getItem(KEY) !== '1') location.replace('/resources');
+      } catch (e) { if (!hasKey) location.replace('/resources'); }
     })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
