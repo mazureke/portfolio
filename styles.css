@@ -4,28 +4,28 @@
   font-weight: 300;
   font-style: normal;
   font-display: swap;
-  src: url('brand_assets/Typography/ITC Avant Garde Gothic/ITC Avant Garde Gothic CE Book/ITC Avant Garde Gothic CE Book.otf') format('opentype');
+  src: url('brand_assets/Typography/ITC Avant Garde Gothic/ITC Avant Garde Gothic CE Book/ITC Avant Garde Gothic CE Book.woff2') format('woff2');
 }
 @font-face {
   font-family: 'ITC Avant Garde';
   font-weight: 300;
   font-style: italic;
   font-display: swap;
-  src: url('brand_assets/Typography/ITC Avant Garde Gothic/ITC Avant Garde Gothic CE Book Oblique/ITC Avant Garde Gothic CE Book Oblique.otf') format('opentype');
+  src: url('brand_assets/Typography/ITC Avant Garde Gothic/ITC Avant Garde Gothic CE Book Oblique/ITC Avant Garde Gothic CE Book Oblique.woff2') format('woff2');
 }
 @font-face {
   font-family: 'ITC Avant Garde';
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  src: url('brand_assets/Typography/ITC Avant Garde Gothic/ITC Avant Garde Gothic CE Book/ITC Avant Garde Gothic CE Book.otf') format('opentype');
+  src: url('brand_assets/Typography/ITC Avant Garde Gothic/ITC Avant Garde Gothic CE Book/ITC Avant Garde Gothic CE Book.woff2') format('woff2');
 }
 @font-face {
   font-family: 'ITC Avant Garde';
   font-weight: 400;
   font-style: italic;
   font-display: swap;
-  src: url('brand_assets/Typography/ITC Avant Garde Gothic/ITC Avant Garde Gothic CE Book Oblique/ITC Avant Garde Gothic CE Book Oblique.otf') format('opentype');
+  src: url('brand_assets/Typography/ITC Avant Garde Gothic/ITC Avant Garde Gothic CE Book Oblique/ITC Avant Garde Gothic CE Book Oblique.woff2') format('woff2');
 }
 @font-face {
   font-family: 'ITC Avant Garde';
@@ -46,21 +46,21 @@
   font-weight: 600;
   font-style: normal;
   font-display: swap;
-  src: url('brand_assets/Typography/ITC Avant Garde Gothic/ITC Avant Garde Gothic CE Demi/ITC Avant Garde Gothic CE Demi.otf') format('opentype');
+  src: url('brand_assets/Typography/ITC Avant Garde Gothic/ITC Avant Garde Gothic CE Demi/ITC Avant Garde Gothic CE Demi.woff2') format('woff2');
 }
 @font-face {
   font-family: 'ITC Avant Garde';
   font-weight: 600;
   font-style: italic;
   font-display: swap;
-  src: url('brand_assets/Typography/ITC Avant Garde Gothic/ITC Avant Garde Gothic CE Demi Oblique/ITC Avant Garde Gothic CE Demi Oblique.otf') format('opentype');
+  src: url('brand_assets/Typography/ITC Avant Garde Gothic/ITC Avant Garde Gothic CE Demi Oblique/ITC Avant Garde Gothic CE Demi Oblique.woff2') format('woff2');
 }
 @font-face {
   font-family: 'ITC Avant Garde';
   font-weight: 700;
   font-style: normal;
   font-display: swap;
-  src: url('brand_assets/Typography/ITC Avant Garde Gothic/ITC Avant Garde Gothic CE Demi/ITC Avant Garde Gothic CE Demi.otf') format('opentype');
+  src: url('brand_assets/Typography/ITC Avant Garde Gothic/ITC Avant Garde Gothic CE Demi/ITC Avant Garde Gothic CE Demi.woff2') format('woff2');
 }
 @font-face {
   font-family: 'ITC Avant Garde';
