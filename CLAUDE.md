@@ -43,6 +43,7 @@ All assets live in `brand_assets/`:
 - `--accent-strong: #C01669` — deep pink bonus for links and key words (not outlines)
 - `--focus: var(--dark)` — focus rings and selected outlines are near-black, 2px
 - Pill and tag tints: `--pink-tint #FDECF4`, `--mint-tint #ECF9F3`, `--periwinkle-tint #E9EBF7`, `--coral-tint #FCE6E4`, `--purple-tint #E8E3FC` (15% of each brand colour). Recipe: tint fill + `1px solid` outline in the full brand colour + `--dark` text. Soft colour for differentiation only; never bold fills.
+- Vault labels: Made by me → pink tint · Tried & true → mint tint · Testing → periwinkle tint · Caught my eye → coral tint · Needs email → neutral (`--off-white` fill, `--line` outline)
 - `--ink-pen: #284283` — navy pen ink for handwritten titles and hand-drawn arrows
 
 **Typography:**
