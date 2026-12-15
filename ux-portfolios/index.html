@@ -106,7 +106,7 @@
     .pf-view { display: inline-flex; gap: 2px; }
     .pf-view-btn {
       display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
-      border-radius: var(--radius-pill); border: 0; background: transparent; color: var(--text-3); cursor: pointer;
+      border-radius: var(--radius-sm); border: 0; background: transparent; color: var(--text-3); cursor: pointer;
       transition: background-color 0.2s, color 0.2s;
     }
     .pf-view-btn svg { width: 18px; height: 18px; }
@@ -224,6 +224,18 @@
       <div class="pf-toolbar" role="toolbar" aria-label="Filter and sort portfolios">
         <div class="pf-toolbar-left">
           <div class="pf-dd">
+            <button type="button" class="pf-dd-btn" aria-expanded="false" aria-controls="pfMenu-style" data-group="style">
+              style <span class="pf-dd-count" hidden></span><svg class="pf-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="pf-menu" id="pfMenu-style" role="group" aria-label="style" hidden>
+              <label class="pf-opt"><input type="checkbox" data-group="style" value="playful"> playful <span class="pf-opt-n" data-n="style:playful"></span></label>
+              <label class="pf-opt"><input type="checkbox" data-group="style" value="minimal"> minimal <span class="pf-opt-n" data-n="style:minimal"></span></label>
+              <label class="pf-opt"><input type="checkbox" data-group="style" value="bold"> bold <span class="pf-opt-n" data-n="style:bold"></span></label>
+              <label class="pf-opt"><input type="checkbox" data-group="style" value="immersive"> immersive / 3D <span class="pf-opt-n" data-n="style:immersive"></span></label>
+              <div class="pf-menu-foot"><button type="button" class="pf-clear" data-group="style">clear</button></div>
+            </div>
+          </div>
+          <div class="pf-dd">
             <button type="button" class="pf-dd-btn" aria-expanded="false" aria-controls="pfMenu-type" data-group="type">
               designer type <span class="pf-dd-count" hidden></span><svg class="pf-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
@@ -234,18 +246,6 @@
               <label class="pf-opt"><input type="checkbox" data-group="type" value="engineer"> design engineer <span class="pf-opt-n" data-n="type:engineer"></span></label>
               <label class="pf-opt"><input type="checkbox" data-group="type" value="studio"> studio <span class="pf-opt-n" data-n="type:studio"></span></label>
               <div class="pf-menu-foot"><button type="button" class="pf-clear" data-group="type">clear</button></div>
-            </div>
-          </div>
-          <div class="pf-dd">
-            <button type="button" class="pf-dd-btn" aria-expanded="false" aria-controls="pfMenu-style" data-group="style">
-              style <span class="pf-dd-count" hidden></span><svg class="pf-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <div class="pf-menu" id="pfMenu-style" role="group" aria-label="style" hidden>
-              <label class="pf-opt"><input type="checkbox" data-group="style" value="playful"> playful <span class="pf-opt-n" data-n="style:playful"></span></label>
-              <label class="pf-opt"><input type="checkbox" data-group="style" value="minimal"> minimal <span class="pf-opt-n" data-n="style:minimal"></span></label>
-              <label class="pf-opt"><input type="checkbox" data-group="style" value="bold"> bold <span class="pf-opt-n" data-n="style:bold"></span></label>
-              <label class="pf-opt"><input type="checkbox" data-group="style" value="immersive"> immersive / 3D <span class="pf-opt-n" data-n="style:immersive"></span></label>
-              <div class="pf-menu-foot"><button type="button" class="pf-clear" data-group="style">clear</button></div>
             </div>
           </div>
           <span class="pf-divider pf-divider--view" aria-hidden="true"></span>
