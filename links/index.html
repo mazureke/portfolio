@@ -96,7 +96,7 @@
     .b-card {
       background: var(--white);
       border: 1.5px solid var(--line);
-      border-radius: 20px;
+      border-radius: var(--radius-card);
       padding: 22px;
       display: flex;
       flex-direction: column;
@@ -108,7 +108,7 @@
     }
     a.b-card:hover { transform: translateY(-3px); border-color: var(--text-3); }
     a.b-card:active { transform: translateY(-2px); }
-    a.b-card:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 20px; }
+    a.b-card:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: var(--radius-card); }
 
     /* Arrow badge (absolute, top-right) */
     .b-arrow {
@@ -125,7 +125,7 @@
     .b-icon {
       width: 36px;
       height: 36px;
-      border-radius: 9px;
+      border-radius: var(--radius-sm);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -268,14 +268,14 @@
       overflow: hidden;
       position: relative;
       min-height: 240px;
-      border-radius: 20px;
+      border-radius: var(--radius-card);
       align-self: stretch;
     }
     #calgary-map {
       position: absolute;
       top: 0; left: 0;
       width: 100%; height: 100%;
-      border-radius: 18px;
+      border-radius: var(--radius-card);
       overflow: hidden;
     }
     .b-map-label {
@@ -284,7 +284,7 @@
       background: rgba(242,237,228,0.92);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       padding: 5px 10px;
       font-size: var(--fs-small);
       font-weight: 700;
@@ -380,7 +380,7 @@
                  aria-label="Subscribe to my newsletter — subscribe.dandydesign.ca">
                 <em class="b-arrow" aria-hidden="true">↗</em>
                 <div class="b-icon" style="padding:0;" aria-hidden="true">
-                  <img src="/links/Kit.svg" alt="" style="width:36px;height:36px;display:block;border-radius:9px;">
+                  <img src="/links/Kit.svg" alt="" style="width:36px;height:36px;display:block;border-radius:var(--radius-sm);">
                 </div>
                 <div>
                   <p class="b-title">→ subscribe to my newsletter</p>
@@ -398,7 +398,7 @@
                  aria-label="Send me a priority DM on Topmate">
                 <em class="b-arrow" aria-hidden="true">↗</em>
                 <div class="b-icon" style="padding:0;" aria-hidden="true">
-                  <img src="/links/topmate.svg" alt="" style="width:36px;height:36px;display:block;border-radius:9px;">
+                  <img src="/links/topmate.svg" alt="" style="width:36px;height:36px;display:block;border-radius:var(--radius-sm);">
                 </div>
                 <p class="b-sub">send me a priority DM</p>
                 <p class="b-domain">topmate.io</p>
@@ -422,7 +422,7 @@
                  aria-label="Digital products for FREE on Gumroad">
                 <em class="b-arrow" aria-hidden="true">↗</em>
                 <div class="b-icon" style="padding:0;" aria-hidden="true">
-                  <img src="/links/Gumroad.svg" alt="" style="width:36px;height:36px;display:block;border-radius:9px;">
+                  <img src="/links/Gumroad.svg" alt="" style="width:36px;height:36px;display:block;border-radius:var(--radius-sm);">
                 </div>
                 <p class="b-sub">digital products for FREE!</p>
                 <p class="b-domain">emiliemazurek.gumroad.com</p>
