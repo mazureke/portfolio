@@ -89,12 +89,12 @@ figure + .prose{margin-top:32px}
    Use .pad ONLY when the image has no background of its own — a UI fragment,
    a transparent PNG, an odd aspect that would otherwise float. The container
    exists to supply a backdrop, not to decorate images that already fill. */
-.frame{border-radius:16px;overflow:hidden;display:flex;min-height:0}
+.frame{border-radius:var(--radius-card);overflow:hidden;display:flex;min-height:0}
 .frame img{width:100%;height:auto;max-height:min(72vh,680px);object-fit:cover}
 
 .frame.pad{background:var(--off-white);padding:clamp(18px,2.6vw,40px);
   align-items:center;justify-content:center}
-.frame.pad img{width:auto;max-width:100%;max-height:min(60vh,560px);object-fit:contain;border-radius:8px}
+.frame.pad img{width:auto;max-width:100%;max-height:min(60vh,560px);object-fit:contain;border-radius:var(--radius-sm)}
 .frame.pad.deep{background:var(--dark)}
 
 /* Pair ONLY images of similar aspect. Images keep their real proportions —
@@ -108,7 +108,7 @@ figure + .prose{margin-top:32px}
 .stacked .frame img{width:100%;height:auto;max-height:none;object-fit:contain}
 @media (max-width:820px){.pair{grid-template-columns:1fr}}
 /* caption is part of the image block, not floating body text below it */
-figure{border-radius:16px;overflow:hidden;background:var(--off-white)}
+figure{border-radius:var(--radius-card);overflow:hidden;background:var(--off-white)}
 figure .frame{border-radius:0}
 figure .pair{gap:1px;background:var(--off-white)}
 figure .pair .frame{border-radius:0}
@@ -117,7 +117,7 @@ figcaption{margin:0;padding:18px clamp(20px,2.2vw,28px) 22px;background:var(--of
 figcaption b{color:var(--ink);font-weight:700}
 
 /* ===== CARD — one treatment, one width, used everywhere ===== */
-.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:clamp(24px,2.4vw,32px);width:100%}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius-card);padding:clamp(24px,2.4vw,32px);width:100%}
 .card.accent{background:var(--white)}
 .card p{margin:0 0 .7em;font-size:var(--fs-body);line-height:1.7;color:var(--ink-soft);max-width:38rem}
 .card p:last-child{margin-bottom:0}
@@ -151,7 +151,7 @@ figcaption b{color:var(--ink);font-weight:700}
 .grid-2 .card h3{font-size:var(--fs-h3);line-height:1.3;margin-bottom:10px}
 
 /* ===== PULL QUOTE — a card, not a rule ===== */
-blockquote{margin:48px 0;padding:clamp(24px,2.4vw,32px);background:var(--off-white);border-radius:16px}
+blockquote{margin:48px 0;padding:clamp(24px,2.4vw,32px);background:var(--off-white);border-radius:var(--radius-card)}
 blockquote p{margin:0 0 14px;font-size:var(--fs-lead);line-height:1.5;font-weight:500;color:var(--ink)}
 blockquote cite{font-style:normal;font-size:var(--fs-small);font-weight:500;color:var(--ink-soft)}
 

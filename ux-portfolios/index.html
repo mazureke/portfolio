@@ -53,18 +53,18 @@
       flex-direction: column;
       text-decoration: none;
       color: var(--dark);
-      border-radius: 16px;
+      border-radius: var(--radius-card);
       transition: transform 0.2s ease;
     }
     .pf-card:hover { transform: translateY(-3px); }
     .pf-card:active { transform: translateY(-1px); }
-    .pf-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 16px; }
+    .pf-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: var(--radius-card); }
 
     .pf-thumb {
       position: relative;
       aspect-ratio: 2 / 1;
       overflow: hidden;
-      border-radius: 14px;
+      border-radius: var(--radius-card);
       border: 1.5px solid var(--line);
       background: var(--off-white);
       margin-bottom: 14px;
@@ -114,7 +114,7 @@
       position: absolute; top: 10px; left: 10px; z-index: 1;
       font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
       color: var(--dark); background: var(--mint-tint); border: 1px solid var(--mint);
-      padding: 3px 9px; border-radius: 100px;
+      padding: 3px 9px; border-radius: var(--radius-pill);
     }
     .pf-new[hidden] { display: none; }
 
@@ -126,7 +126,7 @@
     .pf-filter-label { font-size: 13px; font-weight: 700; color: var(--text-2); min-width: 112px; }
     .pf-filter {
       font: inherit; font-size: 13px; font-weight: 700; color: var(--dark);
-      padding: 9px 18px; border-radius: 100px; border: 1.5px solid var(--line); background: var(--white);
+      padding: 9px 18px; border-radius: var(--radius-pill); border: 1.5px solid var(--line); background: var(--white);
       cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s;
     }
     .pf-filter:hover { border-color: var(--dark); }
@@ -146,11 +146,11 @@
     .pf-view { display: none !important; }
     .pf-view {
       display: inline-flex; gap: 4px; padding: 4px;
-      border: 1.5px solid var(--line); border-radius: 100px; background: var(--white);
+      border: 1.5px solid var(--line); border-radius: var(--radius-pill); background: var(--white);
     }
     .pf-view-btn {
       font: inherit; font-size: 13px; font-weight: 700; color: var(--dark);
-      padding: 7px 14px; border-radius: 100px; border: 0; background: transparent;
+      padding: 7px 14px; border-radius: var(--radius-pill); border: 0; background: transparent;
       cursor: pointer; transition: background-color 0.2s, color 0.2s;
     }
     .pf-view-btn:hover { background: var(--off-white); }
@@ -167,7 +167,7 @@
       .pf-filter { padding: 8px 14px; }
       .pf-grid { grid-template-columns: 1fr; gap: 24px; }
       .pf-grid.pf-grid--2up { grid-template-columns: repeat(2, 1fr); gap: 20px 12px; }
-      .pf-grid--2up .pf-thumb { margin-bottom: 10px; border-radius: 10px; }
+      .pf-grid--2up .pf-thumb { margin-bottom: 10px; border-radius: var(--radius-sm); }
       .pf-grid--2up .pf-name { font-size: 14px; }
       .pf-grid--2up .pf-cta { display: none; }
       .pf-grid--2up .pf-domain { font-size: 11px; overflow-wrap: anywhere; }
@@ -945,6 +945,7 @@
           </a>
         </div>
         <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="/#work">work</a>
           <a href="/about">about</a>
           <a href="/community">community</a>
           <a href="/resources">resources</a>

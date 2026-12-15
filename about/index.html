@@ -63,7 +63,7 @@
     }
     .about-bio-photo img {
       width: 100%;
-      border-radius: 20px;
+      border-radius: var(--radius-card);
       display: block;
       object-fit: cover;
     }
@@ -94,7 +94,7 @@
       font-size: var(--fs-small);
       letter-spacing: -0.01em;
       text-decoration: none;
-      border-radius: 10px;
+      border-radius: var(--radius-pill);
       transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), background 0.2s;
     }
     .about-resume-btn:hover { transform: translateY(-2px); background: var(--text-2); }
@@ -167,8 +167,10 @@
           <a href="/" aria-label="emilie mazurek — home"><img src="/brand_assets/Emilie rainbow@3x.png" alt="emilie mazurek" class="footer-logo-img"></a>
         </div>
         <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="/#work">work</a>
           <a href="/about">about</a>
           <a href="/community">community</a>
+          <a href="/resources">resources</a>
           <a href="/links">links</a>
         </nav>
       </div>

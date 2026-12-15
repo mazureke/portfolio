@@ -47,6 +47,7 @@ All assets live in `brand_assets/`:
 - Cards: always white (`--white`) with a `--line` border. Hover = border `--text-3` + `translateY(-3px)`, no drop shadows. Shadows only on floating layers (menus, modals).
 - Text: never fade text with `opacity`; use `--text-2` or `--text-3`.
 - Page widths: reading pages use `.container` (1120px). Gallery pages (Resources, UX portfolios) add `page-wide` to `<body>` for 1360px, with nav and footer widened to match.
+- Corners: 3 tokens only. `--radius-sm` 8px (inputs, icon tiles, code, sidebar rows) · `--radius-card` 16px (cards, images, panels) · `--radius-pill` (tags, pills, buttons). Circles use 50%. Never add another radius.
 - `--ink-pen: #284283` — navy pen ink for handwritten titles and hand-drawn arrows
 
 **Typography:**
@@ -89,6 +90,7 @@ All assets live in `brand_assets/`:
 - Over a full-width hero photo (About): soft dark scrim at the top of the photo, white logo and links, fading to manila with the normal colours across the last 140px of the photo. White text over the scrim measured at 5.1:1 or better; axe can't see photos, so it flags this falsely.
 `[rainbow logo] → work · about · community · resources` — all lowercase (brand), in the HTML text itself, menu and footer alike; no CTA button
 `/links` page is footer-only (not in primary nav)
+- Footer on every page: work · about · community · resources · links (same order everywhere)
 
 ## Git & Version Control
 - This repo is tracked in git and pushed to GitHub — **commit and push after every single change**, no exceptions.
