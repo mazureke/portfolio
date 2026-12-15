@@ -53,7 +53,7 @@ All assets live in `brand_assets/`:
 - Medium weight: 500 (Medium)
 - No Google Fonts — do not re-add the @import
 
-**Work card colors:**
+**Work card colors** (decided Dec 2026: white cards with a small pill-tint tag in the case study's colour — not full-colour cards; a full case study rework is planned):
 - Max Retail → `card-purple`
 - VEERUM → `card-periwinkle`
 - Barstool Sports Store → `card-coral`
