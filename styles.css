@@ -98,6 +98,12 @@
   --accent:     var(--pink);   /* main accent: fills behind dark text only (6.9:1) — badges, highlights, tags, tints */
   --accent-strong: #C01669;  /* deep pink bonus: links and key words (5.9:1 on white, 5.5:1 on --bg); not a fill under dark text */
   --focus:      var(--dark);   /* focus rings and selected outlines: near-black, 2px */
+  /* Pill and tag tints: very light brand colour (15%) + 1px outline in the full colour, dark text (14–16:1) */
+  --pink-tint:       #FDECF4;
+  --mint-tint:       #ECF9F3;
+  --periwinkle-tint: #E9EBF7;
+  --coral-tint:      #FCE6E4;
+  --purple-tint:     #E8E3FC;
   --ink-pen:    #284283;   /* navy pen ink: handwritten titles and hand-drawn arrows */
   --border:     rgba(26,26,26,0.09);
   --radius-sm:  12px;
