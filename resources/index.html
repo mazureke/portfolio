@@ -141,7 +141,7 @@
     .res-toolbar { position: sticky; top: 64px; z-index: 5; background: var(--bg); padding: var(--space-m) 0 var(--space-s); margin-bottom: var(--space-s); }
     .res-toolbar-row { display: flex; align-items: flex-start; gap: var(--space-s); }
     .res-toolbar .res-filters { margin-bottom: 0; flex: 1 1 auto; min-width: 0; }
-    .res-toolbar .res-filter { padding: 0 16px; }
+    .res-toolbar .res-filter { padding: 2px 16px 0; } /* 1px nudge down: the font reserves descender room below */
     .res-toolbar .res-filter, .res-search-input, .res-area { height: 38px; box-sizing: border-box; }
     .res-search { position: relative; flex: 0 0 180px; margin-left: auto; }
     .res-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-2); pointer-events: none; }
@@ -220,7 +220,7 @@
     .res-tag.res-tag--tried   { background: var(--mint-tint);       border-color: var(--mint); }
     .res-tag.res-tag--testing { background: var(--periwinkle-tint); border-color: var(--periwinkle); }
     .res-tag.res-tag--eye     { background: var(--purple-tint);     border-color: var(--purple); }
-    .res-gate { font-size: var(--fs-label); font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dark); background: var(--off-white); border: 1px solid var(--line); padding: 4px 10px; border-radius: var(--radius-pill); }
+    .res-gate { font-size: var(--fs-label); font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dark); background: var(--off-white); border: 1px solid var(--line); padding: 5px 10px 3px; border-radius: var(--radius-pill); }
 
     .res-tag {
       align-self: flex-start;
@@ -231,7 +231,7 @@
       color: var(--dark);
       background: var(--off-white);
       border: 1px solid var(--line);
-      padding: 4px 10px;
+      padding: 5px 10px 3px; /* caps have no descenders: 1px nudge down so the text sits in the optical middle */
       border-radius: var(--radius-pill);
       margin-bottom: var(--space-s);
     }
