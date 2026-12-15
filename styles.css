@@ -157,6 +157,15 @@ body {
 
 /* ============ CONTAINER ============ */
 .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+/* Gallery pages (Resources, UX portfolios): wider layout. Reading pages stay at 1120px for comfortable line length. */
+.page-wide .container,
+.page-wide .nav-inner,
+.page-wide .footer-inner { max-width: 1360px; }
+@media (min-width: 1024px) {
+  .page-wide .container,
+  .page-wide .nav-inner,
+  .page-wide .footer-inner { padding-left: 40px; padding-right: 40px; }
+}
 
 /* ============ NAV ============ */
 .nav {

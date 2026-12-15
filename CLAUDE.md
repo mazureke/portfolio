@@ -46,6 +46,7 @@ All assets live in `brand_assets/`:
 - Vault labels: Made by me → pink tint · Tried & true → mint tint · Testing → periwinkle tint · Caught my eye → purple tint · Needs email → neutral (`--off-white` fill, `--line` outline)
 - Cards: always white (`--white`) with a `--line` border. Hover = border `--text-3` + `translateY(-3px)`, no drop shadows. Shadows only on floating layers (menus, modals).
 - Text: never fade text with `opacity`; use `--text-2` or `--text-3`.
+- Page widths: reading pages use `.container` (1120px). Gallery pages (Resources, UX portfolios) add `page-wide` to `<body>` for 1360px, with nav and footer widened to match.
 - `--ink-pen: #284283` — navy pen ink for handwritten titles and hand-drawn arrows
 
 **Typography:**
