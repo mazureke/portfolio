@@ -23,11 +23,11 @@
     .divider-section h2 {
       font-family: 'ITC Avant Garde', sans-serif;
       font-weight: 800;
-      font-size: 32px;
+      font-size: var(--fs-h2);
       letter-spacing: -0.03em;
       margin-bottom: 8px;
     }
-    .divider-section p { font-size: 15px; color: var(--text-3); max-width: 480px; line-height: 1.65; }
+    .divider-section p { font-size: var(--fs-small); color: var(--text-3); max-width: 480px; line-height: 1.65; }
     .book-btn {
       display: inline-flex;
       align-items: center;
@@ -36,8 +36,8 @@
       color: white;
       padding: 14px 28px;
       border-radius: 100px;
-      font-size: 14px;
-      font-weight: 600;
+      font-size: var(--fs-small);
+      font-weight: 700;
       white-space: nowrap;
       flex-shrink: 0;
       transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
@@ -58,10 +58,10 @@
         <span></span><span></span><span></span>
       </button>
       <ul class="nav-links" id="navLinks" role="list">
-        <li><a href="/#work">Work</a></li>
-        <li><a href="/about">About</a></li>
-        <li><a href="/community" aria-current="page">Community</a></li>
-        <li><a href="/resources">Resources</a></li>
+        <li><a href="/#work">work</a></li>
+        <li><a href="/about">about</a></li>
+        <li><a href="/community" aria-current="page">community</a></li>
+        <li><a href="/resources">resources</a></li>
       </ul>
     </div>
   </nav>
@@ -418,9 +418,9 @@
           <a href="/" aria-label="emilie mazurek — home"><img src="/brand_assets/Emilie rainbow@3x.png" alt="emilie mazurek" class="footer-logo-img"></a>
         </div>
         <nav class="footer-nav" aria-label="Footer navigation">
-          <a href="/about">About</a>
-          <a href="/community">Community</a>
-          <a href="/links">Links</a>
+          <a href="/about">about</a>
+          <a href="/community">community</a>
+          <a href="/links">links</a>
         </nav>
       </div>
       <div class="footer-bottom">

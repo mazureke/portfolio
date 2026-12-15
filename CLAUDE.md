@@ -49,11 +49,18 @@ All assets live in `brand_assets/`:
 - `--ink-pen: #284283` — navy pen ink for handwritten titles and hand-drawn arrows
 
 **Typography:**
-- Font: ITC Avant Garde Gothic (self-hosted from `brand_assets/Typography/`)
-- Headings: `'ITC Avant Garde'`, weight 800 (Bold), `letter-spacing: -0.03em`
-- Subheadings/UI: weight 700 (Demi)
-- Body: weight 400/300 (Book), `line-height: 1.75`
-- Medium weight: 500 (Medium)
+- Font: ITC Avant Garde Gothic, self-hosted from `brand_assets/Typography/`. Book and Demi load from rebuilt `.woff2` files (the original CE `.otf` files fail in Chrome). Everything is Avant Garde except the handwritten titles (system handwriting stack) and code (monospace).
+- Type scale: 8 styles, tokens in `styles.css`. Never add a new size; use a token.
+  - `--fs-h1` clamp(44–72px) Bold 800 · one h1 per page
+  - `--fs-h2` clamp(24–28px) Bold 800
+  - `--fs-h3` 20px Bold 800
+  - `--fs-h4` 17px Bold 800
+  - `--fs-lead` 20px Book 400, `--text-2` · intro paragraph under a title (a `<p>`, not a heading)
+  - `--fs-body` 17px Book 400, line-height 1.75
+  - `--fs-small` 14px Book 400 (meta, descriptions) · Demi 700 for buttons and links
+  - `--fs-label` 12px Book 400, caps, letter-spaced
+- Headings h1–h4 are always lowercase (`text-transform: lowercase` in `styles.css`); menu and footer links are lowercase in the HTML. Caps labels stay caps.
+- Card titles are real headings (h3), not paragraphs.
 - No Google Fonts — do not re-add the @import
 
 **Work card colors** (decided Dec 2026: all cards are white; home page case study pills are neutral — the same label always looks the same; case study colour only shows on the "Next case study" tag; a full case study rework is planned):
@@ -74,7 +81,7 @@ All assets live in `brand_assets/`:
 - The menu shows on every page. Home only: hidden over the desk (`nav--auto-hide`), slides in once you scroll past it.
 - Background fades with scroll (`--nav-p`, set by `nav.js`): clear at the top, solid `--bg` once content scrolls under it. No bottom line.
 - Over a full-width hero photo (About): soft dark scrim at the top of the photo, white logo and links, fading to manila with the normal colours across the last 140px of the photo. White text over the scrim measured at 5.1:1 or better; axe can't see photos, so it flags this falsely.
-`[rainbow logo] → Work · About · Community` — no CTA button
+`[rainbow logo] → work · about · community · resources` — all lowercase (brand), in the HTML text itself, menu and footer alike; no CTA button
 `/links` page is footer-only (not in primary nav)
 
 ## Git & Version Control

@@ -18,8 +18,8 @@
       padding: 140px 0 96px;
     }
     .m-eyebrow {
-      font-size: 11px;
-      font-weight: 600;
+      font-size: var(--fs-label);
+      font-weight: 400;
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--text-3);
@@ -28,7 +28,7 @@
     .m-hero h1 {
       font-family: 'ITC Avant Garde', sans-serif;
       font-weight: 800;
-      font-size: clamp(40px, 6vw, 76px);
+      font-size: var(--fs-h1);
       letter-spacing: -0.03em;
       line-height: 1.0;
       margin-bottom: 24px;
@@ -48,7 +48,7 @@
       border-radius: 2px;
     }
     .m-hero-lead {
-      font-size: 17px;
+      font-size: var(--fs-body);
       line-height: 1.8;
       color: var(--text-3);
       max-width: 520px;
@@ -64,8 +64,8 @@
       padding: 16px 32px;
       border-radius: 100px;
       font-family: 'ITC Avant Garde', sans-serif;
-      font-size: 15px;
-      font-weight: 600;
+      font-size: var(--fs-small);
+      font-weight: 700;
       text-decoration: none;
       border: none;
       cursor: pointer;
@@ -115,13 +115,13 @@
     .m-h2 {
       font-family: 'ITC Avant Garde', sans-serif;
       font-weight: 800;
-      font-size: clamp(30px, 4vw, 52px);
+      font-size: var(--fs-h2);
       letter-spacing: -0.03em;
       line-height: 1.05;
       margin-bottom: 20px;
     }
     .m-body {
-      font-size: 16px;
+      font-size: var(--fs-body);
       line-height: 1.8;
       color: var(--text-3);
       margin-bottom: 36px;
@@ -148,12 +148,12 @@
     .m-card-title {
       font-family: 'ITC Avant Garde', sans-serif;
       font-weight: 800;
-      font-size: 19px;
+      font-size: var(--fs-h3);
       letter-spacing: -0.02em;
       margin-bottom: 14px;
     }
     .m-card-body {
-      font-size: 14px;
+      font-size: var(--fs-small);
       line-height: 1.75;
       color: var(--text-3);
       flex: 1;
@@ -163,8 +163,8 @@
       align-items: center;
       gap: 6px;
       margin-top: 24px;
-      font-size: 14px;
-      font-weight: 600;
+      font-size: var(--fs-small);
+      font-weight: 700;
       color: var(--accent-strong);
       text-decoration: underline;
       text-underline-offset: 3px;
@@ -177,7 +177,7 @@
     .m-testi-h2 {
       font-family: 'ITC Avant Garde', sans-serif;
       font-weight: 800;
-      font-size: clamp(28px, 4vw, 48px);
+      font-size: var(--fs-h2);
       letter-spacing: -0.03em;
       margin-bottom: 48px;
     }
@@ -207,11 +207,11 @@
     .m-testi-name {
       font-family: 'ITC Avant Garde', sans-serif;
       font-weight: 700;
-      font-size: 13px;
+      font-size: var(--fs-small);
       margin-bottom: 2px;
     }
-    .m-testi-role { font-size: 11px; color: var(--text-3); line-height: 1.4; }
-    .m-testi-quote { font-size: 13px; line-height: 1.7; color: var(--text-2); }
+    .m-testi-role { font-size: var(--fs-label); color: var(--text-3); line-height: 1.4; }
+    .m-testi-quote { font-size: var(--fs-small); line-height: 1.7; color: var(--text-2); }
 
     /* ── faq ── */
     .m-faq-layout {
@@ -224,7 +224,7 @@
     .m-faq-h2 {
       font-family: 'ITC Avant Garde', sans-serif;
       font-weight: 800;
-      font-size: clamp(28px, 3.5vw, 44px);
+      font-size: var(--fs-h2);
       letter-spacing: -0.03em;
       line-height: 1.1;
       margin-bottom: 0;
@@ -240,7 +240,7 @@
       gap: 16px;
       padding: 22px 0;
       font-family: 'ITC Avant Garde', sans-serif;
-      font-size: 16px;
+      font-size: var(--fs-body);
       font-weight: 500;
       color: var(--dark);
       cursor: pointer;
@@ -257,7 +257,7 @@
     .m-faq-item.open .m-faq-chevron { transform: rotate(180deg); opacity: 0.8; }
     .m-faq-answer {
       display: none;
-      font-size: 15px;
+      font-size: var(--fs-small);
       line-height: 1.8;
       color: var(--text-3);
       padding-bottom: 24px;
@@ -295,10 +295,10 @@
         <span></span><span></span><span></span>
       </button>
       <ul class="nav-links" id="navLinks" role="list">
-        <li><a href="/#work">Work</a></li>
-        <li><a href="/about">About</a></li>
-        <li><a href="/community">Community</a></li>
-        <li><a href="/resources">Resources</a></li>
+        <li><a href="/#work">work</a></li>
+        <li><a href="/about">about</a></li>
+        <li><a href="/community">community</a></li>
+        <li><a href="/resources">resources</a></li>
       </ul>
     </div>
   </nav>
@@ -617,10 +617,10 @@
           <a href="/" aria-label="emilie mazurek — home"><img src="/brand_assets/Emilie rainbow@3x.png" alt="emilie mazurek" class="footer-logo-img"></a>
         </div>
         <nav class="footer-nav" aria-label="Footer navigation">
-          <a href="/about">About</a>
-          <a href="/community">Community</a>
-          <a href="/links">Links</a>
-          <a href="/ux-help">UX Help</a>
+          <a href="/about">about</a>
+          <a href="/community">community</a>
+          <a href="/links">links</a>
+          <a href="/ux-help">ux help</a>
         </nav>
       </div>
       <div class="footer-bottom">

@@ -44,13 +44,13 @@
     .links-name {
       font-family: 'ITC Avant Garde', sans-serif;
       font-weight: 800;
-      font-size: 28px;
+      font-size: var(--fs-h2);
       letter-spacing: -0.03em;
       margin-bottom: 10px;
       color: var(--dark);
     }
     .links-bio {
-      font-size: 15px;
+      font-size: var(--fs-small);
       line-height: 1.6;
       color: var(--text-3);
       margin-bottom: 28px;
@@ -63,13 +63,13 @@
       margin-bottom: 24px;
     }
     .links-work-label {
-      font-size: 13px;
+      font-size: var(--fs-small);
       color: var(--text-3);
       margin-bottom: 6px;
     }
     .links-work-link {
-      font-size: 14px;
-      font-weight: 600;
+      font-size: var(--fs-small);
+      font-weight: 700;
       color: var(--text-2);
       text-decoration: none;
       transition: opacity 0.2s;
@@ -85,8 +85,8 @@
       gap: 36px;
     }
     .bento-label {
-      font-size: 12px;
-      font-weight: 600;
+      font-size: var(--fs-small);
+      font-weight: 700;
       letter-spacing: 0.04em;
       color: var(--text-3);
       margin-bottom: 10px;
@@ -142,30 +142,30 @@
     .b-title {
       font-family: 'ITC Avant Garde', sans-serif;
       font-weight: 700;
-      font-size: 15px;
+      font-size: var(--fs-h4);
       letter-spacing: -0.01em;
       line-height: 1.3;
     }
     .b-sub {
-      font-size: 12px;
+      font-size: var(--fs-label);
       color: var(--text-3);
       line-height: 1.45;
       margin-top: 4px;
     }
     .b-domain {
-      font-size: 11px;
+      font-size: var(--fs-label);
       color: var(--text-3);
       margin-top: 3px;
     }
     .b-count {
       font-family: 'ITC Avant Garde', sans-serif;
       font-weight: 800;
-      font-size: 28px;
+      font-size: var(--fs-h2);
       letter-spacing: -0.04em;
       line-height: 1;
     }
     .b-quote {
-      font-size: 14px;
+      font-size: var(--fs-small);
       line-height: 1.7;
       color: var(--text-2);
       font-style: italic;
@@ -217,7 +217,7 @@
       margin-top: 10px;
       padding: 18px 22px;
     }
-    .b-card--row .b-title { font-size: 14px; }
+    .b-card--row .b-title { font-size: var(--fs-small); }
 
     /* ====== SOCIAL SECTION ====== */
     .bento-4col {
@@ -286,8 +286,8 @@
       -webkit-backdrop-filter: blur(4px);
       border-radius: 8px;
       padding: 5px 10px;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: var(--fs-small);
+      font-weight: 700;
       color: var(--dark);
       z-index: 2;
       pointer-events: none;
@@ -310,7 +310,7 @@
       .links-avatar { margin-bottom: 0; width: 72px; height: 72px; }
       .links-divider { display: none; }
       .links-sidebar-text { flex: 1; }
-      .links-name { font-size: 20px; }
+      .links-name { font-size: var(--fs-h2); }
     }
     @media (max-width: 640px) {
       .bento-2col,
@@ -337,7 +337,7 @@
       <aside class="links-sidebar" aria-label="Profile">
         <img src="/brand_assets/Linkedin image.jpg" alt="Emilie Mazurek" class="links-avatar">
         <div class="links-sidebar-text">
-          <p class="links-name">emilie mazurek</p>
+          <h1 class="links-name">emilie mazurek</h1>
           <p class="links-bio">Senior Product Designer &amp; mentor to 100s of designers</p>
           <div class="links-divider" aria-hidden="true"></div>
           <p class="links-work-label">let's work together</p>
