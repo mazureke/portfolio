@@ -91,7 +91,8 @@
   --muted:      rgba(44,26,14,0.7);   /* --dark at 70%: passes WCAG AA (6:1) on the page and on white */
   --white:      #FFFFFF;
   --off-white:  #F5F1EA;   /* warm surface — hsl(26,33%,94%) */
-  --bg:         #FCFAF7;   /* warm near-white — hsl(26,38%,98%) */
+  --bg:         #F8F6F1;   /* page background: warm off-white, matches her Figma posts */
+  --line:       #D9D9D9;   /* borders on cards, pills and inputs: matches her Figma posts */
   --border:     rgba(26,26,26,0.09);
   --radius-sm:  12px;
   --radius-md:  16px;
@@ -254,7 +255,7 @@ body {
   gap: 32px;
   padding: 28px 32px;
   background: var(--bg);
-  border: 1.5px solid #CEB897;
+  border: 1.5px solid var(--line);
   border-radius: 14px;
   color: var(--dark);
   transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s ease;
@@ -272,7 +273,7 @@ body {
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.03em;
-  border: 1px solid #CEB897;
+  border: 1px solid var(--line);
   border-radius: 100px;
   padding: 5px 13px;
   white-space: nowrap;
@@ -304,7 +305,7 @@ body {
   gap: 10px;
   margin: 56px 0;
 }
-.cs-overview-item { background: var(--white); border: 1.5px solid #CEB897; border-radius: var(--radius-sm); padding: 28px 32px; }
+.cs-overview-item { background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-sm); padding: 28px 32px; }
 .cs-overview-label { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.4; margin-bottom: 8px; }
 .cs-overview-value { font-family: 'ITC Avant Garde', sans-serif; font-weight: 700; font-size: 15px; }
 
@@ -317,16 +318,16 @@ body {
 .cs-body ul { list-style: disc; padding-left: 20px; margin-top: 12px; }
 .cs-body li { margin-bottom: 8px; }
 
-.cs-quote { border: 1.5px solid #CEB897; border-left: 3px solid var(--coral); padding: 16px 24px; margin: 32px 0; background: var(--off-white); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.cs-quote { border: 1.5px solid var(--line); border-left: 3px solid var(--coral); padding: 16px 24px; margin: 32px 0; background: var(--off-white); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 .cs-quote p { font-size: 16px; line-height: 1.65; font-style: italic; opacity: 0.75; margin-bottom: 8px; }
 .cs-quote cite { font-size: 12px; opacity: 0.4; font-style: normal; }
 
 .cs-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 40px 0; }
-.cs-metric-card { background: var(--off-white); border: 1.5px solid #CEB897; border-radius: var(--radius-md); padding: 28px; }
+.cs-metric-card { background: var(--off-white); border: 1.5px solid var(--line); border-radius: var(--radius-md); padding: 28px; }
 .cs-metric-num { font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: 40px; letter-spacing: -0.02em; line-height: 1; margin-bottom: 6px; }
 .cs-metric-desc { font-size: 13px; opacity: 0.5; line-height: 1.5; }
 
-.cs-iteration { background: var(--off-white); border: 1.5px solid #CEB897; border-radius: var(--radius-md); padding: 28px; margin-bottom: 14px; }
+.cs-iteration { background: var(--off-white); border: 1.5px solid var(--line); border-radius: var(--radius-md); padding: 28px; margin-bottom: 14px; }
 .cs-iteration-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.4; margin-bottom: 8px; }
 .cs-iteration h4 { font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: 17px; margin-bottom: 10px; }
 .cs-iteration p { font-size: 14px; line-height: 1.7; opacity: 0.65; }
@@ -358,7 +359,7 @@ body {
   flex-direction: column;
   padding: 24px 28px;
   background: var(--bg);
-  border: 1.5px solid #CEB897;
+  border: 1.5px solid var(--line);
   border-radius: 14px;
   color: var(--dark);
   text-decoration: none;
@@ -376,7 +377,7 @@ a.resource-card:active { transform: translateY(-1px); }
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.03em;
-  border: 1px solid #CEB897;
+  border: 1px solid var(--line);
   border-radius: 100px;
   padding: 4px 11px;
   white-space: nowrap;
@@ -390,7 +391,7 @@ a.resource-card:hover .resource-card-arrow { transform: translate(3px,-3px); opa
   flex-direction: column;
   padding: 24px 28px;
   background: var(--bg);
-  border: 1.5px solid #CEB897;
+  border: 1.5px solid var(--line);
   border-radius: 14px;
   color: var(--dark);
   text-decoration: none;
@@ -402,7 +403,7 @@ a.resource-card:hover .resource-card-arrow { transform: translate(3px,-3px); opa
 .service-icon { font-size: 22px; line-height: 1; margin-bottom: 12px; }
 .service-name { font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: 15px; letter-spacing: -0.02em; margin-bottom: 6px; }
 .service-desc { font-size: 12px; line-height: 1.65; opacity: 0.5; flex: 1; }
-.service-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(206,184,151,0.45); }
+.service-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); }
 .service-price { font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.03em; }
 .service-card-footer-right { display: flex; align-items: center; gap: 8px; }
 .service-card--split { cursor: default; }
