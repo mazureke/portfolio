@@ -48,6 +48,7 @@ All assets live in `brand_assets/`:
 - Text: never fade text with `opacity`; use `--text-2` or `--text-3`.
 - Page widths: reading pages use `.container` (1120px). Gallery pages (Resources, UX portfolios) add `page-wide` to `<body>` for 1360px, with nav and footer widened to match.
 - Corners: 3 tokens only. `--radius-sm` 8px (inputs, icon tiles, code, sidebar rows) · `--radius-card` 16px (cards, images, panels) · `--radius-pill` (tags, pills, buttons). Circles use 50%. Never add another radius.
+- Spacing: 6 steps only. `--space-xs` 8px · `--space-s` 16px · `--space-m` 24px · `--space-l` 32px · `--space-xl` 48px · `--space-section` clamp(64–96px) between page sections. Never add a step or a one-off px value. Pill, button, input and tag padding stay inside each component. Top of a page clears the menu with `calc(var(--nav-h) + …)` (`--nav-h` 64px).
 - `--ink-pen: #284283` — navy pen ink for handwritten titles and hand-drawn arrows
 
 **Typography:**
