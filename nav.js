@@ -24,3 +24,44 @@ document.querySelectorAll('.nav-links a').forEach(a => {
     a.setAttribute('aria-current', 'page');
   }
 });
+
+// Menu background: clear at the top, fading to solid manila (no line) as content scrolls under it.
+// Over a full-width hero photo (About), the menu is white over a soft scrim and fades
+// to manila with dark text across the last stretch of the photo.
+(function () {
+  const nav = document.querySelector('.nav');
+  if (!nav) return;
+  const photo = document.querySelector('.about-hero');
+  const FADE = 140;
+  let light = null;
+  if (photo) {
+    nav.classList.add('nav--on-photo');
+    const logo = nav.querySelector('.nav-logo img');
+    if (logo) {
+      light = document.createElement('img');
+      light.src = '/brand_assets/Emilie Black@3x.png';
+      light.alt = '';
+      light.setAttribute('aria-hidden', 'true');
+      light.className = 'nav-logo-light';
+      light.height = logo.height; light.width = logo.width;
+      logo.after(light);
+      nav._logo = logo;
+    }
+  }
+  function update() {
+    const navH = nav.offsetHeight || 64;
+    let p;
+    if (photo) {
+      const bottom = photo.getBoundingClientRect().bottom;
+      p = (navH + FADE - bottom) / FADE;
+    } else {
+      p = window.scrollY / 40;
+    }
+    p = Math.max(0, Math.min(1, p));
+    nav.style.setProperty('--nav-p', p.toFixed(3));
+    if (light) { light.style.opacity = 1 - p; nav._logo.style.opacity = p; }
+  }
+  update();
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+})();

@@ -154,19 +154,35 @@ body {
   position: fixed;
   top: 0; left: 0; right: 0;
   z-index: 100;
-  background: rgba(255,255,255,0.93);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border);
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+/* Menu background fades in with scroll: --nav-p goes 0 (clear) to 1 (solid manila, no line). Set by nav.js. */
+.nav::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  opacity: var(--nav-p, 0);
+  z-index: -1;
+  pointer-events: none;
+}
+.nav:has(.nav-links.open)::before { opacity: 1; }
+
+/* Over a full-width hero photo (About): white menu over a soft scrim, blending to the normal colours as the photo leaves */
+.nav--on-photo .nav-links a { color: color-mix(in srgb, var(--white) calc((1 - var(--nav-p, 0)) * 100%), var(--text-3)); }
+.nav--on-photo .nav-links a:hover,
+.nav--on-photo .nav-links a[aria-current="page"] { color: color-mix(in srgb, var(--white) calc((1 - var(--nav-p, 0)) * 100%), var(--dark)); }
+.nav--on-photo .nav-links a::after { background: color-mix(in srgb, var(--white) calc((1 - var(--nav-p, 0)) * 100%), var(--dark)); }
+.nav--on-photo .nav-toggle span { background: color-mix(in srgb, var(--white) calc((1 - var(--nav-p, 0)) * 100%), var(--dark)); }
+.nav-logo { position: relative; }
+.nav-logo .nav-logo-light { position: absolute; left: 0; top: 50%; transform: translateY(-50%); filter: brightness(0) invert(1); pointer-events: none; }
+/* Home only: the menu hides over the desk scene and slides in once you scroll past it */
+.nav.nav--auto-hide:not(.nav--visible) {
   opacity: 0;
   transform: translateY(-8px);
   pointer-events: none;
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
-.nav.nav--visible {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
 }
 .nav-inner {
   max-width: 1120px;

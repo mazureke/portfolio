@@ -10,6 +10,7 @@
   <style>
     /* Hero */
     .about-hero {
+      position: relative;
       width: 100%;
       min-height: 90vh;
       background-image: url('/brand_assets/images/DSC03711.jpg');
@@ -17,6 +18,15 @@
       background-position: center top;
       display: flex;
       align-items: flex-end;
+    }
+    /* Scrim: soft dark fade at the top of the photo so the white menu stays readable */
+    .about-hero::before {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 180px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.45) 45%, rgba(0,0,0,0) 100%);
+      pointer-events: none;
     }
     .about-hero-text {
       padding: 0 0 60px;
