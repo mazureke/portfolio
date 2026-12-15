@@ -154,11 +154,15 @@ body {
   position: fixed;
   top: 0; left: 0; right: 0;
   z-index: 100;
-  background: rgba(255,255,255,0.93);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border);
+  background: transparent;
+  border-bottom: 1px solid transparent;
   transition: opacity 0.3s ease, transform 0.3s ease;
+}
+/* Once content scrolls under it (on About: once you're past the photo), the menu takes the page background */
+.nav.nav--solid,
+.nav:has(.nav-links.open) {
+  background: var(--bg);
+  border-bottom-color: var(--line);
 }
 /* Home only: the menu hides over the desk scene and slides in once you scroll past it */
 .nav.nav--auto-hide:not(.nav--visible) {

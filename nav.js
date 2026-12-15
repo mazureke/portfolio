@@ -24,3 +24,19 @@ document.querySelectorAll('.nav-links a').forEach(a => {
     a.setAttribute('aria-current', 'page');
   }
 });
+
+// Clear menu at the top; page-coloured once content scrolls under it.
+// On pages with a full-bleed photo (About), it stays clear until you're past the photo.
+(function () {
+  const nav = document.querySelector('.nav');
+  if (!nav) return;
+  const photo = document.querySelector('.about-hero');
+  const navH = nav.offsetHeight || 64;
+  function update() {
+    const limit = photo ? photo.getBoundingClientRect().bottom + window.scrollY - navH : 8;
+    nav.classList.toggle('nav--solid', window.scrollY > limit);
+  }
+  update();
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+})();
