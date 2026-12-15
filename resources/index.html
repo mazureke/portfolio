@@ -170,9 +170,13 @@
     .res-area-select { display: none; }
     .res-area-select-label { font-size: var(--fs-small); font-weight: 700; color: var(--dark); }
     .res-area-select select {
-      width: 100%; margin-top: var(--space-xs); padding: 11px 12px; font: inherit; font-size: var(--fs-small); font-weight: 700;
-      color: var(--dark); background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-sm);
+      width: 100%; margin-top: var(--space-xs); padding: 11px 44px 11px 16px; font: inherit; font-size: var(--fs-small); font-weight: 700;
+      color: var(--dark); border: 1.5px solid var(--line); border-radius: var(--radius-sm);
+      -webkit-appearance: none; appearance: none; cursor: pointer;
+      background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231A1A1A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center;
     }
+    .res-area-select select:hover { border-color: var(--text-3); }
+    .res-area-select select:active { border-color: var(--dark); }
     .res-area-select select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
     .res-filters { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-l); }
