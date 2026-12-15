@@ -40,7 +40,8 @@ All assets live in `brand_assets/`:
 - `--bg: #F8F6F1` — page background (matches Figma posts)
 - `--line: #D9D9D9` — borders on cards, pills and inputs (matches Figma posts)
 - `--accent: var(--pink)` — main accent; fills behind dark text only (never text, never white text on it)
-- `--accent-strong: #C01669` — deep pink for links, outlines and key words
+- `--accent-strong: #C01669` — deep pink bonus for links and key words (not outlines)
+- `--focus: var(--dark)` — focus rings and selected outlines are near-black, 2px
 - `--ink-pen: #284283` — navy pen ink for handwritten titles and hand-drawn arrows
 
 **Typography:**
