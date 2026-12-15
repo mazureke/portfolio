@@ -44,6 +44,8 @@ All assets live in `brand_assets/`:
 - `--focus: var(--dark)` — focus rings and selected outlines are near-black, 2px
 - Pill and tag tints: `--pink-tint #FDECF4`, `--mint-tint #ECF9F3`, `--periwinkle-tint #E9EBF7`, `--coral-tint #FCE6E4`, `--purple-tint #E8E3FC` (15% of each brand colour). Recipe: tint fill + `1px solid` outline in the full brand colour + `--dark` text. Soft colour for differentiation only; never bold fills.
 - Vault labels: Made by me → pink tint · Tried & true → mint tint · Testing → periwinkle tint · Caught my eye → coral tint · Needs email → neutral (`--off-white` fill, `--line` outline)
+- Cards: always white (`--white`) with a `--line` border. Hover = border `--text-3` + `translateY(-3px)`, no drop shadows. Shadows only on floating layers (menus, modals).
+- Text: never fade text with `opacity`; use `--text-2` or `--text-3`.
 - `--ink-pen: #284283` — navy pen ink for handwritten titles and hand-drawn arrows
 
 **Typography:**
@@ -54,7 +56,7 @@ All assets live in `brand_assets/`:
 - Medium weight: 500 (Medium)
 - No Google Fonts — do not re-add the @import
 
-**Work card colors** (decided Dec 2026: white cards with a small pill-tint tag in the case study's colour — not full-colour cards; a full case study rework is planned):
+**Work card colors** (decided Dec 2026: all cards are white; home page case study pills are neutral — the same label always looks the same; case study colour only shows on the "Next case study" tag; a full case study rework is planned):
 - Max Retail → `card-purple`
 - VEERUM → `card-periwinkle`
 - Barstool Sports Store → `card-coral`
