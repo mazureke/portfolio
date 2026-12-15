@@ -59,7 +59,12 @@ All assets live in `brand_assets/`:
   - `--fs-body` 17px Book 400, line-height 1.75
   - `--fs-small` 14px Book 400 (meta, descriptions) · Demi 700 for buttons and links
   - `--fs-label` 12px Book 400, caps, letter-spaced
-- Headings h1–h4 are always lowercase (`text-transform: lowercase` in `styles.css`); menu and footer links are lowercase in the HTML. Caps labels stay caps.
+- Lowercase brand voice, written into the HTML text (not CSS), so names keep their capitals:
+  - Lowercase: headings h1–h4, menu and footer links, resources sidebar, filter pills.
+  - Keep capitals: brand, product, company and people names as they officially appear (Claude, Figma, Lyssna, Barstool Sports Store, VEERUM, Nielsen Norman Group…), acronyms (UX, AI, PDF, ATS, ROI, KPIs) and the pronoun "I".
+  - Titles of other people's work (courses, articles) keep their original capitalization.
+  - Her own name and the Vault are lowercase: "emilie mazurek", "the vault".
+  - Caps labels stay caps.
 - Card titles are real headings (h3), not paragraphs.
 - No Google Fonts — do not re-add the @import
 
