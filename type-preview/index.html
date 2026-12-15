@@ -23,10 +23,10 @@
     .s-body16     { font-size: 16px; font-weight: 400; line-height: 1.75; color: var(--text-2); margin: 0; max-width: 640px; }
     .s-small      { font-size: 14px; font-weight: 400; line-height: 1.6; color: var(--text-3); margin: 0; }
     .s-ui         { font-size: 14px; font-weight: 700; line-height: 1.4; margin: 0; }
-    .s-label      { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); margin: 0; }
+    .s-label      { font-size: 12px; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); margin: 0; }
     .demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 48px; }
     .card { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
-    .tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 9px; border-radius: 100px; background: var(--pink-tint); border: 1px solid var(--pink); margin-bottom: 12px; }
+    .tag { display: inline-block; font-size: 12px; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 9px; border-radius: 100px; background: var(--pink-tint); border: 1px solid var(--pink); margin-bottom: 12px; }
     h2.sec { font-size: 14px; font-weight: 700; color: var(--text-3); margin: 64px 0 0; }
     @media (max-width: 700px) { .row { grid-template-columns: 1fr; gap: 8px; } }
   </style>
@@ -34,19 +34,17 @@
 <body>
   <div class="wrap">
     <p class="s-label" style="margin-bottom:12px">Preview only · not linked from the site</p>
-    <p class="note">Proposed type scale in ITC Avant Garde: 11 named sizes instead of 24. Left: the token name and size. Right: how it looks. Sizes are close to what the site already uses, so most pages barely move.</p>
+    <p class="note">Proposed type scale in ITC Avant Garde: 8 styles instead of 24 sizes. Heading styles are named after the HTML level they belong to (h1 to h4). Left: the token name and size. Right: how it looks. Sizes are close to what the site already uses, so most pages barely move.</p>
 
-    <div class="row"><div class="tok"><b>display-xl</b>56 → 96px · Bold 800<br>Home name, About title</div><p class="s-display-xl">emilie mazurek</p></div>
-    <div class="row"><div class="tok"><b>display</b>44 → 72px · Bold 800<br>Page titles</div><p class="s-display">Things worth bookmarking.</p></div>
+    <div class="row"><div class="tok"><b>h1</b>44 → 72px · Bold 800<br>One per page: page title, About title, your name on Links</div><p class="s-display">Things worth bookmarking.</p></div>
     <div class="row"><div class="tok"><b>h2</b>24 → 28px · Bold 800<br>Section headings</div><p class="s-h2">How I improved the checkout</p></div>
     <div class="row"><div class="tok"><b>h3</b>20px · Bold 800<br>Card and sub-section titles</div><p class="s-h3">Lifting marketplace conversion 7%</p></div>
     <div class="row"><div class="tok"><b>h4</b>17px · Bold 800<br>Small card titles</div><p class="s-h4">UX case study to presentation</p></div>
     <div class="row"><div class="tok"><b>lead</b>20px · Book 400 · grey 2<br>Intro under a title</div><p class="s-lead">My stash of favourite freebies, the tools I actually use, and courses worth the money.</p></div>
     <div class="row"><div class="tok"><b>body</b>17px · Book 400 · grey 2<br>Option A: case-study size</div><p class="s-body">I'm a senior product designer with a background in biochemistry and hospitality. I solve problems with data to create intuitive experiences, and I share what I learn with 80,000+ designers.</p></div>
     <div class="row"><div class="tok"><b>body</b>16px · Book 400 · grey 2<br>Option B: one size smaller</div><p class="s-body16">I'm a senior product designer with a background in biochemistry and hospitality. I solve problems with data to create intuitive experiences, and I share what I learn with 80,000+ designers.</p></div>
-    <div class="row"><div class="tok"><b>small</b>14px · Book 400 · grey 3<br>Meta, captions, card descriptions</div><p class="s-small">Max Retail · B2B SaaS marketplace · 2025</p></div>
-    <div class="row"><div class="tok"><b>ui</b>14px · Demi 700<br>Buttons, links, menu, pills</div><p class="s-ui">Get the skill →</p></div>
-    <div class="row"><div class="tok"><b>label</b>12px · Demi 700 · caps<br>Eyebrows, tags, section labels</div><p class="s-label">Claude skills</p></div>
+    <div class="row"><div class="tok"><b>small</b>14px · Book 400 · grey 3<br>Meta, captions, card descriptions. Buttons and links use it in Demi 700.</div><p class="s-small">Max Retail · B2B SaaS marketplace · 2025 &nbsp; <span class="s-ui" style="color:var(--dark)">Get the skill →</span></p></div>
+        <div class="row"><div class="tok"><b>label</b>12px · Book 400 · caps<br>Eyebrows, tags, section labels</div><p class="s-label">Claude skills</p></div>
 
     <h2 class="sec">In context</h2>
     <div class="demo">
