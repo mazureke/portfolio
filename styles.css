@@ -95,6 +95,8 @@
   --off-white:  #F5F1EA;   /* warm surface — hsl(26,33%,94%) */
   --bg:         #F8F6F1;   /* page background: warm off-white, matches her Figma posts */
   --line:       #D9D9D9;   /* borders on cards, pills and inputs: matches her Figma posts */
+  --accent:     var(--pink);   /* main accent: fills behind dark text only (6.9:1) — badges, highlights, tags, tints */
+  --accent-strong: #C01669;  /* deep pink: links, outlines, key words (5.9:1 on white, 5.5:1 on --bg); not a fill under dark text */
   --ink-pen:    #284283;   /* navy pen ink: handwritten titles and hand-drawn arrows */
   --border:     rgba(26,26,26,0.09);
   --radius-sm:  12px;
