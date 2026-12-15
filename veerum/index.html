@@ -50,7 +50,7 @@
   <main id="main" class="cs">
 
     <p class="ui eyebrow">VEERUM · B2B SaaS · Industrial · 2023–2024</p>
-    <h1 class="display">Making industrial asset tagging 11× faster</h1>
+    <h1 class="display">making industrial asset tagging 11× faster</h1>
     <p class="lead claim">Without a single line of new infrastructure — as VEERUM's first and only designer.</p>
 
     <dl class="meta">
@@ -75,7 +75,7 @@
 
     <section id="problem">
       <p class="ui label">Problem</p>
-      <h2>One plant took three months</h2>
+      <h2>one plant took three months</h2>
       <div class="prose">
         <p>Imagine you work at an oil and gas facility. To document what's out there, someone has to physically go to the site — get certified to set foot there, fly somewhere remote up north, drive the rest of the way, suit up in full safety gear, and walk around with a stack of paper. Miss something, and you go back.</p>
         <p>VEERUM removed the trip. But the only way to tag an asset was with a 3D cube — fine for a pump or a tank, a nightmare for anything linear. To tag one pipe you drew fifteen cubes end to end and ended up with fifteen separate tags for one asset, none of which followed its shape.</p>
@@ -118,7 +118,7 @@
       <div class="card opt">
         <div class="n">01</div>
         <div>
-          <h3>Chain the cubes together</h3>
+          <h3>chain the cubes together</h3>
           <p>Keep the cube tool, but let one cube extend into the next so a run of them registers as a single named asset instead of fifteen.</p>
           <p class="tradeoff"><b>Trade-off:</b> familiar and cheap to build, but still slow, still finicky, still a bad fit for anything that curves. It made the workaround tidier without making it faster.</p>
         </div>
@@ -127,7 +127,7 @@
       <div class="card opt">
         <div class="n">02</div>
         <div>
-          <h3>Click points along the line</h3>
+          <h3>click points along the line</h3>
           <p>Drop pins down the length of an asset and the tool connects them into one object that follows its actual shape.</p>
           <p class="tradeoff"><b>Trade-off:</b> fast and intuitive, but pins land on the outside surface — so measurements lose precision.</p>
         </div>
@@ -178,11 +178,11 @@
 
     <section id="testing">
       <p class="ui label">Testing</p>
-      <h2>What testing changed</h2>
+      <h2>what testing changed</h2>
 
       <div class="finding">
         <p class="ui">Finding 01</p>
-        <h3>Six of seven tried to keep going after finishing an object</h3>
+        <h3>six of seven tried to keep going after finishing an object</h3>
         <div class="prose"><p>The original design didn't allow it. Now you double-click to reopen an object and extend the line.</p></div>
         <figure>
           <div class="pair">
@@ -194,7 +194,7 @@
 
       <div class="finding">
         <p class="ui">Finding 02</p>
-        <h3>Five of seven got stuck rotating the model</h3>
+        <h3>five of seven got stuck rotating the model</h3>
         <div class="prose"><p>Clicking and dragging rotates the 3D view — but in this tool, clicking drops a pin. There was no clean way around it; that interaction was necessary for the tool to feel natural. We added undo as a safety net. People got their bearings and it stopped being an issue.</p></div>
         <figure>
           <div class="frame"><img src="/veerum/images/User-testing-2.png" alt="Undo control added to the linear object tool"></div>
@@ -204,7 +204,7 @@
 
       <div class="finding">
         <p class="ui">Finding 03</p>
-        <h3>Three of seven asked whether objects would appear in 360° Pano mode</h3>
+        <h3>three of seven asked whether objects would appear in 360° Pano mode</h3>
         <div class="prose"><p>The view most people actually prefer day to day. We hadn't built it. We did.</p></div>
         <figure>
           <div class="pair">
@@ -218,26 +218,26 @@
 
     <section id="impact">
       <p class="ui label">Impact</p>
-      <h2>Three months of work, done in a week</h2>
+      <h2>three months of work, done in a week</h2>
       <div class="prose">
         <p>Contractors kept doing the tagging — outsourcing stayed cost-effective — but faster, more accurately, and with far less friction.</p>
       </div>
 
       <div class="grid-2" style="margin-top:36px">
         <div class="card">
-          <h3>Tagging got 11× faster</h3>
+          <h3>tagging got 11× faster</h3>
           <p>13 min 46 sec down to 1 min 24 sec per asset, in a timed A/B test against the cube tool.</p>
         </div>
         <div class="card">
-          <h3>Object placement went from 2% to 22%</h3>
+          <h3>object placement went from 2% to 22%</h3>
           <p>Of all objects placed on the platform, within months of launch — month over month.</p>
         </div>
         <div class="card">
-          <h3>Engineering started sitting with customers</h3>
+          <h3>engineering started sitting with customers</h3>
           <p>The lead developer watched real people use what he was building, in real time, instead of hearing about it from me. The team kept that on every project after.</p>
         </div>
         <div class="card">
-          <h3>Research became something the company could see</h3>
+          <h3>research became something the company could see</h3>
           <p>VEERUM was shifting product-led, so I presented findings to people who'd never been near the process. It built credibility in how decisions got made, and brought some of the sceptics along.</p>
         </div>
       </div>
