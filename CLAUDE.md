@@ -71,6 +71,9 @@ All assets live in `brand_assets/`:
 - WCAG 2.0 AA minimum (contrast, semantic HTML, skip nav, focus indicators)
 
 ## Nav Structure
+- The menu shows on every page. Home only: hidden over the desk (`nav--auto-hide`), slides in once you scroll past it.
+- Background fades with scroll (`--nav-p`, set by `nav.js`): clear at the top, solid `--bg` once content scrolls under it. No bottom line.
+- Over a full-width hero photo (About): soft dark scrim at the top of the photo, white logo and links, fading to manila with the normal colours across the last 140px of the photo. White text over the scrim measured at 5.1:1 or better; axe can't see photos, so it flags this falsely.
 `[rainbow logo] → Work · About · Community` — no CTA button
 `/links` page is footer-only (not in primary nav)
 
