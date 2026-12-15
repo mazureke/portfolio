@@ -125,22 +125,18 @@
     }
     .pf-footnote { font-size: var(--fs-small); color: var(--text-3); text-align: center; padding: 0 0 100px; margin: 0; }
 
-    /* Card: a big beige tile with the screenshot set inside it */
-    .pf-card { display: flex; flex-direction: column; text-decoration: none; color: var(--dark); border-radius: 24px; transition: transform 0.2s ease; }
+    /* Card: the screenshot fills the card width */
+    .pf-card { display: flex; flex-direction: column; text-decoration: none; color: var(--dark); border-radius: var(--radius-card); transition: transform 0.2s ease; }
     .pf-card[hidden] { display: none; }
     .pf-card:hover { transform: translateY(-3px); }
     .pf-card:active { transform: translateY(-1px); }
     .pf-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 6px; }
     .pf-thumb {
-      position: relative; aspect-ratio: 5 / 4; border-radius: 24px; background: var(--off-white);
-      border: 1.5px solid transparent; display: flex; align-items: center; justify-content: center;
-      margin-bottom: 16px; transition: border-color 0.2s;
+      position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-radius: var(--radius-card);
+      border: 1.5px solid var(--line); background: var(--white); margin-bottom: 16px; transition: border-color 0.2s;
     }
-    .pf-card:hover .pf-thumb { border-color: var(--line); }
-    .pf-thumb img {
-      width: 84%; aspect-ratio: 2 / 1; height: auto; object-fit: cover; object-position: top center; display: block;
-      border-radius: 10px; border: 1px solid var(--line); background: var(--white);
-    }
+    .pf-card:hover .pf-thumb { border-color: var(--text-3); }
+    .pf-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
     .pf-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
     .pf-name { font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: var(--fs-h3); letter-spacing: -0.02em; }
     .pf-cta { font-size: var(--fs-small); font-weight: 700; color: var(--text-3); white-space: nowrap; }
@@ -183,13 +179,10 @@
     @media (max-width: 540px) {
       .pf-view--phone { display: inline-flex !important; }
       .pf-grid { grid-template-columns: 1fr; gap: 32px; }
-      .pf-thumb { aspect-ratio: 16 / 10; border-radius: 20px; }
-      .pf-thumb img { width: 80%; }
       .pf-new { top: 10px; left: 10px; }
       .pf-toolbar-right { width: 100%; justify-content: space-between; }
       .pf-grid.pf-grid--2up { grid-template-columns: repeat(2, 1fr); gap: 24px 12px; }
-      .pf-grid--2up .pf-thumb { border-radius: 16px; margin-bottom: 10px; }
-      .pf-grid--2up .pf-thumb img { width: 88%; border-radius: 6px; }
+      .pf-grid--2up .pf-thumb { border-radius: var(--radius-sm); margin-bottom: 10px; }
       .pf-grid--2up .pf-name { font-size: var(--fs-small); }
       .pf-grid--2up .pf-cta { display: none; }
       .pf-grid--2up .pf-domain { font-size: 11px; overflow-wrap: anywhere; }
@@ -280,7 +273,7 @@
           </div>
         </div>
       </div>
-      <p class="pf-empty" id="pfEmpty" hidden>No portfolios match these filters. <button type="button" class="pf-empty-reset" id="pfReset">Clear filters</button></p>
+      <p class="pf-empty" id="pfEmpty" hidden>No portfolios match these filters. <button type="button" class="pf-empty-reset" id="pfReset">clear filters</button></p>
       <!-- New portfolios go at the top. Add data-added="YYYY-MM-DD" and <span class="pf-new" hidden>New</span> in .pf-thumb: the tag shows for 30 days. -->
       <div class="pf-grid">
         <a href="https://www.miranda-yang.space/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="playful">
