@@ -75,10 +75,13 @@ async function subscribeViaForm(email) {
 }
 
 // "open Gmail" etc. Only for providers we can recognise; everything else gets no button.
+// authuser must be the Google account itself. Gmail ignores "+tags", so howdy+vault@x.com is
+// delivered to the howdy@x.com account; drop the tag or Gmail falls back to the first signed-in account.
+const accountOf = email => email.replace(/\+[^@]*@/, '@');
 const GMAIL = email => ({
   name: 'Gmail',
   // Same shape as the link Emilie tested on Dec 15 (opened the right account, already searching).
-  url: 'https://mail.google.com/mail/u/?authuser=' + encodeURIComponent(email).replace('%40', '@') +
+  url: 'https://mail.google.com/mail/u/?authuser=' + encodeURIComponent(accountOf(email)).replace('%40', '@') +
     '#search/from%3A' + encodeURIComponent(SENDER) + '+subject%3Aconfirm'
 });
 const OUTLOOK_PERSONAL = { name: 'Outlook', url: 'https://outlook.live.com/mail/0/' };
