@@ -134,6 +134,19 @@
     .res-area-select select:active { border-color: var(--dark); }
     .res-area-select select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
+
+    /* ── Featured collection card (full width, top of the Vault) ── */
+    .res-content .res-grid .res-feature { grid-column: 1 / -1; }
+    .res-feature { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-l); }
+    .res-feature-body { min-width: 0; }
+    .res-feature .res-card-name { font-size: var(--fs-h3); }
+    .res-feature .res-card-desc { flex: none; }
+    .res-feature-chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-s); }
+    .res-feature-chips span { font-size: var(--fs-small); color: var(--dark); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 4px 12px; }
+    .res-feature .res-card-footer { margin-top: 0; flex-shrink: 0; }
+    @media (max-width: 640px) {
+      .res-feature { flex-direction: column; align-items: flex-start; gap: var(--space-m); }
+    }
     .res-card[hidden] { display: none !important; }
     .res-content .res-grid { grid-template-columns: repeat(auto-fill, minmax(max(280px, calc((100% - 2 * var(--space-s)) / 3)), 1fr)); } /* 3 per row at most */
 
@@ -459,7 +472,7 @@
                 <button type="button" class="pf-clear pf-clear-all" id="resClearAll" hidden>clear all</button>
               </div>
               <div class="pf-toolbar-right">
-                <p class="pf-status" id="resStatus" aria-live="polite">showing 22 resources</p>
+                <p class="pf-status" id="resStatus" aria-live="polite">showing 16 resources</p>
                 <span class="pf-divider" aria-hidden="true"></span>
                 <div class="pf-dd pf-sort">
                   <button type="button" class="pf-dd-btn" aria-expanded="false" aria-controls="resMenu-sort" aria-label="Sort by" id="resSortBtn">
@@ -651,12 +664,16 @@
       <div id="tab-vault" class="res-tab-panel" hidden>
         <h2 class="vault-sr-only">the vault</h2>
         <div class="res-grid">
-          <a href="/case-study-to-presentation" data-cat="claude-skills" data-label="made" data-added="2026-12-15T10:23:38-06:00" data-order="1" class="res-card res-card--vault" aria-label="UX case study to presentation" aria-describedby="rc-desc-13">
-            <span class="res-tag res-tag--made">Made by me</span>
-            <h3 class="res-card-name">UX case study to presentation</h3>
-            <p class="res-card-desc" id="rc-desc-13">My Claude skill that strips your case study down to the story beats, suggests a visual for each slide and writes your speaker notes.</p>
+          <a href="/claude-skills" data-cat="claude-skills" data-label="" data-added="2026-12-15T10:59:43-06:00" data-order="0" class="res-card res-card--vault res-feature" aria-label="my favourite Claude skills, 7 skills" aria-describedby="rc-desc-feature">
+            <div class="res-feature-body">
+              <h3 class="res-card-name">my favourite Claude skills</h3>
+              <p class="res-card-desc" id="rc-desc-feature">7 skills: one I made, the ones I trust, and the ones I'm testing right now.</p>
+              <div class="res-feature-chips" aria-hidden="true">
+                <span>UX case study to presentation</span><span>Lyssna's AI research skills</span><span>Frontend Design</span><span>+4 more</span>
+              </div>
+            </div>
             <div class="res-card-footer">
-              <span class="res-card-cta text-link">Get the skill →</span>
+              <span class="res-card-cta text-link">See all 7 →</span>
             </div>
           </a>
 
@@ -668,15 +685,6 @@
             <p class="res-card-desc" id="rc-desc-20">My favourite UX portfolios, laid out visually so you can reference them again and again while building your own.</p>
             <div class="res-card-footer">
               <span class="res-card-cta text-link">View now →</span>
-            </div>
-          </a>
-
-          <a href="https://www.lyssna.com/ai-skills/" target="_blank" rel="noopener" data-cat="claude-skills" data-label="tried" data-added="2026-12-15T10:13:18-06:00" data-order="3" class="res-card res-card--vault" aria-label="Lyssna&#x27;s AI research skills (opens in new tab)" aria-describedby="rc-desc-14">
-            <span class="res-tag res-tag--tried">Tried &amp; true</span>
-            <h3 class="res-card-name">Lyssna&#39;s AI research skills</h3>
-            <p class="res-card-desc" id="rc-desc-14">5 free AI skills built by researchers. They catch what most AI tools miss, like small sample sizes, leading questions and the minority view.</p>
-            <div class="res-card-footer">
-              <span class="res-card-cta text-link">Get the skills →</span>
             </div>
           </a>
 
@@ -718,23 +726,6 @@
             </div>
           </a>
 
-          <a href="https://github.com/anthropics/skills/tree/main/skills/frontend-design" target="_blank" rel="noopener" data-cat="claude-skills" data-label="testing" data-added="2026-12-15T10:34:42-06:00" data-order="8" class="res-card res-card--vault" aria-label="Frontend Design skill (opens in new tab)" aria-describedby="rc-desc-15">
-            <span class="res-tag res-tag--testing">Testing</span>
-            <h3 class="res-card-name">Frontend Design skill</h3>
-            <p class="res-card-desc" id="rc-desc-15">Anthropic&#39;s own skill that stops Claude from defaulting to generic-looking UI.</p>
-            <div class="res-card-footer">
-              <span class="res-card-cta text-link">Get the skill →</span>
-            </div>
-          </a>
-
-          <a href="https://resume.haxuco.chatgpt.site/" target="_blank" rel="noopener" data-cat="claude-skills" data-label="testing" data-added="2026-12-15T10:34:42-06:00" data-order="9" class="res-card res-card--vault" aria-label="Portfolio analytics skill (opens in new tab)" aria-describedby="rc-desc-16">
-            <span class="res-tag res-tag--testing">Testing</span>
-            <h3 class="res-card-name">portfolio analytics skill</h3>
-            <p class="res-card-desc" id="rc-desc-16">Hang Xu&#39;s skill shows if a company opened your portfolio, how long they stayed and where they dropped off. The one I&#39;m most excited to try while I rework my portfolio. For coded portfolios.</p>
-            <div class="res-card-footer">
-              <span class="res-card-cta text-link">Get the skill →</span>
-            </div>
-          </a>
 
           <a href="https://www.figma.com/community/plugin/1255146474787882010/mkitfpdf-pdf-export-with-text-and-vector-objects" target="_blank" rel="noopener" data-cat="portfolio" data-label="testing" data-added="2026-12-15T10:40:03-06:00" data-order="10" class="res-card res-card--vault" aria-label="Figma resume to readable PDF (opens in new tab)" aria-describedby="rc-desc-23">
             <span class="res-tag res-tag--testing">Testing</span>
@@ -745,32 +736,7 @@
             </div>
           </a>
 
-          <a href="https://designcareer.guide/ux-audit-skill/" target="_blank" rel="noopener" data-cat="claude-skills" data-label="eye" data-added="2026-12-15T10:34:42-06:00" data-order="11" class="res-card res-card--vault" aria-label="UX audit skill, needs email (opens in new tab)" aria-describedby="rc-desc-17">
-            <div class="res-tags"><span class="res-tag res-tag--eye">Caught my eye</span><span class="res-gate">Needs email</span></div>
-            <h3 class="res-card-name">UX audit skill</h3>
-            <p class="res-card-desc" id="rc-desc-17">Dan Winer&#39;s skill checks your screenshots against 15+ usability frameworks and gives you findings rated by severity, with the heuristic cited.</p>
-            <div class="res-card-footer">
-              <span class="res-card-cta text-link">Get the skill →</span>
-            </div>
-          </a>
 
-          <a href="https://github.com/Owl-Listener/designer-skills" target="_blank" rel="noopener" data-cat="claude-skills" data-label="eye" data-added="2026-12-15T10:34:42-06:00" data-order="12" class="res-card res-card--vault" aria-label="63 free design skills (opens in new tab)" aria-describedby="rc-desc-18">
-            <span class="res-tag res-tag--eye">Caught my eye</span>
-            <h3 class="res-card-name">63 free design skills</h3>
-            <p class="res-card-desc" id="rc-desc-18">Marie Claire Dean&#39;s collection covers research, systems, UI, interaction and delivery. If you&#39;re just starting out with Claude and want to build your tool stack, start here.</p>
-            <div class="res-card-footer">
-              <span class="res-card-cta text-link">Get the skills →</span>
-            </div>
-          </a>
-
-          <a href="https://github.com/accesslint/claude-marketplace" target="_blank" rel="noopener" data-cat="claude-skills" data-label="eye" data-added="2026-12-15T10:59:43-06:00" data-order="13" class="res-card res-card--vault" aria-label="AccessLint accessibility skills (opens in new tab)" aria-describedby="rc-desc-19">
-            <span class="res-tag res-tag--eye">Caught my eye</span>
-            <h3 class="res-card-name">AccessLint accessibility skills</h3>
-            <p class="res-card-desc" id="rc-desc-19">Open-source skills that check a live site for accessibility issues against WCAG 2.2: contrast, alt text, keyboard access, focus and labels. For Claude Code users.</p>
-            <div class="res-card-footer">
-              <span class="res-card-cta text-link">Get the skills →</span>
-            </div>
-          </a>
 
           <a href="https://rxresu.me/ats-checker" target="_blank" rel="noopener" data-cat="portfolio" data-label="eye" data-added="2026-12-15T10:40:03-06:00" data-order="14" class="res-card res-card--vault" aria-label="ATS resume checker (opens in new tab)" aria-describedby="rc-desc-24">
             <span class="res-tag res-tag--eye">Caught my eye</span>
@@ -1022,6 +988,7 @@
         ? (b.dataset.added.localeCompare(a.dataset.added) || a.dataset.order - b.dataset.order)
         : a.dataset.order - b.dataset.order
       ).forEach(c => vaultGrid.appendChild(c));
+      vaultGrid.prepend(...vaultCards.filter(c => c.classList.contains('res-feature'))); // the featured card stays on top in every sort
       filtersEl.querySelectorAll('.pf-sort-opt').forEach(x => x.setAttribute('aria-checked', String(x === o)));
       sortLabel.textContent = mode;
       closeMenus(true);

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- Soft gate: only unlocked Vault subscribers (or a valid ?key= link) may view. -->
+  <script>
+    (function () {
+      var TOKEN = 'vault-7h2k9p', KEY = 'em_vault_unlocked';
+      try {
+        if (new URLSearchParams(location.search).get('key') === TOKEN) localStorage.setItem(KEY, '1');
+        if (localStorage.getItem(KEY) !== '1') location.replace('/resources');
+      } catch (e) { location.replace('/resources'); }
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>my favourite Claude skills — Emilie Mazurek</title>
+  <meta name="description" content="The Claude skills I made, trust and am testing, from the Vault.">
+  <link rel="icon" href="/brand_assets/Rainbow Favicon Bold.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .sk-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .sk-list { list-style: none; margin: 0; padding: 0; background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-card); }
+    .sk-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-l); align-items: center; padding: var(--space-m) var(--space-l); }
+    .sk-row + .sk-row { border-top: 1px solid var(--line); }
+    .sk-row-title { font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: var(--fs-h4); letter-spacing: -0.02em; margin: 0 0 var(--space-xs); }
+    .sk-row-desc { font-size: var(--fs-small); line-height: 1.65; color: var(--text-2); max-width: 62ch; margin: 0; }
+    .res-tags { margin-bottom: var(--space-s); display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; }
+    .res-tag, .res-gate { font-size: var(--fs-label); font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dark); background: var(--off-white); border: 1px solid var(--line); padding: 5px 10px 3px; border-radius: var(--radius-pill); }
+    .res-tag--made    { background: var(--pink-tint);       border-color: var(--pink); }
+    .res-tag--tried   { background: var(--mint-tint);       border-color: var(--mint); }
+    .res-tag--testing { background: var(--periwinkle-tint); border-color: var(--periwinkle); }
+    .res-tag--eye     { background: var(--purple-tint);     border-color: var(--purple); }
+    .sk-row-actions { display: flex; align-items: center; gap: var(--space-xs); }
+    /* Secondary button: white pill, grey outline, dark Demi text */
+    .btn-secondary, .btn-ghost { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 2px 18px 0; border-radius: var(--radius-pill); font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--dark); text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform 0.15s ease; }
+    .btn-secondary { background: var(--white); border: 1.5px solid var(--line); }
+    .btn-secondary:hover { border-color: var(--text-3); }
+    .btn-secondary:active { border-color: var(--dark); transform: translateY(1px); }
+    .btn-ghost { background: none; border: 1.5px solid transparent; }
+    .btn-ghost:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .btn-ghost:active { transform: translateY(1px); }
+    .btn-secondary:focus-visible, .btn-ghost:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    /* Drawer: side sheet on desktop, bottom sheet on phones */
+    .sk-drawer { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(440px, 100vw); padding: 0; border: 0; border-left: 1.5px solid var(--line); background: var(--bg); color: var(--dark); box-shadow: -8px 0 32px rgba(26,26,26,0.12); }
+    .sk-drawer::backdrop { background: rgba(26,26,26,0.35); }
+    .sk-drawer[open] { animation: sk-in 0.25s ease-out; }
+    @keyframes sk-in { from { transform: translateX(24px); opacity: 0; } }
+    .sk-drawer-inner { padding: var(--space-l); }
+    .sk-drawer-close { float: right; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--white); font-size: 22px; line-height: 1; color: var(--dark); cursor: pointer; }
+    .sk-drawer-close:hover { border-color: var(--text-3); }
+    .sk-drawer-close:active { border-color: var(--dark); }
+    .sk-drawer-close:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .sk-drawer-title { font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: var(--fs-h3); letter-spacing: -0.02em; margin: 0 0 var(--space-xs); clear: both; }
+    .sk-drawer-lead { font-size: var(--fs-small); line-height: 1.65; color: var(--text-2); margin: 0 0 var(--space-m); }
+    .sk-drawer h3 { font-weight: 800; font-size: var(--fs-small); margin: var(--space-m) 0 4px; }
+    .sk-drawer p { font-size: var(--fs-small); line-height: 1.65; margin: 0; }
+    .sk-drawer .sk-action { margin-top: var(--space-l); }
+    .sk-todo { color: var(--text-3); border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: var(--space-xs) 12px; }
+    @media (max-width: 640px) {
+      .sk-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-s); padding: var(--space-m); }
+      .sk-row-actions { flex-direction: row-reverse; justify-content: flex-end; }
+      .sk-drawer { margin: auto 0 0; width: 100vw; max-width: 100vw; height: auto; max-height: 85dvh; border-left: 0; border-top: 1.5px solid var(--line); border-radius: var(--radius-card) var(--radius-card) 0 0; }
+      @keyframes sk-in { from { transform: translateY(24px); opacity: 0; } }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-nav">Skip to main content</a>
+
+  <nav class="nav" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo" aria-label="Emilie Mazurek — home">
+        <img src="/brand_assets/Emilie rainbow@3x.png" alt="emilie mazurek" width="180" height="16">
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="navLinks" role="list">
+        <li><a href="/#work">work</a></li>
+        <li><a href="/about">about</a></li>
+        <li><a href="/community">community</a></li>
+        <li><a href="/resources" aria-current="page">resources</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main id="main">
+    <div class="page-hero">
+      <div class="container">
+        <a href="/resources?area=vault" class="text-link page-kicker">← back to the vault</a>
+        <h1 class="page-title">my favourite Claude skills.</h1>
+        <p class="page-lead">One I made, the ones I trust, and the ones I'm testing right now.</p>
+      </div>
+    </div>
+    <div class="container" style="padding-bottom:100px">
+      <ul class="sk-list" role="list">
+        <li class="sk-row" id="row-ux-case-study-to-presentation">
+          <div class="sk-row-main">
+            <div class="res-tags"><span class="res-tag res-tag--made">Made by me</span></div>
+            <h2 class="sk-row-title">UX case study to presentation</h2>
+            <p class="sk-row-desc">My Claude skill that strips your case study down to the story beats, suggests a visual for each slide and writes your speaker notes.</p>
+          </div>
+          <div class="sk-row-actions">
+            <button type="button" class="btn-ghost" data-open="ux-case-study-to-presentation" aria-haspopup="dialog">Details</button>
+            <a class="btn-secondary" href="/downloads/ux-case-study-to-presentation.zip" download>Download <span aria-hidden="true">↓</span></a>
+          </div>
+        </li>
+        <li class="sk-row" id="row-lyssna-s-ai-research-skills">
+          <div class="sk-row-main">
+            <div class="res-tags"><span class="res-tag res-tag--tried">Tried &amp; true</span></div>
+            <h2 class="sk-row-title">Lyssna&#39;s AI research skills</h2>
+            <p class="sk-row-desc">5 free AI skills built by researchers. They catch what most AI tools miss, like small sample sizes, leading questions and the minority view.</p>
+          </div>
+          <div class="sk-row-actions">
+            <button type="button" class="btn-ghost" data-open="lyssna-s-ai-research-skills" aria-haspopup="dialog">Details</button>
+            <a class="btn-secondary" href="https://www.lyssna.com/ai-skills/" target="_blank" rel="noopener">Get the skills <span aria-hidden="true">↗</span><span class="sk-sr-only"> (opens in new tab)</span></a>
+          </div>
+        </li>
+        <li class="sk-row" id="row-frontend-design-skill">
+          <div class="sk-row-main">
+            <div class="res-tags"><span class="res-tag res-tag--testing">Testing</span></div>
+            <h2 class="sk-row-title">Frontend Design skill</h2>
+            <p class="sk-row-desc">Anthropic&#39;s own skill that stops Claude from defaulting to generic-looking UI.</p>
+          </div>
+          <div class="sk-row-actions">
+            <button type="button" class="btn-ghost" data-open="frontend-design-skill" aria-haspopup="dialog">Details</button>
+            <a class="btn-secondary" href="https://github.com/anthropics/skills/tree/main/skills/frontend-design" target="_blank" rel="noopener">Get the skill <span aria-hidden="true">↗</span><span class="sk-sr-only"> (opens in new tab)</span></a>
+          </div>
+        </li>
+        <li class="sk-row" id="row-portfolio-analytics-skill">
+          <div class="sk-row-main">
+            <div class="res-tags"><span class="res-tag res-tag--testing">Testing</span></div>
+            <h2 class="sk-row-title">portfolio analytics skill</h2>
+            <p class="sk-row-desc">Hang Xu&#39;s skill shows if a company opened your portfolio, how long they stayed and where they dropped off. The one I&#39;m most excited to try while I rework my portfolio. For coded portfolios.</p>
+          </div>
+          <div class="sk-row-actions">
+            <button type="button" class="btn-ghost" data-open="portfolio-analytics-skill" aria-haspopup="dialog">Details</button>
+            <a class="btn-secondary" href="https://resume.haxuco.chatgpt.site/" target="_blank" rel="noopener">Get the skill <span aria-hidden="true">↗</span><span class="sk-sr-only"> (opens in new tab)</span></a>
+          </div>
+        </li>
+        <li class="sk-row" id="row-ux-audit-skill">
+          <div class="sk-row-main">
+            <div class="res-tags"><span class="res-tag res-tag--eye">Caught my eye</span><span class="res-gate">Needs email</span></div>
+            <h2 class="sk-row-title">UX audit skill</h2>
+            <p class="sk-row-desc">Dan Winer&#39;s skill checks your screenshots against 15+ usability frameworks and gives you findings rated by severity, with the heuristic cited.</p>
+          </div>
+          <div class="sk-row-actions">
+            <button type="button" class="btn-ghost" data-open="ux-audit-skill" aria-haspopup="dialog">Details</button>
+            <a class="btn-secondary" href="https://designcareer.guide/ux-audit-skill/" target="_blank" rel="noopener">Get the skill <span aria-hidden="true">↗</span><span class="sk-sr-only"> (opens in new tab)</span></a>
+          </div>
+        </li>
+        <li class="sk-row" id="row-63-free-design-skills">
+          <div class="sk-row-main">
+            <div class="res-tags"><span class="res-tag res-tag--eye">Caught my eye</span></div>
+            <h2 class="sk-row-title">63 free design skills</h2>
+            <p class="sk-row-desc">Marie Claire Dean&#39;s collection covers research, systems, UI, interaction and delivery. If you&#39;re just starting out with Claude and want to build your tool stack, start here.</p>
+          </div>
+          <div class="sk-row-actions">
+            <button type="button" class="btn-ghost" data-open="63-free-design-skills" aria-haspopup="dialog">Details</button>
+            <a class="btn-secondary" href="https://github.com/Owl-Listener/designer-skills" target="_blank" rel="noopener">Get the skills <span aria-hidden="true">↗</span><span class="sk-sr-only"> (opens in new tab)</span></a>
+          </div>
+        </li>
+        <li class="sk-row" id="row-accesslint-accessibility-skills">
+          <div class="sk-row-main">
+            <div class="res-tags"><span class="res-tag res-tag--eye">Caught my eye</span></div>
+            <h2 class="sk-row-title">AccessLint accessibility skills</h2>
+            <p class="sk-row-desc">Open-source skills that check a live site for accessibility issues against WCAG 2.2: contrast, alt text, keyboard access, focus and labels. For Claude Code users.</p>
+          </div>
+          <div class="sk-row-actions">
+            <button type="button" class="btn-ghost" data-open="accesslint-accessibility-skills" aria-haspopup="dialog">Details</button>
+            <a class="btn-secondary" href="https://github.com/accesslint/claude-marketplace" target="_blank" rel="noopener">Get the skills <span aria-hidden="true">↗</span><span class="sk-sr-only"> (opens in new tab)</span></a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </main>
+
+  <dialog class="sk-drawer" id="skDrawer" aria-labelledby="sk-drawer-title">
+    <div class="sk-drawer-inner">
+      <button type="button" class="sk-drawer-close" id="skClose" aria-label="Close">&times;</button>
+      <div id="skDrawerBody"></div>
+    </div>
+  </dialog>
+  <template id="d-ux-case-study-to-presentation">
+      <div class="res-tags"><span class="res-tag res-tag--made">Made by me</span></div>
+      <h2 class="sk-drawer-title" id="sk-drawer-title">UX case study to presentation</h2>
+      <p class="sk-drawer-lead">My Claude skill that strips your case study down to the story beats, suggests a visual for each slide and writes your speaker notes.</p>
+      <h3>where it's from</h3>
+      <p>Made by me.</p>
+      <h3>why I'm excited about it</h3>
+      <p class="sk-todo">Emilie to write.</p>
+      <h3>who it's for</h3>
+      <p class="sk-todo">Emilie to write.</p>
+      <p><a class="text-link" href="/case-study-to-presentation">Full instructions →</a></p>
+  </template>
+  <template id="d-lyssna-s-ai-research-skills">
+      <div class="res-tags"><span class="res-tag res-tag--tried">Tried &amp; true</span></div>
+      <h2 class="sk-drawer-title" id="sk-drawer-title">Lyssna&#39;s AI research skills</h2>
+      <p class="sk-drawer-lead">5 free AI skills built by researchers. They catch what most AI tools miss, like small sample sizes, leading questions and the minority view.</p>
+      <h3>where it's from</h3>
+      <p>Lyssna (lyssna.com).</p>
+      <h3>why I'm excited about it</h3>
+      <p class="sk-todo">Emilie to write.</p>
+      <h3>who it's for</h3>
+      <p class="sk-todo">Emilie to write.</p>
+      
+  </template>
+  <template id="d-frontend-design-skill">
+      <div class="res-tags"><span class="res-tag res-tag--testing">Testing</span></div>
+      <h2 class="sk-drawer-title" id="sk-drawer-title">Frontend Design skill</h2>
+      <p class="sk-drawer-lead">Anthropic&#39;s own skill that stops Claude from defaulting to generic-looking UI.</p>
+      <h3>where it's from</h3>
+      <p>Anthropic's public skills library on GitHub.</p>
+      <h3>why I'm excited about it</h3>
+      <p class="sk-todo">Emilie to write.</p>
+      <h3>who it's for</h3>
+      <p class="sk-todo">Emilie to write.</p>
+      
+  </template>
+  <template id="d-portfolio-analytics-skill">
+      <div class="res-tags"><span class="res-tag res-tag--testing">Testing</span></div>
+      <h2 class="sk-drawer-title" id="sk-drawer-title">portfolio analytics skill</h2>
+      <p class="sk-drawer-lead">Hang Xu&#39;s skill shows if a company opened your portfolio, how long they stayed and where they dropped off. The one I&#39;m most excited to try while I rework my portfolio. For coded portfolios.</p>
+      <h3>where it's from</h3>
+      <p>Hang Xu.</p>
+      <h3>why I'm excited about it</h3>
+      <p class="sk-todo">Emilie to write.</p>
+      <h3>who it's for</h3>
+      <p class="sk-todo">Emilie to write.</p>
+      
+  </template>
+  <template id="d-ux-audit-skill">
+      <div class="res-tags"><span class="res-tag res-tag--eye">Caught my eye</span><span class="res-gate">Needs email</span></div>
+      <h2 class="sk-drawer-title" id="sk-drawer-title">UX audit skill</h2>
+      <p class="sk-drawer-lead">Dan Winer&#39;s skill checks your screenshots against 15+ usability frameworks and gives you findings rated by severity, with the heuristic cited.</p>
+      <h3>where it's from</h3>
+      <p>Dan Winer (designcareer.guide). Needs your email.</p>
+      <h3>why I'm excited about it</h3>
+      <p class="sk-todo">Emilie to write.</p>
+      <h3>who it's for</h3>
+      <p class="sk-todo">Emilie to write.</p>
+      
+  </template>
+  <template id="d-63-free-design-skills">
+      <div class="res-tags"><span class="res-tag res-tag--eye">Caught my eye</span></div>
+      <h2 class="sk-drawer-title" id="sk-drawer-title">63 free design skills</h2>
+      <p class="sk-drawer-lead">Marie Claire Dean&#39;s collection covers research, systems, UI, interaction and delivery. If you&#39;re just starting out with Claude and want to build your tool stack, start here.</p>
+      <h3>where it's from</h3>
+      <p>Marie Claire Dean, on GitHub.</p>
+      <h3>why I'm excited about it</h3>
+      <p class="sk-todo">Emilie to write.</p>
+      <h3>who it's for</h3>
+      <p class="sk-todo">Emilie to write.</p>
+      
+  </template>
+  <template id="d-accesslint-accessibility-skills">
+      <div class="res-tags"><span class="res-tag res-tag--eye">Caught my eye</span></div>
+      <h2 class="sk-drawer-title" id="sk-drawer-title">AccessLint accessibility skills</h2>
+      <p class="sk-drawer-lead">Open-source skills that check a live site for accessibility issues against WCAG 2.2: contrast, alt text, keyboard access, focus and labels. For Claude Code users.</p>
+      <h3>where it's from</h3>
+      <p>AccessLint, on GitHub.</p>
+      <h3>why I'm excited about it</h3>
+      <p class="sk-todo">Emilie to write.</p>
+      <h3>who it's for</h3>
+      <p class="sk-todo">Emilie to write.</p>
+      
+  </template>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div>
+          <a href="/" aria-label="emilie mazurek — home">
+            <img src="/brand_assets/Emilie rainbow@3x.png" alt="emilie mazurek" class="footer-logo-img">
+          </a>
+        </div>
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="/#work">work</a>
+          <a href="/about">about</a>
+          <a href="/community">community</a>
+          <a href="/resources">resources</a>
+          <a href="/links">links</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2026 Emilie Mazurek. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/nav.js"></script>
+  <script>
+    // Details drawer: native <dialog> (focus trap, Esc, focus returns to the button). ?skill=<slug> opens one directly.
+    const drawer = document.getElementById('skDrawer');
+    const body = document.getElementById('skDrawerBody');
+    let opener = null;
+    function openSkill(slug, btn) {
+      const tpl = document.getElementById('d-' + slug);
+      if (!tpl) return;
+      body.replaceChildren(tpl.content.cloneNode(true));
+      const action = document.querySelector('#row-' + slug + ' .btn-secondary');
+      if (action) { const p = document.createElement('p'); p.className = 'sk-action'; p.append(action.cloneNode(true)); body.append(p); }
+      opener = btn || document.querySelector('[data-open="' + slug + '"]');
+      drawer.showModal();
+      const u = new URL(location); u.searchParams.set('skill', slug); history.replaceState(null, '', u);
+    }
+    drawer.addEventListener('close', () => {
+      const u = new URL(location); u.searchParams.delete('skill'); history.replaceState(null, '', u);
+      if (opener) opener.focus();
+    });
+    document.getElementById('skClose').addEventListener('click', () => drawer.close());
+    drawer.addEventListener('click', e => { if (e.target === drawer) drawer.close(); }); // click on the backdrop closes
+    document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openSkill(b.dataset.open, b)));
+    const start = new URLSearchParams(location.search).get('skill');
+    if (start) openSkill(start);
+  </script>
+</body>
+</html>
