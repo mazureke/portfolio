@@ -15,6 +15,7 @@ All design rules live in BRAND.md, which is loaded here:
 - **Page-only CSS** goes in a `<style>` tag in that page.
 - **`vercel.json`:** routes `subscribe.dandydesign.ca` to `/subscribe` and holds the redirects.
 - **`scripts/`:** Python helpers for the UX portfolios page.
+- **`.vercelignore`:** keeps files that aren't for visitors (CLAUDE.md, BRAND.md, `.claude/`, `scripts/`, `case studies/`) off the live site. Add any new working file there.
 - **`case studies/` is an old copy.** The live case studies are `/barstool`, `/proposify`, `/veerum` and `/max-retail`. Don't edit the copy.
 - **Home desk rules** are in `.claude/rules/hero-desk.md`. They load when you work on `index.html`.
 
@@ -34,7 +35,7 @@ All design rules live in BRAND.md, which is loaded here:
 ## Shipping
 - **One preview link, always:** Emilie keeps one link open in her browser preview panel, so every preview goes on the `staging` branch: https://portfolio-git-staging-howdy-5373s-projects.vercel.app (add `?key=vault-7h2k9p` for Vault pages). Never send her a new preview link.
 - **Branch:** work on a local `preview/<topic>` branch made from the latest `origin/main`. To show it, push it to staging: `git push --force-with-lease origin HEAD:staging`.
-  - Before replacing staging, check it holds nothing unmerged from another session (`git log origin/main..origin/staging`). If it does and it isn't yours, ask Emilie first.
+  - Before replacing staging, check it holds nothing unmerged from another session (`git fetch origin +refs/heads/staging:refs/remotes/origin/staging`, then `git log origin/main..origin/staging`). If it does and it isn't yours, ask Emilie first.
   - One topic on staging at a time.
 - **Preview first:** show it to Emilie on the staging link. Merge to `main` only after her yes. `main` goes live.
 - **Other sessions push to `main` too.** Pull or rebase before merging, and keep their changes when you resolve a conflict.
