@@ -116,7 +116,7 @@
     .page-hero { padding: calc(var(--nav-h) + var(--space-m)) 0 var(--space-l); margin-bottom: var(--space-xs); }
     @media (max-width: 768px) { .page-hero { padding: calc(var(--nav-h) + var(--space-s)) 0 var(--space-m); margin-bottom: var(--space-xs); } }
 
-    /* ── Layout: sidebar (areas + search) and content (filters + cards) ── */
+    /* ── Layout: sidebar (areas) and content (filters + cards) ── */
     .res-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-xl); align-items: start; padding-top: var(--space-xs); }
     .res-content { min-width: 0; }
     .res-sidebar { position: sticky; top: 64px; padding-top: var(--space-m); display: flex; flex-direction: column; gap: 20px; }
@@ -124,17 +124,11 @@
     .res-toolbar-row { display: flex; align-items: flex-start; gap: var(--space-s); }
     .res-toolbar .res-filters { margin-bottom: 0; flex: 1 1 auto; min-width: 0; }
     .res-toolbar .res-filter { padding: 2px 16px 0; } /* 1px nudge down: the font reserves descender room below */
-    .res-toolbar .res-filter, .res-search-input, .res-area { height: 38px; box-sizing: border-box; }
-    .res-search { position: relative; flex: 0 0 180px; margin-left: auto; }
-    .res-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-2); pointer-events: none; }
-    .res-search-input {
+    .res-toolbar .res-filter, .res-area { height: 38px; box-sizing: border-box; }
       width: 100%; box-sizing: border-box; padding: 0 14px 0 34px;
       font: inherit; font-size: var(--fs-small); color: var(--dark);
       background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-pill);
     }
-    .res-search-input::placeholder { color: var(--text-3); }
-    .res-search-input:hover { border-color: var(--dark); }
-    .res-search-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--focus); }
     .res-areas ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
     .res-area {
       display: flex; align-items: center; justify-content: space-between; gap: var(--space-s);
@@ -173,10 +167,6 @@
     .res-filter[aria-pressed="true"] { background: var(--dark); border-color: var(--dark); color: var(--white); }
     .res-status { font-size: var(--fs-small); font-weight: 700; color: var(--dark); margin: var(--space-xs) 0 0; }
     .res-status:empty { display: none; }
-    .res-empty { font-size: var(--fs-small); color: var(--dark); padding: var(--space-l) 0; }
-    .res-empty-reset { font: inherit; color: var(--accent-strong); text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; }
-    .res-empty-reset:hover { color: var(--dark); }
-    .res-empty-reset:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
     .res-card[hidden] { display: none !important; }
     .res-content .res-grid { grid-template-columns: repeat(auto-fill, minmax(max(280px, calc((100% - 2 * var(--space-s)) / 3)), 1fr)); } /* 3 per row at most */
 
@@ -187,8 +177,7 @@
       .res-areas { display: none; }
       .res-area-select { display: block; }
       .res-toolbar-row { flex-direction: column-reverse; align-items: stretch; gap: var(--space-xs); }
-      .res-search { flex: none; width: 100%; margin-left: 0; }
-      .res-filters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+        .res-filters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
       .res-filter { white-space: nowrap; }
       .res-content .res-grid { grid-template-columns: 1fr; }
     }
@@ -453,7 +442,7 @@
 
       <div class="res-layout">
 
-        <!-- SIDEBAR: search + areas -->
+        <!-- SIDEBAR: areas -->
         <aside class="res-sidebar">
           <nav class="res-areas" aria-label="Resource areas">
             <ul role="list">
@@ -482,15 +471,9 @@
                 <button type="button" class="res-filter" data-cat="templates" aria-pressed="false">templates</button>
                 <button type="button" class="res-filter" data-cat="visual" aria-pressed="false">visual design</button>
               </div>
-              <div class="res-search">
-                <label class="vault-sr-only" for="resSearch">Search resources</label>
-                <svg class="res-search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                <input type="search" id="resSearch" class="res-search-input" placeholder="Search" autocomplete="off">
-              </div>
             </div>
             <p class="res-status" id="resStatus" aria-live="polite"></p>
           </div>
-          <p class="res-empty" id="resEmpty" hidden>No matches. Try another word, or <button type="button" class="res-empty-reset" id="resEmptyReset">clear the search</button>.</p>
 
       <!-- MY TOOL STACK -->
       <div id="tab-tools" class="res-tab-panel">
@@ -941,11 +924,9 @@
     const areaSelect = document.getElementById('resAreaSelect');
     const filtersEl = document.getElementById('resFilters');
     const filterBtns = Array.from(document.querySelectorAll('.res-filter'));
-    const searchInput = document.getElementById('resSearch');
     const statusEl = document.getElementById('resStatus');
-    const emptyEl = document.getElementById('resEmpty');
     const AREAS = ['tools', 'courses', 'vault'];
-    const state = { area: 'tools', cat: 'all', q: '' };
+    const state = { area: 'tools', cat: 'all' };
 
     function isUnlocked() {
       const key = new URLSearchParams(location.search).get('key');
@@ -957,19 +938,16 @@
       document.body.classList.remove('vault-locked');
     }
 
-    // ── Filtering: area + category + search ───────────────────────────
+    // ── Filtering: area + category ───────────────────────────
     function applyFilters() {
       const panel = document.getElementById('tab-' + state.area);
-      const q = state.q.trim().toLowerCase();
       let shown = 0;
       panel.querySelectorAll('.res-card').forEach(card => {
         const catOk = state.cat === 'all' || !card.dataset.cat || card.dataset.cat === state.cat;
-        const qOk = !q || card.textContent.toLowerCase().includes(q);
-        card.hidden = !(catOk && qOk);
+        card.hidden = !catOk;
         if (!card.hidden) shown++;
       });
-      emptyEl.hidden = shown > 0;
-      statusEl.textContent = (q || state.cat !== 'all') ? shown + (shown === 1 ? ' resource' : ' resources') + ' shown' : '';
+      statusEl.textContent = state.cat !== 'all' ? shown + (shown === 1 ? ' resource' : ' resources') + ' shown' : '';
     }
 
     function syncUrl() {
@@ -1015,11 +993,6 @@
       if (window.scrollY > top) window.scrollTo({ top: top, behavior: 'smooth' });
     }
     filterBtns.forEach(btn => btn.addEventListener('click', () => { setCat(state.cat === btn.dataset.cat ? 'all' : btn.dataset.cat); scrollToContentTop(); }));
-    searchInput.addEventListener('input', () => { state.q = searchInput.value; applyFilters(); scrollToContentTop(); });
-    searchInput.addEventListener('keydown', e => { if (e.key === 'Escape' && searchInput.value) { searchInput.value = ''; state.q = ''; applyFilters(); } });
-    document.getElementById('resEmptyReset').addEventListener('click', () => {
-      searchInput.value = ''; state.q = ''; applyFilters(); searchInput.focus();
-    });
 
     // ── Modal open/close + focus management ───────────────────────────
     let lastFocused = null;
