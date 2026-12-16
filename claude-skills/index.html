@@ -50,15 +50,13 @@
     .sk-row + .sk-row td, .sk-row + .sk-row th { border-top: 1px solid var(--line); }
     .sk-cell-skill { width: auto; }
     .sk-cell-actions { width: 1%; white-space: nowrap; }
-    .sk-table thead th:nth-child(2) { width: 140px; }
+    .sk-table thead th:nth-child(2) { width: 140px; } /* fixed widths, so the columns don't jump when filtering */
     .sk-table thead th:nth-child(3) { width: 170px; }
     .sk-type { white-space: nowrap; font-size: var(--fs-small); color: var(--dark); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 2px 12px; } /* neutral pill, like the home case study pills */
-    .sk-cell-type .res-tags, .sk-cell-cat .res-tags { margin: 0; } /* fixed, so the column doesn't jump when filtering */
+    .sk-cell-type .res-tags, .sk-cell-cat .res-tags { margin: 0; }
     .sk-table .sk-cell-actions { padding-left: var(--space-xs); }
-    .sk-cell-cat .res-tags { margin: 0; }
-    .sk-cell-actions { white-space: nowrap; }
-    .sk-actions { margin-top: -8px; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-xs); } /* right-aligned so every info icon sits in the same column */
-    .sk-row-title { display: block; font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: var(--fs-h4); letter-spacing: -0.02em; margin: 0 0 4px; }
+    .sk-actions { margin-top: -8px; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-xs); } /* -8px: the button's centre lines up with the title's first line */
+    .sk-row-title { display: block; font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: var(--fs-h4); letter-spacing: -0.02em; margin: 0 0 var(--space-xs); }
     .sk-row-desc { display: block; font-size: var(--fs-small); line-height: 1.65; color: var(--text-2); max-width: 62ch; }
     .res-tags { margin-bottom: var(--space-s); display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; }
     .res-tag, .res-gate { white-space: nowrap; font-size: var(--fs-label); font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dark); background: var(--off-white); border: 1px solid var(--line); padding: 5px 10px 3px; border-radius: var(--radius-pill); }
@@ -67,9 +65,9 @@
     .res-tag--testing { background: var(--periwinkle-tint); border-color: var(--periwinkle); }
     .res-tag--eye     { background: var(--purple-tint);     border-color: var(--purple); }
     /* Secondary button: white rounded rectangle (same shape and height as the search box), grey outline, dark Demi text */
-    .btn-secondary { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 2px 16px 0; border-radius: var(--radius-sm); background: var(--white); border: 1.5px solid var(--line); font-size: var(--fs-small); font-weight: 700; color: var(--dark); text-decoration: none; white-space: nowrap; transition: transform 0.15s ease; }
+    .btn-secondary { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 2px 16px 0; border-radius: var(--radius-sm); background: var(--white); border: 1.5px solid var(--line); font-size: var(--fs-small); font-weight: 700; color: var(--dark); text-decoration: none; white-space: nowrap; }
     .btn-secondary:hover { border-color: var(--text-3); }
-    .btn-secondary:active { border-color: var(--dark); transform: translateY(1px); }
+    .btn-secondary:active { border-color: var(--dark); } /* pressed: darker outline, nothing moves */
     .btn-secondary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
     @media (max-width: 900px) {
       .sk-table thead { display: none; }
@@ -155,8 +153,8 @@
           <p class="pf-status" id="skStatus">showing 7 skills</p>
           <span class="pf-divider sk-narrow" aria-hidden="true"></span>
           <div class="pf-dd pf-sort sk-narrow">
-            <button type="button" class="pf-dd-btn" aria-expanded="false" aria-controls="skMenu-sort" aria-label="Sort by" id="skSortBtn">
-              <span id="skSortLabel">default order</span><svg class="pf-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <button type="button" class="pf-dd-btn" aria-expanded="false" aria-controls="skMenu-sort" id="skSortBtn">
+              <span class="sk-sr-only">sort by </span><span id="skSortLabel">default order</span><svg class="pf-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
             <div class="pf-menu" id="skMenu-sort" role="menu" aria-label="Sort by" hidden>
               <button type="button" class="pf-sort-opt" role="menuitemradio" aria-checked="true" data-sort="none">default order <span class="pf-check" aria-hidden="true">✓</span></button>

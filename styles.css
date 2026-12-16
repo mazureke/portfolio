@@ -170,6 +170,9 @@ body {
   transition: top 0.2s;
 }
 .skip-nav:focus { top: 0; }
+/* Focus: the 2px near-black ring on anything focusable that has no focus style of its own (zero specificity, so every component's own rule wins) */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
 
 /* ============ CONTAINER ============ */
 .container { max-width: 1120px; margin: 0 auto; padding: 0 var(--space-m); }
@@ -533,10 +536,10 @@ a.resource-card:hover .resource-card-arrow { transform: translate(3px,-3px); opa
   display: inline-flex; align-items: center; gap: var(--space-xs);
   font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--dark);
   padding: 10px 16px; border-radius: var(--radius-pill); border: 1.5px solid var(--line); background: var(--white); white-space: nowrap;
-  cursor: pointer; transition: border-color 0.2s;
+  cursor: pointer;
 }
 .pf-dd-btn:hover, .pf-dd-btn[aria-expanded="true"], .pf-dd-btn.is-active { border-color: var(--dark); }
-.pf-dd-btn:active { transform: scale(0.98); }
+.pf-dd-btn:active { background: var(--off-white); } /* pressed: light fill, nothing moves or resizes */
 .pf-dd-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .pf-dd-count {
   min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--radius-pill);
