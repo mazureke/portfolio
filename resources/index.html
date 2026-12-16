@@ -17,24 +17,6 @@
     }
 
     /* ── Section headers ── */
-    .res-section { margin-bottom: var(--space-section); }
-    .res-section-header {
-      display: flex;
-      align-items: center;
-      gap: var(--space-xs);
-      margin-bottom: var(--space-m);
-      padding-bottom: var(--space-s);
-      border-bottom: 1.5px solid var(--border);
-    }
-    .res-section-label {
-      margin: 0;
-      font-family: inherit;
-      font-size: var(--fs-label);
-      font-weight: 400;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
 
     /* ── Grid ── */
     .res-grid {
@@ -195,7 +177,7 @@
     .res-empty-reset { font: inherit; color: var(--accent-strong); text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; }
     .res-empty-reset:hover { color: var(--dark); }
     .res-empty-reset:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-    .res-card[hidden], .res-section[hidden] { display: none !important; }
+    .res-card[hidden] { display: none !important; }
     .res-content .res-grid { grid-template-columns: repeat(auto-fill, minmax(max(280px, calc((100% - 2 * var(--space-s)) / 3)), 1fr)); } /* 3 per row at most */
 
     @media (max-width: 900px) {
@@ -512,6 +494,7 @@
 
       <!-- MY TOOL STACK -->
       <div id="tab-tools" class="res-tab-panel">
+        <h2 class="vault-sr-only">my tool stack</h2>
         <div class="res-grid">
 
           <a href="https://mobbin.com/?via=emilie" target="_blank" rel="noopener" class="res-card" aria-label="Mobbin (opens in new tab)" aria-describedby="rc-desc-1">
@@ -637,6 +620,7 @@
 
       <!-- COURSES & LEARNING -->
       <div id="tab-courses" class="res-tab-panel" hidden>
+        <h2 class="vault-sr-only">courses &amp; learning</h2>
         <div class="res-grid">
 
           <a href="https://www.nngroup.com/courses/" target="_blank" rel="noopener" class="res-card" aria-label="Nielsen Norman Group (opens in new tab)" aria-describedby="rc-desc-10">
@@ -683,12 +667,9 @@
 
       <!-- THE VAULT (gated) -->
       <div id="tab-vault" class="res-tab-panel" hidden>
-        <section class="res-section" aria-label="Claude skills" data-cat="claude-skills">
-          <div class="res-section-header">
-            <h2 class="res-section-label">Claude skills</h2>
-          </div>
-          <div class="res-grid">
-          <a href="/case-study-to-presentation" class="res-card res-card--vault" aria-label="UX case study to presentation" aria-describedby="rc-desc-13">
+        <h2 class="vault-sr-only">the vault</h2>
+        <div class="res-grid">
+          <a href="/case-study-to-presentation" data-cat="claude-skills" class="res-card res-card--vault" aria-label="UX case study to presentation" aria-describedby="rc-desc-13">
             <span class="res-tag res-tag--made">Made by me</span>
             <h3 class="res-card-name">UX case study to presentation</h3>
             <p class="res-card-desc" id="rc-desc-13">My Claude skill that strips your case study down to the story beats, suggests a visual for each slide and writes your speaker notes.</p>
@@ -697,7 +678,7 @@
             </div>
           </a>
 
-          <a href="https://www.lyssna.com/ai-skills/" target="_blank" rel="noopener" class="res-card res-card--vault" aria-label="Lyssna&#x27;s AI research skills (opens in new tab)" aria-describedby="rc-desc-14">
+          <a href="https://www.lyssna.com/ai-skills/" target="_blank" rel="noopener" data-cat="claude-skills" class="res-card res-card--vault" aria-label="Lyssna&#x27;s AI research skills (opens in new tab)" aria-describedby="rc-desc-14">
             <span class="res-tag res-tag--tried">Tried &amp; true</span>
             <h3 class="res-card-name">Lyssna&#39;s AI research skills</h3>
             <p class="res-card-desc" id="rc-desc-14">5 free AI skills built by researchers. They catch what most AI tools miss, like small sample sizes, leading questions and the minority view.</p>
@@ -706,7 +687,7 @@
             </div>
           </a>
 
-          <a href="https://github.com/anthropics/skills/tree/main/skills/frontend-design" target="_blank" rel="noopener" class="res-card res-card--vault" aria-label="Frontend Design skill (opens in new tab)" aria-describedby="rc-desc-15">
+          <a href="https://github.com/anthropics/skills/tree/main/skills/frontend-design" target="_blank" rel="noopener" data-cat="claude-skills" class="res-card res-card--vault" aria-label="Frontend Design skill (opens in new tab)" aria-describedby="rc-desc-15">
             <span class="res-tag res-tag--testing">Testing</span>
             <h3 class="res-card-name">Frontend Design skill</h3>
             <p class="res-card-desc" id="rc-desc-15">Anthropic&#39;s own skill that stops Claude from defaulting to generic-looking UI.</p>
@@ -715,7 +696,7 @@
             </div>
           </a>
 
-          <a href="https://resume.haxuco.chatgpt.site/" target="_blank" rel="noopener" class="res-card res-card--vault" aria-label="Portfolio analytics skill (opens in new tab)" aria-describedby="rc-desc-16">
+          <a href="https://resume.haxuco.chatgpt.site/" target="_blank" rel="noopener" data-cat="claude-skills" class="res-card res-card--vault" aria-label="Portfolio analytics skill (opens in new tab)" aria-describedby="rc-desc-16">
             <span class="res-tag res-tag--eye">Caught my eye</span>
             <h3 class="res-card-name">portfolio analytics skill</h3>
             <p class="res-card-desc" id="rc-desc-16">Hang Xu&#39;s skill shows if a company opened your portfolio, how long they stayed and where they dropped off. The one I&#39;m most excited to try while I rework my portfolio. For coded portfolios.</p>
@@ -724,7 +705,7 @@
             </div>
           </a>
 
-          <a href="https://designcareer.guide/ux-audit-skill/" target="_blank" rel="noopener" class="res-card res-card--vault" aria-label="UX audit skill, needs email (opens in new tab)" aria-describedby="rc-desc-17">
+          <a href="https://designcareer.guide/ux-audit-skill/" target="_blank" rel="noopener" data-cat="claude-skills" class="res-card res-card--vault" aria-label="UX audit skill, needs email (opens in new tab)" aria-describedby="rc-desc-17">
             <div class="res-tags"><span class="res-tag res-tag--eye">Caught my eye</span><span class="res-gate">Needs email</span></div>
             <h3 class="res-card-name">UX audit skill</h3>
             <p class="res-card-desc" id="rc-desc-17">Dan Winer&#39;s skill checks your screenshots against 15+ usability frameworks and gives you findings rated by severity, with the heuristic cited.</p>
@@ -733,7 +714,7 @@
             </div>
           </a>
 
-          <a href="https://github.com/Owl-Listener/designer-skills" target="_blank" rel="noopener" class="res-card res-card--vault" aria-label="63 free design skills (opens in new tab)" aria-describedby="rc-desc-18">
+          <a href="https://github.com/Owl-Listener/designer-skills" target="_blank" rel="noopener" data-cat="claude-skills" class="res-card res-card--vault" aria-label="63 free design skills (opens in new tab)" aria-describedby="rc-desc-18">
             <span class="res-tag res-tag--eye">Caught my eye</span>
             <h3 class="res-card-name">63 free design skills</h3>
             <p class="res-card-desc" id="rc-desc-18">Marie Claire Dean&#39;s collection covers research, systems, UI, interaction and delivery. If you&#39;re just starting out with Claude and want to build your tool stack, start here.</p>
@@ -742,7 +723,7 @@
             </div>
           </a>
 
-          <a href="https://github.com/accesslint/claude-marketplace" target="_blank" rel="noopener" class="res-card res-card--vault" aria-label="AccessLint accessibility skills (opens in new tab)" aria-describedby="rc-desc-19">
+          <a href="https://github.com/accesslint/claude-marketplace" target="_blank" rel="noopener" data-cat="claude-skills" class="res-card res-card--vault" aria-label="AccessLint accessibility skills (opens in new tab)" aria-describedby="rc-desc-19">
             <span class="res-tag res-tag--eye">Caught my eye</span>
             <h3 class="res-card-name">AccessLint accessibility skills</h3>
             <p class="res-card-desc" id="rc-desc-19">Open-source skills that check a live site for accessibility issues against WCAG 2.2: contrast, alt text, keyboard access, focus and labels. For Claude Code users.</p>
@@ -750,15 +731,9 @@
               <span class="res-card-cta">Get the skills →</span>
             </div>
           </a>
-          </div>
-        </section>
+          
 
-        <section class="res-section" aria-label="Portfolio, resume and storytelling" data-cat="portfolio">
-          <div class="res-section-header">
-            <h2 class="res-section-label">portfolio, resume &amp; storytelling</h2>
-          </div>
-          <div class="res-grid">
-          <a href="/ux-portfolios" class="res-card res-card--vault" aria-label="+50 UX portfolios for inspiration" aria-describedby="rc-desc-20">
+          <a href="/ux-portfolios" data-cat="portfolio" class="res-card res-card--vault" aria-label="+50 UX portfolios for inspiration" aria-describedby="rc-desc-20">
             <span class="res-tag res-tag--made">Made by me</span>
             <h3 class="res-card-name">+50 UX portfolios for inspiration</h3>
             <p class="res-card-desc" id="rc-desc-20">My favourite UX portfolios, laid out visually so you can reference them again and again while building your own.</p>
@@ -767,7 +742,7 @@
             </div>
           </a>
 
-          <a href="https://essays.uxdesign.cc/case-study-factory/" target="_blank" rel="noopener" class="res-card res-card--vault" aria-label="The case study factory (opens in new tab)" aria-describedby="rc-desc-21">
+          <a href="https://essays.uxdesign.cc/case-study-factory/" target="_blank" rel="noopener" data-cat="portfolio" class="res-card res-card--vault" aria-label="The case study factory (opens in new tab)" aria-describedby="rc-desc-21">
             <span class="res-tag res-tag--tried">Tried &amp; true</span>
             <h3 class="res-card-name">the case study factory</h3>
             <p class="res-card-desc" id="rc-desc-21">My favourite article — the one I recommend again and again. It revolutionized the way I look at building a portfolio, tearing down all my preconceived notions.</p>
@@ -776,7 +751,7 @@
             </div>
           </a>
 
-          <a href="https://www.uxstorytelling.io/guide" target="_blank" rel="noopener" class="res-card res-card--vault" aria-label="UX storytelling guide, needs email (opens in new tab)" aria-describedby="rc-desc-22">
+          <a href="https://www.uxstorytelling.io/guide" target="_blank" rel="noopener" data-cat="portfolio" class="res-card res-card--vault" aria-label="UX storytelling guide, needs email (opens in new tab)" aria-describedby="rc-desc-22">
             <div class="res-tags"><span class="res-tag res-tag--tried">Tried &amp; true</span><span class="res-gate">Needs email</span></div>
             <h3 class="res-card-name">UX storytelling guide</h3>
             <p class="res-card-desc" id="rc-desc-22">The secret sauce for landing jobs, getting promoted, and building a fulfilling design career. If you want to sharpen your storytelling, start here.</p>
@@ -785,7 +760,7 @@
             </div>
           </a>
 
-          <a href="https://www.figma.com/community/plugin/1255146474787882010/mkitfpdf-pdf-export-with-text-and-vector-objects" target="_blank" rel="noopener" class="res-card res-card--vault" aria-label="Figma resume to readable PDF (opens in new tab)" aria-describedby="rc-desc-23">
+          <a href="https://www.figma.com/community/plugin/1255146474787882010/mkitfpdf-pdf-export-with-text-and-vector-objects" target="_blank" rel="noopener" data-cat="portfolio" class="res-card res-card--vault" aria-label="Figma resume to readable PDF (opens in new tab)" aria-describedby="rc-desc-23">
             <span class="res-tag res-tag--testing">Testing</span>
             <h3 class="res-card-name">Figma resume to readable PDF</h3>
             <p class="res-card-desc" id="rc-desc-23">Figma&#39;s own PDF export can scramble your text, so hiring software can&#39;t read it. This plugin keeps it as real text. The free version gives you 5 exports a month.</p>
@@ -794,7 +769,7 @@
             </div>
           </a>
 
-          <a href="https://rxresu.me/ats-checker" target="_blank" rel="noopener" class="res-card res-card--vault" aria-label="ATS resume checker (opens in new tab)" aria-describedby="rc-desc-24">
+          <a href="https://rxresu.me/ats-checker" target="_blank" rel="noopener" data-cat="portfolio" class="res-card res-card--vault" aria-label="ATS resume checker (opens in new tab)" aria-describedby="rc-desc-24">
             <span class="res-tag res-tag--eye">Caught my eye</span>
             <h3 class="res-card-name">ATS resume checker</h3>
             <p class="res-card-desc" id="rc-desc-24">See exactly what hiring software reads from your resume PDF. Free, no account, and your file stays in your browser.</p>
@@ -803,7 +778,7 @@
             </div>
           </a>
 
-          <a href="https://github.com/meetshahco/FORA" target="_blank" rel="noopener" class="res-card res-card--vault" aria-label="A landing page for every application (opens in new tab)" aria-describedby="rc-desc-25">
+          <a href="https://github.com/meetshahco/FORA" target="_blank" rel="noopener" data-cat="portfolio" class="res-card res-card--vault" aria-label="A landing page for every application (opens in new tab)" aria-describedby="rc-desc-25">
             <span class="res-tag res-tag--eye">Caught my eye</span>
             <h3 class="res-card-name">a landing page for every application</h3>
             <p class="res-card-desc" id="rc-desc-25">Meet Shah&#39;s FORA turns a job description into a page made for that company: who you are, your work framed for them, and your first 90 days. For people comfortable with code.</p>
@@ -812,7 +787,7 @@
             </div>
           </a>
 
-          <a href="https://carlwheatley.medium.com/structuring-your-product-design-case-studies-using-the-star-method-34eaae5c2de0" target="_blank" rel="noopener" class="res-card res-card--vault" aria-label="Case studies with the STAR method (opens in new tab)" aria-describedby="rc-desc-33">
+          <a href="https://carlwheatley.medium.com/structuring-your-product-design-case-studies-using-the-star-method-34eaae5c2de0" target="_blank" rel="noopener" data-cat="portfolio" class="res-card res-card--vault" aria-label="Case studies with the STAR method (opens in new tab)" aria-describedby="rc-desc-33">
             <span class="res-tag res-tag--eye">Caught my eye</span>
             <h3 class="res-card-name">case studies with the STAR method</h3>
             <p class="res-card-desc" id="rc-desc-33">Someone recommended this in my LinkedIn comments. Carl Wheatley shows how to tell a case study as a story: Situation, Task, Action, Result, with an example for each.</p>
@@ -820,15 +795,9 @@
               <span class="res-card-cta">Read now →</span>
             </div>
           </a>
-          </div>
-        </section>
+          
 
-        <section class="res-section" aria-label="Templates and frameworks" data-cat="templates">
-          <div class="res-section-header">
-            <h2 class="res-section-label">templates &amp; frameworks</h2>
-          </div>
-          <div class="res-grid">
-          <a href="https://app.notion.com/p/odette-jansen/UX-Research-Templates-079c8453fb0d40039b7b7597dccb340f" target="_blank" rel="noopener" class="res-card res-card--vault" aria-label="36 UX research templates (opens in new tab)" aria-describedby="rc-desc-26">
+          <a href="https://app.notion.com/p/odette-jansen/UX-Research-Templates-079c8453fb0d40039b7b7597dccb340f" target="_blank" rel="noopener" data-cat="templates" class="res-card res-card--vault" aria-label="36 UX research templates (opens in new tab)" aria-describedby="rc-desc-26">
             <span class="res-tag res-tag--eye">Caught my eye</span>
             <h3 class="res-card-name">36 UX research templates</h3>
             <p class="res-card-desc" id="rc-desc-26">Odette Jansen&#39;s Notion templates for research plans, consent forms, surveys, usability tests and persona workshops.</p>
@@ -837,7 +806,7 @@
             </div>
           </a>
 
-          <a href="https://www.uxdesigninstitute.com/blog/ux-kpis-and-how-to-measure-them/" target="_blank" rel="noopener" class="res-card res-card--vault" aria-label="UX KPIs and how to measure them (opens in new tab)" aria-describedby="rc-desc-27">
+          <a href="https://www.uxdesigninstitute.com/blog/ux-kpis-and-how-to-measure-them/" target="_blank" rel="noopener" data-cat="templates" class="res-card res-card--vault" aria-label="UX KPIs and how to measure them (opens in new tab)" aria-describedby="rc-desc-27">
             <span class="res-tag res-tag--eye">Caught my eye</span>
             <h3 class="res-card-name">UX KPIs and how to measure them</h3>
             <p class="res-card-desc" id="rc-desc-27">The UX Design Institute&#39;s guide to the 7 UX metrics that matter most. A good start if you want to talk about impact, not just screens.</p>
@@ -846,7 +815,7 @@
             </div>
           </a>
 
-          <a href="https://hvpandya.com/llm-design-systems" target="_blank" rel="noopener" class="res-card res-card--vault" aria-label="Make your design system AI-ready (opens in new tab)" aria-describedby="rc-desc-28">
+          <a href="https://hvpandya.com/llm-design-systems" target="_blank" rel="noopener" data-cat="templates" class="res-card res-card--vault" aria-label="Make your design system AI-ready (opens in new tab)" aria-describedby="rc-desc-28">
             <span class="res-tag res-tag--eye">Caught my eye</span>
             <h3 class="res-card-name">make your design system AI-ready</h3>
             <p class="res-card-desc" id="rc-desc-28">Hardik Pandya&#39;s guide to setting up specs and tokens so AI-made prototypes stay on-brand instead of drifting.</p>
@@ -855,7 +824,7 @@
             </div>
           </a>
 
-          <a href="https://learningloop.io/playbooks/" target="_blank" rel="noopener" class="res-card res-card--vault" aria-label="Product playbooks (opens in new tab)" aria-describedby="rc-desc-29">
+          <a href="https://learningloop.io/playbooks/" target="_blank" rel="noopener" data-cat="templates" class="res-card res-card--vault" aria-label="Product playbooks (opens in new tab)" aria-describedby="rc-desc-29">
             <span class="res-tag res-tag--eye">Caught my eye</span>
             <h3 class="res-card-name">product playbooks</h3>
             <p class="res-card-desc" id="rc-desc-29">Learning Loop&#39;s free library of validation experiments, business model patterns, persuasive design patterns and workshop exercises.</p>
@@ -863,15 +832,9 @@
               <span class="res-card-cta">Browse the playbooks →</span>
             </div>
           </a>
-          </div>
-        </section>
+          
 
-        <section class="res-section" aria-label="Visual design" data-cat="visual">
-          <div class="res-section-header">
-            <h2 class="res-section-label">visual design</h2>
-          </div>
-          <div class="res-grid">
-          <a href="https://www.youtube.com/watch?v=xzyvO71XEaA" target="_blank" rel="noopener" class="res-card res-card--vault" aria-label="Satori Graphics on YouTube (opens in new tab)" aria-describedby="rc-desc-30">
+          <a href="https://www.youtube.com/watch?v=xzyvO71XEaA" target="_blank" rel="noopener" data-cat="visual" class="res-card res-card--vault" aria-label="Satori Graphics on YouTube (opens in new tab)" aria-describedby="rc-desc-30">
             <span class="res-tag res-tag--tried">Tried &amp; true</span>
             <h3 class="res-card-name">Satori Graphics on YouTube</h3>
             <p class="res-card-desc" id="rc-desc-30">UI and visual design didn&#39;t come naturally to me. After this 10-minute video, things started clicking for the first time.</p>
@@ -880,7 +843,7 @@
             </div>
           </a>
 
-          <a href="https://www.typewolf.com/" target="_blank" rel="noopener" class="res-card res-card--vault" aria-label="Typewolf (opens in new tab)" aria-describedby="rc-desc-31">
+          <a href="https://www.typewolf.com/" target="_blank" rel="noopener" data-cat="visual" class="res-card res-card--vault" aria-label="Typewolf (opens in new tab)" aria-describedby="rc-desc-31">
             <span class="res-tag res-tag--tried">Tried &amp; true</span>
             <h3 class="res-card-name">Typewolf</h3>
             <p class="res-card-desc" id="rc-desc-31">A library of real-world font use. Great for finding new typefaces and seeing what pairs well together.</p>
@@ -889,7 +852,7 @@
             </div>
           </a>
 
-          <a href="https://motion.zajno.com/" target="_blank" rel="noopener" class="res-card res-card--vault" aria-label="Motion design principles (opens in new tab)" aria-describedby="rc-desc-32">
+          <a href="https://motion.zajno.com/" target="_blank" rel="noopener" data-cat="visual" class="res-card res-card--vault" aria-label="Motion design principles (opens in new tab)" aria-describedby="rc-desc-32">
             <span class="res-tag res-tag--eye">Caught my eye</span>
             <h3 class="res-card-name">motion design principles</h3>
             <p class="res-card-desc" id="rc-desc-32">Zajno&#39;s interactive guide to UI motion: easing, delay, morphing, masking, parallax and more, shown instead of explained.</p>
@@ -898,7 +861,7 @@
             </div>
           </a>
 
-          <a href="https://jakub.kr/writing/details-that-make-interfaces-feel-better" target="_blank" rel="noopener" class="res-card res-card--vault" aria-label="Details that make interfaces feel better (opens in new tab)" aria-describedby="rc-desc-34">
+          <a href="https://jakub.kr/writing/details-that-make-interfaces-feel-better" target="_blank" rel="noopener" data-cat="visual" class="res-card res-card--vault" aria-label="Details that make interfaces feel better (opens in new tab)" aria-describedby="rc-desc-34">
             <span class="res-tag res-tag--eye">Caught my eye</span>
             <h3 class="res-card-name">details that make interfaces feel better</h3>
             <p class="res-card-desc" id="rc-desc-34">Jakub Krehel spells out the small details we&#39;re usually left to figure out on our own, like text wrapping, nested corner radii and optical alignment. Not obvious until you know them.</p>
@@ -906,8 +869,8 @@
               <span class="res-card-cta">Read now →</span>
             </div>
           </a>
-          </div>
-        </section>
+          
+        </div>
 
       </div>
 
@@ -998,14 +961,10 @@
       const q = state.q.trim().toLowerCase();
       let shown = 0;
       panel.querySelectorAll('.res-card').forEach(card => {
-        const section = card.closest('.res-section');
-        const catOk = state.cat === 'all' || !section || section.dataset.cat === state.cat;
+        const catOk = state.cat === 'all' || !card.dataset.cat || card.dataset.cat === state.cat;
         const qOk = !q || card.textContent.toLowerCase().includes(q);
         card.hidden = !(catOk && qOk);
         if (!card.hidden) shown++;
-      });
-      panel.querySelectorAll('.res-section').forEach(section => {
-        section.hidden = !Array.from(section.querySelectorAll('.res-card')).some(c => !c.hidden);
       });
       emptyEl.hidden = shown > 0;
       statusEl.textContent = (q || state.cat !== 'all') ? shown + (shown === 1 ? ' resource' : ' resources') + ' shown' : '';
