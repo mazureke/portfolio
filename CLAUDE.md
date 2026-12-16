@@ -32,8 +32,11 @@ All design rules live in BRAND.md, which is loaded here:
   - The tiny print on the home desk's boarding pass.
 
 ## Shipping
-- **Branch:** work on `preview/<topic>`, made from the latest `origin/main`.
-- **Preview first:** push the branch so Vercel makes a preview, and show it to Emilie. Merge to `main` only after her yes. `main` goes live.
+- **One preview link, always:** Emilie keeps one link open in her browser preview panel, so every preview goes on the `staging` branch: https://portfolio-git-staging-howdy-5373s-projects.vercel.app (add `?key=vault-7h2k9p` for Vault pages). Never send her a new preview link.
+- **Branch:** work on a local `preview/<topic>` branch made from the latest `origin/main`. To show it, push it to staging: `git push --force-with-lease origin HEAD:staging`.
+  - Before replacing staging, check it holds nothing unmerged from another session (`git log origin/main..origin/staging`). If it does and it isn't yours, ask Emilie first.
+  - One topic on staging at a time.
+- **Preview first:** show it to Emilie on the staging link. Merge to `main` only after her yes. `main` goes live.
 - **Other sessions push to `main` too.** Pull or rebase before merging, and keep their changes when you resolve a conflict.
 - **Every push is a deploy.** Use one topic per branch, and group related fixes into one commit. Vercel is on Pro until Emilie cancels by January 15, 2027. After that it's back on the free plan: 100 deploys a day, previews included, so batch pushes.
 - **Live means the Production deploy finished.** After merging to `main`, the commit's preview status can already say success. Wait for the deploy whose environment is `Production` to succeed (`gh api "repos/mazureke/portfolio/deployments?sha=<sha>"`), then check dandydesign.ca itself before telling Emilie it's live.
