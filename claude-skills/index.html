@@ -34,23 +34,25 @@
     .sk-sort { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--dark); cursor: pointer; text-underline-offset: 4px; }
     .sk-sort:hover, .sk-sort:active { text-decoration: underline; }
     .sk-sort:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
+    .sk-sort-icon { position: relative; top: -2px; } /* centre on the lowercase letters, not the line box */
     .sk-sort-icon path { fill: none; stroke: var(--text-3); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
     th[aria-sort="ascending"] .sk-sort-icon .up, th[aria-sort="descending"] .sk-sort-icon .down { stroke: var(--dark); } /* the arrow for the current direction goes dark */
     th[aria-sort="ascending"] .sk-sort-icon .down, th[aria-sort="descending"] .sk-sort-icon .up { stroke: transparent; }
     .sk-table-wrap { background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
     .sk-table { width: 100%; border-collapse: collapse; }
     .sk-table thead th { text-align: left; font-size: var(--fs-small); font-weight: 700; color: var(--dark); padding: var(--space-s) var(--space-m); border-bottom: 1.5px solid var(--line); background: var(--off-white); }
-    .sk-table td, .sk-table tbody th { padding: var(--space-m); vertical-align: middle; text-align: left; font-weight: 400; }
+    .sk-table td, .sk-table tbody th { padding: var(--space-m); vertical-align: top; text-align: left; font-weight: 400; }
     .sk-row + .sk-row td, .sk-row + .sk-row th { border-top: 1px solid var(--line); }
     .sk-cell-skill { width: auto; }
     .sk-cell-actions { width: 1%; white-space: nowrap; }
     .sk-table thead th:nth-child(2) { width: 140px; }
     .sk-table thead th:nth-child(3) { width: 170px; }
-    .sk-cell-type { font-size: var(--fs-small); color: var(--text-2); } /* fixed, so the column doesn't jump when filtering */
+    .sk-type { white-space: nowrap; font-size: var(--fs-small); color: var(--dark); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 2px 12px; } /* neutral pill, like the home case study pills */
+    .sk-cell-type .res-tags, .sk-cell-cat .res-tags { margin: 0; } /* fixed, so the column doesn't jump when filtering */
     .sk-table .sk-cell-actions { padding-left: var(--space-xs); }
     .sk-cell-cat .res-tags { margin: 0; }
     .sk-cell-actions { white-space: nowrap; }
-    .sk-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-xs); } /* right-aligned so every info icon sits in the same column */
+    .sk-actions { margin-top: -8px; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-xs); } /* right-aligned so every info icon sits in the same column */
     .sk-row-title { display: block; font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: var(--fs-h4); letter-spacing: -0.02em; margin: 0 0 4px; }
     .sk-row-desc { display: block; font-size: var(--fs-small); line-height: 1.65; color: var(--text-2); max-width: 62ch; }
     .res-tags { margin-bottom: var(--space-s); display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; }
@@ -92,10 +94,9 @@
       .sk-row + .sk-row td, .sk-row + .sk-row th { border-top: 0; }
       .sk-table td, .sk-table tbody th { padding: 0; }
       .sk-cell-type { margin-top: var(--space-xs); }
-      .sk-cell-type::before { content: "type: "; } /* no column header on phones, so name it */
       .sk-cell-cat { margin-top: var(--space-s); }
       .sk-cell-actions { margin-top: var(--space-s); }
-      .sk-actions { justify-content: flex-start; }
+      .sk-actions { justify-content: flex-start; margin-top: 0; }
       .sk-cell-cat, .sk-cell-actions { width: auto; }
       .sk-table .sk-cell-actions { padding-left: 0; }
     }
@@ -173,7 +174,7 @@
             <span class="sk-row-title">UX case study to presentation</span>
             <span class="sk-row-desc">My Claude skill that strips your case study down to the story beats, suggests a visual for each slide and writes your speaker notes.</span>
           </th>
-          <td class="sk-cell-type">job search</td>
+          <td class="sk-cell-type"><div class="res-tags"><span class="sk-type">job search</span></div></td>
           <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--made">Made by me</span></div></td>
           <td class="sk-cell-actions">
             <div class="sk-actions">
@@ -189,7 +190,7 @@
             <span class="sk-row-title">Lyssna&#39;s AI research skills</span>
             <span class="sk-row-desc">5 free AI skills built by researchers. They catch what most AI tools miss, like small sample sizes, leading questions and the minority view.</span>
           </th>
-          <td class="sk-cell-type">research</td>
+          <td class="sk-cell-type"><div class="res-tags"><span class="sk-type">research</span></div></td>
           <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--tried">Tried &amp; true</span></div></td>
           <td class="sk-cell-actions">
             <div class="sk-actions">
@@ -205,7 +206,7 @@
             <span class="sk-row-title">Frontend Design skill</span>
             <span class="sk-row-desc">Anthropic&#39;s own skill that stops Claude from defaulting to generic-looking UI.</span>
           </th>
-          <td class="sk-cell-type">UI</td>
+          <td class="sk-cell-type"><div class="res-tags"><span class="sk-type">UI</span></div></td>
           <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--testing">Testing</span></div></td>
           <td class="sk-cell-actions">
             <div class="sk-actions">
@@ -221,7 +222,7 @@
             <span class="sk-row-title">portfolio analytics skill</span>
             <span class="sk-row-desc">Hang Xu&#39;s skill shows if a company opened your portfolio, how long they stayed and where they dropped off. The one I&#39;m most excited to try while I rework my portfolio. For coded portfolios.</span>
           </th>
-          <td class="sk-cell-type">job search</td>
+          <td class="sk-cell-type"><div class="res-tags"><span class="sk-type">job search</span></div></td>
           <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--testing">Testing</span></div></td>
           <td class="sk-cell-actions">
             <div class="sk-actions">
@@ -237,7 +238,7 @@
             <span class="sk-row-title">UX audit skill</span>
             <span class="sk-row-desc">Dan Winer&#39;s skill checks your screenshots against 15+ usability frameworks and gives you findings rated by severity, with the heuristic cited.</span>
           </th>
-          <td class="sk-cell-type">research, UI</td>
+          <td class="sk-cell-type"><div class="res-tags"><span class="sk-type">research</span><span class="sk-type">UI</span></div></td>
           <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--eye">Caught my eye</span><span class="res-gate">Needs email</span></div></td>
           <td class="sk-cell-actions">
             <div class="sk-actions">
@@ -253,7 +254,7 @@
             <span class="sk-row-title">63 free design skills</span>
             <span class="sk-row-desc">Marie Claire Dean&#39;s collection covers research, systems, UI, interaction and delivery. If you&#39;re just starting out with Claude and want to build your tool stack, start here.</span>
           </th>
-          <td class="sk-cell-type">research, UI</td>
+          <td class="sk-cell-type"><div class="res-tags"><span class="sk-type">research</span><span class="sk-type">UI</span></div></td>
           <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--eye">Caught my eye</span></div></td>
           <td class="sk-cell-actions">
             <div class="sk-actions">
@@ -269,7 +270,7 @@
             <span class="sk-row-title">AccessLint accessibility skills</span>
             <span class="sk-row-desc">Open-source skills that check a live site for accessibility issues against WCAG 2.2: contrast, alt text, keyboard access, focus and labels. For Claude Code users.</span>
           </th>
-          <td class="sk-cell-type">accessibility</td>
+          <td class="sk-cell-type"><div class="res-tags"><span class="sk-type">accessibility</span></div></td>
           <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--eye">Caught my eye</span></div></td>
           <td class="sk-cell-actions">
             <div class="sk-actions">
@@ -463,17 +464,21 @@
     });
     document.addEventListener('click', e => { if (!menu.contains(e.target)) closeMenu(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) closeMenu(true); });
-    // Sort by category: first click A to Z, then it flips between A to Z and Z to A. aria-sort tells screen readers the state.
+    // Sort by category: default → A to Z → Z to A → back to the default order. aria-sort tells screen readers the state.
     const tbody = document.querySelector('.sk-table tbody');
     const catTh = document.getElementById('skCatTh');
     const catName = r => r.querySelector('.sk-cell-cat .res-tag').textContent.trim().toLowerCase();
+    const NEXT = { none: 'ascending', ascending: 'descending', descending: 'none' };
+    const HINT = { none: ', sort A to Z', ascending: ', sort Z to A', descending: ', reset to the default order' };
+    const SAID = { none: 'default order', ascending: 'A to Z', descending: 'Z to A' };
     document.getElementById('skSort').addEventListener('click', () => {
-      const dir = catTh.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+      const dir = NEXT[catTh.getAttribute('aria-sort')];
       catTh.setAttribute('aria-sort', dir);
-      rows.slice().sort((a, b) => dir === 'ascending' ? catName(a).localeCompare(catName(b)) : catName(b).localeCompare(catName(a)))
-        .forEach(r => tbody.insertBefore(r, document.getElementById('skEmpty')));
-      document.getElementById('skSortHint').textContent = dir === 'ascending' ? ', sort Z to A' : ', sort A to Z';
-      document.getElementById('skSortStatus').textContent = 'Sorted by category, ' + (dir === 'ascending' ? 'A to Z' : 'Z to A');
+      const ordered = dir === 'none' ? rows.slice()
+        : rows.slice().sort((a, b) => dir === 'ascending' ? catName(a).localeCompare(catName(b)) : catName(b).localeCompare(catName(a)));
+      ordered.forEach(r => tbody.insertBefore(r, document.getElementById('skEmpty')));
+      document.getElementById('skSortHint').textContent = HINT[dir];
+      document.getElementById('skSortStatus').textContent = 'Sorted by category, ' + SAID[dir];
     });
   </script>
 </body>
