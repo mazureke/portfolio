@@ -12,6 +12,8 @@ All design rules live in BRAND.md, which is loaded here:
 - **`styles.css`:** tokens and shared components.
 - **`case-study.css`:** VEERUM and Max Retail only.
 - **`nav.js`:** the menu on every page.
+- **`vault.js`:** the Vault lock on every Vault page (Resources, UX portfolios, Claude skills, the skill page): the popup, the Kit check, the `?key=` link, the remembered browser (`em_vault_unlocked`) and the faded preview. Mark what fades with `data-vault-gate` (`="short"` for a short fade), a control the unlock button replaces with `data-vault-swap`, and pages that open the popup on load with `data-vault-autoopen` on `<body>`.
+- **`api/`:** Vercel functions for the Vault. `vault-check.js` asks Kit about an email and signs new people up through the "Newsletter" form (double opt-in); `vault-status.js` answers "have they confirmed yet?"; `_vault.js` holds the shared helpers. They need `KIT_API_KEY` and `TURNSTILE_SECRET_KEY` in Vercel (Production + Preview, Secret). Emilie sets these herself: never ask for or handle the keys.
 - **Page-only CSS** goes in a `<style>` tag in that page.
 - **`vercel.json`:** routes `subscribe.dandydesign.ca` to `/subscribe` and holds the redirects.
 - **`scripts/`:** Python helpers for the UX portfolios page.
@@ -22,7 +24,7 @@ All design rules live in BRAND.md, which is loaded here:
 ## Run and check
 - **Serve from the repo root:** `python3 -m http.server 8000`, then open http://localhost:8000.
   - Never open pages with `file://`, because absolute paths like `/styles.css` break.
-- **Vault pages:** resources and UX portfolios are locked. Add `?key=vault-7h2k9p` to open them.
+- **Vault pages:** Resources (Vault area), UX portfolios, Claude skills and the skill page are locked. Add `?key=vault-7h2k9p` to open them. Locally the `/api` functions don't run, so test the popup with the API mocked; the real Kit check only works on Vercel.
 - **Before showing a change:**
   - Look at every touched page at 1280px and 390px wide, before and after.
   - Run axe.
