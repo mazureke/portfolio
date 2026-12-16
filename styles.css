@@ -521,3 +521,59 @@ a.resource-card:hover .resource-card-arrow { transform: translate(3px,-3px); opa
   .resource-grid, .service-grid, .links-bento, .cs-metrics { grid-template-columns: 1fr; }
   .cs-overview { grid-template-columns: 1fr 1fr; }
 }
+
+/* ── Filter toolbar (shared: UX portfolios and Resources) ──
+   Left: filter dropdowns with checkboxes. Right: "showing N" | sort menu. */
+.pf-toolbar-left, .pf-toolbar-right { display: flex; align-items: center; gap: var(--space-xs); }
+.pf-divider { width: 1px; height: 28px; background: var(--line); margin: 0 var(--space-xs); }
+.pf-status { font-size: var(--fs-small); color: var(--text-3); margin: 0; white-space: nowrap; }
+
+.pf-dd { position: relative; }
+.pf-dd-btn {
+  display: inline-flex; align-items: center; gap: var(--space-xs);
+  font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--dark);
+  padding: 10px 16px; border-radius: var(--radius-pill); border: 1.5px solid var(--line); background: var(--white);
+  cursor: pointer; transition: border-color 0.2s;
+}
+.pf-dd-btn:hover, .pf-dd-btn[aria-expanded="true"], .pf-dd-btn.is-active { border-color: var(--dark); }
+.pf-dd-btn:active { transform: scale(0.98); }
+.pf-dd-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pf-dd-count {
+  min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--radius-pill);
+  background: var(--dark); color: var(--white); font-size: 11px; line-height: 20px; text-align: center;
+}
+.pf-dd-count[hidden] { display: none; }
+.pf-chev { width: 10px; height: 10px; transition: transform 0.2s; }
+.pf-dd-btn[aria-expanded="true"] .pf-chev { transform: rotate(180deg); }
+.pf-sort .pf-dd-btn { border-color: transparent; background: transparent; padding-right: 4px; }
+.pf-sort .pf-dd-btn:hover, .pf-sort .pf-dd-btn[aria-expanded="true"] { border-color: transparent; text-decoration: underline; text-underline-offset: 4px; }
+
+.pf-menu {
+  position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; min-width: 240px;
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-card);
+  box-shadow: 0 12px 32px rgba(26, 26, 26, 0.12); padding: var(--space-xs);
+}
+.pf-menu[hidden] { display: none; }
+.pf-sort .pf-menu { left: auto; right: 0; min-width: 200px; }
+.pf-opt {
+  display: flex; align-items: center; gap: var(--space-s); padding: var(--space-xs) var(--space-s); border-radius: 10px;
+  font-size: var(--fs-small); font-weight: 500; color: var(--dark); cursor: pointer;
+}
+.pf-opt:hover { background: var(--off-white); }
+.pf-opt input { width: 18px; height: 18px; margin: 0; accent-color: var(--dark); cursor: pointer; }
+.pf-opt input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pf-opt-n { margin-left: auto; color: var(--text-3); font-weight: 400; }
+.pf-menu-foot { border-top: 1px solid var(--line); margin-top: var(--space-xs); padding: var(--space-xs) var(--space-s) var(--space-xs); }
+.pf-clear { font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--accent-strong); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.pf-clear:hover { color: var(--dark); }
+.pf-clear:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pf-sort-opt { display: flex; align-items: center; justify-content: space-between; width: 100%; font: inherit; font-size: var(--fs-small); font-weight: 500; color: var(--dark); background: none; border: 0; padding: var(--space-xs) var(--space-s); border-radius: 10px; cursor: pointer; text-align: left; }
+.pf-sort-opt:hover { background: var(--off-white); }
+.pf-sort-opt:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pf-sort-opt .pf-check { visibility: hidden; }
+.pf-sort-opt[aria-checked="true"] { font-weight: 700; }
+.pf-sort-opt[aria-checked="true"] .pf-check { visibility: visible; }
+@media (max-width: 639px) {
+  .pf-dd-btn { padding: 9px 14px; }
+  .pf-divider { display: none; }
+}
