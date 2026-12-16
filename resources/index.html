@@ -135,18 +135,8 @@
     .res-area-select select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 
-    /* ── Featured collection card (full width, top of the Vault) ── */
+    /* ── Featured collection card: spans the full row, same pattern as every other card ── */
     .res-content .res-grid .res-feature { grid-column: 1 / -1; }
-    .res-feature { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-l); }
-    .res-feature-body { min-width: 0; }
-    .res-feature .res-card-name { font-size: var(--fs-h3); }
-    .res-feature .res-card-desc { flex: none; }
-    .res-feature-chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-s); }
-    .res-feature-chips span { font-size: var(--fs-small); color: var(--dark); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 4px 12px; }
-    .res-feature .res-card-footer { margin-top: 0; flex-shrink: 0; }
-    @media (max-width: 640px) {
-      .res-feature { flex-direction: column; align-items: flex-start; gap: var(--space-m); }
-    }
     .res-card[hidden] { display: none !important; }
     .res-content .res-grid { grid-template-columns: repeat(auto-fill, minmax(max(280px, calc((100% - 2 * var(--space-s)) / 3)), 1fr)); } /* 3 per row at most */
 
@@ -665,13 +655,8 @@
         <h2 class="vault-sr-only">the vault</h2>
         <div class="res-grid">
           <a href="/claude-skills" data-cat="claude-skills" data-label="" data-added="2026-12-15T10:59:43-06:00" data-order="0" class="res-card res-card--vault res-feature" aria-label="my favourite Claude skills, 7 skills" aria-describedby="rc-desc-feature">
-            <div class="res-feature-body">
-              <h3 class="res-card-name">my favourite Claude skills</h3>
-              <p class="res-card-desc" id="rc-desc-feature">7 skills: one I made, the ones I trust, and the ones I'm testing right now.</p>
-              <div class="res-feature-chips" aria-hidden="true">
-                <span>UX case study to presentation</span><span>Lyssna's AI research skills</span><span>Frontend Design</span><span>+4 more</span>
-              </div>
-            </div>
+            <h3 class="res-card-name">my favourite Claude skills</h3>
+            <p class="res-card-desc" id="rc-desc-feature">All the skills I've made, trust, and the ones I'm testing now.</p>
             <div class="res-card-footer">
               <span class="res-card-cta text-link">See all 7 →</span>
             </div>
