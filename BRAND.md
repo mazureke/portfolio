@@ -43,6 +43,7 @@ Order of preference: pink, mint, periwinkle, purple, coral.
 ### Tags and pills
 - **Recipe:** tint fill + `1px solid` outline in the full brand colour + `--dark` text. Soft colour for telling things apart, never bold fills.
 - **One label, one look:** the same label always looks the same everywhere.
+- **Never wrap:** tags, pills and pill buttons always stay on one line (`white-space: nowrap`).
 - **Vault labels:**
   - Made by me → pink
   - Tried & true → mint

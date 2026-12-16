@@ -351,7 +351,7 @@ body {
 .card-pink       { --cs-color: var(--pink);       --cs-tint: var(--pink-tint); }
 .card-purple .cs-next-label, .card-periwinkle .cs-next-label, .card-coral .cs-next-label, .card-mint .cs-next-label, .card-pink .cs-next-label {
   display: inline-block; opacity: 1; color: var(--dark); background: var(--cs-tint); border: 1px solid var(--cs-color);
-  border-radius: var(--radius-pill); padding: 3px var(--space-xs); letter-spacing: 0.08em;
+  border-radius: var(--radius-pill); padding: 3px var(--space-xs); letter-spacing: 0.08em; white-space: nowrap;
 }
 .card-dark       { background: var(--dark);        color: white; }
 .card-light      { background: var(--off-white);   color: var(--dark); border: 1.5px solid var(--border); }
@@ -532,7 +532,7 @@ a.resource-card:hover .resource-card-arrow { transform: translate(3px,-3px); opa
 .pf-dd-btn {
   display: inline-flex; align-items: center; gap: var(--space-xs);
   font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--dark);
-  padding: 10px 16px; border-radius: var(--radius-pill); border: 1.5px solid var(--line); background: var(--white);
+  padding: 10px 16px; border-radius: var(--radius-pill); border: 1.5px solid var(--line); background: var(--white); white-space: nowrap;
   cursor: pointer; transition: border-color 0.2s;
 }
 .pf-dd-btn:hover, .pf-dd-btn[aria-expanded="true"], .pf-dd-btn.is-active { border-color: var(--dark); }
