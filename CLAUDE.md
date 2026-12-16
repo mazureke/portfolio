@@ -36,6 +36,7 @@ All design rules live in BRAND.md, which is loaded here:
 - **Preview first:** push the branch so Vercel makes a preview, and show it to Emilie. Merge to `main` only after her yes. `main` goes live.
 - **Other sessions push to `main` too.** Pull or rebase before merging, and keep their changes when you resolve a conflict.
 - **Every push is a deploy.** Use one topic per branch, and group related fixes into one commit. Vercel's free plan allows 100 deploys a day, previews included.
+- **Live means the Production deploy finished.** After merging to `main`, the commit's preview status can already say success. Wait for the deploy whose environment is `Production` to succeed (`gh api "repos/mazureke/portfolio/deployments?sha=<sha>"`), then check dandydesign.ca itself before telling Emilie it's live.
 - **Commit messages** say what changed and why: `fix nav toggle aria state on mobile`, not `update index.html`.
 - **Staging:** run `git status` first. Stage files by name, never `git add .` or `-A`.
 - **When a brand decision changes,** update `styles.css` and BRAND.md in the same commit.
