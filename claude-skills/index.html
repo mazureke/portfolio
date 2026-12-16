@@ -148,7 +148,7 @@
       <div class="sk-table-wrap">
       <table class="sk-table">
         <thead>
-          <tr><th scope="col">skill</th><th scope="col">type</th><th scope="col" aria-sort="none" id="skCatTh"><button type="button" class="sk-sort" id="skSort">category<span class="sk-sr-only" id="skSortHint">, sort A to Z</span><svg class="sk-sort-icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path class="up" d="M3 5 6 2l3 3"/><path class="down" d="M3 7l3 3 3-3"/></svg></button></th><th scope="col"><span class="sk-sr-only">actions</span></th></tr>
+          <tr><th scope="col">skill</th><th scope="col">type</th><th scope="col" aria-sort="none" id="skCatTh"><button type="button" class="sk-sort" id="skSort">label<span class="sk-sr-only" id="skSortHint">, sort A to Z</span><svg class="sk-sort-icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path class="up" d="M3 5 6 2l3 3"/><path class="down" d="M3 7l3 3 3-3"/></svg></button></th><th scope="col"><span class="sk-sr-only">actions</span></th></tr>
         </thead>
         <tbody>
         <tr class="sk-row" data-types="job-search" data-label="made" id="row-ux-case-study-to-presentation">
@@ -283,7 +283,7 @@
 
   <script src="/nav.js"></script>
   <script>
-    // Search + category filter (same toolbar pattern as the Vault)
+    // Search + type filter (same toolbar pattern as the Vault)
     const rows = Array.from(document.querySelectorAll('.sk-row'));
     const q = document.getElementById('skSearch');
     const boxes = Array.from(document.querySelectorAll('#skMenu-type input'));
@@ -320,7 +320,7 @@
     });
     document.addEventListener('click', e => { if (!menu.contains(e.target)) closeMenu(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) closeMenu(true); });
-    // Sort by category: default → A to Z → Z to A → back to the default order. aria-sort tells screen readers the state.
+    // Sort by label: default → A to Z → Z to A → back to the default order. aria-sort tells screen readers the state.
     const tbody = document.querySelector('.sk-table tbody');
     const catTh = document.getElementById('skCatTh');
     const catName = r => r.querySelector('.sk-cell-cat .res-tag').textContent.trim().toLowerCase();
@@ -334,7 +334,7 @@
         : rows.slice().sort((a, b) => dir === 'ascending' ? catName(a).localeCompare(catName(b)) : catName(b).localeCompare(catName(a)));
       ordered.forEach(r => tbody.insertBefore(r, document.getElementById('skEmpty')));
       document.getElementById('skSortHint').textContent = HINT[dir];
-      document.getElementById('skSortStatus').textContent = 'Sorted by category, ' + SAID[dir];
+      document.getElementById('skSortStatus').textContent = 'Sorted by label, ' + SAID[dir];
     });
   </script>
 </body>
