@@ -42,7 +42,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offs
   border-left:1px solid var(--rule)}
 .toc a{position:relative;display:flex;align-items:center;min-height:44px;
   padding:var(--space-xs) 0 var(--space-xs) var(--space-s);text-decoration:none;
-  font-size:var(--fs-small);font-weight:500;line-height:1.35;color:var(--ink-soft)}
+  font-size:var(--fs-small);font-weight:500;line-height:1.35;color:var(--ink)}
 .toc a::before{content:"";position:absolute;left:-1px;top:8px;bottom:8px;width:2px;
   background:transparent;border-radius:2px;transition:opacity .15s ease}
 .toc a:hover{color:var(--ink);text-decoration:underline;
@@ -51,8 +51,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offs
 .toc a.on{color:var(--ink);font-weight:700}
 .toc a.on::before{background:var(--ink)}
 .toc a:focus-visible{outline-offset:-2px}
-.totop{font-size:var(--fs-small);font-weight:500;color:var(--ink-soft);text-decoration:none}
-.totop:hover{color:var(--ink)}
+.totop{font-size:var(--fs-small);font-weight:500;color:var(--ink);text-decoration:none;text-underline-offset:4px}
+.totop:hover{text-decoration:underline}
 /* Progressive disclosure: no reason to offer "back to top" until there is a
    top to go back to. Hidden (and unfocusable) until the page has scrolled. */
 .totop{margin-top:auto;opacity:0;visibility:hidden;

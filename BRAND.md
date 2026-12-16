@@ -112,6 +112,7 @@ Write it into the HTML text, not CSS, so names keep their capitals.
 - **Cards:** always white with a `--line` border.
   - Hover: border goes `--text-3` plus `translateY(-3px)`.
   - No drop shadows. Shadows only on floating layers (menus, modals).
+- **Every clickable link is `--dark`** (menu, footer, section menus, "view →", arrow links). Never a grey link or CTA unless Emilie asks. Grey is for text you read, not text you click.
 - **Arrow text links** ("← back to the vault", "Get the skill →"): `.text-link`. Demi, `--dark`. Hover and press add an underline (4px offset), the same as the sort menu. The weight never changes. On a card, only the link itself underlines, not the whole card hover.
 - **Buttons:** pills. The main button is solid near-black.
 - **Menu:** on every page. Rainbow logo, then work · about · community · resources, all lowercase, no button.

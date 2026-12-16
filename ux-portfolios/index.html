@@ -21,10 +21,6 @@
   <link rel="icon" href="/brand_assets/Rainbow Favicon Bold.svg">
   <link rel="stylesheet" href="/styles.css">
   <style>
-    .pf-star { font-size: 0.4em; vertical-align: super; line-height: 0; margin-left: 2px; }
-    .pf-star a { color: var(--text-3); text-decoration: none; }
-    .pf-star a:hover { color: var(--dark); }
-    .pf-star a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 
     /* ── Toolbar: one slim row, sticky under the menu ── */
@@ -54,7 +50,7 @@
       .pf-grid.pf-grid--d4 { grid-template-columns: repeat(4, 1fr); gap: var(--space-xl) var(--space-m); }
       .pf-grid--d4 .pf-name { font-size: var(--fs-h4); }
     }
-    .pf-footnote { font-size: var(--fs-small); color: var(--text-3); text-align: center; padding: 0 0 var(--space-section); margin: 0; }
+    .pf-footnote { font-size: var(--fs-small); color: var(--text-3); text-align: left; padding: 0 0 var(--space-section); margin: 0; }
     #pfNote { padding-bottom: var(--space-xs); }
 
     /* Card: the screenshot fills the card width */
@@ -71,7 +67,7 @@
     .pf-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
     .pf-meta { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-s); }
     .pf-name { font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: var(--fs-h3); letter-spacing: -0.02em; }
-    .pf-cta { font-size: var(--fs-small); font-weight: 700; color: var(--text-3); white-space: nowrap; }
+    .pf-cta { font-size: var(--fs-small); font-weight: 600; color: var(--dark); white-space: nowrap; }
     .pf-domain { font-size: var(--fs-small); color: var(--text-3); margin-top: var(--space-xs); }
     /* "View →" and the web address show on hover/focus only, on devices that can hover */
     @media (hover: hover) {
@@ -143,7 +139,7 @@
     <div class="page-hero">
       <div class="container">
         <a href="/resources" class="text-link page-kicker">← back to the vault</a>
-        <h1 class="page-title">UX portfolios for inspiration<sup class="pf-star"><a href="#pfNote" aria-label="Note about how these were picked">*</a></sup></h1>
+        <h1 class="page-title">UX portfolios for inspiration</h1>
         <p class="page-lead">My favourite UX portfolios, laid out visually so you can come back to them again and again.</p>
       </div>
     </div>
@@ -955,7 +951,7 @@
         </a>
       </div>
       <!-- Count updates itself; change the date when the list changes. -->
-      <p class="pf-footnote" id="pfNote">* Picked for visual inspiration. Case studies not reviewed.</p>
+      <p class="pf-footnote" id="pfNote">Picked for visual inspiration. Case studies not reviewed.</p>
       <p class="pf-footnote"><span id="pfTotal">62</span> portfolios · updated Dec 2026</p>
     </div>
   </main>

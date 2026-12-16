@@ -205,7 +205,7 @@ body {
 .nav:has(.nav-links.open)::before { opacity: 1; }
 
 /* Over a full-width hero photo (About): white menu over a soft scrim, blending to the normal colours as the photo leaves */
-.nav--on-photo .nav-links a { color: color-mix(in srgb, var(--white) calc((1 - var(--nav-p, 0)) * 100%), var(--text-3)); }
+.nav--on-photo .nav-links a { color: color-mix(in srgb, var(--white) calc((1 - var(--nav-p, 0)) * 100%), var(--dark)); }
 .nav--on-photo .nav-links a:hover,
 .nav--on-photo .nav-links a[aria-current="page"] { color: color-mix(in srgb, var(--white) calc((1 - var(--nav-p, 0)) * 100%), var(--dark)); }
 .nav--on-photo .nav-links a::after { background: color-mix(in srgb, var(--white) calc((1 - var(--nav-p, 0)) * 100%), var(--dark)); }
@@ -233,7 +233,7 @@ body {
 .nav-links a {
   font-size: var(--fs-small);
   font-weight: 500;
-  color: var(--text-3);
+  color: var(--dark);
   transition: opacity 0.2s;
   padding: 4px 0;
   position: relative;
@@ -296,8 +296,8 @@ body {
 .footer-logo-link { display: inline-block; }
 .footer-tagline { font-size: var(--fs-small); color: rgba(0,0,0,0.35); }
 .footer-nav { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-l); align-items: center; }
-.footer-nav a { font-size: var(--fs-small); color: var(--muted); transition: color 0.2s; }
-.footer-nav a:hover { color: var(--dark); }
+.footer-nav a { font-size: var(--fs-small); color: var(--dark); text-underline-offset: 4px; }
+.footer-nav a:hover, .footer-nav a:active { text-decoration: underline; }
 .footer-nav a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 2px; color: var(--dark); }
 .footer-bottom { padding-top: var(--space-l); border-top: 1px solid rgba(0,0,0,0.1); }
 .footer-copy { font-size: var(--fs-label); color: var(--muted); }

@@ -69,12 +69,12 @@
     }
     .links-work-link {
       font-size: var(--fs-small);
-      font-weight: 700;
-      color: var(--text-2);
+      font-weight: 600;
+      color: var(--dark);
       text-decoration: none;
-      transition: opacity 0.2s;
+      text-underline-offset: 4px;
     }
-    .links-work-link:hover { opacity: 1; color: var(--dark); }
+    .links-work-link:hover, .links-work-link:active { text-decoration: underline; }
     .links-work-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; opacity: 1; }
 
     /* ====== SECTIONS ====== */
