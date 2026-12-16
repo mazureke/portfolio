@@ -161,8 +161,6 @@
     .res-filter:active { transform: scale(0.97); }
     .res-filter:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
     .res-filter[aria-pressed="true"] { background: var(--dark); border-color: var(--dark); color: var(--white); }
-    /* Selected pill gets an × (tap it again to clear) */
-    .res-filter[aria-pressed="true"]::after { content: "×"; content: "×" / ""; margin-left: var(--space-xs); font-weight: 400; }
     /* Count + clear sit on the right of the same row, so nothing below them moves */
     .res-active { margin-left: auto; align-self: center; display: flex; align-items: center; gap: var(--space-xs); font-size: var(--fs-small); color: var(--text-2); white-space: nowrap; visibility: hidden; }
     .res-active.is-on { visibility: visible; }
