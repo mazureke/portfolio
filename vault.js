@@ -41,7 +41,7 @@
   var HTML =
     '<div class="vp-backdrop" data-vp-close></div>' +
     '<div class="vp-card-wrap" role="dialog" aria-modal="true" aria-labelledby="vpTitle" aria-describedby="vpDesc">' +
-      '<button class="vp-close" type="button" aria-label="Close" data-vp-close>&times;</button>' +
+      '<button class="vp-close" type="button" aria-label="Close" data-vp-close><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4 4 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>' +
       '<div class="vp-media">' + FAN + '</div>' +
       '<div class="vp-step" data-step="form">' +
         '<h2 class="vp-title" id="vpTitle">the good stuff is in here.</h2>' +
@@ -309,7 +309,7 @@
     var t = document.createElement('div');
     t.className = 'vp-toast';
     t.setAttribute('role', 'status');
-    t.innerHTML = '<span></span><button type="button" class="vp-toast-x" aria-label="Dismiss">&times;</button>';
+    t.innerHTML = '<span></span><button type="button" class="vp-toast-x" aria-label="Dismiss"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4 4 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>';
     t.querySelector('span').textContent = message;
     document.body.appendChild(t);
     var left = 6000, started = Date.now(), timer;
