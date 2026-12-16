@@ -2,16 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <!-- Soft gate: only unlocked Vault subscribers (or a valid ?key= link) may view. Others go to the Vault lock first, then come back here (?next=). -->
-  <script>
-    (function () {
-      var TOKEN = 'vault-7h2k9p', KEY = 'em_vault_unlocked';
-      try {
-        if (new URLSearchParams(location.search).get('key') === TOKEN) localStorage.setItem(KEY, '1');
-        if (localStorage.getItem(KEY) !== '1') location.replace('/resources?area=vault&next=' + encodeURIComponent(location.pathname + location.search));
-      } catch (e) { location.replace('/resources?area=vault&next=' + encodeURIComponent(location.pathname + location.search)); }
-    })();
-  </script>
+  <script src="/vault.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
   <title>my favourite Claude skills — Emilie Mazurek</title>
@@ -97,7 +88,7 @@
     }
   </style>
 </head>
-<body class="page-wide">
+<body class="page-wide" data-vault-autoopen>
   <a href="#main" class="skip-nav">Skip to main content</a>
 
   <nav class="nav" aria-label="Main navigation">
@@ -125,7 +116,7 @@
         <p class="page-lead">One I made, the ones I trust, and the ones I'm testing right now.</p>
       </div>
     </div>
-    <div class="container" style="padding-bottom:100px">
+    <div class="container" style="padding-bottom:100px" data-vault-gate>
       <div class="sk-toolbar" role="search">
         <div class="pf-toolbar-left">
           <div class="sk-search">

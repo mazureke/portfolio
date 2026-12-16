@@ -2,18 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <!-- Soft gate: only unlocked Vault subscribers (or a valid ?key= link) may view. Others go to the Vault lock first, then come back here (?next=). -->
-  <script>
-    (function () {
-      var TOKEN = 'vault-7h2k9p', KEY = 'em_vault_unlocked';
-      var hasKey = false;
-      try { hasKey = new URLSearchParams(location.search).get('key') === TOKEN; } catch (e) {}
-      try {
-        if (hasKey) localStorage.setItem(KEY, '1');
-        if (!hasKey && localStorage.getItem(KEY) !== '1') location.replace('/resources?area=vault&next=' + encodeURIComponent(location.pathname + location.search));
-      } catch (e) { if (!hasKey) location.replace('/resources?area=vault&next=' + encodeURIComponent(location.pathname + location.search)); }
-    })();
-  </script>
+  <script src="/vault.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
   <title>UX portfolios for inspiration — Emilie Mazurek</title>
@@ -114,7 +103,7 @@
     }
   </style>
 </head>
-<body class="page-wide">
+<body class="page-wide" data-vault-autoopen>
   <a href="#main" class="skip-nav">Skip to main content</a>
 
   <nav class="nav" aria-label="Main navigation">
@@ -144,7 +133,7 @@
     </div>
     </div>
 
-    <div class="container">
+    <div class="container" data-vault-gate>
       <div class="pf-toolbar" role="toolbar" aria-label="Filter and sort portfolios">
         <div class="pf-toolbar-left">
           <div class="pf-dd">
