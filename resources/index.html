@@ -125,11 +125,7 @@
     .res-toolbar .res-filters { margin-bottom: 0; flex: 1 1 auto; min-width: 0; }
     .res-toolbar .res-filter { padding: 2px 16px 0; } /* 1px nudge down: the font reserves descender room below */
     .res-toolbar .res-filter, .res-area { height: 38px; box-sizing: border-box; }
-      width: 100%; box-sizing: border-box; padding: 0 14px 0 34px;
-      font: inherit; font-size: var(--fs-small); color: var(--dark);
-      background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-pill);
-    }
-    .res-areas ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
+    .res-areas ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; } /* rows sit tight so hover and selected fills nearly touch */
     .res-area {
       display: flex; align-items: center; justify-content: space-between; gap: var(--space-s);
       padding: 0 12px; border-radius: var(--radius-sm);

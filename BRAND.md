@@ -114,6 +114,7 @@ Write it into the HTML text, not CSS, so names keep their capitals.
   - The background fades in with scroll (`--nav-p`, set by `nav.js`): clear at the top, solid `--bg` once content scrolls under it, no bottom line.
   - Home only: hidden over the desk, and it slides in after.
   - Over the About hero photo: a dark scrim with white logo and links, fading to the normal colours across the last 140px of the photo.
+- **Side menus** (Resources): 38px rows, 2px apart, so hover and selected fills nearly touch. Selected row is `--beige` with bold text.
 - **Footer** on every page: work · about · community · resources · links. `/links` is in the footer only.
 - **Case studies:** each one's colour only shows on the "Next case study" bar (`card-pink` Barstool, `card-mint` Proposify, `card-purple` Max Retail, `card-periwinkle` VEERUM). A full case study rework is planned.
 
