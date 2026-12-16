@@ -25,6 +25,7 @@
   function remember() { try { localStorage.setItem(FLAG, '1'); } catch (e) {} }
   function hasKey() { try { return new URLSearchParams(location.search).get('key') === TOKEN; } catch (e) { return false; } }
 
+  var arrivedWithKey = hasKey() && !remembered();
   var unlocked = remembered() || hasKey();
   if (hasKey()) remember();
   document.documentElement.classList.toggle('vault-locked', !unlocked);
@@ -249,10 +250,21 @@
     pollUntil = Date.now() + POLL_FOR;
     pollTimer = setTimeout(function tick() {
       if (Date.now() > pollUntil) { stopPolling(); return; }
-      checkNow(false).then(function (wait) { pollTimer = setTimeout(tick, wait ? POLL_EVERY * 2 : POLL_EVERY); });
+      checkNow(false).then(function (wait) { if (pollToken && !unlocked) pollTimer = setTimeout(tick, wait ? POLL_EVERY * 2 : POLL_EVERY); });
     }, POLL_EVERY);
   }
   function stopPolling() { clearTimeout(pollTimer); pollTimer = null; }
+  // Browsers slow timers in background tabs, so also check the moment someone comes back
+  // (e.g. from confirming in Gmail), within the same 10 minutes.
+  var lastReturnCheck = 0;
+  function onReturn() {
+    if (document.visibilityState !== 'visible' || !pollToken || unlocked || Date.now() > pollUntil) return;
+    if (Date.now() - lastReturnCheck < 3000) return;
+    lastReturnCheck = Date.now();
+    checkNow(false);
+  }
+  document.addEventListener('visibilitychange', onReturn);
+  window.addEventListener('focus', onReturn);
   function checkNow(byButton) {
     if (!pollToken) return Promise.resolve(false);
     var note = root.querySelector('#vpInboxNote');
@@ -261,7 +273,7 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ poll: pollToken })
     }).then(function (res) { return res.json(); }).then(function (data) {
-      if (data.status === 'open') { stopPolling(); unlock('you’re in 🎉 the vault is open.'); return false; }
+      if (data.status === 'open') { stopPolling(); pollToken = null; unlock('you’re in 🎉 the vault is open.'); return false; }
       if (byButton) {
         note.textContent = data.status === 'expired'
           ? 'This check timed out. Enter your email again and I’ll take another look.'
@@ -328,6 +340,7 @@
   }
 
   function init() {
+    if (arrivedWithKey) toast('you\u2019re in 🎉 the vault is open.');
     gate();
     if (!unlocked && document.body.hasAttribute('data-vault-autoopen')) open();
   }
