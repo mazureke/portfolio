@@ -42,6 +42,7 @@
     .sk-howto h2 { font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: var(--fs-h4); letter-spacing: -0.02em; margin: 0 0 var(--space-s); }
     .sk-howto ol { margin: 0 0 var(--space-s); padding-left: 1.25em; }
     .sk-howto li, .sk-howto p { font-size: var(--fs-small); line-height: 1.65; color: var(--text-2); margin: 0 0 var(--space-xs); }
+    .sk-narrow { display: none; }
     .sk-table-wrap { background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
     .sk-table { width: 100%; border-collapse: collapse; }
     .sk-table thead th { text-align: left; font-size: var(--fs-small); font-weight: 700; color: var(--dark); padding: var(--space-s) var(--space-m); border-bottom: 1.5px solid var(--line); background: var(--off-white); }
@@ -77,8 +78,14 @@
       .sk-row + .sk-row { border-top: 1px solid var(--line); }
       .sk-row + .sk-row td, .sk-row + .sk-row th { border-top: 0; }
       .sk-table td, .sk-table tbody th { padding: 0; }
-      .sk-cell-type { margin-top: var(--space-xs); }
-      .sk-cell-cat { margin-top: var(--space-s); }
+      .sk-narrow { display: block; }
+      .pf-divider.sk-narrow { display: inline-block; }
+      .sk-table td.sk-cell-type, .sk-table td.sk-cell-cat { display: flex; align-items: center; gap: var(--space-xs); }
+      .sk-cell-type::before, .sk-cell-cat::before { flex: none; width: 44px; font-size: var(--fs-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); } /* names the pills, since phones have no header row */
+      .sk-cell-type::before { content: "type"; }
+      .sk-cell-cat::before { content: "label"; }
+      .sk-cell-type { margin-top: var(--space-s); }
+      .sk-cell-cat { margin-top: var(--space-xs); }
       .sk-cell-actions { margin-top: var(--space-s); }
       .sk-actions { justify-content: flex-start; margin-top: 0; }
       .sk-cell-cat, .sk-cell-actions { width: auto; }
@@ -86,6 +93,8 @@
     }
     @media (max-width: 640px) {
       .sk-search, .sk-search input { width: 100%; }
+      .pf-divider.sk-narrow { display: none; } /* the site hides this divider on phones */
+      .sk-toolbar .pf-toolbar-right { width: 100%; justify-content: space-between; } /* count left, sort right, like the Vault */
       .sk-toolbar .pf-toolbar-left { flex-wrap: wrap; width: 100%; }
     }
   </style>
@@ -143,6 +152,17 @@
         <div class="pf-toolbar-right">
           <p class="sk-sr-only" id="skSortStatus" aria-live="polite"></p>
           <p class="pf-status" id="skStatus" aria-live="polite">showing 7 skills</p>
+          <span class="pf-divider sk-narrow" aria-hidden="true"></span>
+          <div class="pf-dd pf-sort sk-narrow">
+            <button type="button" class="pf-dd-btn" aria-expanded="false" aria-controls="skMenu-sort" aria-label="Sort by" id="skSortBtn">
+              <span id="skSortLabel">default order</span><svg class="pf-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="pf-menu" id="skMenu-sort" role="menu" aria-label="Sort by" hidden>
+              <button type="button" class="pf-sort-opt" role="menuitemradio" aria-checked="true" data-sort="none">default order <span class="pf-check" aria-hidden="true">✓</span></button>
+              <button type="button" class="pf-sort-opt" role="menuitemradio" aria-checked="false" data-sort="ascending">label A to Z <span class="pf-check" aria-hidden="true">✓</span></button>
+              <button type="button" class="pf-sort-opt" role="menuitemradio" aria-checked="false" data-sort="descending">label Z to A <span class="pf-check" aria-hidden="true">✓</span></button>
+            </div>
+          </div>
         </div>
       </div>
       <div class="sk-table-wrap">
@@ -316,6 +336,7 @@
     ddBtn.addEventListener('click', e => {
       e.stopPropagation();
       if (!menu.hidden) return closeMenu(false);
+      if (typeof closeSort === 'function') closeSort(false);
       menu.hidden = false; ddBtn.setAttribute('aria-expanded', 'true'); boxes[0].focus();
     });
     document.addEventListener('click', e => { if (!menu.contains(e.target)) closeMenu(false); });
@@ -327,15 +348,34 @@
     const NEXT = { none: 'ascending', ascending: 'descending', descending: 'none' };
     const HINT = { none: ', sort A to Z', ascending: ', sort Z to A', descending: ', reset to the default order' };
     const SAID = { none: 'default order', ascending: 'A to Z', descending: 'Z to A' };
-    document.getElementById('skSort').addEventListener('click', () => {
-      const dir = NEXT[catTh.getAttribute('aria-sort')];
+    const SORT_LABEL = { none: 'default order', ascending: 'label A to Z', descending: 'label Z to A' };
+    function applySort(dir) {
       catTh.setAttribute('aria-sort', dir);
       const ordered = dir === 'none' ? rows.slice()
         : rows.slice().sort((a, b) => dir === 'ascending' ? catName(a).localeCompare(catName(b)) : catName(b).localeCompare(catName(a)));
       ordered.forEach(r => tbody.insertBefore(r, document.getElementById('skEmpty')));
       document.getElementById('skSortHint').textContent = HINT[dir];
       document.getElementById('skSortStatus').textContent = 'Sorted by label, ' + SAID[dir];
+      document.getElementById('skSortLabel').textContent = SORT_LABEL[dir];
+      sortOpts.forEach(o => o.setAttribute('aria-checked', String(o.dataset.sort === dir)));
+    }
+    // Column header (wide screens): default → A to Z → Z to A → default
+    document.getElementById('skSort').addEventListener('click', () => applySort(NEXT[catTh.getAttribute('aria-sort')]));
+    // Sort menu (narrow screens, where the header row is hidden): same three states
+    const sortBtn = document.getElementById('skSortBtn');
+    const sortMenu = document.getElementById('skMenu-sort');
+    const sortOpts = Array.from(sortMenu.querySelectorAll('.pf-sort-opt'));
+    function closeSort(focusBtn) { if (sortMenu.hidden) return; sortMenu.hidden = true; sortBtn.setAttribute('aria-expanded', 'false'); if (focusBtn) sortBtn.focus(); }
+    sortBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (!sortMenu.hidden) return closeSort(false);
+      closeMenu(false);
+      sortMenu.hidden = false; sortBtn.setAttribute('aria-expanded', 'true');
+      (sortOpts.find(o => o.getAttribute('aria-checked') === 'true') || sortOpts[0]).focus();
     });
+    sortOpts.forEach(o => o.addEventListener('click', () => { applySort(o.dataset.sort); closeSort(true); }));
+    document.addEventListener('click', e => { if (!sortMenu.contains(e.target)) closeSort(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sortMenu.hidden) closeSort(true); });
   </script>
 </body>
 </html>
