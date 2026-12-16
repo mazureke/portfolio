@@ -88,7 +88,7 @@ Write it into the HTML text, not CSS, so names keep their capitals.
 - **Corners (3 tokens only):**
   - `--radius-sm` 8px: buttons, inputs, icon tiles, code, sidebar rows
   - `--radius-card` 16px: cards, images, panels
-  - `--radius-pill`: tags, pills, and buttons only in special cases
+  - `--radius-pill`: tags, labels, filter pills and filter dropdowns; buttons only in special cases
   - Circles use 50%.
 - **Spacing (6 steps only):** `--space-xs` 8 · `--space-s` 16 · `--space-m` 24 · `--space-l` 32 · `--space-xl` 48 · `--space-section` 64–96 between page sections.
   - Pill, button, input and tag padding stay inside each component.
@@ -115,8 +115,9 @@ Write it into the HTML text, not CSS, so names keep their capitals.
   - No drop shadows. Shadows only on floating layers (menus, modals).
 - **Every clickable link is `--dark`** (menu, footer, section menus, "view →", arrow links). Never a grey link or CTA unless Emilie asks. Grey is for text you read, not text you click.
 - **Arrow text links** ("← back to the vault", "Get the skill →"): `.text-link`. Demi, `--dark`. Hover and press add an underline (4px offset), the same as the sort menu. The weight never changes. On a card, only the link itself underlines, not the whole card hover.
-- **Buttons:** rounded rectangles by default (`--radius-sm`), the same shape as the search box. Pill buttons only in special cases. The main button is solid near-black; the secondary button is white with a `--line` outline.
-- **Close (×) buttons are tertiary:** just the icon, no outline and no fill, floating on a transparent background. The top of the icon lines up with the top line of the content beside it (e.g. the top of the first tag or the title).
+- **Buttons:** rounded rectangles by default (`--radius-sm`, 8px), the same shape as inputs and the search box. Pill buttons only in special cases. The main button is solid near-black; the secondary button is white with a `--line` outline.
+- **Icon buttons** (close ×, mobile menu, cards-per-row picker): the pattern is the UX portfolios column picker. A 40px square with 8px corners (`--radius-sm`), no border and no fill, just the icon. Hover: `--off-white` fill and the icon goes `--dark`. Press: scale to 0.95. Focus: the 2px `--focus` ring. Selected (where there is one): white with a 1.5px `--dark` inset outline. On a dark surface (the toast), hover is a faint white fill instead.
+- **Close (×) buttons** follow the icon button pattern. Where it sits beside content, the top of the icon lines up with the top line of that content (e.g. the top of the first tag or the title).
 - **Menu:** on every page. Rainbow logo, then work · about · community · resources, all lowercase, no button.
   - The background fades in with scroll (`--nav-p`, set by `nav.js`): clear at the top, solid `--bg` once content scrolls under it, no bottom line.
   - Home only: hidden over the desk, and it slides in after.

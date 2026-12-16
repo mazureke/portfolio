@@ -126,7 +126,7 @@
   --space-l:  32px;      /* heading to its content */
   --space-xl: 48px;      /* between groups within a section */
   --space-section: clamp(64px, 8vw, 96px); /* between page sections: 64px on phones, 96px on desktop */
-  /* Corners: 3 sizes. Small = buttons (the default), inputs, icon tiles, code, sidebar rows. Card = every card, image and panel. Pill = tags, pills, and buttons only in special cases. Circles use 50%. */
+  /* Corners: 3 sizes. Small = buttons (the default), inputs, icon tiles, code, sidebar rows. Card = every card, image and panel. Pill = tags, labels, filter pills and dropdowns, and buttons only in special cases. Circles use 50%. */
   --radius-sm:   8px;
   --radius-card: 16px;
   --radius-pill: 999px;
@@ -262,11 +262,13 @@ body {
   justify-content: center;
   gap: var(--space-xs);
   width: 40px; height: 40px;
-  border-radius: var(--radius-card);
-  transition: background 0.15s;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.2s;
 }
+/* Icon button pattern (same as the UX portfolios column picker): just the icon, beige fill on hover */
 .nav-toggle:hover { background: var(--off-white); }
-.nav-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 3px; }
+.nav-toggle:active { transform: scale(0.95); }
+.nav-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .nav-toggle span { display: block; width: 20px; height: 1.5px; background: var(--dark); transition: transform 0.25s, opacity 0.2s; }
 .nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
 .nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; transform: scaleX(0); }
