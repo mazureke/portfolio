@@ -296,6 +296,11 @@
   function unlock(message) {
     unlocked = true;
     remember();
+    // They're already on the page they started from, so the "bring me back here" note isn't needed any more
+    try {
+      var next = JSON.parse(localStorage.getItem('em_vault_next') || 'null');
+      if (next && next.p === location.pathname) localStorage.removeItem('em_vault_next');
+    } catch (e) {}
     document.documentElement.classList.remove('vault-locked');
     document.querySelectorAll('[data-vault-gate]').forEach(function (el) { el.inert = false; });
     var cta = document.querySelector('.vault-gate-cta');
