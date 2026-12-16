@@ -975,6 +975,11 @@
     function setCat(cat, opts) {
       state.cat = filterBtns.some(b => b.dataset.cat === cat) ? cat : 'all';
       filterBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat)));
+      const picked = filterBtns.find(b => b.dataset.cat === state.cat);
+      if (picked && filtersEl.scrollWidth > filtersEl.clientWidth) {
+        const left = picked.offsetLeft - filtersEl.offsetLeft;
+        filtersEl.scrollTo({ left: Math.max(0, left - 24), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
       applyFilters();
       if (!opts || opts.sync !== false) syncUrl();
     }
