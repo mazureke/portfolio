@@ -20,12 +20,26 @@
   <link rel="stylesheet" href="/styles.css">
   <style>
     .sk-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .sk-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-s); flex-wrap: wrap; margin-bottom: var(--space-s); }
+    .sk-search { position: relative; display: flex; align-items: center; }
+    .sk-search svg { position: absolute; left: 14px; color: var(--text-2); pointer-events: none; }
+    .sk-toolbar .pf-dd-btn { height: 40px; box-sizing: border-box; padding-top: 2px; padding-bottom: 0; } /* same height as the search box so the tops line up */
+    .sk-search input::-webkit-search-cancel-button { -webkit-appearance: none; } /* "clear all" does this, in brand colours */
+    .sk-search input { height: 40px; width: 240px; box-sizing: border-box; padding: 2px 14px 0 38px; font: inherit; font-size: var(--fs-small); color: var(--dark); background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-sm); }
+    .sk-search input::placeholder { color: var(--text-3); }
+    .sk-search input:hover { border-color: var(--text-3); }
+    .sk-search input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--dark); }
+    .sk-row[hidden], .sk-empty[hidden] { display: none; }
+    .sk-empty td { font-size: var(--fs-small); color: var(--text-2); padding: var(--space-l) var(--space-m); }
     .sk-table-wrap { background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
     .sk-table { width: 100%; border-collapse: collapse; }
     .sk-table thead th { text-align: left; font-size: var(--fs-small); font-weight: 700; color: var(--dark); padding: var(--space-s) var(--space-m); border-bottom: 1.5px solid var(--line); background: var(--off-white); }
     .sk-table td, .sk-table tbody th { padding: var(--space-m); vertical-align: middle; text-align: left; font-weight: 400; }
     .sk-row + .sk-row td, .sk-row + .sk-row th { border-top: 1px solid var(--line); }
-    .sk-cell-skill { width: 60%; }
+    .sk-cell-skill { width: auto; }
+    .sk-cell-actions { width: 1%; white-space: nowrap; }
+    .sk-table thead th:nth-child(2) { width: 170px; } /* fixed, so the column doesn't jump when filtering */
+    .sk-table .sk-cell-actions { padding-left: var(--space-xs); }
     .sk-cell-cat .res-tags { margin: 0; }
     .sk-cell-actions { white-space: nowrap; }
     .sk-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-xs); } /* right-aligned so every info icon sits in the same column */
@@ -72,6 +86,10 @@
       .sk-cell-cat { margin-top: var(--space-s); }
       .sk-cell-actions { margin-top: var(--space-s); }
       .sk-actions { justify-content: flex-start; }
+      .sk-search, .sk-search input { width: 100%; }
+      .sk-toolbar .pf-toolbar-left { flex-wrap: wrap; width: 100%; }
+      .sk-cell-cat, .sk-cell-actions { width: auto; }
+      .sk-table .sk-cell-actions { padding-left: 0; }
       .sk-drawer { margin: auto 0 0; width: 100vw; max-width: 100vw; height: auto; max-height: 85dvh; border-left: 0; border-top: 1.5px solid var(--line); border-radius: var(--radius-card) var(--radius-card) 0 0; }
       @keyframes sk-in { from { transform: translateY(24px); opacity: 0; } }
     }
@@ -106,13 +124,38 @@
       </div>
     </div>
     <div class="container" style="padding-bottom:100px">
+      <div class="sk-toolbar" role="search">
+        <div class="pf-toolbar-left">
+          <div class="sk-search">
+            <label class="sk-sr-only" for="skSearch">Search skills</label>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="skSearch" placeholder="search skills" autocomplete="off">
+          </div>
+          <div class="pf-dd">
+            <button type="button" class="pf-dd-btn" aria-expanded="false" aria-controls="skMenu-cat" data-group="label">
+              category <span class="pf-dd-count" hidden></span><svg class="pf-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="pf-menu" id="skMenu-cat" role="group" aria-label="category" hidden>
+              <label class="pf-opt"><input type="checkbox" value="made"> made by me <span class="pf-opt-n" data-n="made"></span></label>
+              <label class="pf-opt"><input type="checkbox" value="tried"> tried &amp; true <span class="pf-opt-n" data-n="tried"></span></label>
+              <label class="pf-opt"><input type="checkbox" value="testing"> testing <span class="pf-opt-n" data-n="testing"></span></label>
+              <label class="pf-opt"><input type="checkbox" value="eye"> caught my eye <span class="pf-opt-n" data-n="eye"></span></label>
+              <div class="pf-menu-foot"><button type="button" class="pf-clear" id="skClearCat">clear</button></div>
+            </div>
+          </div>
+          <button type="button" class="pf-clear pf-clear-all" id="skClearAll" hidden>clear all</button>
+        </div>
+        <div class="pf-toolbar-right">
+          <p class="pf-status" id="skStatus" aria-live="polite">showing 7 skills</p>
+        </div>
+      </div>
       <div class="sk-table-wrap">
       <table class="sk-table">
         <thead>
           <tr><th scope="col">skill</th><th scope="col">category</th><th scope="col"><span class="sk-sr-only">actions</span></th></tr>
         </thead>
         <tbody>
-        <tr class="sk-row" id="row-ux-case-study-to-presentation">
+        <tr class="sk-row" data-label="made" id="row-ux-case-study-to-presentation">
           <th scope="row" class="sk-cell-skill">
             <span class="sk-row-title">UX case study to presentation</span>
             <span class="sk-row-desc">My Claude skill that strips your case study down to the story beats, suggests a visual for each slide and writes your speaker notes.</span>
@@ -127,7 +170,7 @@
             </div>
           </td>
         </tr>
-        <tr class="sk-row" id="row-lyssna-s-ai-research-skills">
+        <tr class="sk-row" data-label="tried" id="row-lyssna-s-ai-research-skills">
           <th scope="row" class="sk-cell-skill">
             <span class="sk-row-title">Lyssna&#39;s AI research skills</span>
             <span class="sk-row-desc">5 free AI skills built by researchers. They catch what most AI tools miss, like small sample sizes, leading questions and the minority view.</span>
@@ -142,7 +185,7 @@
             </div>
           </td>
         </tr>
-        <tr class="sk-row" id="row-frontend-design-skill">
+        <tr class="sk-row" data-label="testing" id="row-frontend-design-skill">
           <th scope="row" class="sk-cell-skill">
             <span class="sk-row-title">Frontend Design skill</span>
             <span class="sk-row-desc">Anthropic&#39;s own skill that stops Claude from defaulting to generic-looking UI.</span>
@@ -157,7 +200,7 @@
             </div>
           </td>
         </tr>
-        <tr class="sk-row" id="row-portfolio-analytics-skill">
+        <tr class="sk-row" data-label="testing" id="row-portfolio-analytics-skill">
           <th scope="row" class="sk-cell-skill">
             <span class="sk-row-title">portfolio analytics skill</span>
             <span class="sk-row-desc">Hang Xu&#39;s skill shows if a company opened your portfolio, how long they stayed and where they dropped off. The one I&#39;m most excited to try while I rework my portfolio. For coded portfolios.</span>
@@ -172,7 +215,7 @@
             </div>
           </td>
         </tr>
-        <tr class="sk-row" id="row-ux-audit-skill">
+        <tr class="sk-row" data-label="eye" id="row-ux-audit-skill">
           <th scope="row" class="sk-cell-skill">
             <span class="sk-row-title">UX audit skill</span>
             <span class="sk-row-desc">Dan Winer&#39;s skill checks your screenshots against 15+ usability frameworks and gives you findings rated by severity, with the heuristic cited.</span>
@@ -187,7 +230,7 @@
             </div>
           </td>
         </tr>
-        <tr class="sk-row" id="row-63-free-design-skills">
+        <tr class="sk-row" data-label="eye" id="row-63-free-design-skills">
           <th scope="row" class="sk-cell-skill">
             <span class="sk-row-title">63 free design skills</span>
             <span class="sk-row-desc">Marie Claire Dean&#39;s collection covers research, systems, UI, interaction and delivery. If you&#39;re just starting out with Claude and want to build your tool stack, start here.</span>
@@ -202,7 +245,7 @@
             </div>
           </td>
         </tr>
-        <tr class="sk-row" id="row-accesslint-accessibility-skills">
+        <tr class="sk-row" data-label="eye" id="row-accesslint-accessibility-skills">
           <th scope="row" class="sk-cell-skill">
             <span class="sk-row-title">AccessLint accessibility skills</span>
             <span class="sk-row-desc">Open-source skills that check a live site for accessibility issues against WCAG 2.2: contrast, alt text, keyboard access, focus and labels. For Claude Code users.</span>
@@ -217,6 +260,7 @@
             </div>
           </td>
         </tr>
+          <tr class="sk-empty" id="skEmpty" hidden><td colspan="3">No skills match that. <button type="button" class="pf-clear" id="skReset">clear search and filters</button></td></tr>
         </tbody>
       </table>
       </div>
@@ -361,6 +405,44 @@
     document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openSkill(b.dataset.open, b)));
     const start = new URLSearchParams(location.search).get('skill');
     if (start) openSkill(start);
+
+    // Search + category filter (same toolbar pattern as the Vault)
+    const rows = Array.from(document.querySelectorAll('.sk-row'));
+    const q = document.getElementById('skSearch');
+    const boxes = Array.from(document.querySelectorAll('#skMenu-cat input'));
+    const ddBtn = document.querySelector('.sk-toolbar .pf-dd-btn');
+    const menu = document.getElementById('skMenu-cat');
+    const statusEl = document.getElementById('skStatus');
+    document.querySelectorAll('.pf-opt-n').forEach(n => { n.textContent = rows.filter(r => r.dataset.label === n.dataset.n).length; });
+    function applyFilters() {
+      const term = q.value.trim().toLowerCase();
+      const cats = boxes.filter(b => b.checked).map(b => b.value);
+      let shown = 0;
+      rows.forEach(r => {
+        const ok = (!cats.length || cats.includes(r.dataset.label)) && (!term || r.querySelector('.sk-cell-skill').textContent.toLowerCase().includes(term));
+        r.hidden = !ok; if (ok) shown++;
+      });
+      const badge = ddBtn.querySelector('.pf-dd-count');
+      badge.hidden = !cats.length; badge.textContent = cats.length;
+      ddBtn.classList.toggle('is-active', cats.length > 0);
+      document.getElementById('skClearAll').hidden = !(cats.length || term);
+      document.getElementById('skEmpty').hidden = shown > 0;
+      statusEl.textContent = shown === rows.length ? 'showing ' + rows.length + ' skills' : 'showing ' + shown + ' of ' + rows.length;
+    }
+    function resetAll() { q.value = ''; boxes.forEach(b => { b.checked = false; }); applyFilters(); q.focus(); }
+    q.addEventListener('input', applyFilters);
+    boxes.forEach(b => b.addEventListener('change', applyFilters));
+    document.getElementById('skClearCat').addEventListener('click', () => { boxes.forEach(b => { b.checked = false; }); applyFilters(); boxes[0].focus(); });
+    document.getElementById('skClearAll').addEventListener('click', resetAll);
+    document.getElementById('skReset').addEventListener('click', resetAll);
+    function closeMenu(focusBtn) { if (menu.hidden) return; menu.hidden = true; ddBtn.setAttribute('aria-expanded', 'false'); if (focusBtn) ddBtn.focus(); }
+    ddBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (!menu.hidden) return closeMenu(false);
+      menu.hidden = false; ddBtn.setAttribute('aria-expanded', 'true'); boxes[0].focus();
+    });
+    document.addEventListener('click', e => { if (!menu.contains(e.target)) closeMenu(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) closeMenu(true); });
   </script>
 </body>
 </html>
