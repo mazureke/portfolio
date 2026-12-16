@@ -115,18 +115,29 @@
     .pop-fine { font-size: var(--fs-small); color: var(--text-3); text-align: center; margin: var(--space-xs) 0 0; }
     .pop-later--left { margin: var(--space-s) 0 0; }
     @media (max-width: 640px) { .pop-form--row { flex-direction: column; } }
+    .pop-sent-icon { width: 48px; height: 48px; border-radius: 50%; background: var(--pink-tint); border: 1px solid var(--pink); display: flex; align-items: center; justify-content: center; font-size: 22px; margin: 0 0 var(--space-s); }
+    .pop-email { font-weight: 700; color: var(--dark); }
+    .pop-btn--ghost { background: var(--white); color: var(--dark); border: 1px solid var(--line); }
+    .pop-btn--ghost:hover { border-color: var(--text-3); opacity: 1; }
+    .pop-links { display: flex; justify-content: space-between; gap: var(--space-s); margin-top: var(--space-s); }
+    .pop-links button { background: none; border: 0; padding: 0; font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--dark); cursor: pointer; text-underline-offset: 4px; }
+    .pop-links button:hover { text-decoration: underline; }
+    .pop-links button:disabled { color: var(--text-3); cursor: default; text-decoration: none; font-weight: 400; }
+    .toast { position: absolute; z-index: 2; top: var(--space-m); left: 50%; transform: translateX(-50%); background: var(--dark); color: var(--white); border-radius: var(--radius-pill); padding: 12px 20px 10px; font-size: var(--fs-small); font-weight: 700; box-shadow: 0 12px 30px rgba(26,26,26,0.25); white-space: nowrap; }
+    .stage--open::after { display: none; }
+    .stage--open .stage-bg span { border-color: var(--line); }
   </style>
 </head>
 <body>
   <main class="opts" id="main">
-    <h1>vault popup: field and buttons (3c)</h1>
-    <p class="opts-lead">Preview only, not live. Your picks so far: fanned cards (B) and "the good stuff is in here." Only the bottom changes between these three.</p>
+    <h1>vault popup: what happens after (3d)</h1>
+    <p class="opts-lead">Preview only, not live. Your popup as decided so far, then the two things that can happen after "unlock the vault".</p>
     <div class="opts-grid">
-      <section aria-labelledby="la">
-        <p class="opt-label" id="la"><strong>A</strong> · stacked · "subscribe to unlock" · reassurance line</p>
+      <section aria-labelledby="l1">
+        <p class="opt-label" id="l1"><strong>1</strong> · your popup, as decided</p>
         <div class="stage">
           <div class="stage-bg" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-          <div class="pop" role="dialog" aria-label="Option A">
+          <div class="pop" role="dialog" aria-label="Step 1">
             <button class="pop-close" type="button" aria-label="Close">&times;</button>
             <div class="media-b" aria-hidden="true">
               <div class="fan">
@@ -137,54 +148,35 @@
             </div>
             <h2 class="pop-title">the good stuff is in here.</h2>
             <p class="pop-desc">Claude skills, 50+ UX portfolios, templates and visual design picks I've saved for you. Subscribe to my monthly letter to unlock it all. Already a reader? Just enter your email.</p>
-            <form class="pop-form" onsubmit="return false"><input class="pop-input" type="email" placeholder="you@email.com" aria-label="Email"><button class="pop-btn" type="submit">subscribe to unlock</button></form>
-            <p class="pop-fine">Monthly-ish. Unsubscribe any time.</p>
+            <form class="pop-form" onsubmit="return false"><label class="pop-field-label" for="e1">your email</label><input class="pop-input" id="e1" type="email" placeholder="you@email.com"><button class="pop-btn" type="submit">unlock the vault</button></form>
+            <p class="pop-fine">New here? This joins my monthly letter. Unsubscribe any time.</p>
             <button class="pop-later" type="button">maybe later</button>
           </div>
         </div>
-        <p class="opt-note"><strong>Clearest about the next step:</strong> the button says they're subscribing, and the small line answers "will you spam me?" before they ask. Same promise as your subscribe page.</p>
+        <p class="opt-note">Fanned cards, your copy, visible label, "unlock the vault", the line for new people, "maybe later".</p>
       </section>
-      <section aria-labelledby="lb">
-        <p class="opt-label" id="lb"><strong>B</strong> · visible label · "unlock the vault"</p>
+      <section aria-labelledby="l2">
+        <p class="opt-label" id="l2"><strong>2</strong> · new person · check your inbox (same popup, contents swap)</p>
         <div class="stage">
           <div class="stage-bg" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-          <div class="pop" role="dialog" aria-label="Option B">
+          <div class="pop" role="dialog" aria-label="Check your inbox">
             <button class="pop-close" type="button" aria-label="Close">&times;</button>
-            <div class="media-b" aria-hidden="true">
-              <div class="fan">
-                <div class="mini"><span class="mini-tag mini-tag--made">Made by me</span><span class="mini-name">UX case study to presentation</span><span style="font-size:11px;color:var(--text-2);line-height:1.4">Claude skill</span></div>
-                <div class="mini"><span class="mini-tag mini-tag--made">Made by me</span><img class="mini-img" src="/ux-portfolios/portfolio-thumbs/airla-fan.png" alt=""><span class="mini-name">+50 UX portfolios</span></div>
-                <div class="mini"><span class="mini-tag mini-tag--eye">Caught my eye</span><span class="mini-name">36 UX research templates</span><span style="font-size:11px;color:var(--text-2);line-height:1.4">templates</span></div>
-              </div>
-            </div>
-            <h2 class="pop-title">the good stuff is in here.</h2>
-            <p class="pop-desc">Claude skills, 50+ UX portfolios, templates and visual design picks I've saved for you. Subscribe to my monthly letter to unlock it all. Already a reader? Just enter your email.</p>
-            <form class="pop-form" onsubmit="return false"><label class="pop-field-label" for="eb">your email</label><input class="pop-input" id="eb" type="email" placeholder="you@email.com"><button class="pop-btn" type="submit">unlock the vault</button></form>
-            <button class="pop-later" type="button">maybe later</button>
+            <div class="pop-sent-icon" aria-hidden="true">✉️</div>
+            <h2 class="pop-title">check your inbox.</h2>
+            <p class="pop-desc">I sent a confirm email to <span class="pop-email">sam@gmail.com</span>. The button in it opens the Vault, on whichever device you read it on. Not there in a minute? Check your spam folder.</p>
+            <a class="pop-btn" href="#" onclick="return false" style="display:flex;align-items:center;justify-content:center;text-decoration:none">open Gmail</a>
+            <div class="pop-links"><button type="button">wrong email? change it</button><button type="button" disabled>resend in 0:30</button></div>
           </div>
         </div>
-        <p class="opt-note"><strong>Friendliest to existing readers</strong> and the most accessible (a label that stays visible while typing). But new people may expect it to open straight away, then hit "check your inbox".</p>
+        <p class="opt-note"><strong>Shows their email</strong> so they can spot a typo, says the button opens the Vault on any device, mentions spam. "open Gmail" only shows for Gmail addresses (Outlook gets its own). Resend unlocks after 30 seconds.</p>
       </section>
-      <section aria-labelledby="lc">
-        <p class="opt-label" id="lc"><strong>C</strong> · field and button side by side</p>
-        <div class="stage">
+      <section aria-labelledby="l3">
+        <p class="opt-label" id="l3"><strong>3</strong> · existing reader · welcome back (no extra screen)</p>
+        <div class="stage stage--open">
           <div class="stage-bg" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-          <div class="pop" role="dialog" aria-label="Option C">
-            <button class="pop-close" type="button" aria-label="Close">&times;</button>
-            <div class="media-b" aria-hidden="true">
-              <div class="fan">
-                <div class="mini"><span class="mini-tag mini-tag--made">Made by me</span><span class="mini-name">UX case study to presentation</span><span style="font-size:11px;color:var(--text-2);line-height:1.4">Claude skill</span></div>
-                <div class="mini"><span class="mini-tag mini-tag--made">Made by me</span><img class="mini-img" src="/ux-portfolios/portfolio-thumbs/airla-fan.png" alt=""><span class="mini-name">+50 UX portfolios</span></div>
-                <div class="mini"><span class="mini-tag mini-tag--eye">Caught my eye</span><span class="mini-name">36 UX research templates</span><span style="font-size:11px;color:var(--text-2);line-height:1.4">templates</span></div>
-              </div>
-            </div>
-            <h2 class="pop-title">the good stuff is in here.</h2>
-            <p class="pop-desc">Claude skills, 50+ UX portfolios, templates and visual design picks I've saved for you. Subscribe to my monthly letter to unlock it all. Already a reader? Just enter your email.</p>
-            <form class="pop-form pop-form--row" onsubmit="return false"><input class="pop-input" type="email" placeholder="you@email.com" aria-label="Email"><button class="pop-btn" type="submit">subscribe to unlock</button></form>
-            <button class="pop-later pop-later--left" type="button">maybe later</button>
-          </div>
+          <div class="toast" role="status">welcome back 👋 the vault is open.</div>
         </div>
-        <p class="opt-note"><strong>Most compact</strong>, like your current popup. Shorter popup, but the button text gets cramped on phones, so it stacks there anyway.</p>
+        <p class="opt-note"><strong>No extra step:</strong> the popup closes, the Vault opens behind it, and a small note says welcome back, then fades after a few seconds.</p>
       </section>
     </div>
   </main>
