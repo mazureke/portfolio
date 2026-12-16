@@ -161,8 +161,15 @@
     .res-filter:active { transform: scale(0.97); }
     .res-filter:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
     .res-filter[aria-pressed="true"] { background: var(--dark); border-color: var(--dark); color: var(--white); }
-    .res-status { font-size: var(--fs-small); font-weight: 700; color: var(--dark); margin: var(--space-xs) 0 0; }
-    .res-status:empty { display: none; }
+    /* Selected pill gets an × (tap it again to clear) */
+    .res-filter[aria-pressed="true"]::after { content: "×"; content: "×" / ""; margin-left: var(--space-xs); font-weight: 400; }
+    /* Count + clear sit on the right of the same row, so nothing below them moves */
+    .res-active { margin-left: auto; align-self: center; display: flex; align-items: center; gap: var(--space-xs); font-size: var(--fs-small); color: var(--text-2); white-space: nowrap; visibility: hidden; }
+    .res-active.is-on { visibility: visible; }
+    .res-clear { font: inherit; font-weight: 700; color: var(--accent-strong); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .res-clear:hover { color: var(--dark); }
+    .res-clear:active { transform: translateY(1px); }
+    .res-clear:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
     .res-card[hidden] { display: none !important; }
     .res-content .res-grid { grid-template-columns: repeat(auto-fill, minmax(max(280px, calc((100% - 2 * var(--space-s)) / 3)), 1fr)); } /* 3 per row at most */
 
@@ -175,6 +182,7 @@
       .res-toolbar-row { flex-direction: column-reverse; align-items: stretch; gap: var(--space-xs); }
         .res-filters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
       .res-filter { white-space: nowrap; }
+      .res-active { display: none; } /* phones: the × in the pill clears it */
       .res-content .res-grid { grid-template-columns: 1fr; }
     }
     @media (min-width: 601px) and (max-width: 900px) {
@@ -467,8 +475,9 @@
                 <button type="button" class="res-filter" data-cat="templates" aria-pressed="false">templates</button>
                 <button type="button" class="res-filter" data-cat="visual" aria-pressed="false">visual design</button>
               </div>
+              <div class="res-active" id="resActive" aria-hidden="true"><span id="resCount"></span><span class="res-active-dot">·</span><button type="button" class="res-clear" id="resClear" tabindex="-1">clear</button></div>
             </div>
-            <p class="res-status" id="resStatus" aria-live="polite"></p>
+            <p class="vault-sr-only" id="resStatus" aria-live="polite"></p>
           </div>
 
       <!-- MY TOOL STACK -->
@@ -921,6 +930,9 @@
     const filtersEl = document.getElementById('resFilters');
     const filterBtns = Array.from(document.querySelectorAll('.res-filter'));
     const statusEl = document.getElementById('resStatus');
+    const activeEl = document.getElementById('resActive');
+    const countEl = document.getElementById('resCount');
+    const clearBtn = document.getElementById('resClear');
     const AREAS = ['tools', 'courses', 'vault'];
     const state = { area: 'tools', cat: 'all' };
 
@@ -943,7 +955,13 @@
         card.hidden = !catOk;
         if (!card.hidden) shown++;
       });
-      statusEl.textContent = state.cat !== 'all' ? shown + (shown === 1 ? ' resource' : ' resources') + ' shown' : '';
+      const total = panel.querySelectorAll('.res-card').length;
+      const on = state.cat !== 'all';
+      statusEl.textContent = on ? shown + ' of ' + total + ' resources shown' : '';
+      countEl.textContent = on ? shown + ' of ' + total : '';
+      activeEl.classList.toggle('is-on', on);
+      activeEl.setAttribute('aria-hidden', String(!on));
+      clearBtn.tabIndex = on ? 0 : -1;
     }
 
     function syncUrl() {
@@ -988,6 +1006,7 @@
       const top = content.getBoundingClientRect().top + window.scrollY - 64;
       if (window.scrollY > top) window.scrollTo({ top: top, behavior: 'smooth' });
     }
+    clearBtn.addEventListener('click', () => { setCat('all'); const first = filterBtns[0]; if (first) first.focus(); });
     filterBtns.forEach(btn => btn.addEventListener('click', () => { setCat(state.cat === btn.dataset.cat ? 'all' : btn.dataset.cat); scrollToContentTop(); }));
 
     // ── Modal open/close + focus management ───────────────────────────
