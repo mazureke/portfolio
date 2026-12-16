@@ -414,7 +414,7 @@ body {
 /* ============ PAGE HERO ============ */
 /* Page header: every page lands its label/back link, title and intro at the same height (no line under it) */
 .page-hero { padding: calc(var(--nav-h) + var(--space-l)) 0 var(--space-l); }
-.page-kicker { display: block; height: 20px; line-height: 20px; margin: 0 0 var(--space-m); } /* the one line above the title: a caps label or a back link, always 20px tall */
+.page-kicker { display: block; width: fit-content; height: 20px; line-height: 20px; margin: 0 0 var(--space-m); } /* the one line above the title: a caps label or a back link, always 20px tall */
 .eyebrow { font-size: var(--fs-label); font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); }
 .page-title { font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: var(--fs-h1); letter-spacing: -0.03em; line-height: 1.0; max-width: var(--measure-title); }
 .page-lead { font-size: var(--fs-lead); line-height: 1.75; color: var(--text-2); max-width: var(--measure-lead); text-wrap: pretty; margin-top: var(--space-s); }
@@ -583,9 +583,7 @@ a.resource-card:hover .resource-card-arrow { transform: translate(3px,-3px); opa
 }
 
 /* ── Arrow text links ("← back to the vault", "Get the skill →") ──
-   Demi + darkest text; Bold on hover and press. The ::after holds a hidden Bold copy of the label
-   (data-label, filled in by nav.js) so the link is already as wide as its Bold version: nothing shifts. */
-.text-link { display: inline-flex; flex-direction: column; align-items: flex-start; font-size: var(--fs-small); font-weight: 600; color: var(--dark); text-decoration: none; }
-.text-link::after { content: attr(data-label); content: attr(data-label) / ""; height: 0; overflow: hidden; visibility: hidden; font-weight: 800; pointer-events: none; user-select: none; }
-.text-link:hover, .text-link:active, a:hover .text-link, a:active .text-link { font-weight: 800; }
+   Demi + darkest text. Hover and press underline it, the same way the sort menu does. The weight never changes, so nothing shifts. */
+.text-link { font-size: var(--fs-small); font-weight: 600; color: var(--dark); text-decoration: none; text-underline-offset: 4px; }
+a.text-link:hover, a.text-link:active, .res-card-cta:hover { text-decoration: underline; }
 a.text-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }

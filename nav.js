@@ -89,6 +89,3 @@ document.querySelectorAll('.nav-links a').forEach(a => {
     }
   });
 })();
-
-// Arrow text links: copy each label into data-label so CSS can reserve its Bold width (no shift on hover)
-document.querySelectorAll('.text-link').forEach(el => { el.dataset.label = el.textContent.trim(); });
