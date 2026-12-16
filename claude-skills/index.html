@@ -31,6 +31,12 @@
     .sk-search input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--dark); }
     .sk-row[hidden], .sk-empty[hidden] { display: none; }
     .sk-empty td { font-size: var(--fs-small); color: var(--text-2); padding: var(--space-l) var(--space-m); }
+    .sk-sort { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--dark); cursor: pointer; text-underline-offset: 4px; }
+    .sk-sort:hover, .sk-sort:active { text-decoration: underline; }
+    .sk-sort:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
+    .sk-sort-icon path { fill: none; stroke: var(--text-3); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    th[aria-sort="ascending"] .sk-sort-icon .up, th[aria-sort="descending"] .sk-sort-icon .down { stroke: var(--dark); } /* the arrow for the current direction goes dark */
+    th[aria-sort="ascending"] .sk-sort-icon .down, th[aria-sort="descending"] .sk-sort-icon .up { stroke: transparent; }
     .sk-table-wrap { background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
     .sk-table { width: 100%; border-collapse: collapse; }
     .sk-table thead th { text-align: left; font-size: var(--fs-small); font-weight: 700; color: var(--dark); padding: var(--space-s) var(--space-m); border-bottom: 1.5px solid var(--line); background: var(--off-white); }
@@ -79,7 +85,7 @@
     .sk-drawer .sk-action { margin-top: var(--space-l); }
     .sk-todo { color: var(--text-3); border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: var(--space-xs) 12px; }
     @media (max-width: 900px) {
-      .sk-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+      .sk-table thead { display: none; }
       .sk-table, .sk-table tbody, .sk-row, .sk-table td, .sk-table tbody th { display: block; width: auto; }
       .sk-row { padding: var(--space-m); }
       .sk-row + .sk-row { border-top: 1px solid var(--line); }
@@ -152,13 +158,14 @@
           <button type="button" class="pf-clear pf-clear-all" id="skClearAll" hidden>clear all</button>
         </div>
         <div class="pf-toolbar-right">
+          <p class="sk-sr-only" id="skSortStatus" aria-live="polite"></p>
           <p class="pf-status" id="skStatus" aria-live="polite">showing 7 skills</p>
         </div>
       </div>
       <div class="sk-table-wrap">
       <table class="sk-table">
         <thead>
-          <tr><th scope="col">skill</th><th scope="col">type</th><th scope="col">category</th><th scope="col"><span class="sk-sr-only">actions</span></th></tr>
+          <tr><th scope="col">skill</th><th scope="col">type</th><th scope="col" aria-sort="none" id="skCatTh"><button type="button" class="sk-sort" id="skSort">category<span class="sk-sr-only" id="skSortHint">, sort A to Z</span><svg class="sk-sort-icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path class="up" d="M3 5 6 2l3 3"/><path class="down" d="M3 7l3 3 3-3"/></svg></button></th><th scope="col"><span class="sk-sr-only">actions</span></th></tr>
         </thead>
         <tbody>
         <tr class="sk-row" data-types="job-search" data-label="made" id="row-ux-case-study-to-presentation">
@@ -456,6 +463,18 @@
     });
     document.addEventListener('click', e => { if (!menu.contains(e.target)) closeMenu(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) closeMenu(true); });
+    // Sort by category: first click A to Z, then it flips between A to Z and Z to A. aria-sort tells screen readers the state.
+    const tbody = document.querySelector('.sk-table tbody');
+    const catTh = document.getElementById('skCatTh');
+    const catName = r => r.querySelector('.sk-cell-cat .res-tag').textContent.trim().toLowerCase();
+    document.getElementById('skSort').addEventListener('click', () => {
+      const dir = catTh.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+      catTh.setAttribute('aria-sort', dir);
+      rows.slice().sort((a, b) => dir === 'ascending' ? catName(a).localeCompare(catName(b)) : catName(b).localeCompare(catName(a)))
+        .forEach(r => tbody.insertBefore(r, document.getElementById('skEmpty')));
+      document.getElementById('skSortHint').textContent = dir === 'ascending' ? ', sort Z to A' : ', sort A to Z';
+      document.getElementById('skSortStatus').textContent = 'Sorted by category, ' + (dir === 'ascending' ? 'A to Z' : 'Z to A');
+    });
   </script>
 </body>
 </html>
