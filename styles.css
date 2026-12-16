@@ -545,7 +545,7 @@ a.resource-card:hover .resource-card-arrow { transform: translate(3px,-3px); opa
 .pf-dd-count[hidden] { display: none; }
 .pf-chev { width: 10px; height: 10px; transition: transform 0.2s; }
 .pf-dd-btn[aria-expanded="true"] .pf-chev { transform: rotate(180deg); }
-.pf-sort .pf-dd-btn { border-color: transparent; background: transparent; padding-right: 4px; }
+.pf-sort .pf-dd-btn { border: 0; background: transparent; padding-left: 0; padding-right: 4px; } /* text-only button: no hidden padding, so the divider sits the same distance from "showing" and from the sort label */
 .pf-sort .pf-dd-btn:hover, .pf-sort .pf-dd-btn[aria-expanded="true"] { border-color: transparent; text-decoration: underline; text-underline-offset: 4px; }
 
 .pf-menu {
