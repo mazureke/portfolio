@@ -101,7 +101,7 @@
   <main id="main">
     <div class="page-hero">
       <div class="container">
-        <a href="/resources" class="text-link page-kicker">← back to the vault</a>
+        <a href="/claude-skills" class="text-link page-kicker" id="backLink">← back to Claude skills</a>
         <p class="eyebrow page-kicker">The Vault · Free Claude skill</p>
         <h1 class="page-title">UX case study to presentation.</h1>
         <p class="page-lead">When there's too much on the screen, the audience stops listening to you. They're reading. So I built a Claude skill that turns your case study into a sparse, story-led interview deck.</p>
@@ -162,5 +162,21 @@
   </footer>
 
   <script src="/nav.js"></script>
+  <script>
+    // Back link: goes to the page they came from on this site (keeps its filters and scroll), named after it.
+    // With no page to go back to (opened from a post or email), it goes to the Claude skills list.
+    (function () {
+      const link = document.getElementById('backLink');
+      let from;
+      try { from = document.referrer && new URL(document.referrer); } catch (e) {}
+      if (!from || from.origin !== location.origin || from.pathname === location.pathname) return;
+      const NAMES = { '/claude-skills': 'Claude skills', '/resources': 'the vault' };
+      const name = NAMES[from.pathname.replace(/\/$/, '')];
+      if (!name) return;
+      link.textContent = '← back to ' + name;
+      link.href = from.pathname + from.search;
+      link.addEventListener('click', e => { if (history.length > 1) { e.preventDefault(); history.back(); } });
+    })();
+  </script>
 </body>
 </html>
