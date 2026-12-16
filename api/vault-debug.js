@@ -5,7 +5,10 @@ module.exports = async (req, res) => {
   const key = process.env.KIT_API_KEY || '';
   const out = {
     kitKeySet: key.length > 0,
-    kitKeyLooksV4: key.startsWith('kit_'),
+    kitKeyLength: key.trim().length,
+    kitKeyEndsWith0380: key.trim().endsWith('0380'),
+    kitKeySameAsTurnstileSecret: !!key && key.trim() === (process.env.TURNSTILE_SECRET_KEY || '').trim(),
+    kitKeyLooksLikeTurnstileKey: key.trim().startsWith('0x'),
     kitKeyHasSpaces: key !== key.trim(),
     turnstileSecretSet: !!process.env.TURNSTILE_SECRET_KEY
   };
