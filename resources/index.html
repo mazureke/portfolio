@@ -1018,6 +1018,7 @@
     filtersEl.querySelectorAll('.pf-clear').forEach(c => c.addEventListener('click', () => {
       boxes.forEach(b => { if (b.dataset.group === c.dataset.group) b.checked = false; });
       applyFilters();
+      const first = c.closest('.pf-menu').querySelector('input'); if (first) first.focus();
     }));
 
     // Sort: recommended (made by me → tried & true → testing → caught my eye) or latest added

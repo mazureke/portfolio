@@ -106,6 +106,7 @@ Write it into the HTML text, not CSS, so names keep their capitals.
   - To keep an intro on one line, write it in about 80 characters or fewer.
 
 ## Components
+- **Progressive disclosure:** only show a control when it can do something. For example, "clear" in a filter menu appears once something in that menu is picked.
 - **Cards:** always white with a `--line` border.
   - Hover: border goes `--text-3` plus `translateY(-3px)`.
   - No drop shadows. Shadows only on floating layers (menus, modals).

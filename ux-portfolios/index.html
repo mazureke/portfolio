@@ -1078,6 +1078,7 @@
         b.addEventListener('click', function () {
           boxes.forEach(function (x) { if (x.dataset.group === b.dataset.group) x.checked = false; });
           apply();
+          var first = b.closest('.pf-menu').querySelector('input'); if (first) first.focus();
         });
       });
       document.getElementById('pfReset').addEventListener('click', function () {

@@ -564,6 +564,7 @@ a.resource-card:hover .resource-card-arrow { transform: translate(3px,-3px); opa
 .pf-opt input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .pf-opt-n { margin-left: auto; color: var(--text-3); font-weight: 400; }
 .pf-menu-foot { border-top: 1px solid var(--line); margin-top: var(--space-xs); padding: var(--space-xs) var(--space-s) var(--space-xs); }
+.pf-menu:not(:has(input:checked)) .pf-menu-foot { display: none; } /* progressive disclosure: "clear" only shows once something is picked */
 .pf-clear { font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--accent-strong); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .pf-clear:hover { color: var(--dark); }
 .pf-clear:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
