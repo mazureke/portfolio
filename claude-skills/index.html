@@ -99,7 +99,7 @@
     }
   </style>
 </head>
-<body>
+<body class="page-wide">
   <a href="#main" class="skip-nav">Skip to main content</a>
 
   <nav class="nav" aria-label="Main navigation">
@@ -151,7 +151,8 @@
         </div>
         <div class="pf-toolbar-right">
           <p class="sk-sr-only" id="skSortStatus" aria-live="polite"></p>
-          <p class="pf-status" id="skStatus" aria-live="polite">showing 7 skills</p>
+          <p class="sk-sr-only" id="skAnnounce" aria-live="polite"></p>
+          <p class="pf-status" id="skStatus">showing 7 skills</p>
           <span class="pf-divider sk-narrow" aria-hidden="true"></span>
           <div class="pf-dd pf-sort sk-narrow">
             <button type="button" class="pf-dd-btn" aria-expanded="false" aria-controls="skMenu-sort" aria-label="Sort by" id="skSortBtn">
@@ -311,6 +312,7 @@
     const menu = document.getElementById('skMenu-type');
     const statusEl = document.getElementById('skStatus');
     document.querySelectorAll('.pf-opt-n').forEach(n => { n.textContent = rows.filter(r => r.dataset.types.split(' ').includes(n.dataset.n)).length; });
+    let announceTimer;
     function applyFilters() {
       const term = q.value.trim().toLowerCase();
       const cats = boxes.filter(b => b.checked).map(b => b.value);
@@ -325,6 +327,9 @@
       document.getElementById('skClearAll').hidden = !(cats.length || term);
       document.getElementById('skEmpty').hidden = shown > 0;
       statusEl.textContent = shown === rows.length ? 'showing ' + rows.length + ' skills' : 'showing ' + shown + ' of ' + rows.length;
+      // Screen readers hear the count once typing pauses, not after every letter
+      clearTimeout(announceTimer);
+      announceTimer = setTimeout(() => { document.getElementById('skAnnounce').textContent = shown ? statusEl.textContent : 'No skills match'; }, 600);
     }
     function resetAll() { q.value = ''; boxes.forEach(b => { b.checked = false; }); applyFilters(); q.focus(); }
     q.addEventListener('input', applyFilters);
