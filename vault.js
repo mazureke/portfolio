@@ -1,0 +1,323 @@
+/* The Vault popup, shared by /resources, /ux-portfolios and /case-study-to-presentation.
+   Styles: "Vault popup" section in styles.css. Server: api/vault-check.js and api/vault-status.js.
+
+   How someone gets in:
+   1. A browser that unlocked before (localStorage em_vault_unlocked = '1') just opens.
+   2. ?key=vault-7h2k9p (Kit's confirm redirect) opens and remembers.
+   3. Their email, checked against Kit: confirmed → opens now; new or unconfirmed → "check your inbox",
+      then this tab checks Kit every 15 s for 10 min, plus an "I've confirmed" link.
+
+   Pages:
+   - Add data-vault-gate to the part that fades on a locked visit (it becomes inert),
+     data-vault-swap to a control the unlock button should replace in place, and
+     data-vault-autoopen on <body> to open the popup on load.
+   - Listen for the "vault:unlocked" event on document to react (e.g. Resources opens the Vault area).
+*/
+(function () {
+  var TOKEN = 'vault-7h2k9p';
+  var FLAG = 'em_vault_unlocked';
+  var SITEKEY = '0x4AAAAAAGx4A3_5aYb5wDYj'; // Cloudflare Turnstile "dandydesign vault" (Invisible). Public by design.
+  var POLL_EVERY = 15000;
+  var POLL_FOR = 10 * 60000;
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  function remembered() { try { return localStorage.getItem(FLAG) === '1'; } catch (e) { return false; } }
+  function remember() { try { localStorage.setItem(FLAG, '1'); } catch (e) {} }
+  function hasKey() { try { return new URLSearchParams(location.search).get('key') === TOKEN; } catch (e) { return false; } }
+
+  var unlocked = remembered() || hasKey();
+  if (hasKey()) remember();
+  document.documentElement.classList.toggle('vault-locked', !unlocked);
+
+  /* ── Markup ───────────────────────────────────────────────── */
+  var FAN =
+    '<div class="vp-fan" aria-hidden="true">' +
+      '<div class="vp-card"><span class="vp-tag vp-tag--made">Made by me</span><span class="vp-card-name">UX case study to presentation</span><span class="vp-card-desc">My Claude skill that turns your case study into a story-led deck.</span></div>' +
+      '<div class="vp-card"><span class="vp-tag vp-tag--made">Made by me</span><img class="vp-card-img" src="/ux-portfolios/portfolio-thumbs/airla-fan.png" alt=""><span class="vp-card-name">+50 UX portfolios for inspiration</span></div>' +
+      '<div class="vp-card"><span class="vp-tag vp-tag--eye">Caught my eye</span><span class="vp-card-name">36 UX research templates</span><span class="vp-card-desc">Plans, guides and synthesis boards, ready to copy.</span></div>' +
+    '</div>';
+
+  var HTML =
+    '<div class="vp-backdrop" data-vp-close></div>' +
+    '<div class="vp-card-wrap" role="dialog" aria-modal="true" aria-labelledby="vpTitle" aria-describedby="vpDesc">' +
+      '<button class="vp-close" type="button" aria-label="Close" data-vp-close>&times;</button>' +
+      '<div class="vp-media">' + FAN + '</div>' +
+      '<div class="vp-step" data-step="form">' +
+        '<h2 class="vp-title" id="vpTitle">the good stuff is in here.</h2>' +
+        '<p class="vp-desc" id="vpDesc">Claude skills, 50+ UX portfolios, templates and visual design picks I’ve saved for you. Subscribe to my monthly letter to unlock it all. Already a reader? Just enter your email.</p>' +
+        '<form class="vp-form" novalidate>' +
+          '<label class="vp-label" for="vpEmail">your email</label>' +
+          '<input class="vp-input" id="vpEmail" name="email" type="email" autocomplete="email" placeholder="you@email.com" aria-describedby="vpError" required>' +
+          '<div class="vp-trap" aria-hidden="true"><label for="vpWebsite">Leave this empty</label><input id="vpWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>' +
+          '<p class="vp-error" id="vpError" role="alert" hidden></p>' +
+          '<button class="vp-btn" type="submit"><span class="vp-btn-text">unlock the vault</span><span class="vp-spinner" aria-hidden="true"></span></button>' +
+        '</form>' +
+        '<p class="vp-fine">New here? This joins my monthly letter.<br>Unsubscribe any time.</p>' +
+        '<button class="vp-later" type="button" data-vp-close>maybe later</button>' +
+      '</div>' +
+      '<div class="vp-step" data-step="inbox" hidden>' +
+        '<h2 class="vp-title" id="vpInboxTitle" tabindex="-1">check your inbox.</h2>' +
+        '<p class="vp-desc" id="vpInboxDesc"></p>' +
+        '<a class="vp-btn vp-open-mail" href="#" target="_blank" rel="noopener" hidden></a>' +
+        '<p class="vp-error" id="vpInboxNote" role="status" hidden></p>' +
+        '<div class="vp-links">' +
+          '<button type="button" class="vp-link" data-vp-change>wrong email? change it</button>' +
+          '<button type="button" class="vp-link" data-vp-confirmed>I’ve confirmed</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="vp-turnstile" aria-hidden="true"></div>' +
+    '</div>';
+
+  var root, lastFocus, pollTimer, pollUntil, pollToken, tsWidget, tsToken, tsWaiters = [];
+
+  function build() {
+    if (root) return;
+    root = document.createElement('div');
+    root.className = 'vp';
+    root.hidden = true;
+    root.innerHTML = HTML;
+    document.body.appendChild(root);
+    root.querySelectorAll('[data-vp-close]').forEach(function (el) { el.addEventListener('click', close); });
+    root.querySelector('.vp-form').addEventListener('submit', onSubmit);
+    root.querySelector('[data-vp-change]').addEventListener('click', function () { stopPolling(); showStep('form'); root.querySelector('#vpEmail').focus(); });
+    root.querySelector('[data-vp-confirmed]').addEventListener('click', function () { checkNow(true); });
+    root.querySelector('#vpEmail').addEventListener('input', function () { setError(''); });
+  }
+
+  /* ── Open / close ─────────────────────────────────────────── */
+  function setInert(on) {
+    Array.prototype.forEach.call(document.body.children, function (el) {
+      if (el === root || el.classList.contains('vp-toast') || el.tagName === 'SCRIPT') return;
+      if (on) { if (!el.inert) { el.inert = true; el.dataset.vpInert = '1'; } }
+      else if (el.dataset.vpInert) { el.inert = false; delete el.dataset.vpInert; }
+    });
+  }
+  function open() {
+    if (unlocked) return;
+    build();
+    if (!root.hidden) return;
+    lastFocus = document.activeElement;
+    root.hidden = false;
+    document.documentElement.classList.add('vp-open');
+    setInert(true);
+    loadTurnstile();
+    var step = root.querySelector('.vp-step:not([hidden])');
+    var focusEl = step.dataset.step === 'form' ? root.querySelector('#vpEmail') : root.querySelector('#vpInboxTitle');
+    focusEl.focus();
+    document.addEventListener('keydown', onKey);
+  }
+  function close() {
+    if (!root || root.hidden) return;
+    root.hidden = true;
+    document.documentElement.classList.remove('vp-open');
+    setInert(false);
+    document.removeEventListener('keydown', onKey);
+    var cta = document.querySelector('.vault-gate-cta button');
+    if (lastFocus && lastFocus !== document.body && document.contains(lastFocus) && !lastFocus.closest('[inert]')) lastFocus.focus();
+    else if (cta) cta.focus();
+  }
+  function onKey(e) {
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key !== 'Tab') return;
+    var f = Array.prototype.filter.call(root.querySelectorAll('a[href], button, input:not([tabindex="-1"])'), function (el) {
+      return !el.hidden && el.offsetParent !== null && !el.disabled;
+    });
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+  function showStep(name) {
+    root.querySelectorAll('.vp-step').forEach(function (s) { s.hidden = s.dataset.step !== name; });
+    var card = root.querySelector('.vp-card-wrap');
+    card.setAttribute('aria-labelledby', name === 'form' ? 'vpTitle' : 'vpInboxTitle');
+    card.setAttribute('aria-describedby', name === 'form' ? 'vpDesc' : 'vpInboxDesc');
+    root.querySelector('.vp-media').hidden = name !== 'form';
+  }
+
+  /* ── Turnstile (invisible bot check) ──────────────────────── */
+  function loadTurnstile() {
+    if (window.turnstile) return renderTurnstile();
+    if (document.getElementById('cf-turnstile-js')) return;
+    window.vaultTurnstileReady = renderTurnstile;
+    var s = document.createElement('script');
+    s.id = 'cf-turnstile-js';
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=vaultTurnstileReady';
+    s.async = true; s.defer = true;
+    document.head.appendChild(s);
+  }
+  function renderTurnstile() {
+    if (tsWidget !== undefined || !window.turnstile) return;
+    tsWidget = window.turnstile.render(root.querySelector('.vp-turnstile'), {
+      sitekey: SITEKEY,
+      action: 'vault-unlock',
+      callback: function (t) { tsToken = t; var w = tsWaiters; tsWaiters = []; w.forEach(function (fn) { fn(t); }); },
+      'expired-callback': function () { tsToken = null; window.turnstile.reset(tsWidget); },
+      'error-callback': function () { tsToken = null; var w = tsWaiters; tsWaiters = []; w.forEach(function (fn) { fn(null); }); }
+    });
+  }
+  function getToken() {
+    if (tsToken) { var t = tsToken; tsToken = null; return Promise.resolve(t); }
+    return new Promise(function (resolve) {
+      tsWaiters.push(function (t) { tsToken = null; resolve(t); });
+      setTimeout(function () { resolve(null); }, 12000);
+    });
+  }
+  function freshToken() { if (window.turnstile && tsWidget !== undefined) window.turnstile.reset(tsWidget); }
+
+  /* ── Submit ───────────────────────────────────────────────── */
+  function setError(html) {
+    var el = root.querySelector('#vpError');
+    el.innerHTML = html;
+    el.hidden = !html;
+    root.querySelector('#vpEmail').setAttribute('aria-invalid', html ? 'true' : 'false');
+  }
+  function busy(on) {
+    var btn = root.querySelector('.vp-form .vp-btn');
+    btn.disabled = on;
+    btn.classList.toggle('is-busy', on);
+    btn.setAttribute('aria-busy', on ? 'true' : 'false');
+  }
+  var FALLBACK = 'Something went wrong. Try again, or use the <a href="/subscribe">subscribe page</a>.';
+
+  function onSubmit(e) {
+    e.preventDefault();
+    var input = root.querySelector('#vpEmail');
+    var email = input.value.trim();
+    if (!EMAIL_RE.test(email)) { setError('Please enter a valid email address.'); input.focus(); return; }
+    setError('');
+    busy(true);
+    getToken().then(function (token) {
+      return fetch('/api/vault-check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, token: token, website: root.querySelector('#vpWebsite').value })
+      }).then(function (res) { return res.json().catch(function () { return { status: 'error' }; }); });
+    }).then(function (data) {
+      busy(false);
+      freshToken();
+      if (data.status === 'open') { unlock('welcome back 👋 the vault is open.'); return; }
+      if (data.status === 'inbox') { showInbox(email, data); return; }
+      if (data.status === 'invalid') { setError('Please enter a valid email address.'); input.focus(); return; }
+      if (data.status === 'slow') { setError('Too many tries. Wait a few minutes, then try again.'); return; }
+      setError(FALLBACK);
+    }).catch(function () { busy(false); freshToken(); setError(FALLBACK); });
+  }
+
+  /* ── Check your inbox ─────────────────────────────────────── */
+  function escapeHtml(s) { return s.replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function showInbox(email, data) {
+    var who = '<span class="vp-email">' + escapeHtml(email) + '</span>';
+    root.querySelector('#vpInboxDesc').innerHTML = data.returning
+      ? 'Look for my confirm email from howdy@dandydesign.ca at ' + who + '. The button in it opens the Vault, on whichever device you read it on. Not there? Check your spam folder.'
+      : 'I sent a confirm email to ' + who + '. The button in it opens the Vault, on whichever device you read it on. Not there in a minute? Check your spam folder.';
+    var mail = root.querySelector('.vp-open-mail');
+    if (data.provider && data.provider.url) {
+      mail.href = data.provider.url;
+      mail.textContent = 'open ' + data.provider.name;
+      mail.setAttribute('aria-label', 'open ' + data.provider.name + ' (opens in new tab)');
+      mail.hidden = false;
+    } else mail.hidden = true;
+    root.querySelector('#vpInboxNote').hidden = true;
+    root.querySelector('[data-vp-confirmed]').hidden = !data.poll;
+    showStep('inbox');
+    root.querySelector('#vpInboxTitle').focus();
+    pollToken = data.poll;
+    if (pollToken) startPolling();
+  }
+  function startPolling() {
+    stopPolling();
+    pollUntil = Date.now() + POLL_FOR;
+    pollTimer = setTimeout(function tick() {
+      if (Date.now() > pollUntil) { stopPolling(); return; }
+      checkNow(false).then(function (wait) { pollTimer = setTimeout(tick, wait ? POLL_EVERY * 2 : POLL_EVERY); });
+    }, POLL_EVERY);
+  }
+  function stopPolling() { clearTimeout(pollTimer); pollTimer = null; }
+  function checkNow(byButton) {
+    if (!pollToken) return Promise.resolve(false);
+    var note = root.querySelector('#vpInboxNote');
+    return fetch('/api/vault-status', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ poll: pollToken })
+    }).then(function (res) { return res.json(); }).then(function (data) {
+      if (data.status === 'open') { stopPolling(); unlock('you’re in 🎉 the vault is open.'); return false; }
+      if (byButton) {
+        note.textContent = data.status === 'expired'
+          ? 'This check timed out. Enter your email again and I’ll take another look.'
+          : 'Not confirmed yet. It can take a few seconds after you click the button in the email.';
+        note.hidden = false;
+      }
+      if (data.status === 'expired') stopPolling();
+      return data.status === 'wait';
+    }).catch(function () {
+      if (byButton) { note.textContent = 'Couldn’t check just now. Try again in a moment.'; note.hidden = false; }
+      return true;
+    });
+  }
+
+  /* ── Unlock ───────────────────────────────────────────────── */
+  function unlock(message) {
+    unlocked = true;
+    remember();
+    document.documentElement.classList.remove('vault-locked');
+    document.querySelectorAll('[data-vault-gate]').forEach(function (el) { el.inert = false; });
+    var cta = document.querySelector('.vault-gate-cta');
+    if (cta) cta.remove();
+    lastFocus = null;
+    if (root && !root.hidden) close();
+    if (message) toast(message);
+    document.dispatchEvent(new CustomEvent('vault:unlocked'));
+  }
+
+  /* ── Toast: 6 s, pauses on hover or focus, ×, Esc ─────────── */
+  function toast(message) {
+    var old = document.querySelector('.vp-toast');
+    if (old) old.remove();
+    var t = document.createElement('div');
+    t.className = 'vp-toast';
+    t.setAttribute('role', 'status');
+    t.innerHTML = '<span></span><button type="button" class="vp-toast-x" aria-label="Dismiss">&times;</button>';
+    t.querySelector('span').textContent = message;
+    document.body.appendChild(t);
+    var left = 6000, started = Date.now(), timer;
+    function dismiss() { clearTimeout(timer); document.removeEventListener('keydown', esc); t.classList.add('is-leaving'); setTimeout(function () { t.remove(); }, 200); }
+    function run() { started = Date.now(); timer = setTimeout(dismiss, left); }
+    function pause() { clearTimeout(timer); left -= Date.now() - started; if (left < 1500) left = 1500; }
+    function esc(e) { if (e.key === 'Escape' && (!root || root.hidden)) dismiss(); }
+    t.addEventListener('mouseenter', pause); t.addEventListener('mouseleave', run);
+    t.addEventListener('focusin', pause); t.addEventListener('focusout', run);
+    t.querySelector('.vp-toast-x').addEventListener('click', dismiss);
+    document.addEventListener('keydown', esc);
+    run();
+  }
+
+  /* ── Faded preview on locked pages ────────────────────────── */
+  function gate() {
+    var gated = document.querySelectorAll('[data-vault-gate]');
+    if (unlocked || !gated.length) return;
+    gated.forEach(function (el) { el.inert = true; });
+    var cta = document.createElement('div');
+    cta.className = 'vault-gate-cta';
+    cta.innerHTML = '<button type="button" class="vp-btn">unlock the vault</button>';
+    cta.querySelector('button').addEventListener('click', open);
+    // data-vault-swap: a locked control (e.g. the skill download) that the unlock button replaces in place.
+    var swap = document.querySelector('[data-vault-swap]');
+    if (swap) { cta.classList.add('vault-gate-cta--swap'); swap.parentNode.insertBefore(cta, swap); }
+    else { var last = gated[gated.length - 1]; last.parentNode.insertBefore(cta, last.nextSibling); }
+  }
+
+  function init() {
+    gate();
+    if (!unlocked && document.body.hasAttribute('data-vault-autoopen')) open();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+  window.Vault = {
+    isUnlocked: function () { return unlocked; },
+    open: open,
+    close: close,
+    unlock: unlock
+  };
+})();

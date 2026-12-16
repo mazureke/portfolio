@@ -2,16 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <!-- Soft gate: only unlocked Vault subscribers (or a valid ?key= link) may view. -->
-  <script>
-    (function () {
-      var TOKEN = 'vault-7h2k9p', KEY = 'em_vault_unlocked';
-      try {
-        if (new URLSearchParams(location.search).get('key') === TOKEN) localStorage.setItem(KEY, '1');
-        if (localStorage.getItem(KEY) !== '1') location.replace('/resources');
-      } catch (e) { location.replace('/resources'); }
-    })();
-  </script>
+  <script src="/vault.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
   <title>UX case study to presentation, a free Claude skill — Emilie Mazurek</title>
@@ -78,7 +69,7 @@
     }
   </style>
 </head>
-<body>
+<body data-vault-autoopen>
   <a href="#main" class="skip-nav">Skip to main content</a>
 
   <nav class="nav" aria-label="Main navigation">
@@ -105,11 +96,11 @@
         <p class="eyebrow page-kicker">The Vault · Free Claude skill</p>
         <h1 class="page-title">UX case study to presentation.</h1>
         <p class="page-lead">When there's too much on the screen, the audience stops listening to you. They're reading. So I built a Claude skill that turns your case study into a sparse, story-led interview deck.</p>
-        <a href="/downloads/ux-case-study-to-presentation.zip" download class="dl-btn">Download the skill (.zip) ↓</a>
+        <a href="/downloads/ux-case-study-to-presentation.zip" download class="dl-btn" data-vault-swap>Download the skill (.zip) ↓</a>
       </div>
     </div>
 
-    <div class="container">
+    <div class="container" data-vault-gate="short">
       <div class="sk-body">
         <h2>what it does</h2>
         <ul>
