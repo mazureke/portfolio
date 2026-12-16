@@ -8,13 +8,6 @@
   <link rel="icon" href="/brand_assets/Rainbow Favicon Bold.svg">
   <link rel="stylesheet" href="/styles.css">
   <style>
-    .eyebrow {
-      font-size: var(--fs-label);
-      font-weight: 400;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
 
     /* ── Section headers ── */
 
@@ -95,13 +88,6 @@
     .res-card-footer {
       margin-top: var(--space-m);
     }
-    .res-card-cta {
-      font-size: var(--fs-small);
-      font-weight: 700;
-      color: var(--dark);
-      transition: color 0.2s;
-    }
-    .res-card:hover .res-card-cta { color: var(--accent-strong); }
 
     /* ── Affiliate footnote ── */
     .affiliate-footnote {
@@ -113,11 +99,9 @@
 
 
     /* ── Tighter hero on this page so the resources sit higher ── */
-    .page-hero { padding: calc(var(--nav-h) + var(--space-m)) 0 var(--space-l); margin-bottom: var(--space-xs); }
-    @media (max-width: 768px) { .page-hero { padding: calc(var(--nav-h) + var(--space-s)) 0 var(--space-m); margin-bottom: var(--space-xs); } }
 
     /* ── Layout: sidebar (areas) and content (filters + cards) ── */
-    .res-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-xl); align-items: start; padding-top: var(--space-xs); }
+    .res-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-xl); align-items: start; padding-top: 0; }
     .res-content { min-width: 0; }
     .res-sidebar { position: sticky; top: 64px; padding-top: var(--space-m); display: flex; flex-direction: column; gap: 20px; }
     .res-toolbar { position: sticky; top: 64px; z-index: 5; background: var(--bg); padding: var(--space-m) 0 var(--space-s); margin-bottom: var(--space-s); }
@@ -414,7 +398,7 @@
   <main id="main">
     <div class="page-hero">
       <div class="container">
-        <p class="eyebrow" style="margin-bottom:16px">Resources</p>
+        <p class="eyebrow page-kicker">Resources</p>
         <h1 class="page-title">things worth bookmarking.</h1>
         <p class="page-lead">My stash of favourite freebies, the tools I actually use, and courses worth the money.</p>
       </div>
@@ -504,7 +488,7 @@
             <h3 class="res-card-name">Mobbin</h3>
             <p class="res-card-desc" id="rc-desc-1">A design reference library of 300k+ real app screenshots. When you need inspiration without the endless scrolling.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Visit →</span>
+              <span class="res-card-cta text-link">Visit →</span>
             </div>
           </a>
 
@@ -517,7 +501,7 @@
             <h3 class="res-card-name">Granola</h3>
             <p class="res-card-desc" id="rc-desc-2">AI meeting notetaker that listens in and turns your calls into clean, organized notes. I use this every single day.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Visit →</span>
+              <span class="res-card-cta text-link">Visit →</span>
             </div>
           </a>
 
@@ -530,7 +514,7 @@
             <h3 class="res-card-name">Wispr Flow</h3>
             <p class="res-card-desc" id="rc-desc-3">Dictate messages, emails, and Slack replies out loud. Way faster than typing, and it works everywhere.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Visit →</span>
+              <span class="res-card-cta text-link">Visit →</span>
             </div>
           </a>
 
@@ -543,7 +527,7 @@
             <h3 class="res-card-name">Huntr</h3>
             <p class="res-card-desc" id="rc-desc-4">Track every job application in one place — company, status, notes, follow-ups. A must if you're in job search mode.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Visit →</span>
+              <span class="res-card-cta text-link">Visit →</span>
             </div>
           </a>
 
@@ -556,7 +540,7 @@
             <h3 class="res-card-name">Figma</h3>
             <p class="res-card-desc" id="rc-desc-5">The design tool. If you're in UX, you're already here — but if you're not, start now.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Visit →</span>
+              <span class="res-card-cta text-link">Visit →</span>
             </div>
           </a>
 
@@ -569,7 +553,7 @@
             <h3 class="res-card-name">Loom</h3>
             <p class="res-card-desc" id="rc-desc-6">Screen recording for async communication. I use this constantly for developer handoffs and quick walkthroughs.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Visit →</span>
+              <span class="res-card-cta text-link">Visit →</span>
             </div>
           </a>
 
@@ -582,7 +566,7 @@
             <h3 class="res-card-name">Perplexity</h3>
             <p class="res-card-desc" id="rc-desc-7">AI-powered search that actually does the research. When I need to understand something fast — not just find a link — this is where I start.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Visit →</span>
+              <span class="res-card-cta text-link">Visit →</span>
             </div>
           </a>
 
@@ -595,7 +579,7 @@
             <h3 class="res-card-name">Slack</h3>
             <p class="res-card-desc" id="rc-desc-8">You already know Slack. Worth mentioning because the communities are underrated — design spaces, ADPList, all of it.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Visit →</span>
+              <span class="res-card-cta text-link">Visit →</span>
             </div>
           </a>
 
@@ -608,7 +592,7 @@
             <h3 class="res-card-name">Claude</h3>
             <p class="res-card-desc" id="rc-desc-9">Where I build prototypes and automate workflows to speed up my process. Less chatbot, more thinking partner that can also write code.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Visit →</span>
+              <span class="res-card-cta text-link">Visit →</span>
             </div>
           </a>
 
@@ -630,7 +614,7 @@
             <h3 class="res-card-name">Nielsen Norman Group</h3>
             <p class="res-card-desc" id="rc-desc-10">World-class UX research and design training. Pricey, but worth every penny. The bar is just that high.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Browse courses →</span>
+              <span class="res-card-cta text-link">Browse courses →</span>
             </div>
           </a>
 
@@ -643,7 +627,7 @@
             <h3 class="res-card-name">Describing the ROI of Design</h3>
             <p class="res-card-desc" id="rc-desc-11">Ryan Scott's course on articulating the business value of design work. Essential if you're moving into senior or leadership roles.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Visit →</span>
+              <span class="res-card-cta text-link">Visit →</span>
             </div>
           </a>
 
@@ -656,7 +640,7 @@
             <h3 class="res-card-name">Strategy for Senior Product Designers</h3>
             <p class="res-card-desc" id="rc-desc-12">Femke's course on what it actually takes to operate at a senior level. Exactly what it sounds like — and exactly what you need.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Visit →</span>
+              <span class="res-card-cta text-link">Visit →</span>
             </div>
           </a>
 
@@ -672,7 +656,7 @@
             <h3 class="res-card-name">UX case study to presentation</h3>
             <p class="res-card-desc" id="rc-desc-13">My Claude skill that strips your case study down to the story beats, suggests a visual for each slide and writes your speaker notes.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Get the skill →</span>
+              <span class="res-card-cta text-link">Get the skill →</span>
             </div>
           </a>
 
@@ -683,7 +667,7 @@
             <h3 class="res-card-name">+50 UX portfolios for inspiration</h3>
             <p class="res-card-desc" id="rc-desc-20">My favourite UX portfolios, laid out visually so you can reference them again and again while building your own.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">View now →</span>
+              <span class="res-card-cta text-link">View now →</span>
             </div>
           </a>
 
@@ -692,7 +676,7 @@
             <h3 class="res-card-name">Lyssna&#39;s AI research skills</h3>
             <p class="res-card-desc" id="rc-desc-14">5 free AI skills built by researchers. They catch what most AI tools miss, like small sample sizes, leading questions and the minority view.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Get the skills →</span>
+              <span class="res-card-cta text-link">Get the skills →</span>
             </div>
           </a>
 
@@ -701,7 +685,7 @@
             <h3 class="res-card-name">the case study factory</h3>
             <p class="res-card-desc" id="rc-desc-21">My favourite article — the one I recommend again and again. It revolutionized the way I look at building a portfolio, tearing down all my preconceived notions.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Read now →</span>
+              <span class="res-card-cta text-link">Read now →</span>
             </div>
           </a>
 
@@ -710,7 +694,7 @@
             <h3 class="res-card-name">UX storytelling guide</h3>
             <p class="res-card-desc" id="rc-desc-22">The secret sauce for landing jobs, getting promoted, and building a fulfilling design career. If you want to sharpen your storytelling, start here.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Read now →</span>
+              <span class="res-card-cta text-link">Read now →</span>
             </div>
           </a>
 
@@ -721,7 +705,7 @@
             <h3 class="res-card-name">Satori Graphics on YouTube</h3>
             <p class="res-card-desc" id="rc-desc-30">UI and visual design didn&#39;t come naturally to me. After this 10-minute video, things started clicking for the first time.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Watch now →</span>
+              <span class="res-card-cta text-link">Watch now →</span>
             </div>
           </a>
 
@@ -730,7 +714,7 @@
             <h3 class="res-card-name">Typewolf</h3>
             <p class="res-card-desc" id="rc-desc-31">A library of real-world font use. Great for finding new typefaces and seeing what pairs well together.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Browse fonts →</span>
+              <span class="res-card-cta text-link">Browse fonts →</span>
             </div>
           </a>
 
@@ -739,7 +723,7 @@
             <h3 class="res-card-name">Frontend Design skill</h3>
             <p class="res-card-desc" id="rc-desc-15">Anthropic&#39;s own skill that stops Claude from defaulting to generic-looking UI.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Get the skill →</span>
+              <span class="res-card-cta text-link">Get the skill →</span>
             </div>
           </a>
 
@@ -748,7 +732,7 @@
             <h3 class="res-card-name">portfolio analytics skill</h3>
             <p class="res-card-desc" id="rc-desc-16">Hang Xu&#39;s skill shows if a company opened your portfolio, how long they stayed and where they dropped off. The one I&#39;m most excited to try while I rework my portfolio. For coded portfolios.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Get the skill →</span>
+              <span class="res-card-cta text-link">Get the skill →</span>
             </div>
           </a>
 
@@ -757,7 +741,7 @@
             <h3 class="res-card-name">Figma resume to readable PDF</h3>
             <p class="res-card-desc" id="rc-desc-23">Figma&#39;s own PDF export can scramble your text, so hiring software can&#39;t read it. This plugin keeps it as real text. The free version gives you 5 exports a month.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Get the plugin →</span>
+              <span class="res-card-cta text-link">Get the plugin →</span>
             </div>
           </a>
 
@@ -766,7 +750,7 @@
             <h3 class="res-card-name">UX audit skill</h3>
             <p class="res-card-desc" id="rc-desc-17">Dan Winer&#39;s skill checks your screenshots against 15+ usability frameworks and gives you findings rated by severity, with the heuristic cited.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Get the skill →</span>
+              <span class="res-card-cta text-link">Get the skill →</span>
             </div>
           </a>
 
@@ -775,7 +759,7 @@
             <h3 class="res-card-name">63 free design skills</h3>
             <p class="res-card-desc" id="rc-desc-18">Marie Claire Dean&#39;s collection covers research, systems, UI, interaction and delivery. If you&#39;re just starting out with Claude and want to build your tool stack, start here.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Get the skills →</span>
+              <span class="res-card-cta text-link">Get the skills →</span>
             </div>
           </a>
 
@@ -784,7 +768,7 @@
             <h3 class="res-card-name">AccessLint accessibility skills</h3>
             <p class="res-card-desc" id="rc-desc-19">Open-source skills that check a live site for accessibility issues against WCAG 2.2: contrast, alt text, keyboard access, focus and labels. For Claude Code users.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Get the skills →</span>
+              <span class="res-card-cta text-link">Get the skills →</span>
             </div>
           </a>
 
@@ -793,7 +777,7 @@
             <h3 class="res-card-name">ATS resume checker</h3>
             <p class="res-card-desc" id="rc-desc-24">See exactly what hiring software reads from your resume PDF. Free, no account, and your file stays in your browser.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Check your resume →</span>
+              <span class="res-card-cta text-link">Check your resume →</span>
             </div>
           </a>
 
@@ -802,7 +786,7 @@
             <h3 class="res-card-name">a landing page for every application</h3>
             <p class="res-card-desc" id="rc-desc-25">Meet Shah&#39;s FORA turns a job description into a page made for that company: who you are, your work framed for them, and your first 90 days. For people comfortable with code.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Get it on GitHub →</span>
+              <span class="res-card-cta text-link">Get it on GitHub →</span>
             </div>
           </a>
 
@@ -811,7 +795,7 @@
             <h3 class="res-card-name">case studies with the STAR method</h3>
             <p class="res-card-desc" id="rc-desc-33">Someone recommended this in my LinkedIn comments. Carl Wheatley shows how to tell a case study as a story: Situation, Task, Action, Result, with an example for each.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Read now →</span>
+              <span class="res-card-cta text-link">Read now →</span>
             </div>
           </a>
 
@@ -822,7 +806,7 @@
             <h3 class="res-card-name">36 UX research templates</h3>
             <p class="res-card-desc" id="rc-desc-26">Odette Jansen&#39;s Notion templates for research plans, consent forms, surveys, usability tests and persona workshops.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Open the templates →</span>
+              <span class="res-card-cta text-link">Open the templates →</span>
             </div>
           </a>
 
@@ -831,7 +815,7 @@
             <h3 class="res-card-name">UX KPIs and how to measure them</h3>
             <p class="res-card-desc" id="rc-desc-27">The UX Design Institute&#39;s guide to the 7 UX metrics that matter most. A good start if you want to talk about impact, not just screens.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Read now →</span>
+              <span class="res-card-cta text-link">Read now →</span>
             </div>
           </a>
 
@@ -840,7 +824,7 @@
             <h3 class="res-card-name">make your design system AI-ready</h3>
             <p class="res-card-desc" id="rc-desc-28">Hardik Pandya&#39;s guide to setting up specs and tokens so AI-made prototypes stay on-brand instead of drifting.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Read now →</span>
+              <span class="res-card-cta text-link">Read now →</span>
             </div>
           </a>
 
@@ -849,7 +833,7 @@
             <h3 class="res-card-name">product playbooks</h3>
             <p class="res-card-desc" id="rc-desc-29">Learning Loop&#39;s free library of validation experiments, business model patterns, persuasive design patterns and workshop exercises.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Browse the playbooks →</span>
+              <span class="res-card-cta text-link">Browse the playbooks →</span>
             </div>
           </a>
 
@@ -858,7 +842,7 @@
             <h3 class="res-card-name">motion design principles</h3>
             <p class="res-card-desc" id="rc-desc-32">Zajno&#39;s interactive guide to UI motion: easing, delay, morphing, masking, parallax and more, shown instead of explained.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Explore now →</span>
+              <span class="res-card-cta text-link">Explore now →</span>
             </div>
           </a>
 
@@ -867,7 +851,7 @@
             <h3 class="res-card-name">details that make interfaces feel better</h3>
             <p class="res-card-desc" id="rc-desc-34">Jakub Krehel spells out the small details we&#39;re usually left to figure out on our own, like text wrapping, nested corner radii and optical alignment. Not obvious until you know them.</p>
             <div class="res-card-footer">
-              <span class="res-card-cta">Read now →</span>
+              <span class="res-card-cta text-link">Read now →</span>
             </div>
           </a>
         </div>

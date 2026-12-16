@@ -51,8 +51,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offs
 .toc a.on{color:var(--ink);font-weight:700}
 .toc a.on::before{background:var(--ink)}
 .toc a:focus-visible{outline-offset:-2px}
-.back,.totop{font-size:var(--fs-small);font-weight:500;color:var(--ink-soft);text-decoration:none}
-.back:hover,.totop:hover{color:var(--ink)}
+.totop{font-size:var(--fs-small);font-weight:500;color:var(--ink-soft);text-decoration:none}
+.totop:hover{color:var(--ink)}
 /* Progressive disclosure: no reason to offer "back to top" until there is a
    top to go back to. Hidden (and unfocusable) until the page has scrolled. */
 .totop{margin-top:auto;opacity:0;visibility:hidden;

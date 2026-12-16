@@ -96,6 +96,8 @@ Write it into the HTML text, not CSS, so names keep their capitals.
   - Reading pages use `.container` (1120px).
   - Gallery pages (Resources, UX portfolios) add `page-wide` to `<body>` (1360px), with the menu and footer widened to match.
 - **Page headers:**
+  - **One header for every page** (`.page-hero` in `styles.css`): the same top padding, then one 20px line above the title (`.page-kicker`: a caps label or a back link), then the title and intro. So the title lands at the same height on every page, and nothing jumps when you move between them. No line under the header.
+  - Side notes (like "Case studies not reviewed") go at the bottom of the page with an asterisk, not in the header.
   - **Every page title:** `--fs-h1`, Bold 800, letter-spacing -0.03em, line-height 1.0, `--dark`.
   - **Every intro:** `--fs-lead`, Book 400, `--text-2`, line-height 1.75.
   - **Exceptions:** the home desk and `/links` (their own layouts), and the handwritten navy subhead on subscribe.
@@ -110,6 +112,7 @@ Write it into the HTML text, not CSS, so names keep their capitals.
 - **Cards:** always white with a `--line` border.
   - Hover: border goes `--text-3` plus `translateY(-3px)`.
   - No drop shadows. Shadows only on floating layers (menus, modals).
+- **Arrow text links** ("← back to the vault", "Get the skill →"): `.text-link`. Demi, `--dark`, Bold on hover and press. The Bold width is reserved ahead of time, so hovering never shifts the text or anything around it.
 - **Buttons:** pills. The main button is solid near-black.
 - **Menu:** on every page. Rainbow logo, then work · about · community · resources, all lowercase, no button.
   - The background fades in with scroll (`--nav-p`, set by `nav.js`): clear at the top, solid `--bg` once content scrolls under it, no bottom line.

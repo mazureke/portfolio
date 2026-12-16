@@ -21,37 +21,17 @@
   <link rel="icon" href="/brand_assets/Rainbow Favicon Bold.svg">
   <link rel="stylesheet" href="/styles.css">
   <style>
-    .eyebrow {
-      font-size: var(--fs-label);
-      font-weight: 400;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-3);
-    }
-    .pf-back {
-      display: inline-block;
-      font-size: var(--fs-small);
-      font-weight: 700;
-      color: var(--text-3);
-      text-decoration: none;
-      margin-bottom: var(--space-l);
-      transition: opacity 0.2s;
-    }
-    .pf-back:hover { color: var(--dark); }
-    .pf-back:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+    .pf-star { font-size: 0.4em; vertical-align: super; line-height: 0; margin-left: 2px; }
+    .pf-star a { color: var(--text-3); text-decoration: none; }
+    .pf-star a:hover { color: var(--dark); }
+    .pf-star a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-    /* ── Compact header (cards start sooner) ── */
-    .pf-hero { padding: calc(var(--nav-h) + var(--space-l)) 0 var(--space-l); }
-    .pf-hero .pf-back { margin-bottom: var(--space-m); }
-    .pf-title { font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: var(--fs-h1); letter-spacing: -0.03em; line-height: 1.0; max-width: var(--measure-title); }
-    .pf-note { font-size: var(--fs-small); color: var(--text-3); margin-top: var(--space-xs); }
-    .pf-lead { font-size: var(--fs-lead); line-height: 1.75; color: var(--text-2); max-width: var(--measure-lead); text-wrap: pretty; margin-top: var(--space-xs); }
 
     /* ── Toolbar: one slim row, sticky under the menu ── */
     .pf-toolbar {
       position: sticky; top: 64px; z-index: 20;
       display: flex; align-items: center; justify-content: space-between; gap: var(--space-s);
-      padding: var(--space-s) 0; margin-bottom: var(--space-m); background: var(--bg);
+      padding: var(--space-m) 0 var(--space-s); margin-bottom: var(--space-m); background: var(--bg);
     }
     /* Cards per row: icon buttons */
     .pf-view { display: inline-flex; gap: 2px; }
@@ -75,6 +55,7 @@
       .pf-grid--d4 .pf-name { font-size: var(--fs-h4); }
     }
     .pf-footnote { font-size: var(--fs-small); color: var(--text-3); text-align: center; padding: 0 0 var(--space-section); margin: 0; }
+    #pfNote { padding-bottom: var(--space-xs); }
 
     /* Card: the screenshot fills the card width */
     .pf-card { display: flex; flex-direction: column; text-decoration: none; color: var(--dark); border-radius: var(--radius-card); transition: transform 0.2s ease; }
@@ -121,7 +102,6 @@
       .pf-view + .pf-divider, .pf-divider--view { display: none; }
     }
     @media (max-width: 640px) {
-      .pf-hero { padding: calc(var(--nav-h) + var(--space-l)) 0 var(--space-s); }
       .pf-toolbar { flex-wrap: wrap; row-gap: var(--space-xs); }
       .pf-toolbar-left { flex-wrap: wrap; }
     }
@@ -160,12 +140,11 @@
   </nav>
 
   <main id="main">
-    <div class="pf-hero">
+    <div class="page-hero">
       <div class="container">
-        <a href="/resources" class="pf-back">← back to the vault</a>
-        <h1 class="pf-title">UX portfolios for inspiration</h1>
-        <p class="pf-lead">My favourite UX portfolios, laid out visually so you can come back to them again and again.</p>
-        <p class="pf-note">Picked for visual inspiration. Case studies not reviewed.</p>
+        <a href="/resources" class="text-link page-kicker">← back to the vault</a>
+        <h1 class="page-title">UX portfolios for inspiration<sup class="pf-star"><a href="#pfNote" aria-label="Note about how these were picked">*</a></sup></h1>
+        <p class="page-lead">My favourite UX portfolios, laid out visually so you can come back to them again and again.</p>
       </div>
     </div>
     </div>
@@ -976,6 +955,7 @@
         </a>
       </div>
       <!-- Count updates itself; change the date when the list changes. -->
+      <p class="pf-footnote" id="pfNote">* Picked for visual inspiration. Case studies not reviewed.</p>
       <p class="pf-footnote"><span id="pfTotal">62</span> portfolios · updated Dec 2026</p>
     </div>
   </main>
