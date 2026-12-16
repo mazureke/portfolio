@@ -96,7 +96,7 @@ Write it into the HTML text, not CSS, so names keep their capitals.
   - Reading pages use `.container` (1120px).
   - Gallery pages (Resources, UX portfolios) add `page-wide` to `<body>` (1360px), with the menu and footer widened to match.
 - **Page headers:**
-  - **One header for every page** (`.page-hero` in `styles.css`): the same top padding, then one 20px line above the title (`.page-kicker`: a caps label or a back link), then the title and intro. So the title lands at the same height on every page, and nothing jumps when you move between them. No line under the header.
+  - **One header for every page** (`.page-hero` in `styles.css`): the same top padding, then one 20px line above the title (`.page-kicker`: a caps label, a back link, or left empty so the title still lines up), then the title and intro. So the title lands at the same height on every page, and nothing jumps when you move between them. No line under the header.
   - Side notes (like "Case studies not reviewed") go at the bottom of the page with an asterisk, not in the header.
   - **Every page title:** `--fs-h1`, Bold 800, letter-spacing -0.03em, line-height 1.0, `--dark`.
   - **Every intro:** `--fs-lead`, Book 400, `--text-2`, line-height 1.75.
