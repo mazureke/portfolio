@@ -7,6 +7,8 @@
 //   429 { status: 'slow' }                              too many tries from this visitor
 
 const v = require('./_vault');
+// On previews only, say why something failed, to help testing. Never on the live site.
+const why = r => (process.env.VERCEL_ENV === 'preview' ? { reason: r } : {});
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return v.send(res, 405, { status: 'method' });
@@ -21,7 +23,7 @@ module.exports = async (req, res) => {
   const email = v.cleanEmail(body.email);
   if (!email) return v.send(res, 400, { status: 'invalid' });
 
-  if (!(await v.verifyTurnstile(body.token, ip))) return v.send(res, 403, { status: 'blocked' });
+  if (!(await v.verifyTurnstile(body.token, ip))) return v.send(res, 403, Object.assign({ status: 'blocked' }, why(body.token ? 'turnstile rejected the token' : 'no turnstile token')));
 
   let state = null;
   try {
@@ -37,7 +39,7 @@ module.exports = async (req, res) => {
     // Unconfirmed people already have their confirm email; Kit doesn't send another.
     if (state === null || state === 'none' || state === 'cancelled') await v.subscribeViaForm(email);
   } catch (e) {
-    return v.send(res, 502, { status: 'error' });
+    return v.send(res, 502, Object.assign({ status: 'error' }, why(String(e.message || e))));
   }
 
   const provider = await v.mailProvider(email);

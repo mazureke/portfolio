@@ -596,14 +596,14 @@ html.vp-open { overflow: hidden; }
 .vp[hidden] { display: none; }
 .vp-backdrop { position: absolute; inset: 0; background: rgba(26, 26, 26, 0.5); animation: vpFade 0.2s ease; }
 .vp-card-wrap {
-  position: relative; width: 100%; max-width: 440px; max-height: calc(100dvh - 2 * var(--space-s)); overflow-y: auto; overscroll-behavior: contain;
-  background: var(--white); border-radius: var(--radius-card); padding: var(--space-l);
+  position: relative; width: 100%; max-width: 480px; max-height: calc(100dvh - 2 * var(--space-s)); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--white); border-radius: var(--radius-card); padding: var(--space-xl);
   box-shadow: 0 24px 60px rgba(26, 26, 26, 0.22); animation: vpPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 @keyframes vpFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes vpPop { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 .vp-close {
-  position: absolute; top: 12px; right: 12px; z-index: 2; width: 36px; height: 36px; border-radius: 50%;
+  position: absolute; top: var(--space-s); right: var(--space-s); z-index: 2; width: 36px; height: 36px; border-radius: 50%;
   border: 1px solid var(--line); background: var(--white); color: var(--dark); font: inherit; font-size: 22px; line-height: 1; cursor: pointer;
   display: flex; align-items: center; justify-content: center; padding: 0 0 2px;
 }
@@ -612,7 +612,7 @@ html.vp-open { overflow: hidden; }
 .vp-close:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* Fanned real Vault cards, built at real token sizes and scaled down as one picture */
-.vp-media { margin: calc(var(--space-l) * -1) calc(var(--space-l) * -1) var(--space-m); height: 196px; background: var(--off-white); border-radius: var(--radius-card) var(--radius-card) 0 0; overflow: hidden; }
+.vp-media { margin: calc(var(--space-xl) * -1) calc(var(--space-xl) * -1) var(--space-l); height: 196px; background: var(--off-white); border-radius: var(--radius-card) var(--radius-card) 0 0; overflow: hidden; }
 .vp-media[hidden] { display: none; }
 .vp-fan { position: relative; width: 100%; height: 100%; }
 .vp-card {
@@ -664,8 +664,9 @@ html.vp-open { overflow: hidden; }
 .vp-btn:active { transform: translateY(1px); }
 .vp-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .vp-btn:disabled { cursor: progress; }
-.vp-spinner { display: none; position: absolute; right: var(--space-s); width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.35); border-top-color: var(--white); animation: vpSpin 0.8s linear infinite; }
+.vp-spinner { display: none; position: absolute; left: 50%; top: 50%; margin: -9px 0 0 -9px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.35); border-top-color: var(--white); animation: vpSpin 0.8s linear infinite; }
 .vp-btn.is-busy .vp-spinner { display: block; }
+.vp-btn.is-busy .vp-btn-text { opacity: 0; }
 @keyframes vpSpin { to { transform: rotate(360deg); } }
 .vp-open-mail { margin-bottom: var(--space-xs); }
 .vp-fine { font-size: var(--fs-small); line-height: 1.6; color: var(--text-3); text-align: center; margin: var(--space-xs) 0 0; }
@@ -711,8 +712,8 @@ html:not(.vault-locked) .vault-gate-cta { display: none; }
 html.vault-locked [data-vault-swap] { display: none; }
 
 @media (max-width: 639px) {
-  .vp-card-wrap { padding: var(--space-m); }
-  .vp-media { margin: calc(var(--space-m) * -1) calc(var(--space-m) * -1) var(--space-m); height: 168px; }
+  .vp-card-wrap { padding: var(--space-l) var(--space-m); }
+  .vp-media { margin: calc(var(--space-l) * -1) calc(var(--space-m) * -1) var(--space-m); height: 168px; }
   .vp-card:nth-child(1) { transform: translateX(-50%) translateX(-104px) translateY(14px) rotate(-8deg) scale(0.46); }
   .vp-card:nth-child(2) { transform: translateX(-50%) scale(0.5); }
   .vp-card:nth-child(3) { transform: translateX(-50%) translateX(104px) translateY(14px) rotate(8deg) scale(0.46); }

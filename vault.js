@@ -200,7 +200,7 @@
       if (data.status === 'inbox') { showInbox(email, data); return; }
       if (data.status === 'invalid') { setError('Please enter a valid email address.'); input.focus(); return; }
       if (data.status === 'slow') { setError('Too many tries. Wait a few minutes, then try again.'); return; }
-      setError(FALLBACK);
+      setError(FALLBACK + (data.reason && /vercel\.app$/.test(location.hostname) ? '<br><small>Preview only: ' + escapeHtml(data.reason) + '</small>' : ''));
     }).catch(function () { busy(false); freshToken(); setError(FALLBACK); });
   }
 

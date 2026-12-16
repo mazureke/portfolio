@@ -62,16 +62,24 @@ async function kitState(email) {
   return sub ? sub.state : 'none';
 }
 
-// Signs up through the same Kit form as the subscribe page, so Kit sends its confirm email
-// and the confirm button redirects to /resources?key=… (opens the Vault).
-async function subscribeViaForm(email) {
-  const res = await fetch('https://app.kit.com/forms/' + KIT_FORM_ID + '/subscriptions', {
+// Signs up with Kit's API: create the subscriber as unconfirmed ("inactive"), then add them to the
+// double opt-in "Newsletter" form. Kit then sends its confirm email, and the confirm button redirects
+// to /resources?key=… (opens the Vault). Kit's own guidance for API signups that must confirm first.
+async function kitPost(path, body) {
+  const res = await fetch('https://api.kit.com/v4' + path, {
     method: 'POST',
-    headers: { Accept: 'application/json' },
-    body: new URLSearchParams({ email_address: email }),
-    signal: AbortSignal.timeout(5000)
+    headers: { 'X-Kit-Api-Key': process.env.KIT_API_KEY || '', 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(6000)
   });
-  if (!res.ok) throw new Error('kit form failed: ' + res.status);
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error('kit ' + path + ' ' + res.status + ' ' + text.slice(0, 200));
+  }
+}
+async function subscribeViaForm(email) {
+  await kitPost('/subscribers', { email_address: email, state: 'inactive' });
+  await kitPost('/forms/' + KIT_FORM_ID + '/subscribers', { email_address: email });
 }
 
 // "open Gmail" etc. Only for providers we can recognise; everything else gets no button.
