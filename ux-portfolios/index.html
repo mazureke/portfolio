@@ -51,7 +51,6 @@
       .pf-grid--d4 .pf-name { font-size: var(--fs-h4); }
     }
     .pf-footnote { font-size: var(--fs-small); color: var(--text-3); text-align: left; padding: 0 0 var(--space-section); margin: 0; }
-    #pfNote { padding-bottom: var(--space-xs); }
 
     /* Card: the screenshot fills the card width */
     .pf-card { display: flex; flex-direction: column; text-decoration: none; color: var(--dark); border-radius: var(--radius-card); transition: transform 0.2s ease; }
@@ -951,8 +950,7 @@
         </a>
       </div>
       <!-- Count updates itself; change the date when the list changes. -->
-      <p class="pf-footnote" id="pfNote">Picked for visual inspiration. Case studies not reviewed.</p>
-      <p class="pf-footnote"><span id="pfTotal">62</span> portfolios · updated Dec 2026</p>
+      <p class="pf-footnote">Picked for visual inspiration, case studies not reviewed • last updated Dec 2026</p>
     </div>
   </main>
 
@@ -1018,7 +1016,6 @@
       var status = document.getElementById('pfStatus');
       var empty = document.getElementById('pfEmpty');
       var total = cards.length;
-      document.getElementById('pfTotal').textContent = total;
 
       // Option counts
       document.querySelectorAll('.pf-opt-n').forEach(function (n) {
