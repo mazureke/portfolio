@@ -471,6 +471,7 @@
                     <div class="pf-menu-foot"><button type="button" class="pf-clear" data-group="label">clear</button></div>
                   </div>
                 </div>
+                <button type="button" class="pf-clear pf-clear-all" id="resClearAll" hidden>clear all</button>
               </div>
               <div class="pf-toolbar-right">
                 <p class="pf-status" id="resStatus" aria-live="polite">showing 22 resources</p>
@@ -976,6 +977,7 @@
         badge.hidden = !vals.length; badge.textContent = vals.length;
         btn.classList.toggle('is-active', vals.length > 0);
       });
+      document.getElementById('resClearAll').hidden = !(cats.length || labels.length);
       statusEl.textContent = shown === cards.length ? 'showing ' + cards.length + ' resources' : 'showing ' + shown + ' of ' + cards.length;
     }
 
@@ -1020,6 +1022,12 @@
       applyFilters();
       const first = c.closest('.pf-menu').querySelector('input'); if (first) first.focus();
     }));
+
+    document.getElementById('resClearAll').addEventListener('click', () => {
+      boxes.forEach(b => { b.checked = false; });
+      applyFilters();
+      filtersEl.querySelector('.pf-dd-btn').focus();
+    });
 
     // Sort: recommended (made by me → tried & true → testing → caught my eye) or latest added
     const sortLabel = document.getElementById('resSortLabel');

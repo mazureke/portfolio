@@ -568,6 +568,9 @@ a.resource-card:hover .resource-card-arrow { transform: translate(3px,-3px); opa
 .pf-clear { font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--accent-strong); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .pf-clear:hover { color: var(--dark); }
 .pf-clear:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pf-clear-all { margin-left: var(--space-xs); }
+.pf-clear-all[hidden] { display: none; }
+.pf-clear:active { transform: translateY(1px); }
 .pf-sort-opt { display: flex; align-items: center; justify-content: space-between; width: 100%; font: inherit; font-size: var(--fs-small); font-weight: 500; color: var(--dark); background: none; border: 0; padding: var(--space-xs) var(--space-s); border-radius: 10px; cursor: pointer; text-align: left; }
 .pf-sort-opt:hover { background: var(--off-white); }
 .pf-sort-opt:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

@@ -198,6 +198,7 @@
               <div class="pf-menu-foot"><button type="button" class="pf-clear" data-group="type">clear</button></div>
             </div>
           </div>
+          <button type="button" class="pf-clear pf-clear-all" id="pfClearAll" hidden>clear all</button>
           <span class="pf-divider pf-divider--view" aria-hidden="true"></span>
           <div class="pf-view pf-view--desk" role="group" aria-label="Cards per row" data-key="em_pf_cols_desk" data-default="3">
             <button type="button" class="pf-view-btn" data-cols="2" aria-pressed="false" aria-label="2 per row" title="2 per row"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="1.00" y="1" width="7.00" height="16" rx="1.5"/><rect x="10.00" y="1" width="7.00" height="16" rx="1.5"/></svg></button>
@@ -1070,6 +1071,7 @@
           badge.hidden = !g[1].length; badge.textContent = g[1].length;
           btn.classList.toggle('is-active', g[1].length > 0);
         });
+        document.getElementById('pfClearAll').hidden = !(t.length || st.length);
         status.textContent = shown === total ? 'showing ' + total + ' portfolios' : 'showing ' + shown + ' of ' + total;
         empty.hidden = shown !== 0;
       }
@@ -1080,6 +1082,10 @@
           apply();
           var first = b.closest('.pf-menu').querySelector('input'); if (first) first.focus();
         });
+      });
+      document.getElementById('pfClearAll').addEventListener('click', function () {
+        boxes.forEach(function (x) { x.checked = false; }); apply();
+        document.querySelector('.pf-dd-btn').focus();
       });
       document.getElementById('pfReset').addEventListener('click', function () {
         boxes.forEach(function (x) { x.checked = false; }); apply();
