@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <!-- Soft gate: only unlocked Vault subscribers (or a valid ?key= link) may view. -->
+  <!-- Soft gate: only unlocked Vault subscribers (or a valid ?key= link) may view. Others go to the Vault lock first, then come back here (?next=). -->
   <script>
     (function () {
       var TOKEN = 'vault-7h2k9p', KEY = 'em_vault_unlocked';
       try {
         if (new URLSearchParams(location.search).get('key') === TOKEN) localStorage.setItem(KEY, '1');
-        if (localStorage.getItem(KEY) !== '1') location.replace('/resources');
-      } catch (e) { location.replace('/resources'); }
+        if (localStorage.getItem(KEY) !== '1') location.replace('/resources?area=vault&next=' + encodeURIComponent(location.pathname + location.search));
+      } catch (e) { location.replace('/resources?area=vault&next=' + encodeURIComponent(location.pathname + location.search)); }
     })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">

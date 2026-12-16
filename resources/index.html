@@ -886,6 +886,23 @@
       return key === VAULT_TOKEN || localStorage.getItem(VAULT_KEY) === '1';
     }
 
+
+    // ── Return link: a locked visitor who opened a Vault page goes through the lock, then back to that page ──
+    // Only our own Vault pages are allowed as a destination (no outside links). Kept for 30 minutes in this browser,
+    // so it survives the trip to confirm a new subscription by email.
+    const NEXT_KEY = 'em_vault_next';
+    function safeNext(path) { return typeof path === 'string' && /^\/(claude-skills|case-study-to-presentation|ux-portfolios)(\/|\?|$)/.test(path) ? path : null; }
+    function rememberNext(path) { try { localStorage.setItem(NEXT_KEY, JSON.stringify({ p: path, t: Date.now() })); } catch (e) {} }
+    function takeNext() {
+      let path = safeNext(new URLSearchParams(location.search).get('next'));
+      try {
+        const saved = JSON.parse(localStorage.getItem(NEXT_KEY) || 'null');
+        if (!path && saved && Date.now() - saved.t < 30 * 60 * 1000) path = safeNext(saved.p);
+        localStorage.removeItem(NEXT_KEY);
+      } catch (e) {}
+      return path;
+    }
+
     function grantAccess() {
       try { localStorage.setItem(VAULT_KEY, '1'); } catch (e) {}
       document.body.classList.remove('vault-locked');
@@ -1047,6 +1064,8 @@
         }
         err.hidden = true;
         grantAccess();
+        const next = takeNext();
+        if (next) { location.replace(next); return; }
         closeModal();
         setArea('vault');
       });
@@ -1056,7 +1075,13 @@
     (function init() {
       const params = new URLSearchParams(location.search);
       const cameWithKey = params.get('key') === VAULT_TOKEN;
-      if (isUnlocked()) grantAccess();
+      if (isUnlocked()) {
+        grantAccess();
+        const next = takeNext();
+        if (next) { location.replace(next); return; }
+      } else if (safeNext(params.get('next'))) {
+        rememberNext(params.get('next'));
+      }
       const area = params.get('area') || (isUnlocked() ? 'vault' : 'tools');
       if (area === 'vault' && params.get('cat')) boxes.forEach(b => { if (b.dataset.group === 'cat' && b.value === params.get('cat')) b.checked = true; });
       const opened = setArea(area, { sync: cameWithKey });
