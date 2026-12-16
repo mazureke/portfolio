@@ -89,3 +89,11 @@ document.querySelectorAll('.nav-links a').forEach(a => {
     }
   });
 })();
+
+// Footer year: keep "© YYYY" current so it never goes stale (the HTML year is the fallback without JavaScript)
+(function () {
+  var year = String(new Date().getFullYear());
+  document.querySelectorAll('.footer-copy').forEach(function (el) {
+    el.textContent = el.textContent.replace(/© \d{4}/, '© ' + year);
+  });
+})();
