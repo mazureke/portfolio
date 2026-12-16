@@ -672,12 +672,6 @@ html.vp-open { overflow: hidden; }
 @keyframes vpSpin { to { transform: rotate(360deg); } }
 .vp-open-mail { margin-bottom: var(--space-xs); }
 .vp-fine { font-size: var(--fs-small); line-height: 1.6; color: var(--text-3); text-align: center; margin: var(--space-xs) 0 0; }
-.vp-later {
-  display: block; margin: var(--space-s) auto 0; padding: 4px 8px; background: none; border: 0; cursor: pointer;
-  font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--dark); text-underline-offset: 4px;
-}
-.vp-later:hover, .vp-later:active { text-decoration: underline; }
-.vp-later:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 .vp-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-xs) var(--space-s); margin-top: var(--space-s); }
 .vp-link { background: none; border: 0; padding: 0; font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--dark); cursor: pointer; text-underline-offset: 4px; }
 .vp-link[hidden] { display: none; }

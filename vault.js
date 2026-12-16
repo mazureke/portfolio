@@ -45,7 +45,7 @@
       '<div class="vp-media">' + FAN + '</div>' +
       '<div class="vp-step" data-step="form">' +
         '<h2 class="vp-title" id="vpTitle">the good stuff is in here.</h2>' +
-        '<p class="vp-desc" id="vpDesc">Claude skills, 50+ UX portfolios, templates and visual design picks I’ve saved for you. Subscribe to my monthly letter to unlock it all. Already a reader? Just enter your email.</p>' +
+        '<p class="vp-desc" id="vpDesc">Everything I’ve saved for you, from Claude skills to 50+ UX portfolios. Subscribe to my monthly letter to unlock it all. Already a reader? Use the email you subscribed with.</p>' +
         '<form class="vp-form" novalidate>' +
           '<label class="vp-label" for="vpEmail">your email</label>' +
           '<input class="vp-input" id="vpEmail" name="email" type="email" autocomplete="email" placeholder="you@email.com" aria-describedby="vpError" required>' +
@@ -53,13 +53,13 @@
           '<p class="vp-error" id="vpError" role="alert" hidden></p>' +
           '<button class="vp-btn" type="submit"><span class="vp-btn-text">unlock the vault</span><span class="vp-spinner" aria-hidden="true"></span></button>' +
         '</form>' +
-        '<p class="vp-fine">New here? This joins my monthly letter.<br>Unsubscribe any time.</p>' +
-        '<button class="vp-later" type="button" data-vp-close>maybe later</button>' +
+        '<p class="vp-fine">Unsubscribe any time.</p>' +
       '</div>' +
       '<div class="vp-step" data-step="inbox" hidden>' +
         '<h2 class="vp-title" id="vpInboxTitle" tabindex="-1">check your inbox.</h2>' +
         '<p class="vp-desc" id="vpInboxDesc"></p>' +
         '<a class="vp-btn vp-open-mail" href="#" target="_blank" rel="noopener" hidden></a>' +
+        '<p class="vp-fine vp-spam">Not there in a minute? Check your spam.</p>' +
         '<p class="vp-error" id="vpInboxNote" role="status" hidden></p>' +
         '<div class="vp-links">' +
           '<button type="button" class="vp-link" data-vp-change>wrong email? change it</button>' +
@@ -229,8 +229,8 @@
   function showInbox(email, data) {
     var who = '<span class="vp-email">' + escapeHtml(email) + '</span>';
     root.querySelector('#vpInboxDesc').innerHTML = data.returning
-      ? 'Look for my confirm email from howdy@dandydesign.ca at ' + who + '. The button in it opens the Vault, on whichever device you read it on. Not there? Check your spam folder.'
-      : 'I sent a confirm email to ' + who + '. The button in it opens the Vault, on whichever device you read it on. Not there in a minute? Check your spam folder.';
+      ? 'Look for my confirm email from howdy@dandydesign.ca at ' + who + '. Its button opens the Vault on any device.'
+      : 'I sent a confirm email to ' + who + '. Its button opens the Vault on any device.';
     var mail = root.querySelector('.vp-open-mail');
     if (data.provider && data.provider.url) {
       mail.href = data.provider.url;
