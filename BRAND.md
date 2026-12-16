@@ -116,7 +116,7 @@ Write it into the HTML text, not CSS, so names keep their capitals.
   - Home only: hidden over the desk, and it slides in after.
   - Over the About hero photo: a dark scrim with white logo and links, fading to the normal colours across the last 140px of the photo.
 - **Filter toolbar** (UX portfolios, Resources; styles in `styles.css`): filter dropdowns with checkboxes on the left (a count badge when something is picked, "clear" in each menu, and a "clear all" link after the dropdowns once any filter is on); "showing N" | sort menu on the right. Labels lowercase.
-- **Side menus** (Resources): 38px rows that touch (no gap). Hover is a 1.5px `--line` outline, no fill; pressed goes `--text-3`. Selected row is `--beige` with bold text.
+- **Side menus** (Resources): 38px rows that touch (no gap). Hover is a 1.5px `--line` outline, no fill; pressed goes `--text-3`. Selected row is `--beige` with bold text and never shows hover or pressed, since it is the page you are on.
 - **Footer** on every page: work · about · community · resources · links. `/links` is in the footer only.
 - **Case studies:** each one's colour only shows on the "Next case study" bar (`card-pink` Barstool, `card-mint` Proposify, `card-purple` Max Retail, `card-periwinkle` VEERUM). A full case study rework is planned.
 

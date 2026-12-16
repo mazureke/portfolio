@@ -133,6 +133,7 @@
     }
     .res-area:hover { box-shadow: inset 0 0 0 1.5px var(--line); } /* outline in the card border colour, no fill; inset so nothing shifts */
     .res-area:active { box-shadow: inset 0 0 0 1.5px var(--text-3); }
+    .res-area[aria-current="page"]:hover, .res-area[aria-current="page"]:active { box-shadow: none; cursor: default; } /* the current page goes nowhere, so no hover cue */
     .res-area:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
     .res-area[aria-current="page"] { background: var(--beige); color: var(--dark); font-weight: 700; }
     .res-area-name { display: inline-flex; align-items: center; gap: var(--space-xs); }
