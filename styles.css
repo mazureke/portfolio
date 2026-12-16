@@ -126,7 +126,7 @@
   --space-l:  32px;      /* heading to its content */
   --space-xl: 48px;      /* between groups within a section */
   --space-section: clamp(64px, 8vw, 96px); /* between page sections: 64px on phones, 96px on desktop */
-  /* Corners: 3 sizes. Small = inputs, icon tiles, code, sidebar rows. Card = every card, image and panel. Pill = tags, pills, buttons. Circles use 50%. */
+  /* Corners: 3 sizes. Small = buttons, inputs, icon tiles, code, sidebar rows. Card = every card, image and panel. Pill = tags, labels, filter pills and dropdowns (never buttons). Circles use 50%. */
   --radius-sm:   8px;
   --radius-card: 16px;
   --radius-pill: 999px;
