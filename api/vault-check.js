@@ -3,8 +3,8 @@
 //   200 { status: 'open' }                              confirmed subscriber: open the Vault
 //   200 { status: 'inbox', provider, poll }             new or unconfirmed: show "check your inbox"
 //   400 { status: 'invalid' }                           not an email address
-//   403 { status: 'blocked' }                           failed the bot check
 //   429 { status: 'slow' }                              too many tries from this visitor
+//                                                       (8 per 10 min, or 3 per hour without a Cloudflare pass)
 
 const v = require('./_vault');
 // On previews only, say why something failed, to help testing. Never on the live site.
@@ -23,7 +23,10 @@ module.exports = async (req, res) => {
   const email = v.cleanEmail(body.email);
   if (!email) return v.send(res, 400, { status: 'invalid' });
 
-  if (!(await v.verifyTurnstile(body.token, ip))) return v.send(res, 403, Object.assign({ status: 'blocked' }, why(body.token ? 'turnstile rejected the token' : 'no turnstile token')));
+  // No pass from Cloudflare (it wasn't sure about this visitor): let them through, but with a much
+  // stricter limit. The trap field above and Kit's double opt-in still keep fakes off the list.
+  const verified = await v.verifyTurnstile(body.token, ip);
+  if (!verified && v.tooMany('unverified:' + ip, 3, 60 * 60000)) return v.send(res, 429, { status: 'slow' });
 
   let state = null;
   try {

@@ -160,11 +160,26 @@
       'error-callback': function (code) { tsState = 'error ' + code; tsToken = null; var w = tsWaiters; tsWaiters = []; w.forEach(function (fn) { fn(null); }); }
     });
   }
-  function getToken() {
+  // Cloudflare's advice for a failed check (300***/600***): retry, then verify another way.
+  // So: wait for a pass; if none, ask Cloudflare to check once more; if still none, send without one
+  // and the server applies a much stricter attempt limit instead.
+  function waitForToken(ms) {
     if (tsToken) { var t = tsToken; tsToken = null; return Promise.resolve(t); }
     return new Promise(function (resolve) {
-      tsWaiters.push(function (t) { tsToken = null; resolve(t); });
-      setTimeout(function () { resolve(null); }, 12000);
+      var done = false;
+      function finish(t) { if (done) return; done = true; tsToken = null; resolve(t); }
+      tsWaiters.push(finish);
+      setTimeout(function () { finish(null); }, ms);
+    });
+  }
+  function getToken() {
+    // If the check already failed before they pressed the button, go straight to the retry.
+    var first = /^error/.test(tsState) ? Promise.resolve(null) : waitForToken(8000);
+    return first.then(function (t) {
+      if (t || !window.turnstile || tsWidget === undefined) return t;
+      tsState += ', retried';
+      window.turnstile.reset(tsWidget);
+      return waitForToken(8000);
     });
   }
   function freshToken() { if (window.turnstile && tsWidget !== undefined) window.turnstile.reset(tsWidget); }
