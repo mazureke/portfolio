@@ -37,7 +37,7 @@
     }
     .pop-close {
       position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%;
-      border: 0; background: transparent; color: var(--dark); font-size: 22px; line-height: 1; cursor: pointer; z-index: 3;
+      border: 1px solid var(--line); background: var(--white); color: var(--dark); font-size: 22px; line-height: 1; cursor: pointer; z-index: 3;
     }
     .pop-close:hover { background: var(--off-white); }
     .pop-close:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -93,6 +93,7 @@
     .media-b { margin: calc(var(--space-l) * -1) calc(var(--space-l) * -1) var(--space-m); padding: var(--space-s) 0 0; background: var(--off-white); border-radius: var(--radius-card) var(--radius-card) 0 0; overflow: hidden; height: 200px; }
     .media-c { margin: -112px 0 var(--space-m); }
     .pop--c { margin-top: 70px; }
+    .pop--c .pop-close { top: 84px; }
 
     /* D: photo band */
     .media-d { margin: calc(var(--space-l) * -1) calc(var(--space-l) * -1) var(--space-m); height: 180px; border-radius: var(--radius-card) var(--radius-card) 0 0; overflow: hidden; position: relative; }
