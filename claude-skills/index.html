@@ -38,7 +38,9 @@
     .sk-row + .sk-row td, .sk-row + .sk-row th { border-top: 1px solid var(--line); }
     .sk-cell-skill { width: auto; }
     .sk-cell-actions { width: 1%; white-space: nowrap; }
-    .sk-table thead th:nth-child(2) { width: 170px; } /* fixed, so the column doesn't jump when filtering */
+    .sk-table thead th:nth-child(2) { width: 140px; }
+    .sk-table thead th:nth-child(3) { width: 170px; }
+    .sk-cell-type { font-size: var(--fs-small); color: var(--text-2); } /* fixed, so the column doesn't jump when filtering */
     .sk-table .sk-cell-actions { padding-left: var(--space-xs); }
     .sk-cell-cat .res-tags { margin: 0; }
     .sk-cell-actions { white-space: nowrap; }
@@ -76,20 +78,24 @@
     .sk-drawer p { font-size: var(--fs-small); line-height: 1.65; margin: 0; }
     .sk-drawer .sk-action { margin-top: var(--space-l); }
     .sk-todo { color: var(--text-3); border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: var(--space-xs) 12px; }
-    @media (max-width: 640px) {
+    @media (max-width: 900px) {
       .sk-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
       .sk-table, .sk-table tbody, .sk-row, .sk-table td, .sk-table tbody th { display: block; width: auto; }
       .sk-row { padding: var(--space-m); }
       .sk-row + .sk-row { border-top: 1px solid var(--line); }
       .sk-row + .sk-row td, .sk-row + .sk-row th { border-top: 0; }
       .sk-table td, .sk-table tbody th { padding: 0; }
+      .sk-cell-type { margin-top: var(--space-xs); }
+      .sk-cell-type::before { content: "type: "; } /* no column header on phones, so name it */
       .sk-cell-cat { margin-top: var(--space-s); }
       .sk-cell-actions { margin-top: var(--space-s); }
       .sk-actions { justify-content: flex-start; }
-      .sk-search, .sk-search input { width: 100%; }
-      .sk-toolbar .pf-toolbar-left { flex-wrap: wrap; width: 100%; }
       .sk-cell-cat, .sk-cell-actions { width: auto; }
       .sk-table .sk-cell-actions { padding-left: 0; }
+    }
+    @media (max-width: 640px) {
+      .sk-search, .sk-search input { width: 100%; }
+      .sk-toolbar .pf-toolbar-left { flex-wrap: wrap; width: 100%; }
       .sk-drawer { margin: auto 0 0; width: 100vw; max-width: 100vw; height: auto; max-height: 85dvh; border-left: 0; border-top: 1.5px solid var(--line); border-radius: var(--radius-card) var(--radius-card) 0 0; }
       @keyframes sk-in { from { transform: translateY(24px); opacity: 0; } }
     }
@@ -132,14 +138,14 @@
             <input type="search" id="skSearch" placeholder="search skills" autocomplete="off">
           </div>
           <div class="pf-dd">
-            <button type="button" class="pf-dd-btn" aria-expanded="false" aria-controls="skMenu-cat" data-group="label">
-              category <span class="pf-dd-count" hidden></span><svg class="pf-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <button type="button" class="pf-dd-btn" aria-expanded="false" aria-controls="skMenu-type">
+              type <span class="pf-dd-count" hidden></span><svg class="pf-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
-            <div class="pf-menu" id="skMenu-cat" role="group" aria-label="category" hidden>
-              <label class="pf-opt"><input type="checkbox" value="made"> made by me <span class="pf-opt-n" data-n="made"></span></label>
-              <label class="pf-opt"><input type="checkbox" value="tried"> tried &amp; true <span class="pf-opt-n" data-n="tried"></span></label>
-              <label class="pf-opt"><input type="checkbox" value="testing"> testing <span class="pf-opt-n" data-n="testing"></span></label>
-              <label class="pf-opt"><input type="checkbox" value="eye"> caught my eye <span class="pf-opt-n" data-n="eye"></span></label>
+            <div class="pf-menu" id="skMenu-type" role="group" aria-label="type" hidden>
+              <label class="pf-opt"><input type="checkbox" value="job-search"> job search <span class="pf-opt-n" data-n="job-search"></span></label>
+              <label class="pf-opt"><input type="checkbox" value="research"> research <span class="pf-opt-n" data-n="research"></span></label>
+              <label class="pf-opt"><input type="checkbox" value="ui"> UI <span class="pf-opt-n" data-n="ui"></span></label>
+              <label class="pf-opt"><input type="checkbox" value="accessibility"> accessibility <span class="pf-opt-n" data-n="accessibility"></span></label>
               <div class="pf-menu-foot"><button type="button" class="pf-clear" id="skClearCat">clear</button></div>
             </div>
           </div>
@@ -152,14 +158,15 @@
       <div class="sk-table-wrap">
       <table class="sk-table">
         <thead>
-          <tr><th scope="col">skill</th><th scope="col">category</th><th scope="col"><span class="sk-sr-only">actions</span></th></tr>
+          <tr><th scope="col">skill</th><th scope="col">type</th><th scope="col">category</th><th scope="col"><span class="sk-sr-only">actions</span></th></tr>
         </thead>
         <tbody>
-        <tr class="sk-row" data-label="made" id="row-ux-case-study-to-presentation">
+        <tr class="sk-row" data-types="job-search" data-label="made" id="row-ux-case-study-to-presentation">
           <th scope="row" class="sk-cell-skill">
             <span class="sk-row-title">UX case study to presentation</span>
             <span class="sk-row-desc">My Claude skill that strips your case study down to the story beats, suggests a visual for each slide and writes your speaker notes.</span>
           </th>
+          <td class="sk-cell-type">job search</td>
           <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--made">Made by me</span></div></td>
           <td class="sk-cell-actions">
             <div class="sk-actions">
@@ -170,11 +177,12 @@
             </div>
           </td>
         </tr>
-        <tr class="sk-row" data-label="tried" id="row-lyssna-s-ai-research-skills">
+        <tr class="sk-row" data-types="research" data-label="tried" id="row-lyssna-s-ai-research-skills">
           <th scope="row" class="sk-cell-skill">
             <span class="sk-row-title">Lyssna&#39;s AI research skills</span>
             <span class="sk-row-desc">5 free AI skills built by researchers. They catch what most AI tools miss, like small sample sizes, leading questions and the minority view.</span>
           </th>
+          <td class="sk-cell-type">research</td>
           <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--tried">Tried &amp; true</span></div></td>
           <td class="sk-cell-actions">
             <div class="sk-actions">
@@ -185,11 +193,12 @@
             </div>
           </td>
         </tr>
-        <tr class="sk-row" data-label="testing" id="row-frontend-design-skill">
+        <tr class="sk-row" data-types="ui" data-label="testing" id="row-frontend-design-skill">
           <th scope="row" class="sk-cell-skill">
             <span class="sk-row-title">Frontend Design skill</span>
             <span class="sk-row-desc">Anthropic&#39;s own skill that stops Claude from defaulting to generic-looking UI.</span>
           </th>
+          <td class="sk-cell-type">UI</td>
           <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--testing">Testing</span></div></td>
           <td class="sk-cell-actions">
             <div class="sk-actions">
@@ -200,11 +209,12 @@
             </div>
           </td>
         </tr>
-        <tr class="sk-row" data-label="testing" id="row-portfolio-analytics-skill">
+        <tr class="sk-row" data-types="job-search" data-label="testing" id="row-portfolio-analytics-skill">
           <th scope="row" class="sk-cell-skill">
             <span class="sk-row-title">portfolio analytics skill</span>
             <span class="sk-row-desc">Hang Xu&#39;s skill shows if a company opened your portfolio, how long they stayed and where they dropped off. The one I&#39;m most excited to try while I rework my portfolio. For coded portfolios.</span>
           </th>
+          <td class="sk-cell-type">job search</td>
           <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--testing">Testing</span></div></td>
           <td class="sk-cell-actions">
             <div class="sk-actions">
@@ -215,11 +225,12 @@
             </div>
           </td>
         </tr>
-        <tr class="sk-row" data-label="eye" id="row-ux-audit-skill">
+        <tr class="sk-row" data-types="research ui" data-label="eye" id="row-ux-audit-skill">
           <th scope="row" class="sk-cell-skill">
             <span class="sk-row-title">UX audit skill</span>
             <span class="sk-row-desc">Dan Winer&#39;s skill checks your screenshots against 15+ usability frameworks and gives you findings rated by severity, with the heuristic cited.</span>
           </th>
+          <td class="sk-cell-type">research, UI</td>
           <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--eye">Caught my eye</span><span class="res-gate">Needs email</span></div></td>
           <td class="sk-cell-actions">
             <div class="sk-actions">
@@ -230,11 +241,12 @@
             </div>
           </td>
         </tr>
-        <tr class="sk-row" data-label="eye" id="row-63-free-design-skills">
+        <tr class="sk-row" data-types="research ui" data-label="eye" id="row-63-free-design-skills">
           <th scope="row" class="sk-cell-skill">
             <span class="sk-row-title">63 free design skills</span>
             <span class="sk-row-desc">Marie Claire Dean&#39;s collection covers research, systems, UI, interaction and delivery. If you&#39;re just starting out with Claude and want to build your tool stack, start here.</span>
           </th>
+          <td class="sk-cell-type">research, UI</td>
           <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--eye">Caught my eye</span></div></td>
           <td class="sk-cell-actions">
             <div class="sk-actions">
@@ -245,11 +257,12 @@
             </div>
           </td>
         </tr>
-        <tr class="sk-row" data-label="eye" id="row-accesslint-accessibility-skills">
+        <tr class="sk-row" data-types="accessibility" data-label="eye" id="row-accesslint-accessibility-skills">
           <th scope="row" class="sk-cell-skill">
             <span class="sk-row-title">AccessLint accessibility skills</span>
             <span class="sk-row-desc">Open-source skills that check a live site for accessibility issues against WCAG 2.2: contrast, alt text, keyboard access, focus and labels. For Claude Code users.</span>
           </th>
+          <td class="sk-cell-type">accessibility</td>
           <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--eye">Caught my eye</span></div></td>
           <td class="sk-cell-actions">
             <div class="sk-actions">
@@ -260,7 +273,7 @@
             </div>
           </td>
         </tr>
-          <tr class="sk-empty" id="skEmpty" hidden><td colspan="3">No skills match that. <button type="button" class="pf-clear" id="skReset">clear search and filters</button></td></tr>
+          <tr class="sk-empty" id="skEmpty" hidden><td colspan="4">No skills match that. <button type="button" class="pf-clear" id="skReset">clear search and filters</button></td></tr>
         </tbody>
       </table>
       </div>
@@ -409,17 +422,17 @@
     // Search + category filter (same toolbar pattern as the Vault)
     const rows = Array.from(document.querySelectorAll('.sk-row'));
     const q = document.getElementById('skSearch');
-    const boxes = Array.from(document.querySelectorAll('#skMenu-cat input'));
+    const boxes = Array.from(document.querySelectorAll('#skMenu-type input'));
     const ddBtn = document.querySelector('.sk-toolbar .pf-dd-btn');
-    const menu = document.getElementById('skMenu-cat');
+    const menu = document.getElementById('skMenu-type');
     const statusEl = document.getElementById('skStatus');
-    document.querySelectorAll('.pf-opt-n').forEach(n => { n.textContent = rows.filter(r => r.dataset.label === n.dataset.n).length; });
+    document.querySelectorAll('.pf-opt-n').forEach(n => { n.textContent = rows.filter(r => r.dataset.types.split(' ').includes(n.dataset.n)).length; });
     function applyFilters() {
       const term = q.value.trim().toLowerCase();
       const cats = boxes.filter(b => b.checked).map(b => b.value);
       let shown = 0;
       rows.forEach(r => {
-        const ok = (!cats.length || cats.includes(r.dataset.label)) && (!term || r.querySelector('.sk-cell-skill').textContent.toLowerCase().includes(term));
+        const ok = (!cats.length || r.dataset.types.split(' ').some(t => cats.includes(t))) && (!term || (r.querySelector('.sk-cell-skill').textContent + ' ' + r.querySelector('.sk-cell-type').textContent).toLowerCase().includes(term));
         r.hidden = !ok; if (ok) shown++;
       });
       const badge = ddBtn.querySelector('.pf-dd-count');
