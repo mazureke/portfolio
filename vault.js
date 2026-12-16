@@ -69,6 +69,7 @@
     '</div>';
 
   var root, lastFocus, pollTimer, pollUntil, pollToken, tsWidget, tsToken, tsWaiters = [];
+  var tsState = 'not loaded'; // shown on previews only, to help testing
 
   function build() {
     if (root) return;
@@ -144,16 +145,19 @@
     s.id = 'cf-turnstile-js';
     s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=vaultTurnstileReady';
     s.async = true; s.defer = true;
+    s.onerror = function () { tsState = 'script blocked'; };
+    tsState = 'loading';
     document.head.appendChild(s);
   }
   function renderTurnstile() {
     if (tsWidget !== undefined || !window.turnstile) return;
+    tsState = 'running';
     tsWidget = window.turnstile.render(root.querySelector('.vp-turnstile'), {
       sitekey: SITEKEY,
       action: 'vault-unlock',
-      callback: function (t) { tsToken = t; var w = tsWaiters; tsWaiters = []; w.forEach(function (fn) { fn(t); }); },
-      'expired-callback': function () { tsToken = null; window.turnstile.reset(tsWidget); },
-      'error-callback': function () { tsToken = null; var w = tsWaiters; tsWaiters = []; w.forEach(function (fn) { fn(null); }); }
+      callback: function (t) { tsState = 'ok'; tsToken = t; var w = tsWaiters; tsWaiters = []; w.forEach(function (fn) { fn(t); }); },
+      'expired-callback': function () { tsState = 'expired, retrying'; tsToken = null; window.turnstile.reset(tsWidget); },
+      'error-callback': function (code) { tsState = 'error ' + code; tsToken = null; var w = tsWaiters; tsWaiters = []; w.forEach(function (fn) { fn(null); }); }
     });
   }
   function getToken() {
@@ -200,7 +204,7 @@
       if (data.status === 'inbox') { showInbox(email, data); return; }
       if (data.status === 'invalid') { setError('Please enter a valid email address.'); input.focus(); return; }
       if (data.status === 'slow') { setError('Too many tries. Wait a few minutes, then try again.'); return; }
-      setError(FALLBACK + (data.reason && /vercel\.app$/.test(location.hostname) ? '<br><small>Preview only: ' + escapeHtml(data.reason) + '</small>' : ''));
+      setError(FALLBACK + (data.reason && /vercel\.app$/.test(location.hostname) ? '<br><small>Preview only: ' + escapeHtml(data.reason + ' (Cloudflare: ' + tsState + ')') + '</small>' : ''));
     }).catch(function () { busy(false); freshToken(); setError(FALLBACK); });
   }
 
