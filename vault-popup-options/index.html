@@ -86,10 +86,10 @@
 
     /* B and C: fanned stack of real Vault cards */
     .fan { position: relative; height: 190px; }
-    .fan .mini { position: absolute; width: 168px; top: 18px; box-shadow: 0 8px 20px rgba(26,26,26,0.10); }
-    .fan .mini:nth-child(1) { left: 50%; transform: translateX(-118%) rotate(-7deg); top: 30px; }
-    .fan .mini:nth-child(2) { left: 50%; transform: translateX(-50%); z-index: 2; }
-    .fan .mini:nth-child(3) { left: 50%; transform: translateX(18%) rotate(7deg); top: 30px; }
+    .fan .mini { position: absolute; width: 150px; top: 18px; box-shadow: 0 8px 20px rgba(26,26,26,0.10); }
+    .fan .mini:nth-child(1) { left: 50%; transform: translateX(-132%) rotate(-8deg); top: 30px; }
+    .fan .mini:nth-child(2) { left: 50%; transform: translateX(-50%); z-index: 2; width: 160px; }
+    .fan .mini:nth-child(3) { left: 50%; transform: translateX(32%) rotate(8deg); top: 30px; }
     .media-b { margin: calc(var(--space-l) * -1) calc(var(--space-l) * -1) var(--space-m); padding: var(--space-s) 0 0; background: var(--off-white); border-radius: var(--radius-card) var(--radius-card) 0 0; overflow: hidden; height: 200px; }
     .media-c { margin: -112px 0 var(--space-m); }
     .pop--c { margin-top: 70px; }
@@ -103,7 +103,8 @@
     @media (max-width: 640px) {
       .opts-grid { grid-template-columns: 1fr; }
       .stage { height: 700px; }
-      .fan .mini { width: 136px; }
+      .fan .mini { width: 128px; }
+      .fan .mini:nth-child(2) { width: 136px; }
     }
   </style>
 </head>
