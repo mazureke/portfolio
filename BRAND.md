@@ -115,6 +115,7 @@ Write it into the HTML text, not CSS, so names keep their capitals.
 - **Every clickable link is `--dark`** (menu, footer, section menus, "view →", arrow links). Never a grey link or CTA unless Emilie asks. Grey is for text you read, not text you click.
 - **Arrow text links** ("← back to the vault", "Get the skill →"): `.text-link`. Demi, `--dark`. Hover and press add an underline (4px offset), the same as the sort menu. The weight never changes. On a card, only the link itself underlines, not the whole card hover.
 - **Buttons:** 8px corners (`--radius-sm`), the same as inputs, never pills. The main button is solid near-black.
+- **Icon buttons** (close ×, mobile menu, cards-per-row picker): the pattern is the UX portfolios column picker. A 40px square with 8px corners (`--radius-sm`), no border and no fill, just the icon. Hover: `--off-white` fill and the icon goes `--dark`. Press: scale to 0.95. Focus: the 2px `--focus` ring. Selected (where there is one): white with a 1.5px `--dark` inset outline. On a dark surface (the toast), hover is a faint white fill instead.
 - **Menu:** on every page. Rainbow logo, then work · about · community · resources, all lowercase, no button.
   - The background fades in with scroll (`--nav-p`, set by `nav.js`): clear at the top, solid `--bg` once content scrolls under it, no bottom line.
   - Home only: hidden over the desk, and it slides in after.
