@@ -7,8 +7,6 @@
 //                                                       (8 per 10 min, or 3 per hour without a Cloudflare pass)
 
 const v = require('./_vault');
-// On previews only, say why something failed, to help testing. Never on the live site.
-const why = r => (process.env.VERCEL_ENV === 'preview' ? { reason: r } : {});
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return v.send(res, 405, { status: 'method' });
@@ -42,7 +40,8 @@ module.exports = async (req, res) => {
     // Unconfirmed people already have their confirm email; Kit doesn't send another.
     if (state === null || state === 'none' || state === 'cancelled') await v.subscribeViaForm(email);
   } catch (e) {
-    return v.send(res, 502, Object.assign({ status: 'error' }, why(String(e.message || e))));
+    console.error('vault-check signup failed:', e.message || e);
+    return v.send(res, 502, { status: 'error' });
   }
 
   const provider = await v.mailProvider(email);

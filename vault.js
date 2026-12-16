@@ -70,7 +70,7 @@
     '</div>';
 
   var root, lastFocus, pollTimer, pollUntil, pollToken, tsWidget, tsToken, tsWaiters = [];
-  var tsState = 'not loaded'; // shown on previews only, to help testing
+  var tsState = 'not loaded'; // where Cloudflare's check is up to (used to skip waiting after an error)
 
   function build() {
     if (root) return;
@@ -220,7 +220,7 @@
       if (data.status === 'inbox') { showInbox(email, data); return; }
       if (data.status === 'invalid') { setError('Please enter a valid email address.'); input.focus(); return; }
       if (data.status === 'slow') { setError('Too many tries. Wait a few minutes, then try again.'); return; }
-      setError(FALLBACK + (data.reason && /vercel\.app$/.test(location.hostname) ? '<br><small>Preview only: ' + escapeHtml(data.reason + ' (Cloudflare: ' + tsState + ')') + '</small>' : ''));
+      setError(FALLBACK);
     }).catch(function () { busy(false); freshToken(); setError(FALLBACK); });
   }
 
