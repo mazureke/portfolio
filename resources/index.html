@@ -162,7 +162,7 @@
     .res-filter:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
     .res-filter[aria-pressed="true"] { background: var(--dark); border-color: var(--dark); color: var(--white); }
     /* Count + clear sit on the right of the same row, so nothing below them moves */
-    .res-active { margin-left: auto; align-self: center; display: flex; align-items: center; gap: var(--space-xs); font-size: var(--fs-small); color: var(--text-2); white-space: nowrap; visibility: hidden; }
+    .res-active { margin-left: auto; align-self: flex-start; height: 38px; display: flex; align-items: center; gap: var(--space-xs); font-size: var(--fs-small); color: var(--text-2); white-space: nowrap; visibility: hidden; }
     .res-active.is-on { visibility: visible; }
     .res-clear { font: inherit; font-weight: 700; color: var(--accent-strong); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
     .res-clear:hover { color: var(--dark); }
