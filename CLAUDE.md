@@ -26,6 +26,7 @@ All design rules live in BRAND.md, which is loaded here:
   - Look at every touched page at 1280px and 390px wide, before and after.
   - Run axe.
   - Check computed styles on the rendered pages, not only the code.
+  - Run the UI check in `.claude/rules/ui-check.md` (it loads when you edit pages).
 - **Known axe false positives:**
   - About hero: white text over the photo, measured at 5.1:1 or better.
   - The tiny print on the home desk's boarding pass.
