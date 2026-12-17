@@ -323,6 +323,9 @@
       .links-name { font-size: var(--fs-h2); }
     }
     @media (max-width: 640px) {
+      /* one column: the tall card no longer sits beside a stack, so it hugs its content */
+      .b-card--tall { min-height: 0; justify-content: flex-start; }
+      .b-card--tall .b-title { margin-top: var(--space-xs); }
       .bento-2col,
       .bento-2col-eq { grid-template-columns: 1fr; }
       .bento-4col    { grid-template-columns: repeat(2, 1fr); }
