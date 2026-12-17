@@ -18,6 +18,7 @@ All design rules live in BRAND.md, which is loaded here:
 - **`vercel.json`:** routes `subscribe.dandydesign.ca` to `/subscribe` and holds the redirects.
 - **`scripts/`:** Python helpers for the UX portfolios page.
 - **`.vercelignore`:** keeps files that aren't for visitors (CLAUDE.md, BRAND.md, `.claude/`, `scripts/`, `case studies/`) off the live site. Add any new working file there.
+- **`ux-help/` is retired** (Dec 2026: Emilie no longer offers coaching). It isn't published (`.vercelignore`), and `/ux-help` and `/mentorship` redirect to `/subscribe` (`vercel.json`). Don't link to it.
 - **`case studies/` is an old copy.** The live case studies are `/barstool`, `/proposify`, `/veerum` and `/max-retail`. Don't edit the copy.
 - **Home desk rules** are in `.claude/rules/hero-desk.md`. They load when you work on `index.html`.
 
