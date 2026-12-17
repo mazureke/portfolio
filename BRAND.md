@@ -101,8 +101,8 @@ Write it into the HTML text, not CSS, so names keep their capitals.
   - Side notes (like "Case studies not reviewed") go at the bottom of the page with an asterisk, not in the header.
   - **Every page title:** `--fs-h1`, Bold 800, letter-spacing -0.03em, line-height 1.0, `--dark`.
   - **Every intro:** `--fs-lead`, Book 400, `--text-2`, line-height 1.75.
-  - **Exceptions:** the home desk and `/links` (their own layouts), and the handwritten navy subhead on subscribe.
-  - Titles go up to `--measure-title` (75%, three of four columns). No `<br>` to force a break, unless it sets up a styled second line (UX help, subscribe).
+  - **Exceptions:** the home desk and `/links` (their own layouts).
+  - Titles go up to `--measure-title` (75%, three of four columns). No `<br>` to force a break, unless it sets up a styled second line (UX help).
   - Intros go up to `--measure-lead` (37.5em: 750px at the 20px lead size, about 80 characters at any size, the WCAG 1.4.8 limit).
   - Titles use `text-wrap: balance` (even lines). Intros fill to the limit (`text-wrap: pretty`).
   - **Orphan rule:** an intro's last line always has at least 3 words. `nav.js` glues the last 3 words together, so they wrap as a group.
