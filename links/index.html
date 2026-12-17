@@ -7,7 +7,7 @@
   <meta name="description" content="All of Emilie Mazurek's links in one place.">
   <link rel="icon" href="/brand_assets/Rainbow Favicon Bold.svg">
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css">
   <style>
 
     /* ====== PAGE ====== */
@@ -618,16 +618,26 @@
     </div><!-- /links-layout -->
   </main>
 
-  <script src="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <script>
     (function () {
+      // Globe view (like Apple Maps): opens on most of North America, zoomable.
+      // cooperativeGestures: the page still scrolls normally; zooming needs
+      // ctrl/cmd + scroll on a computer or two fingers on a phone.
       var map = new maplibregl.Map({
         container: 'calgary-map',
         style: 'https://tiles.openfreemap.org/styles/liberty',
-        center: [-100, 46],
-        zoom: 1.8,
-        interactive: false,
-        attributionControl: false,
+        center: [-100, 47],
+        zoom: 1.9,
+        minZoom: 1.2,
+        maxZoom: 12,
+        cooperativeGestures: true,
+        attributionControl: { compact: true },
+      });
+      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+
+      map.on('style.load', function () {
+        map.setProjection({ type: 'globe' });
       });
 
       map.on('load', function () {
