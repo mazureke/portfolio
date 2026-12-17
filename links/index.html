@@ -628,7 +628,7 @@
         container: 'calgary-map',
         style: 'https://tiles.openfreemap.org/styles/liberty',
         center: [-102, 44],
-        zoom: 1.1,
+        zoom: 0.95,
         minZoom: 0.6,
         maxZoom: 12,
         cooperativeGestures: true,
@@ -644,6 +644,9 @@
         new maplibregl.Marker({ color: '#E8584A', scale: 0.9 })
           .setLngLat([-114.0719, 51.0447])
           .addTo(map);
+        // keep the map credits folded into the ⓘ button so they don't sit over the Calgary label
+        var attrib = map.getContainer().querySelector('.maplibregl-ctrl-attrib');
+        if (attrib) attrib.classList.remove('maplibregl-compact-show');
       });
     })();
   </script>
