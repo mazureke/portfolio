@@ -123,6 +123,17 @@
       transition: border-color 0.15s;
     }
 
+    .sub-avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      margin-bottom: var(--space-m);
+    }
+
+    .sub-input[aria-invalid="true"] {
+      border-color: var(--accent-strong);
+    }
+
     .sub-input:focus {
       border-color: var(--focus);
     }
@@ -206,6 +217,7 @@
 
       <!-- Left zone: heading -->
       <div class="sub-hero">
+        <img class="sub-avatar" src="/brand_assets/headshot-pink.jpg" alt="Emilie Mazurek" width="96" height="96">
         <h1 class="sub-h1">free UX resources, straight to your inbox</h1>
         <p class="sub-lead">Subscribe and get instant access. Once a month, I also send a letter around what I&#39;m learning as a senior designer.</p>
         <svg class="sub-arrow" viewBox="0 0 600 155" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -224,17 +236,6 @@
           novalidate
         >
           <div class="sub-field">
-            <label class="sub-label" for="first_name">First name</label>
-            <input
-              class="sub-input"
-              id="first_name"
-              name="fields[first_name]"
-              type="text"
-              autocomplete="given-name"
-              required
-            >
-          </div>
-          <div class="sub-field">
             <label class="sub-label" for="email_address">Email address</label>
             <input
               class="sub-input"
@@ -242,13 +243,14 @@
               name="email_address"
               type="email"
               autocomplete="email"
+              aria-describedby="emailError"
               required
             >
             <span class="sub-error" id="emailError" role="alert">Please enter a valid email address.</span>
           </div>
-          <button class="sub-submit" type="submit" id="submitBtn" hidden>get access</button>
+          <button class="sub-submit" type="submit" id="submitBtn">get access</button>
         </form>
-        <p class="sub-fine">No spam, ever. Unsubscribe any time.</p>
+        <p class="sub-fine">Join 3,700+ readers. No spam, unsubscribe any time.</p>
       </div>
 
     </div>
@@ -279,35 +281,34 @@
   <script>
     const form = document.getElementById('subscribeForm');
     const btn = document.getElementById('submitBtn');
-    const firstName = document.getElementById('first_name');
     const emailInput = document.getElementById('email_address');
     const emailError = document.getElementById('emailError');
 
     // Subscribers land on our own confirmation page after Kit accepts the signup.
     const THANKS_URL = 'https://dandydesign.ca/thanks';
-    const fields = [firstName, emailInput];
 
     function showError(msg) {
       emailError.textContent = msg;
       emailError.style.display = 'block';
+      emailInput.setAttribute('aria-invalid', 'true');
     }
 
-    // Reveal the submit button only once every field has text.
-    function toggleSubmit() {
-      btn.hidden = !fields.every(f => f.value.trim() !== '');
-    }
-    fields.forEach(f => f.addEventListener('input', toggleSubmit));
-    toggleSubmit();
+    // Clear the error as soon as they start fixing the email.
+    emailInput.addEventListener('input', function () {
+      emailError.style.display = 'none';
+      emailInput.removeAttribute('aria-invalid');
+    });
 
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
       emailError.style.display = 'none';
+      emailInput.removeAttribute('aria-invalid');
 
       const email = emailInput.value.trim();
       const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
       if (!email || !valid) {
-        showError('Please enter a valid email address.');
+        showError(email ? 'Please enter a valid email address.' : 'Please enter your email address.');
         emailInput.focus();
         return;
       }
