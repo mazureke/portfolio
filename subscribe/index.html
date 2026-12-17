@@ -16,22 +16,12 @@
       align-items: center;
     }
 
-    /* Two-zone grid: heading left, form right */
+    /* One column: headshot, promise, then the form right under it */
     .sub-layout {
-      position: relative;
       width: 100%;
-      max-width: 1080px;
+      max-width: 640px;
       margin: 0 auto;
       padding: var(--space-section) var(--space-m);
-      display: grid;
-      grid-template-columns: 1fr 400px;
-      gap: var(--space-xl);
-      align-items: start;
-    }
-
-    /* Right column sits lower than the heading — diagonal composition */
-    .sub-form-col {
-      margin-top: var(--space-section);
     }
 
     /* ── Left: hero text ── */
@@ -66,22 +56,12 @@
       color: var(--text-2);
       max-width: var(--measure-lead);
       text-wrap: pretty;
-      margin-bottom: var(--space-xl);
-    }
-
-    /* Sketch arrow: tail leaves the paragraph, tip reaches right toward the
-       fields. Wider than the text column on purpose — overflow is visible so
-       the tip pushes into the gap before the form. */
-    .sub-arrow {
-      display: block;
-      width: 600px;
-      max-width: 100%;
-      height: auto;
-      overflow: visible;
+      margin-bottom: var(--space-l);
     }
 
     /* ── Right: compact form ── */
     .sub-form-col {
+      max-width: 440px;
       display: flex;
       flex-direction: column;
       gap: 0;
@@ -193,20 +173,6 @@
       line-height: 1.6;
     }
 
-    /* ── Tablet/mobile: stack (fixed 400px form would crush the heading below this) ── */
-    @media (max-width: 860px) {
-      .sub-layout {
-        grid-template-columns: 1fr;
-        gap: var(--space-l);
-        padding: var(--space-xl) var(--space-m);
-        align-items: start;
-      }
-
-      .sub-form-col {
-        margin-top: 0;
-        max-width: 460px;
-      }
-    }
   </style>
 </head>
 <body>
@@ -215,18 +181,14 @@
   <main id="main" class="sub-page">
     <div class="sub-layout">
 
-      <!-- Left zone: heading -->
+      <!-- The promise -->
       <div class="sub-hero">
         <img class="sub-avatar" src="/brand_assets/headshot-pink.jpg" alt="Emilie Mazurek" width="96" height="96">
         <h1 class="sub-h1">free UX resources, straight to your inbox</h1>
         <p class="sub-lead">Subscribe and get instant access. Once a month, I also send a letter around what I&#39;m learning as a senior designer.</p>
-        <svg class="sub-arrow" viewBox="0 0 600 155" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M 200,10 C 295,140 450,148 575,74" style="stroke: var(--ink-pen)" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-          <path d="M 533,76 L 575,74 L 556,114" style="stroke: var(--ink-pen)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
       </div>
 
-      <!-- Right zone: compact form -->
+      <!-- The form, right under it -->
       <div class="sub-form-col">
         <form
           class="sub-form"
