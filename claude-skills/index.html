@@ -30,12 +30,11 @@
     .sk-card-title { font-size: var(--fs-h4); font-weight: 800; letter-spacing: -0.02em; line-height: 1.4; margin: 0 0 var(--space-xs); }
     .sk-card-desc { font-size: var(--fs-small); line-height: 1.65; color: var(--text-2); margin: 0; }
     .sk-card-meta { display: flex; flex-wrap: wrap; gap: 4px var(--space-s); font-size: var(--fs-small); color: var(--text-3); margin: var(--space-xs) 0 0; }
-    .sk-need { color: var(--dark); }
     .sk-card-cta { margin-top: auto; padding-top: var(--space-m); font-size: var(--fs-small); font-weight: 700; color: var(--dark); text-underline-offset: 4px; }
     .sk-card:hover .sk-card-cta { text-decoration: underline; }
 
-    /* Her own skill: two rows tall, pink (the "Made by me" colour) */
-    .sk-card--made { grid-row: span 2; background: var(--pink-tint); border-color: var(--pink); }
+    /* Her own skill: two rows tall, white with a pink border (the "Made by me" colour) */
+    .sk-card--made { grid-row: span 2; border-color: var(--pink); }
     .sk-card--made:hover { border-color: var(--pink); }
     .sk-card--made .sk-card-title { font-size: var(--fs-h2); line-height: 1.2; margin-bottom: var(--space-s); }
     .sk-card--made .sk-card-desc { font-size: var(--fs-body); line-height: 1.75; max-width: 40ch; }
@@ -43,7 +42,7 @@
     .sk-card--made .sk-card-cta { align-self: flex-start; display: inline-flex; align-items: center; height: 44px; padding: 2px 20px 0; margin-top: auto; border-radius: var(--radius-sm); background: var(--dark); color: var(--white); }
 
     .res-tag, .res-gate { white-space: nowrap; font-size: var(--fs-label); font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dark); background: var(--off-white); border: 1px solid var(--line); padding: 5px 10px 3px; border-radius: var(--radius-pill); }
-    .res-tag--made    { background: var(--white);           border-color: var(--pink); }
+    .res-tag--made    { background: var(--pink-tint);       border-color: var(--pink); }
     .res-tag--tried   { background: var(--mint-tint);       border-color: var(--mint); }
     .res-tag--testing { background: var(--periwinkle-tint); border-color: var(--periwinkle); }
     .res-tag--eye     { background: var(--purple-tint);     border-color: var(--purple); }
@@ -133,10 +132,10 @@
           <span class="sk-card-cta" aria-hidden="true">Open on GitHub ↗</span>
         </article>
         <article class="sk-card" data-types="job-search" id="row-portfolio-analytics-skill">
-          <div class="sk-tags"><span class="res-tag res-tag--testing">Testing</span></div>
+          <div class="sk-tags"><span class="res-tag res-tag--testing">Testing</span><span class="res-gate">For coded portfolios</span></div>
           <h2 class="sk-card-title"><a class="sk-card-link" href="https://resume.haxuco.chatgpt.site/" target="_blank" rel="noopener">portfolio analytics skill<span class="sk-sr-only"> (opens in new tab)</span></a></h2>
           <p class="sk-card-desc">Hang Xu&#x27;s skill shows if a company opened your portfolio, how long they stayed and where they dropped off. The one I&#x27;m most excited to try while I rework my portfolio.</p>
-          <p class="sk-card-meta"><span>job search</span><span class="sk-need">For coded portfolios</span></p>
+          <p class="sk-card-meta"><span>job search</span></p>
           <span class="sk-card-cta" aria-hidden="true">Open Hang's page ↗</span>
         </article>
         <article class="sk-card" data-types="research ui" id="row-ux-audit-skill">
@@ -157,7 +156,7 @@
           <div class="sk-tags"><span class="res-tag res-tag--eye">Caught my eye</span></div>
           <h2 class="sk-card-title"><a class="sk-card-link" href="https://github.com/accesslint/claude-marketplace" target="_blank" rel="noopener">AccessLint accessibility skills<span class="sk-sr-only"> (opens in new tab)</span></a></h2>
           <p class="sk-card-desc">Open-source skills that check a live site for accessibility issues against WCAG 2.2: contrast, alt text, keyboard access, focus and labels.</p>
-          <p class="sk-card-meta"><span>accessibility</span><span class="sk-need">Needs Claude Code</span></p>
+          <p class="sk-card-meta"><span>accessibility</span></p>
           <span class="sk-card-cta" aria-hidden="true">Open on GitHub ↗</span>
         </article>
       </div>
