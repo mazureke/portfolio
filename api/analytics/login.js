@@ -19,6 +19,6 @@ module.exports = async (req, res) => {
   if (!result.claims) return a.send(res, 401, { error: result.error === 'not owner' ? 'not owner' : 'invalid' });
 
   await a.ensureSchema(q);
-  await o.startSession(q, res);
+  await o.startSession(q, req, res);
   return a.send(res, 204);
 };

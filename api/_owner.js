@@ -71,11 +71,21 @@ function cookieHeader(value, maxAgeSeconds) {
   return `${COOKIE}=${value}; Path=/; Max-Age=${maxAgeSeconds}; HttpOnly; Secure; SameSite=Strict`;
 }
 
-async function startSession(q, res) {
+// "Skip me": a plain cookie for the whole of dandydesign.ca, so track.js and the collector
+// ignore Emilie's own visits in any browser where she has opened backstage. Only she ever gets it.
+// Not HttpOnly, because track.js reads it. Refreshed each time the dashboard loads.
+const SKIP = 'em_skip';
+function skipCookie(req) {
+  const host = String(req.headers.host || '').split(':')[0].toLowerCase();
+  const domain = /(^|\.)dandydesign\.ca$/.test(host) ? '; Domain=dandydesign.ca' : '';
+  return `${SKIP}=1; Path=/; Max-Age=${365 * 86400}${domain}; Secure; SameSite=Lax`;
+}
+
+async function startSession(q, req, res) {
   const token = crypto.randomBytes(32).toString('base64url');
   await q(`INSERT INTO analytics_owner_sessions (token_hash, expires_at) VALUES ($1, now() + ($2 || ' days')::interval)`,
     [hash(token), String(SESSION_DAYS)]);
-  res.setHeader('Set-Cookie', cookieHeader(token, SESSION_DAYS * 86400));
+  res.setHeader('Set-Cookie', [cookieHeader(token, SESSION_DAYS * 86400), skipCookie(req)]);
 }
 
 async function isOwner(q, req) {
@@ -92,7 +102,7 @@ async function endSession(q, req, res) {
 }
 
 module.exports = {
-  GOOGLE_CLIENT_ID, OWNER_EMAIL,
-  verifyGoogleToken, startSession, isOwner, endSession,
+  GOOGLE_CLIENT_ID, OWNER_EMAIL, SKIP,
+  verifyGoogleToken, startSession, skipCookie, readCookie, isOwner, endSession,
   _setFetchCerts(fn) { fetchCerts = fn; certCache = { keys: null, until: 0 }; }
 };

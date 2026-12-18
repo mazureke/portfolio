@@ -64,6 +64,7 @@ module.exports = async (req, res) => {
   if (!q) return a.send(res, 503, { error: 'no database' });
   try { await a.ensureSchema(q); } catch (e) { console.error('analytics schema failed:', e.message); return a.send(res, 503, { error: 'database' }); }
   if (!(await o.isOwner(q, req))) return a.send(res, 401, { error: 'sign in' });
+  res.setHeader('Set-Cookie', o.skipCookie(req)); // keep skipping her own visits on the site
 
   const url = new URL(req.url, 'http://x');
   const period = PERIODS.includes(Number(url.searchParams.get('period'))) ? Number(url.searchParams.get('period')) : 7;

@@ -139,7 +139,8 @@ function sameOrigin(req) {
 }
 
 function optedOut(req) {
-  return req.headers['dnt'] === '1' || req.headers['sec-gpc'] === '1';
+  if (req.headers['dnt'] === '1' || req.headers['sec-gpc'] === '1') return true;
+  return /(^|;\s*)em_skip=1(;|$)/.test(String(req.headers.cookie || '')); // Emilie's own browsers
 }
 
 function clientIp(req) {

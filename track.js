@@ -24,11 +24,16 @@
     var flag = new URLSearchParams(location.search).get('analytics');
     if (flag === 'off' && local) local.setItem('em_analytics_off', '1');
     if (flag === 'on' && local) local.removeItem('em_analytics_off');
+    if (flag === 'on') {
+      document.cookie = 'em_skip=; Path=/; Max-Age=0';
+      document.cookie = 'em_skip=; Path=/; Max-Age=0; Domain=dandydesign.ca';
+    }
   } catch (e) {}
 
   var dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true;
   var off = false;
   try { off = local && local.getItem('em_analytics_off') === '1'; } catch (e) {}
+  if (/(^|;\s*)em_skip=1(;|$)/.test(document.cookie)) off = true; // set when Emilie signs in to backstage
   if (dnt || off) return;
   if (/^\/analytics(\/|$)/.test(location.pathname)) return; // never track the private dashboard
 
