@@ -246,10 +246,10 @@
        the site name sits on the bottom line; cards in a row share one height */
     .bento-uxhelp { align-items: stretch; }
     .uxhelp-col > .b-card { flex: 1; }
-    .bento-uxhelp .b-card--social { justify-content: flex-start; gap: 0; }
-    .bento-uxhelp .b-icon { margin-bottom: var(--space-s); }
-    .bento-uxhelp .b-sub { margin-top: 2px; }
-    .bento-uxhelp .b-domain { padding-top: var(--space-s); }
+    .bento-uxhelp .b-card--social, .b-card--story { justify-content: flex-start; gap: 0; }
+    .bento-uxhelp .b-icon, .b-card--story .b-icon { margin-bottom: var(--space-s); }
+    .bento-uxhelp .b-sub, .b-card--story .b-sub { margin-top: 2px; }
+    .bento-uxhelp .b-domain, .b-card--story .b-domain { padding-top: var(--space-s); }
 
     /* ====== WORK SECTION ====== */
     .bento-2col-eq {
@@ -539,13 +539,14 @@
 
           <!-- My story — full width, spans all four columns -->
           <a href="/about"
-             class="b-card b-card--social">
+             class="b-card b-card--social b-card--story">
             <em class="b-arrow" aria-hidden="true">↗</em>
             <div class="b-icon" style="padding:0;" aria-hidden="true">
               <img src="/brand_assets/Rainbow%20Favicon%20Bold.svg" alt="" style="width:36px;height:36px;object-fit:cover;display:block;">
             </div>
             <p class="b-title">→ my story</p>
-            <p class="b-domain">emiliemazurek.com</p>
+            <p class="b-sub">I studied biochemistry, wrote the MCAT (twice) and was planning to become a doctor. Then I found UX, and went from bootcamp to senior product designer in just over a year.</p>
+            <p class="b-domain">dandydesign.ca/about</p>
           </a>
 
           <div class="bento-2col" style="margin-top:10px">
