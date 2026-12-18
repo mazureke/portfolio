@@ -619,8 +619,7 @@
         container: 'calgary-map',
         style: 'https://tiles.openfreemap.org/styles/liberty',
         center: [-102, 44],
-        zoom: 0.95,
-        minZoom: 0.6,
+        zoom: 1.5,
         maxZoom: 12,
         cooperativeGestures: true,
         attributionControl: { compact: true },
@@ -630,6 +629,18 @@
       map.on('style.load', function () {
         map.setProjection({ type: 'globe' });
       });
+
+      // The globe always fills the card: never zoomed out far enough to show white around it.
+      // Globe radius in pixels = 512 × 2^zoom / 2π, and it must reach the card's corners.
+      function fitGlobe() {
+        var el = map.getContainer();
+        var halfDiagonal = Math.hypot(el.clientWidth, el.clientHeight) / 2;
+        var minZoom = Math.log2(halfDiagonal * 2 * Math.PI / 512) + 0.08;
+        map.setMinZoom(minZoom);
+        if (map.getZoom() < minZoom) map.setZoom(minZoom);
+      }
+      fitGlobe();
+      map.on('resize', fitGlobe);
 
       map.on('load', function () {
         new maplibregl.Marker({ color: '#E8584A', scale: 0.9 })
