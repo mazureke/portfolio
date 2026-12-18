@@ -53,7 +53,7 @@
           '<p class="vp-error" id="vpError" role="alert" hidden></p>' +
           '<button class="vp-btn" type="submit"><span class="vp-btn-text">unlock the vault</span><span class="vp-spinner" aria-hidden="true"></span></button>' +
         '</form>' +
-        '<p class="vp-fine">Unsubscribe any time.</p>' +
+        '<p class="vp-fine">Unsubscribe any time. <a href="/privacy">Privacy</a></p>' +
       '</div>' +
       '<div class="vp-step" data-step="inbox" hidden>' +
         '<h2 class="vp-title" id="vpInboxTitle" tabindex="-1">check your inbox.</h2>' +

@@ -306,6 +306,9 @@ body {
 .footer-nav a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 2px; color: var(--dark); }
 .footer-bottom { padding-top: var(--space-l); border-top: 1px solid rgba(0,0,0,0.1); }
 .footer-copy { font-size: var(--fs-label); color: var(--muted); }
+.footer-copy a { margin-left: var(--space-xs); color: var(--dark); text-decoration: none; text-underline-offset: 3px; }
+.footer-copy a:hover, .footer-copy a:active { text-decoration: underline; }
+.footer-copy a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 
 /* ============ SECTION HEADERS ============ */
 .section-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: var(--space-s); }
@@ -731,3 +734,7 @@ html.vault-locked [data-vault-swap] { display: none; }
   .vp-backdrop, .vp-card-wrap, .vp-toast { animation: none; }
   .vp-spinner { animation-duration: 2s; }
 }
+
+/* Privacy link in the Vault popup's fine print */
+.vp-fine a { color: var(--dark); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.vp-fine a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }

@@ -94,6 +94,7 @@ document.querySelectorAll('.nav-links a').forEach(a => {
 (function () {
   var year = String(new Date().getFullYear());
   document.querySelectorAll('.footer-copy').forEach(function (el) {
-    el.textContent = el.textContent.replace(/© \d{4}/, '© ' + year);
+    var t = el.firstChild; // only the text before the privacy link, so the link survives
+    if (t && t.nodeType === 3) t.nodeValue = t.nodeValue.replace(/© \d{4}/, '© ' + year);
   });
 })();
