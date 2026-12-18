@@ -4,15 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>analytics — Emilie Mazurek</title>
+  <title>sign in — Emilie Mazurek</title>
   <link rel="icon" href="/brand_assets/Rainbow Favicon Bold.svg">
   <link rel="stylesheet" href="/styles.css">
   <!-- Private dashboard. Not in the menu, never tracked (track.js is not loaded here). -->
   <style>
+    .an-top { position: absolute; top: 0; left: 0; right: 0; height: var(--nav-h); }
+    .an-top-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+    .an-logo { display: inline-flex; border-radius: var(--radius-sm); }
+    .an-logo img { display: block; width: 180px; height: auto; }
+    .an-logo:hover img, .an-logo:active img { opacity: .8; }
+    .an-logo:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
     .an { padding-bottom: var(--space-section); }
     .an [hidden] { display: none !important; }
     .an-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-    .an-signin { max-width: var(--measure-lead); background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-card); padding: var(--space-l); }
+    .an-signin { max-width: var(--measure-lead); min-height: 44px; }
     .an-signin p { font-size: var(--fs-body); line-height: 1.75; color: var(--text-2); margin: 0 0 var(--space-m); }
     .an-signin .an-error { color: var(--dark); font-weight: 700; margin: var(--space-s) 0 0; }
     .an-status { font-size: var(--fs-body); color: var(--text-2); }
@@ -48,7 +54,7 @@
     .an-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-s); }
     .an-tile { background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-card); padding: var(--space-m); display: flex; flex-direction: column; gap: var(--space-xs); }
     .an-tile-name { font-size: var(--fs-small); font-weight: 700; color: var(--dark); }
-    .an-tile-value { font-size: var(--fs-h1); font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--dark); }
+    .an-tile-value { white-space: nowrap; font-size: var(--fs-h1); font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--dark); }
     .an-tile-vs { font-size: var(--fs-small); color: var(--text-2); }
 
     /* tables */
@@ -97,37 +103,28 @@
 <body>
   <a href="#main" class="skip-nav">Skip to main content</a>
 
-  <nav class="nav" aria-label="Main navigation">
-    <div class="nav-inner">
-      <a href="/" class="nav-logo" aria-label="Emilie Mazurek — home">
-        <img src="/brand_assets/Emilie rainbow@3x.png" alt="emilie mazurek" width="180" height="16">
+  <header class="an-top">
+    <div class="container an-top-inner">
+      <a href="https://dandydesign.ca" class="an-logo" aria-label="emilie mazurek, go to dandydesign.ca">
+        <img src="/brand_assets/Emilie rainbow@3x.png" alt="" width="180" height="16">
       </a>
-      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
-        <span></span><span></span><span></span>
-      </button>
-      <ul class="nav-links" id="navLinks" role="list">
-        <li><a href="/#work">work</a></li>
-        <li><a href="/about">about</a></li>
-        <li><a href="/community">community</a></li>
-        <li><a href="/resources">resources</a></li>
-      </ul>
+      <button type="button" class="an-signout" id="anSignout" hidden>sign out</button>
     </div>
-  </nav>
+  </header>
 
   <main id="main">
     <div class="page-hero">
       <div class="container">
         <div class="page-kicker" aria-hidden="true"></div>
-        <h1 class="page-title">analytics.</h1>
-        <p class="page-lead">How the site and the Vault did yesterday, then the detail. Times are in Alberta Time.</p>
+        <h1 class="page-title" id="anTitle">sign in.</h1>
+        <p class="page-lead" id="anLead" hidden>How the site and the Vault did yesterday, then the detail. Times are in Alberta Time.</p>
       </div>
     </div>
 
     <div class="container an">
-      <p class="an-status" id="anStatus">Checking your sign-in…</p>
+      <p class="an-status" id="anStatus">One moment…</p>
 
       <div class="an-signin" id="anSignin" hidden>
-        <p>Sign in with your business Google account. Only howdy@dandydesign.ca can open this page.</p>
         <div id="anGoogle"></div>
         <p class="an-error" id="anSigninError" role="alert" hidden></p>
       </div>
@@ -168,7 +165,6 @@
               <option value="bots">bots only</option>
             </select>
           </div>
-          <button type="button" class="an-signout" id="anSignout">sign out</button>
         </aside>
 
         <div class="an-content" id="anContent" aria-live="polite"></div>
@@ -176,29 +172,7 @@
     </div>
   </main>
 
-  <footer class="footer">
-    <div class="footer-inner">
-      <div class="footer-top">
-        <div>
-          <a href="/" aria-label="emilie mazurek — home">
-            <img src="/brand_assets/Emilie rainbow@3x.png" alt="emilie mazurek" class="footer-logo-img">
-          </a>
-        </div>
-        <nav class="footer-nav" aria-label="Footer navigation">
-          <a href="/#work">work</a>
-          <a href="/about">about</a>
-          <a href="/community">community</a>
-          <a href="/resources">resources</a>
-          <a href="/links">links</a>
-        </nav>
-      </div>
-      <div class="footer-bottom">
-        <p class="footer-copy">© 2026 Emilie Mazurek. All rights reserved. <a href="/privacy">privacy</a></p>
-      </div>
-    </div>
-  </footer>
 
-  <script src="/nav.js"></script>
   <script>
   (function () {
     'use strict';
@@ -232,6 +206,7 @@
       var m = Math.floor(s / 60), r = s % 60;
       return m < 60 ? m + 'm ' + (r < 10 ? '0' : '') + r + 's' : Math.floor(m / 60) + 'h ' + (m % 60) + 'm';
     }
+    function clock(ms) { var s = Math.round((ms || 0) / 1000); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
     function dayLabel(ymd, long) {
       var d = new Date(ymd + 'T12:00:00Z');
       return d.toLocaleDateString('en-CA', long ? { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' } : { month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -405,7 +380,7 @@
 
     function viewOverview(d) {
       var tot = d.series.reduce(function (t, s) { t.v += s.visitors; t.p += s.views; t.c += s.clicks; t.a += s.activeMs; return t; }, { v: 0, p: 0, c: 0, a: 0 });
-      var tiles = [['visitors', fmt(tot.v)], ['page views', fmt(tot.p)], ['link clicks', fmt(tot.c)], ['time per visitor', tot.v ? fmtTime(tot.a / tot.v) : '0s']]
+      var tiles = [['visitors', fmt(tot.v)], ['page views', fmt(tot.p)], ['link clicks', fmt(tot.c)], ['time per visitor (min:sec)', clock(tot.v ? tot.a / tot.v : 0)]]
         .map(function (t) { return el('div', { class: 'an-tile' }, [el('span', { class: 'an-tile-name', text: t[0] }), el('span', { class: 'an-tile-value', text: t[1] })]); });
       var out = [section('last ' + d.days + ' days', 'Time counts only while the page is open, in view and used within the last 30 seconds.', el('div', { class: 'an-tiles' }, tiles))];
       out.push(section('visitors per day', null, dailyChart('Visitors per day', d.series, 'visitors', 'visitors')));
@@ -480,12 +455,22 @@
           $('anStatus').hidden = true;
           $('anSignin').hidden = true;
           $('anApp').hidden = false;
+          signedIn(true);
           render();
         })
         .catch(function () { $('anStatus').textContent = 'The numbers didn\'t load. Refresh to try again.'; });
     }
 
+    // Signed out, the page says nothing about what's behind the sign-in.
+    function signedIn(yes) {
+      $('anTitle').textContent = yes ? 'analytics.' : 'sign in.';
+      $('anLead').hidden = !yes;
+      $('anSignout').hidden = !yes;
+      document.title = (yes ? 'analytics' : 'sign in') + ' — Emilie Mazurek';
+    }
+
     function showSignin() {
+      signedIn(false);
       $('anStatus').hidden = true;
       $('anApp').hidden = true;
       $('anSignin').hidden = false;
@@ -494,7 +479,7 @@
       s.async = true;
       s.onload = function () {
         google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCredential, ux_mode: 'popup', auto_select: false, context: 'signin' });
-        google.accounts.id.renderButton($('anGoogle'), { theme: 'outline', size: 'large', text: 'signin_with', shape: 'rectangular' });
+        google.accounts.id.renderButton($('anGoogle'), { theme: 'filled_black', size: 'large', text: 'signin_with', shape: 'rectangular' });
       };
       s.onerror = function () { showError('Google sign-in didn\'t load. Check your connection and refresh.'); };
       document.head.appendChild(s);
@@ -506,7 +491,7 @@
       fetch('/api/analytics/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential: resp.credential }) })
         .then(function (r) {
           if (r.status === 204) return load();
-          if (r.status === 401) return showError('That account can\'t open this page. Sign in with howdy@dandydesign.ca.');
+          if (r.status === 401) return showError('That account can\'t sign in here.');
           showError('Sign-in didn\'t work. Try again in a minute.');
         })
         .catch(function () { showError('Sign-in didn\'t work. Try again in a minute.'); });

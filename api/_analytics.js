@@ -116,7 +116,7 @@ async function maybePrune(q) {
 function allowedHost(host) {
   if (!host) return false;
   host = host.toLowerCase().split(':')[0];
-  if (host === 'dandydesign.ca' || host === 'www.dandydesign.ca') return true;
+  if (host === 'dandydesign.ca' || host === 'www.dandydesign.ca' || host === 'backstage.dandydesign.ca') return true;
   if (/^portfolio-[a-z0-9-]+-dandydesign\.vercel\.app$/.test(host)) return true; // team renamed Dec 18, 2026
   if (!process.env.VERCEL && (host === 'localhost' || host === '127.0.0.1')) return true; // local tests only
   return false;
