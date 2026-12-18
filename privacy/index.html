@@ -11,16 +11,13 @@
     .pv-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     /* A plain reading page: one column, the short version first, then the detail */
     .pv { padding-bottom: var(--space-section); }
-    .pv-short { list-style: none; margin: 0; padding: var(--space-l); max-width: var(--measure-lead); background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-card); }
-    .pv-short li { font-size: var(--fs-body); line-height: 1.6; color: var(--dark); padding-left: 28px; position: relative; }
-    .pv-short li + li { margin-top: var(--space-s); }
-    .pv-short li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 12px; height: 12px; border-radius: 50%; background: var(--pink-tint); border: 1px solid var(--pink); }
     .pv-body { max-width: var(--measure-lead); }
-    .pv-body section { margin-top: var(--space-xl); }
+    .pv-body section + section { margin-top: var(--space-xl); }
     .pv-body h2 { font-size: var(--fs-h3); font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; margin: 0 0 var(--space-s); }
     .pv-body p, .pv-body li { font-size: var(--fs-body); line-height: 1.75; color: var(--text-2); }
     .pv-body p { margin: 0 0 var(--space-s); }
-    .pv-body ul { margin: 0 0 var(--space-s); padding-left: 1.25em; }
+    .pv-body ul { margin: 0 0 var(--space-s); padding-left: 1.25em; list-style: disc; }
+    .pv-body li::marker { color: var(--text-2); }
     .pv-body li + li { margin-top: var(--space-xs); }
     .pv-body strong { color: var(--dark); font-weight: 700; }
     .pv-body a { color: var(--dark); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
@@ -59,14 +56,16 @@
     </div>
 
     <div class="container pv">
-      <ul class="pv-short" aria-label="The short version">
-        <li>I only collect your email address, and only if you give it to me.</li>
-        <li>My site doesn't use analytics, ads or tracking cookies.</li>
-        <li>I never sell or rent your information.</li>
-        <li>You can unsubscribe any time, or email me to delete your information.</li>
-      </ul>
-
       <div class="pv-body">
+        <section aria-labelledby="pvShort">
+          <h2 id="pvShort">the short version</h2>
+          <ul>
+            <li>I only collect your email address if you give it to me.</li>
+            <li>My site doesn't use analytics, ads or tracking cookies.</li>
+            <li>I never sell or rent your information.</li>
+            <li>You can unsubscribe any time, or email me to delete your information.</li>
+          </ul>
+        </section>
         <section aria-labelledby="pvEmail">
           <h2 id="pvEmail">your email address</h2>
           <p>You can give me your email in two places: the <a href="/subscribe">subscribe page</a> and the Vault popup on my resources pages. Either way, it goes to <strong>Kit</strong>, the service that sends my newsletter. You confirm by clicking a link in an email before you're added.</p>
