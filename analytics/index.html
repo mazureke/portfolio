@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>analytics — Emilie Mazurek</title>
+  <link rel="icon" href="/brand_assets/Rainbow Favicon Bold.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <!-- Private dashboard. Not in the menu, never tracked (track.js is not loaded here). -->
+  <style>
+    .an { padding-bottom: var(--space-section); }
+    .an [hidden] { display: none !important; }
+    .an-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .an-signin { max-width: var(--measure-lead); background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-card); padding: var(--space-l); }
+    .an-signin p { font-size: var(--fs-body); line-height: 1.75; color: var(--text-2); margin: 0 0 var(--space-m); }
+    .an-signin .an-error { color: var(--dark); font-weight: 700; margin: var(--space-s) 0 0; }
+    .an-status { font-size: var(--fs-body); color: var(--text-2); }
+
+    /* layout: side menu + content, same pattern as Resources */
+    .an-content { min-width: 0; }
+    .an-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-xl); align-items: start; }
+    .an-side { position: sticky; top: calc(var(--nav-h) + var(--space-s)); display: flex; flex-direction: column; gap: var(--space-m); }
+    .an-views ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+    .an-view { display: flex; align-items: center; height: 38px; padding: 0 12px; border-radius: var(--radius-sm); font: inherit; font-size: var(--fs-small); font-weight: 500; color: var(--dark); background: none; border: 0; width: 100%; text-align: left; cursor: pointer; }
+    .an-view:hover { box-shadow: inset 0 0 0 1.5px var(--line); }
+    .an-view:active { box-shadow: inset 0 0 0 1.5px var(--text-3); }
+    .an-view[aria-current="page"] { background: var(--beige); font-weight: 700; box-shadow: none; cursor: default; }
+    .an-view:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .an-select-label { display: block; font-size: var(--fs-small); font-weight: 700; color: var(--dark); margin-bottom: var(--space-xs); }
+    .an-select { width: 100%; padding: 11px 44px 11px 16px; font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--dark); border: 1.5px solid var(--line); border-radius: var(--radius-sm); -webkit-appearance: none; appearance: none; cursor: pointer;
+      background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231A1A1A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center; }
+    .an-select:hover { border-color: var(--text-3); }
+    .an-select:active { border-color: var(--dark); }
+    .an-select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .an-view-select { display: none; }
+    .an-signout { font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--dark); background: none; border: 0; padding: 0; cursor: pointer; text-underline-offset: 4px; text-align: left; }
+    .an-signout:hover, .an-signout:active { text-decoration: underline; }
+    .an-signout:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
+
+    /* content */
+    .an-content > section + section { margin-top: var(--space-xl); }
+    .an-h2 { font-size: var(--fs-h3); font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; margin: 0 0 var(--space-xs); }
+    .an-note { font-size: var(--fs-small); line-height: 1.6; color: var(--text-2); margin: 0 0 var(--space-s); max-width: var(--measure-lead); }
+    .an-banner { font-size: var(--fs-small); line-height: 1.6; color: var(--dark); background: var(--off-white); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 16px; margin: 0 0 var(--space-m); }
+
+    /* yesterday tiles: the one loud thing on the page */
+    .an-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-s); }
+    .an-tile { background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-card); padding: var(--space-m); display: flex; flex-direction: column; gap: var(--space-xs); }
+    .an-tile-name { font-size: var(--fs-small); font-weight: 700; color: var(--dark); }
+    .an-tile-value { font-size: var(--fs-h1); font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--dark); }
+    .an-tile-vs { font-size: var(--fs-small); color: var(--text-2); }
+
+    /* tables */
+    .an-scroll { overflow-x: auto; border-radius: var(--radius-card); }
+    .an-scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .an-table { width: 100%; border-collapse: collapse; background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-card); overflow: hidden; font-size: var(--fs-small); }
+    .an-table th, .an-table td { padding: 10px 16px; text-align: left; vertical-align: middle; border-top: 1px solid var(--line); }
+    .an-table thead th { border-top: 0; font-weight: 700; color: var(--dark); background: var(--off-white); white-space: nowrap; }
+    .an-table td { color: var(--dark); }
+    .an-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .an-table .sub { color: var(--text-2); }
+    .an-kind { display: inline-block; font-size: var(--fs-label); line-height: 1; padding: 4px 8px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--off-white); color: var(--dark); white-space: nowrap; margin-right: var(--space-xs); }
+    .an-barcell { width: 32%; }
+    .an-bar { height: 10px; background: var(--periwinkle); border-radius: 0 4px 4px 0; min-width: 2px; }
+    .an-empty { font-size: var(--fs-small); color: var(--text-2); background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-card); padding: var(--space-m); }
+    .an-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-m); }
+
+    /* daily chart */
+    .an-chart { background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-card); padding: var(--space-m); position: relative; }
+    .an-chart svg { display: block; width: 100%; height: 180px; overflow: visible; }
+    .an-chart .grid { stroke: var(--line); stroke-width: 1; }
+    .an-chart .tick { font-size: 12px; fill: var(--text-2); }
+    .an-chart .col { fill: var(--periwinkle); }
+    .an-chart .hit { fill: transparent; cursor: default; }
+    .an-chart .hit:focus { outline: none; }
+    .an-chart .hit:focus-visible + .col, .an-chart .hit:hover + .col { fill: var(--purple); }
+    .an-tip { position: absolute; pointer-events: none; background: var(--dark); color: var(--white); font-size: var(--fs-small); line-height: 1.4; padding: 8px 12px; border-radius: var(--radius-sm); white-space: nowrap; transform: translate(-50%, -100%); opacity: 0; transition: opacity .12s; box-shadow: 0 4px 16px rgba(0,0,0,.18); }
+    .an-tip.on { opacity: 1; }
+    .an-details { margin-top: var(--space-s); }
+    .an-details summary { font-size: var(--fs-small); font-weight: 700; color: var(--dark); cursor: pointer; width: fit-content; text-underline-offset: 4px; }
+    .an-details summary:hover, .an-details summary:active { text-decoration: underline; }
+    .an-details .an-table { margin-top: var(--space-s); }
+
+    @media (max-width: 899px) {
+      .an-layout { grid-template-columns: 1fr; gap: var(--space-m); }
+      .an-side { position: static; }
+      .an-views { display: none; }
+      .an-view-select { display: block; }
+      .an-two { grid-template-columns: 1fr; }
+      .an-table th, .an-table td { padding: 10px 12px; }
+      .an-barcell { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { .an-tip { transition: none; } }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-nav">Skip to main content</a>
+
+  <nav class="nav" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo" aria-label="Emilie Mazurek — home">
+        <img src="/brand_assets/Emilie rainbow@3x.png" alt="emilie mazurek" width="180" height="16">
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="navLinks" role="list">
+        <li><a href="/#work">work</a></li>
+        <li><a href="/about">about</a></li>
+        <li><a href="/community">community</a></li>
+        <li><a href="/resources">resources</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main id="main">
+    <div class="page-hero">
+      <div class="container">
+        <div class="page-kicker" aria-hidden="true"></div>
+        <h1 class="page-title">analytics.</h1>
+        <p class="page-lead">How the site and the Vault did yesterday, then the detail. Times are in Alberta Time.</p>
+      </div>
+    </div>
+
+    <div class="container an">
+      <p class="an-status" id="anStatus">Checking your sign-in…</p>
+
+      <div class="an-signin" id="anSignin" hidden>
+        <p>Sign in with your business Google account. Only howdy@dandydesign.ca can open this page.</p>
+        <div id="anGoogle"></div>
+        <p class="an-error" id="anSigninError" role="alert" hidden></p>
+      </div>
+
+      <div class="an-layout" id="anApp" hidden>
+        <aside class="an-side">
+          <nav class="an-views" aria-label="Dashboard views">
+            <ul role="list">
+              <li><button type="button" class="an-view" data-view="today">today</button></li>
+              <li><button type="button" class="an-view" data-view="vault">vault</button></li>
+              <li><button type="button" class="an-view" data-view="overview">overview</button></li>
+              <li><button type="button" class="an-view" data-view="activity">activity</button></li>
+            </ul>
+          </nav>
+          <div class="an-view-select">
+            <label class="an-select-label" for="anViewSelect">View</label>
+            <select class="an-select" id="anViewSelect">
+              <option value="today">today</option>
+              <option value="vault">vault</option>
+              <option value="overview">overview</option>
+              <option value="activity">activity</option>
+            </select>
+          </div>
+          <div id="anPeriodWrap">
+            <label class="an-select-label" for="anDays">Period</label>
+            <select class="an-select" id="anDays">
+              <option value="7">last 7 days</option>
+              <option value="30" selected>last 30 days</option>
+              <option value="90">last 90 days</option>
+              <option value="365">last 12 months</option>
+            </select>
+          </div>
+          <div>
+            <label class="an-select-label" for="anTraffic">Traffic</label>
+            <select class="an-select" id="anTraffic">
+              <option value="people" selected>people (likely + unsure)</option>
+              <option value="all">everything</option>
+              <option value="bots">bots only</option>
+            </select>
+          </div>
+          <button type="button" class="an-signout" id="anSignout">sign out</button>
+        </aside>
+
+        <div class="an-content" id="anContent" aria-live="polite"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div>
+          <a href="/" aria-label="emilie mazurek — home">
+            <img src="/brand_assets/Emilie rainbow@3x.png" alt="emilie mazurek" class="footer-logo-img">
+          </a>
+        </div>
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="/#work">work</a>
+          <a href="/about">about</a>
+          <a href="/community">community</a>
+          <a href="/resources">resources</a>
+          <a href="/links">links</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2026 Emilie Mazurek. All rights reserved. <a href="/privacy">privacy</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/nav.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var CLIENT_ID = '306880726640-lrgsgak35lir4jsuqb5395j44rft19cp.apps.googleusercontent.com';
+    var $ = function (id) { return document.getElementById(id); };
+    var state = { view: 'today', days: '30', traffic: 'people', data: null };
+
+    // Your own visits are never counted once you've opened the dashboard in this browser.
+    try { localStorage.setItem('em_analytics_off', '1'); } catch (e) {}
+
+    try {
+      var saved = new URLSearchParams(location.search);
+      if (['today', 'vault', 'overview', 'activity'].indexOf(saved.get('view')) > -1) state.view = saved.get('view');
+    } catch (e) {}
+
+    // ---------- helpers (all text goes in with textContent, never as HTML) ----------
+    function el(tag, attrs, children) {
+      var n = document.createElement(tag);
+      if (attrs) for (var k in attrs) {
+        if (k === 'text') n.textContent = attrs[k];
+        else if (k === 'class') n.className = attrs[k];
+        else n.setAttribute(k, attrs[k]);
+      }
+      (children || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+      return n;
+    }
+    function fmt(n) { return Number(n || 0).toLocaleString('en-CA'); }
+    function fmtTime(ms) {
+      var s = Math.round((ms || 0) / 1000);
+      if (s < 60) return s + 's';
+      var m = Math.floor(s / 60), r = s % 60;
+      return m < 60 ? m + 'm ' + (r < 10 ? '0' : '') + r + 's' : Math.floor(m / 60) + 'h ' + (m % 60) + 'm';
+    }
+    function dayLabel(ymd, long) {
+      var d = new Date(ymd + 'T12:00:00Z');
+      return d.toLocaleDateString('en-CA', long ? { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' } : { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    }
+    function vsWeek(y, avg) {
+      if (!avg && !y) return 'same as usual (none)';
+      if (!avg) return 'none on a usual day';
+      var diff = y - avg, pct = Math.round(diff / avg * 100);
+      if (Math.abs(pct) < 5) return 'about usual (' + fmt(Math.round(avg * 10) / 10) + ' a day)';
+      return (pct > 0 ? pct + '% above' : Math.abs(pct) + '% below') + ' usual (' + fmt(Math.round(avg * 10) / 10) + ' a day)';
+    }
+    // Turn a stored click label into words people read.
+    function resourceName(key) {
+      var m = /^(vault-card|skill-card|portfolio|tool-card):(.*)$/.exec(key || '');
+      if (!m) return { kind: 'link', name: key || 'link' };
+      var kinds = { 'vault-card': 'vault', 'skill-card': 'skill', portfolio: 'portfolio', 'tool-card': 'tool' };
+      return { kind: kinds[m[1]], name: m[1] === 'portfolio' ? m[2] : m[2].replace(/-/g, ' ') };
+    }
+    function clickName(label) {
+      var r = resourceName(label);
+      if (r.kind !== 'link') return r;
+      if (label === 'portfolio') return { kind: 'portfolio', name: 'UX portfolio link' };
+      var named = { menu: 'menu link', footer: 'footer link', 'case-study': 'case study card', 'desk-sticky': 'desk sticky note',
+        'next-case-study': 'next case study', download: 'download', email: 'email link', link: 'link in the page' };
+      return { kind: 'link', name: named[label] || label.replace(/[-:]/g, ' ') };
+    }
+    function sourceName(s) {
+      if (!s || s === 'direct') return 'direct or unknown';
+      return s;
+    }
+    var PAGE_NAMES = { '/': 'home', '/resources': 'resources', '/ux-portfolios': 'UX portfolios', '/claude-skills': 'Claude skills',
+      '/case-study-to-presentation': 'case study skill', '/barstool': 'Barstool case study', '/proposify': 'Proposify case study',
+      '/veerum': 'VEERUM case study', '/max-retail': 'Max Retail case study', '/about': 'about', '/links': 'links',
+      '/subscribe': 'subscribe', '/thanks': 'thanks', '/privacy': 'privacy', '/community': 'community' };
+    function pageName(p) { return PAGE_NAMES[p] || p; }
+
+    function section(title, note, body) {
+      return el('section', null, [el('h2', { class: 'an-h2', text: title }), note ? el('p', { class: 'an-note', text: note }) : null, body]);
+    }
+    function empty(text) { return el('p', { class: 'an-empty', text: text }); }
+
+    // A table. cols: [{ name, num?, sub? }]; rows: arrays of cells (string or node). bar: index of the numeric column to draw.
+    function table(caption, cols, rows, bar) {
+      var max = 0;
+      if (bar != null) rows.forEach(function (r) { max = Math.max(max, Number(r[bar].value || r[bar]) || 0); });
+      var head = el('tr', null, cols.map(function (c) { return el('th', { scope: 'col', class: c.num ? 'num' : '', text: c.name }); }));
+      if (bar != null) head.appendChild(el('th', { scope: 'col', class: 'an-barcell' }, [el('span', { class: 'an-sr-only', text: 'bar' })]));
+      var body = rows.map(function (r) {
+        var tr = el('tr', null, r.map(function (cell, i) {
+          var v = cell && cell.value != null ? cell.text : cell;
+          var td = el('td', { class: (cols[i].num ? 'num' : '') + (cols[i].sub ? ' sub' : '') });
+          if (v && v.nodeType) td.appendChild(v); else td.textContent = v == null ? '' : v;
+          return td;
+        }));
+        if (bar != null) {
+          var n = Number(r[bar].value != null ? r[bar].value : r[bar]) || 0;
+          tr.appendChild(el('td', { class: 'an-barcell', 'aria-hidden': 'true' }, [el('div', { class: 'an-bar', style: 'width:' + (max ? Math.max(1, n / max * 100) : 0) + '%' })]));
+        }
+        return tr;
+      });
+      // Wide tables scroll sideways inside their box on phones, so the page itself never scrolls sideways.
+      return el('div', { class: 'an-scroll', role: 'region', 'aria-label': caption, tabindex: '0' },
+        [el('table', { class: 'an-table' }, [el('caption', { class: 'an-sr-only', text: caption }), el('thead', null, [head]), el('tbody', null, body)])]);
+    }
+    function num(v, text) { return { value: v, text: text != null ? text : fmt(v) }; }
+    function nameCell(kind, name) {
+      var span = el('span');
+      if (kind && kind !== 'link') span.appendChild(el('span', { class: 'an-kind', text: kind }));
+      span.appendChild(document.createTextNode(name));
+      return span;
+    }
+
+    // One-series daily column chart with hover/focus tooltip and a table view.
+    function dailyChart(title, series, key, unit) {
+      var W = 720, H = 180, padL = 36, padB = 22, padT = 8;
+      var max = Math.max(1, Math.max.apply(null, series.map(function (s) { return s[key]; })));
+      var step = Math.pow(10, Math.floor(Math.log10(max)));
+      var top = Math.ceil(max / step) * step; if (top / step > 5 && step >= 1) top = Math.ceil(max / (step * 2)) * step * 2;
+      if (top < 4) top = 4;
+      var ticks = [0, top / 2, top].map(function (t) { return Math.round(t); });
+      var plotW = W - padL, plotH = H - padB - padT;
+      var band = plotW / series.length, w = Math.max(2, Math.min(24, band - 2));
+      var ns = 'http://www.w3.org/2000/svg';
+      var svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.setAttribute('preserveAspectRatio', 'none');
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', title + ', one column per day. The table below has every value.');
+      function add(tag, a) { var n = document.createElementNS(ns, tag); for (var k in a) n.setAttribute(k, a[k]); svg.appendChild(n); return n; }
+      ticks.forEach(function (t) {
+        var y = padT + plotH - t / top * plotH;
+        add('line', { class: 'grid', x1: padL, x2: W, y1: y, y2: y, 'vector-effect': 'non-scaling-stroke' });
+        var tx = add('text', { class: 'tick', x: padL - 8, y: y + 4, 'text-anchor': 'end' }); tx.textContent = fmt(t);
+      });
+      var wrap = el('div', { class: 'an-chart' });
+      var tip = el('div', { class: 'an-tip', 'aria-hidden': 'true' });
+      series.forEach(function (s, i) {
+        var v = s[key], x = padL + i * band + (band - w) / 2, h = v / top * plotH, y = padT + plotH - h;
+        var hit = add('rect', { class: 'hit', role: 'img', x: padL + i * band, y: padT, width: band, height: plotH, tabindex: i === series.length - 1 ? '0' : '-1',
+          'aria-label': dayLabel(s.day, true) + ': ' + fmt(v) + ' ' + unit });
+        if (v > 0) {
+          var r = Math.min(4, w / 2, h);
+          add('path', { class: 'col', d: 'M' + x + ',' + (padT + plotH) + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + 'V' + (padT + plotH) + 'Z' });
+        } else add('g', {});
+        function show() {
+          tip.textContent = dayLabel(s.day, true) + ' · ' + fmt(v) + ' ' + unit;
+          var box = svg.getBoundingClientRect(), wb = wrap.getBoundingClientRect();
+          tip.style.left = (box.left - wb.left + (padL + (i + 0.5) * band) / W * box.width) + 'px';
+          tip.style.top = (box.top - wb.top + (y / H) * box.height - 8) + 'px';
+          tip.classList.add('on');
+        }
+        hit.addEventListener('mouseenter', show); hit.addEventListener('focus', show);
+        hit.addEventListener('mouseleave', function () { tip.classList.remove('on'); });
+        hit.addEventListener('blur', function () { tip.classList.remove('on'); });
+        hit.addEventListener('keydown', function (e) {
+          var next = e.key === 'ArrowRight' ? hit.nextSibling : e.key === 'ArrowLeft' ? hit.previousSibling : null;
+          while (next && !(next.classList && next.classList.contains('hit'))) next = e.key === 'ArrowRight' ? next.nextSibling : next.previousSibling;
+          if (next) { e.preventDefault(); hit.setAttribute('tabindex', '-1'); next.setAttribute('tabindex', '0'); next.focus(); }
+        });
+      });
+      // first and last day under the axis
+      [[0, 'start'], [series.length - 1, 'end']].forEach(function (p) {
+        var t = add('text', { class: 'tick', x: p[1] === 'start' ? padL : W, y: H - 4, 'text-anchor': p[1] }); t.textContent = dayLabel(series[p[0]].day);
+      });
+      wrap.appendChild(svg); wrap.appendChild(tip);
+      var rows = series.slice().reverse().map(function (s) { return [dayLabel(s.day, true), num(s[key])]; });
+      var details = el('details', { class: 'an-details' }, [el('summary', { text: 'show as a table' }),
+        table(title, [{ name: 'day' }, { name: unit, num: true }], rows)]);
+      return el('div', null, [wrap, details]);
+    }
+
+    // ---------- views ----------
+    function viewToday(d) {
+      var y = d.yesterdayVsWeek, out = [];
+      var tiles = [
+        ['visitors', y.visitors], ['page views', y.views], ['Vault visitors', y.vaultVisitors],
+        ['resource clicks', y.resourceClicks]
+      ].map(function (t) {
+        return el('div', { class: 'an-tile' }, [el('span', { class: 'an-tile-name', text: t[0] }),
+          el('span', { class: 'an-tile-value', text: fmt(t[1].yesterday) }), el('span', { class: 'an-tile-vs', text: vsWeek(t[1].yesterday, t[1].weekAvg) })]);
+      });
+      tiles.push(el('div', { class: 'an-tile' }, [el('span', { class: 'an-tile-name', text: 'likely hiring visits' }),
+        el('span', { class: 'an-tile-value', text: fmt(d.hiring.yesterday) }), el('span', { class: 'an-tile-vs', text: fmt(d.hiring.period) + ' in the last ' + d.days + ' days' })]));
+      out.push(section('yesterday, ' + dayLabel(d.yesterday, true), 'Compared with the 7 days before it. Visitors are browser-tab visits, so one person can count twice.', el('div', { class: 'an-tiles' }, tiles)));
+
+      var res = d.resources.filter(function (r) { return r.yesterday || r.week; })
+        .sort(function (a, b) { return b.yesterday - a.yesterday || b.week - a.week; }).slice(0, 5);
+      out.push(section('top 5 resources', 'Clicks on Vault cards, Claude skills and UX portfolios.',
+        res.length ? table('Top resources', [{ name: 'resource' }, { name: 'yesterday', num: true }, { name: 'last 7 days', num: true }],
+          res.map(function (r) { var n = resourceName(r.key); return [nameCell(n.kind, n.name), num(r.yesterday), num(r.week)]; }))
+          : empty('No resource clicks in the last 7 days yet.')));
+
+      var src = d.sources.slice().sort(function (a, b) { return b.yesterday - a.yesterday || b.period - a.period; }).slice(0, 3);
+      out.push(section('top 3 sources', 'Where visits came from. "Direct" includes apps that hide where people came from.',
+        src.length ? table('Top sources', [{ name: 'source' }, { name: 'yesterday', num: true }, { name: 'last ' + d.days + ' days', num: true }],
+          src.map(function (s) { return [sourceName(s.source), num(s.yesterday), num(s.period)]; }))
+          : empty('No visits recorded yet.')));
+      return out;
+    }
+
+    function viewVault(d) {
+      var out = [];
+      out.push(section('Vault visitors per day', 'Visits that opened a Vault page: Resources, UX portfolios, Claude skills or the case study skill.', dailyChart('Vault visitors per day', d.series, 'vaultVisitors', 'Vault visitors')));
+      var res = d.resources.filter(function (r) { return r.period; }).slice(0, 25);
+      out.push(section('most-clicked resources', 'Last ' + d.days + ' days.',
+        res.length ? table('Most-clicked resources', [{ name: 'resource' }, { name: 'clicks', num: true }],
+          res.map(function (r) { var n = resourceName(r.key); return [nameCell(n.kind, n.name), num(r.period)]; }), 1)
+          : empty('No resource clicks in this period yet.')));
+      return out;
+    }
+
+    function viewOverview(d) {
+      var tot = d.series.reduce(function (t, s) { t.v += s.visitors; t.p += s.views; t.c += s.clicks; t.a += s.activeMs; return t; }, { v: 0, p: 0, c: 0, a: 0 });
+      var tiles = [['visitors', fmt(tot.v)], ['page views', fmt(tot.p)], ['link clicks', fmt(tot.c)], ['time per visitor', tot.v ? fmtTime(tot.a / tot.v) : '0s']]
+        .map(function (t) { return el('div', { class: 'an-tile' }, [el('span', { class: 'an-tile-name', text: t[0] }), el('span', { class: 'an-tile-value', text: t[1] })]); });
+      var out = [section('last ' + d.days + ' days', 'Time counts only while the page is open, in view and used within the last 30 seconds.', el('div', { class: 'an-tiles' }, tiles))];
+      out.push(section('visitors per day', null, dailyChart('Visitors per day', d.series, 'visitors', 'visitors')));
+      out.push(section('sources', null, d.sources.length ? table('Sources', [{ name: 'source' }, { name: 'visitors', num: true }],
+        d.sources.filter(function (s) { return s.period; }).map(function (s) { return [sourceName(s.source), num(s.period)]; }), 1) : empty('No visits recorded yet.')));
+      var two = el('div', { class: 'an-two' }, [
+        el('div', null, [el('h3', { class: 'an-note', text: 'countries' }), d.countries.length ? table('Countries', [{ name: 'country' }, { name: 'visitors', num: true }],
+          d.countries.map(function (c) { return [c.country === 'unknown' ? 'unknown' : c.country, num(c.visitors)]; })) : empty('None yet.')]),
+        el('div', null, [el('h3', { class: 'an-note', text: 'devices' }), d.devices.length ? table('Devices', [{ name: 'device' }, { name: 'visitors', num: true }],
+          d.devices.map(function (c) { return [c.device, num(c.visitors)]; })) : empty('None yet.')])
+      ]);
+      out.push(section('audience', 'Country and city come from Vercel. They can be wrong for people on a VPN.', two));
+      return out;
+    }
+
+    function viewActivity(d) {
+      var out = [];
+      out.push(section('pages', 'Average time on page, how far people scrolled, and how many reached the end (90% or more).',
+        d.pages.length ? table('Pages', [{ name: 'page' }, { name: 'views', num: true }, { name: 'avg time', num: true }, { name: 'avg scroll', num: true }, { name: 'reached end', num: true }],
+          d.pages.map(function (p) { return [pageName(p.path), num(p.views), num(p.avg_ms, fmtTime(p.avg_ms)), num(p.avg_scroll, p.avg_scroll + '%'), num(p.pct_end, p.pct_end + '%')]; }))
+          : empty('No page views in this period yet.')));
+      out.push(section('clicks', 'Links people clicked, and where they went.',
+        d.clicks.length ? table('Clicks', [{ name: 'link' }, { name: 'went to', sub: true }, { name: 'clicks', num: true }],
+          d.clicks.map(function (c) { var n = clickName(c.label); return [nameCell(n.kind, n.name), c.target ? (c.target[0] === '/' ? pageName(c.target) : c.target) : '', num(c.clicks)]; }), 2)
+          : empty('No clicks in this period yet.')));
+      var h = d.hiring.recent;
+      out.push(section('likely hiring visits', 'Visits that opened 2 or more case studies, or downloaded your resume. Who they are stays unknown.',
+        h.length ? table('Likely hiring visits', [{ name: 'when' }, { name: 'from' }, { name: 'where', sub: true }, { name: 'did' }],
+          h.map(function (v) {
+            var did = v.caseStudies.map(function (p) { return pageName(p).replace(' case study', ''); }).join(', ');
+            if (v.resume) did = did ? did + ' + resume' : 'downloaded resume';
+            return [v.at, sourceName(v.source), [v.city, v.country].filter(Boolean).join(', ') || 'unknown', did];
+          })) : empty('None in this period yet.')));
+      return out;
+    }
+
+    var VIEWS = { today: viewToday, vault: viewVault, overview: viewOverview, activity: viewActivity };
+
+    function render() {
+      var d = state.data, box = $('anContent');
+      document.querySelectorAll('.an-view').forEach(function (b) {
+        if (b.getAttribute('data-view') === state.view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      });
+      $('anViewSelect').value = state.view;
+      $('anPeriodWrap').hidden = state.view === 'today'; // Today always compares yesterday with the week before
+      box.textContent = '';
+      if (!d) return;
+      if (d.env !== 'production') box.appendChild(el('p', { class: 'an-banner', text: 'Showing staging test visits (' + d.env + '), not the live site.' }));
+      if (d.firstDay) box.appendChild(el('p', { class: 'an-note', text: 'Counting since ' + dayLabel(d.firstDay, true) + '. Kept for one year.' }));
+      VIEWS[state.view](d).forEach(function (n) { box.appendChild(n); });
+    }
+
+    function setView(v) {
+      state.view = v;
+      try { var u = new URL(location.href); u.searchParams.set('view', v); history.replaceState(null, '', u); } catch (e) {}
+      render();
+    }
+
+    function load() {
+      $('anStatus').hidden = false;
+      $('anStatus').textContent = 'Loading…';
+      var days = state.view === 'today' ? 30 : state.days;
+      return fetch('/api/analytics/report?days=' + days + '&traffic=' + state.traffic, { credentials: 'same-origin', cache: 'no-store' })
+        .then(function (r) {
+          if (r.status === 401) { showSignin(); return null; }
+          if (!r.ok) throw new Error('report ' + r.status);
+          return r.json();
+        })
+        .then(function (d) {
+          if (!d) return;
+          state.data = d;
+          $('anStatus').hidden = true;
+          $('anSignin').hidden = true;
+          $('anApp').hidden = false;
+          render();
+        })
+        .catch(function () { $('anStatus').textContent = 'The numbers didn\'t load. Refresh to try again.'; });
+    }
+
+    function showSignin() {
+      $('anStatus').hidden = true;
+      $('anApp').hidden = true;
+      $('anSignin').hidden = false;
+      var s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.async = true;
+      s.onload = function () {
+        google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCredential, ux_mode: 'popup', auto_select: false, context: 'signin' });
+        google.accounts.id.renderButton($('anGoogle'), { theme: 'outline', size: 'large', text: 'signin_with', shape: 'rectangular' });
+      };
+      s.onerror = function () { showError('Google sign-in didn\'t load. Check your connection and refresh.'); };
+      document.head.appendChild(s);
+    }
+
+    function showError(text) { var e = $('anSigninError'); e.textContent = text; e.hidden = false; }
+
+    function onCredential(resp) {
+      fetch('/api/analytics/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential: resp.credential }) })
+        .then(function (r) {
+          if (r.status === 204) return load();
+          if (r.status === 401) return showError('That account can\'t open this page. Sign in with howdy@dandydesign.ca.');
+          showError('Sign-in didn\'t work. Try again in a minute.');
+        })
+        .catch(function () { showError('Sign-in didn\'t work. Try again in a minute.'); });
+    }
+
+    document.querySelectorAll('.an-view').forEach(function (b) {
+      b.addEventListener('click', function () { if (b.getAttribute('data-view') !== state.view) { var wasToday = state.view === 'today'; setView(b.getAttribute('data-view')); if (wasToday && state.days !== '30') load(); } });
+    });
+    $('anViewSelect').addEventListener('change', function (e) { var wasToday = state.view === 'today'; setView(e.target.value); if (wasToday && state.days !== '30') load(); });
+    $('anDays').addEventListener('change', function (e) { state.days = e.target.value; load(); });
+    $('anTraffic').addEventListener('change', function (e) { state.traffic = e.target.value; load(); });
+    $('anSignout').addEventListener('click', function () {
+      fetch('/api/analytics/logout', { method: 'POST', credentials: 'same-origin' }).finally(function () {
+        state.data = null;
+        try { if (window.google) google.accounts.id.disableAutoSelect(); } catch (e) {}
+        showSignin();
+      });
+    });
+
+    load();
+  })();
+  </script>
+</body>
+</html>

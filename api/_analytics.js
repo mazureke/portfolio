@@ -37,7 +37,7 @@ function setQueryRunner(fn) {
 
 // Idempotent schema. Each statement is safe to run on every cold start. To change the schema later,
 // append new statements here (never edit or drop existing ones) and bump SCHEMA_VERSION.
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS analytics_sessions (
      id            text PRIMARY KEY,
@@ -75,7 +75,13 @@ const SCHEMA = [
   `INSERT INTO analytics_meta (key, value) VALUES ('schema_version', '${SCHEMA_VERSION}')
      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
   `INSERT INTO analytics_meta (key, value) VALUES ('last_prune', '1970-01-01T00:00:00Z')
-     ON CONFLICT (key) DO NOTHING`
+     ON CONFLICT (key) DO NOTHING`,
+  // v2 (Dec 18, 2026): owner sign-in sessions for the dashboard. Only a SHA-256 hash of the token is stored.
+  `CREATE TABLE IF NOT EXISTS analytics_owner_sessions (
+     token_hash  text PRIMARY KEY,
+     created_at  timestamptz NOT NULL DEFAULT now(),
+     expires_at  timestamptz NOT NULL
+   )`
 ];
 
 let schemaReady = null;
@@ -100,6 +106,7 @@ async function maybePrune(q) {
        AND NOT EXISTS (SELECT 1 FROM analytics_events e WHERE e.session_id = s.id)`,
     [String(RETENTION_DAYS)]
   );
+  await q(`DELETE FROM analytics_owner_sessions WHERE expires_at < now()`);
   return true;
 }
 
