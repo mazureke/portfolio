@@ -25,6 +25,7 @@
     .pv-body a:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
     .pv-updated { font-size: var(--fs-small); color: var(--text-3); margin-top: var(--space-xl); }
   </style>
+  <script src="/track.js" defer></script>
 </head>
 <body>
   <a href="#main" class="skip-nav">Skip to main content</a>
@@ -61,7 +62,7 @@
           <h2 id="pvShort">the short version</h2>
           <ul>
             <li>I only collect your email address if you give it to me.</li>
-            <li>My site doesn't use analytics, ads or tracking cookies.</li>
+            <li>My site counts visits with its own simple tool. It doesn't use cookies or ads, and it can't tell who you are.</li>
             <li>I never sell or rent your information.</li>
             <li>You can unsubscribe any time, or email me to delete your information.</li>
           </ul>
@@ -73,9 +74,16 @@
           <p>I use your email to send my monthly newsletter and the free resources you signed up for. Every email has an unsubscribe link. Read <a href="https://kit.com/privacy" target="_blank" rel="noopener">Kit's privacy policy<span class="pv-sr-only"> (opens in new tab)</span></a>.</p>
         </section>
 
+        <section aria-labelledby="pvVisits">
+          <h2 id="pvVisits">how I count visits</h2>
+          <p>My site has its own small script that counts visits, so I can see which pages and resources are useful. It records which pages you view, roughly how long you spend on each and how far you scroll, which links you click, the website that sent you, your device type (phone, tablet or computer) and your rough location (country and city).</p>
+          <p>It doesn't use cookies, and it doesn't record your IP address, your browser details, your email or anything you type. Each visit gets a random ID that only lasts while your browser tab is open, so I can't tell who you are or connect your visits over time.</p>
+          <p>The counts are stored with <strong>Neon</strong>, a database service, and kept for one year. If your browser sends a Do Not Track or Global Privacy Control signal, nothing is recorded. Read <a href="https://neon.com/privacy-policy" target="_blank" rel="noopener">Neon's privacy policy<span class="pv-sr-only"> (opens in new tab)</span></a>.</p>
+        </section>
+
         <section aria-labelledby="pvBrowser">
           <h2 id="pvBrowser">what your browser remembers</h2>
-          <p>My site sets no cookies. After you unlock the Vault, your browser keeps a small note (in its local storage) so it stays unlocked next time. While you're confirming your email, it also remembers which page to send you back to, for up to 30 minutes. Neither note includes your email address. Clearing your browser's site data removes them.</p>
+          <p>My site sets no cookies. The visit counter keeps its random ID in your browser tab only, and it's gone when you close the tab. After you unlock the Vault, your browser keeps a small note (in its local storage) so it stays unlocked next time. While you're confirming your email, it also remembers which page to send you back to, for up to 30 minutes. Neither note includes your email address. Clearing your browser's site data removes them.</p>
         </section>
 
         <section aria-labelledby="pvBots">

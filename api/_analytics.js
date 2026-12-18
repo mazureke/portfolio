@@ -1,0 +1,323 @@
+// Shared helpers for first-party site analytics (api/analytics/collect.js; the dashboard comes in stage 2).
+// Files starting with "_" are not deployed as their own endpoints.
+//
+// Database: Neon Postgres from the Vercel Marketplace, connected to this project with the prefix
+// ANALYTICS_ (Production + Preview). Only ANALYTICS_DATABASE_URL is read here. Emilie manages it in
+// Vercel; never print or log it.
+//
+// What is stored: a random tab-session ID, page events (path, cumulative active time, max scroll %),
+// named clicks (a label plus a hostname or same-site path), the first external referrer hostname,
+// allowlisted utm_source / utm_campaign, a coarse device group, Vercel's country/region/city headers,
+// and a bot signal. Never stored: IP addresses, user agents, query strings, emails or typed text.
+// Rows are kept for one year (Emilie's call, Dec 18, 2026), then pruned once a day.
+
+const RETENTION_DAYS = 365;
+const INITIAL_ACTIVE_ALLOWANCE_MS = 30000; // a first snapshot can already hold one heartbeat of time
+const MAX_BODY_BYTES = 16384;
+const MAX_EVENTS = 50;
+
+// ---------- database ----------
+
+let runQuery = null; // (text, params) => Promise<rows>. Tests swap it with setQueryRunner().
+
+function getRunner() {
+  if (runQuery) return runQuery;
+  const url = process.env.ANALYTICS_DATABASE_URL;
+  if (!url) return null;
+  const { neon } = require('@neondatabase/serverless');
+  const sql = neon(url);
+  runQuery = (text, params) => sql.query(text, params || []);
+  return runQuery;
+}
+
+function setQueryRunner(fn) {
+  runQuery = fn;
+  schemaReady = null;
+}
+
+// Idempotent schema. Each statement is safe to run on every cold start. To change the schema later,
+// append new statements here (never edit or drop existing ones) and bump SCHEMA_VERSION.
+const SCHEMA_VERSION = 1;
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS analytics_sessions (
+     id            text PRIMARY KEY,
+     env           text NOT NULL,
+     created_at    timestamptz NOT NULL DEFAULT now(),
+     last_seen_at  timestamptz NOT NULL DEFAULT now(),
+     landing_path  text,
+     referrer_host text,
+     utm_source    text,
+     utm_campaign  text,
+     device        text,
+     country       text,
+     region        text,
+     city          text,
+     bot_signal    text,
+     interacted    boolean NOT NULL DEFAULT false
+   )`,
+  `CREATE TABLE IF NOT EXISTS analytics_events (
+     id            text PRIMARY KEY,
+     session_id    text NOT NULL,
+     env           text NOT NULL,
+     kind          text NOT NULL,
+     path          text NOT NULL,
+     label         text,
+     target        text,
+     active_ms     integer NOT NULL DEFAULT 0,
+     scroll_pct    smallint NOT NULL DEFAULT 0,
+     created_at    timestamptz NOT NULL DEFAULT now(),
+     updated_at    timestamptz NOT NULL DEFAULT now()
+   )`,
+  `CREATE INDEX IF NOT EXISTS analytics_events_created_idx ON analytics_events (created_at)`,
+  `CREATE INDEX IF NOT EXISTS analytics_events_session_idx ON analytics_events (session_id, created_at)`,
+  `CREATE INDEX IF NOT EXISTS analytics_sessions_created_idx ON analytics_sessions (created_at)`,
+  `CREATE TABLE IF NOT EXISTS analytics_meta (key text PRIMARY KEY, value text NOT NULL)`,
+  `INSERT INTO analytics_meta (key, value) VALUES ('schema_version', '${SCHEMA_VERSION}')
+     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+  `INSERT INTO analytics_meta (key, value) VALUES ('last_prune', '1970-01-01T00:00:00Z')
+     ON CONFLICT (key) DO NOTHING`
+];
+
+let schemaReady = null;
+function ensureSchema(q) {
+  if (!schemaReady) {
+    schemaReady = (async () => { for (const s of SCHEMA) await q(s); })();
+    schemaReady.catch(() => { schemaReady = null; }); // try again on the next request
+  }
+  return schemaReady;
+}
+
+// At most once a day, across all function instances: the conditional UPDATE lets only one win.
+async function maybePrune(q) {
+  const won = await q(
+    `UPDATE analytics_meta SET value = $1 WHERE key = 'last_prune' AND value::timestamptz < now() - interval '1 day' RETURNING key`,
+    [new Date().toISOString()]
+  );
+  if (!won.length) return false;
+  await q(`DELETE FROM analytics_events WHERE created_at < now() - ($1 || ' days')::interval`, [String(RETENTION_DAYS)]);
+  await q(
+    `DELETE FROM analytics_sessions s WHERE s.last_seen_at < now() - ($1 || ' days')::interval
+       AND NOT EXISTS (SELECT 1 FROM analytics_events e WHERE e.session_id = s.id)`,
+    [String(RETENTION_DAYS)]
+  );
+  return true;
+}
+
+// ---------- request checks ----------
+
+// Hosts allowed to send events: the live site and this project's Vercel previews (staging).
+function allowedHost(host) {
+  if (!host) return false;
+  host = host.toLowerCase().split(':')[0];
+  if (host === 'dandydesign.ca' || host === 'www.dandydesign.ca') return true;
+  if (/^[a-z0-9-]+-howdy-5373s-projects\.vercel\.app$/.test(host)) return true;
+  if (!process.env.VERCEL && (host === 'localhost' || host === '127.0.0.1')) return true; // local tests only
+  return false;
+}
+
+// Same-origin only. Browsers send Origin and/or Sec-Fetch-Site on these POSTs; a request with neither
+// is not from our tracking script. (Not bot protection: non-browsers can forge headers.)
+function sameOrigin(req) {
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '');
+  if (!allowedHost(host)) return false;
+  const site = req.headers['sec-fetch-site'];
+  if (site && site !== 'same-origin') return false;
+  const origin = req.headers.origin;
+  if (origin) {
+    let o;
+    try { o = new URL(origin); } catch (e) { return false; }
+    if (o.host.toLowerCase() !== host.toLowerCase()) return false;
+  }
+  return Boolean(origin || site);
+}
+
+function optedOut(req) {
+  return req.headers['dnt'] === '1' || req.headers['sec-gpc'] === '1';
+}
+
+function clientIp(req) {
+  return String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+}
+
+// Best-effort limit per network address, per function instance (a speed bump, not a wall).
+// A tab sends a batch about every 15 seconds, so 90 per 10 minutes covers a few open tabs.
+const hits = new Map();
+function tooMany(key, max, windowMs) {
+  const now = Date.now();
+  const list = (hits.get(key) || []).filter(t => now - t < windowMs);
+  list.push(now);
+  hits.set(key, list);
+  if (hits.size > 5000) hits.clear();
+  return list.length > max;
+}
+
+// ---------- validation ----------
+
+const ID_RE = /^[A-Za-z0-9_-]{16,64}$/;
+const LABEL_RE = /^[a-z0-9][a-z0-9:_.-]{0,79}$/;
+const HOST_RE = /^(?=.{1,253}$)[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+const TAG_RE = /^[a-z0-9_.-]{1,40}$/;
+
+function cleanPath(value) {
+  if (typeof value !== 'string' || value[0] !== '/' || value.length > 200) return null;
+  let p = value.split(/[?#]/)[0].toLowerCase();
+  try { p = decodeURIComponent(p); } catch (e) { return null; }
+  p = p.replace(/\/index\.html$/, '/').replace(/\/{2,}/g, '/');
+  if (p.length > 1) p = p.replace(/\/$/, '');
+  if (!/^\/[a-z0-9/_.-]*$/.test(p) || p.length > 120) return null;
+  return p;
+}
+
+function cleanHost(value) {
+  if (typeof value !== 'string') return null;
+  const h = value.toLowerCase().replace(/^www\./, '');
+  return HOST_RE.test(h) ? h : null;
+}
+
+function cleanTag(value) {
+  if (typeof value !== 'string') return null;
+  const t = value.trim().toLowerCase();
+  return TAG_RE.test(t) ? t : null;
+}
+
+function cleanInt(value, min, max) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return null;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+// Returns { batch } or { error }. Unknown fields are ignored; bad events reject the whole batch so a
+// broken client shows up in logs instead of quietly half-recording.
+function parseBatch(body) {
+  if (typeof body === 'string') {
+    if (body.length > MAX_BODY_BYTES) return { error: 'too large' };
+    try { body = JSON.parse(body); } catch (e) { return { error: 'not json' }; }
+  }
+  if (!body || typeof body !== 'object') return { error: 'empty' };
+  if (JSON.stringify(body).length > MAX_BODY_BYTES) return { error: 'too large' };
+  if (body.v !== 1) return { error: 'version' };
+  if (!ID_RE.test(String(body.sid || ''))) return { error: 'session' };
+  if (!Array.isArray(body.events) || !body.events.length || body.events.length > MAX_EVENTS) return { error: 'events' };
+
+  const events = [];
+  for (const e of body.events) {
+    if (!e || typeof e !== 'object' || !ID_RE.test(String(e.id || ''))) return { error: 'event id' };
+    const path = cleanPath(e.path);
+    if (!path) return { error: 'path' };
+    if (e.kind === 'page') {
+      events.push({
+        id: e.id, kind: 'page', path, label: null, target: null,
+        activeMs: cleanInt(e.activeMs, 0, 86400000) || 0,
+        scroll: cleanInt(e.scroll, 0, 100) || 0
+      });
+    } else if (e.kind === 'click') {
+      const label = typeof e.label === 'string' && LABEL_RE.test(e.label) ? e.label : null;
+      if (!label) return { error: 'label' };
+      let target = null;
+      if (e.host != null) { target = cleanHost(e.host); if (!target) return { error: 'host' }; }
+      else if (e.to != null) { target = cleanPath(e.to); if (!target) return { error: 'to' }; }
+      events.push({ id: e.id, kind: 'click', path, label, target, activeMs: 0, scroll: 0 });
+    } else {
+      return { error: 'kind' };
+    }
+  }
+
+  return {
+    batch: {
+      sid: body.sid,
+      ref: body.ref == null ? null : cleanHost(body.ref),
+      utmSource: body.us == null ? null : cleanTag(body.us),
+      utmCampaign: body.uc == null ? null : cleanTag(body.uc),
+      interacted: body.it === true,
+      events
+    }
+  };
+}
+
+// ---------- context from trusted headers (read, never stored raw) ----------
+
+function deviceGroup(ua) {
+  if (/ipad|tablet|kindle|silk|playbook|(android(?!.*mobile))/i.test(ua)) return 'tablet';
+  if (/mobi|iphone|ipod|android|blackberry|opera mini|iemobile/i.test(ua)) return 'mobile';
+  return ua ? 'desktop' : null;
+}
+
+// A short, explainable bot signal from the user agent, evaluated here and then discarded.
+function botSignal(ua) {
+  if (!ua) return 'no user agent';
+  if (/headlesschrome|phantomjs|puppeteer|playwright|selenium|webdriver/i.test(ua)) return 'automation in user agent';
+  if (/bot|crawler|spider|crawling|slurp|facebookexternalhit|preview|monitor|lighthouse|pingdom|curl|wget|python-requests|axios|node-fetch|go-http/i.test(ua)) return 'crawler pattern in user agent';
+  return null;
+}
+
+function headerText(req, name, max) {
+  const raw = req.headers[name];
+  if (!raw) return null;
+  let v;
+  try { v = decodeURIComponent(String(raw)); } catch (e) { v = String(raw); }
+  v = v.trim();
+  return v && v.length <= max ? v : null;
+}
+
+function context(req) {
+  const ua = String(req.headers['user-agent'] || '');
+  return {
+    env: process.env.VERCEL_ENV || 'development',
+    device: deviceGroup(ua),
+    bot: botSignal(ua),
+    country: headerText(req, 'x-vercel-ip-country', 2),
+    region: headerText(req, 'x-vercel-ip-country-region', 8),
+    city: headerText(req, 'x-vercel-ip-city', 80)
+  };
+}
+
+// ---------- writes ----------
+
+async function record(q, batch, ctx) {
+  const landing = batch.events.find(e => e.kind === 'page');
+  // A session keeps its first source and context. Later batches only refresh last_seen and interaction.
+  await q(
+    `INSERT INTO analytics_sessions
+       (id, env, landing_path, referrer_host, utm_source, utm_campaign, device, country, region, city, bot_signal, interacted)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+     ON CONFLICT (id) DO UPDATE SET
+       last_seen_at = now(),
+       interacted = analytics_sessions.interacted OR EXCLUDED.interacted`,
+    [batch.sid, ctx.env, landing ? landing.path : null, batch.ref, batch.utmSource, batch.utmCampaign,
+     ctx.device, ctx.country, ctx.region, ctx.city, ctx.bot, batch.interacted]
+  );
+
+  for (const e of batch.events) {
+    // New event: insert once. Repeated page event from the same session: keep the larger active time
+    // and scroll, but active time can never exceed the time since it was first recorded (+30 s).
+    // Repeated clicks, or an ID reused by another session or kind, change nothing.
+    await q(
+      `INSERT INTO analytics_events (id, session_id, env, kind, path, label, target, active_ms, scroll_pct)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, LEAST($8::integer, $10::integer), $9)
+       ON CONFLICT (id) DO UPDATE SET
+         active_ms = GREATEST(analytics_events.active_ms, LEAST($8::integer,
+           (EXTRACT(EPOCH FROM (now() - analytics_events.created_at)) * 1000)::integer + $10::integer)),
+         scroll_pct = GREATEST(analytics_events.scroll_pct, EXCLUDED.scroll_pct),
+         updated_at = now()
+       WHERE analytics_events.session_id = EXCLUDED.session_id
+         AND analytics_events.kind = 'page' AND EXCLUDED.kind = 'page'`,
+      [e.id, batch.sid, ctx.env, e.kind, e.path, e.label, e.target, e.activeMs, e.scroll, INITIAL_ACTIVE_ALLOWANCE_MS]
+    );
+  }
+}
+
+function send(res, code, payload) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (payload === undefined) { res.statusCode = code; return res.end(); }
+  res.setHeader('Content-Type', 'application/json');
+  res.statusCode = code;
+  return res.end(JSON.stringify(payload));
+}
+
+module.exports = {
+  RETENTION_DAYS, MAX_BODY_BYTES,
+  getRunner, setQueryRunner, ensureSchema, maybePrune,
+  sameOrigin, optedOut, clientIp, tooMany,
+  parseBatch, cleanPath, cleanHost, context, botSignal, deviceGroup,
+  record, send
+};

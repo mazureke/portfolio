@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "dandydesign.ca: static pages plus Vercel functions in api/. The only dependency is the Postgres driver for site analytics.",
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2"
+  }
+}
