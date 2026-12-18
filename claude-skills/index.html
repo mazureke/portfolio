@@ -11,81 +11,70 @@
   <link rel="stylesheet" href="/styles.css">
   <style>
     .sk-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-    .sk-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-s); flex-wrap: wrap; margin-bottom: var(--space-s); }
-    .sk-search { position: relative; display: flex; align-items: center; }
-    .sk-search svg { position: absolute; left: 14px; color: var(--text-2); pointer-events: none; }
-    .sk-toolbar .pf-dd-btn { height: 40px; box-sizing: border-box; padding-top: 2px; padding-bottom: 0; } /* same height as the search box so the tops line up */
-    .sk-search input::-webkit-search-cancel-button { -webkit-appearance: none; } /* "clear all" does this, in brand colours */
-    .sk-search input { height: 40px; width: 240px; box-sizing: border-box; padding: 2px 14px 0 38px; font: inherit; font-size: var(--fs-small); color: var(--dark); background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-sm); }
-    .sk-search input::placeholder { color: var(--text-3); }
-    .sk-search input:hover { border-color: var(--text-3); }
-    .sk-search input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--dark); }
-    .sk-row[hidden], .sk-empty[hidden] { display: none; }
-    .sk-empty td { font-size: var(--fs-small); color: var(--text-2); padding: var(--space-l) var(--space-m); }
-    .sk-sort { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--dark); cursor: pointer; text-underline-offset: 4px; }
-    .sk-sort:hover, .sk-sort:active { text-decoration: underline; }
-    .sk-sort:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
-    .sk-sort-icon { position: relative; top: -2px; } /* centre on the lowercase letters, not the line box */
-    .sk-sort-icon path { fill: none; stroke: var(--text-3); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-    th[aria-sort="ascending"] .sk-sort-icon .up, th[aria-sort="descending"] .sk-sort-icon .down { stroke: var(--dark); } /* the arrow for the current direction goes dark */
-    th[aria-sort="ascending"] .sk-sort-icon .down, th[aria-sort="descending"] .sk-sort-icon .up { stroke: transparent; }
-    .sk-howto { margin-top: var(--space-xl); max-width: var(--measure-lead); }
-    .sk-howto h2 { font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: var(--fs-h4); letter-spacing: -0.02em; margin: 0 0 var(--space-s); }
-    .sk-howto ol { margin: 0 0 var(--space-s); padding-left: 1.25em; }
-    .sk-howto li, .sk-howto p { font-size: var(--fs-small); line-height: 1.65; color: var(--text-2); margin: 0 0 var(--space-xs); }
-    .sk-narrow { display: none; }
-    .sk-table-wrap { background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
-    .sk-table { width: 100%; border-collapse: collapse; }
-    .sk-table thead th { text-align: left; font-size: var(--fs-small); font-weight: 700; color: var(--dark); padding: var(--space-s) var(--space-m); border-bottom: 1.5px solid var(--line); background: var(--off-white); }
-    .sk-table td, .sk-table tbody th { padding: var(--space-m); vertical-align: top; text-align: left; font-weight: 400; }
-    .sk-row + .sk-row td, .sk-row + .sk-row th { border-top: 1px solid var(--line); }
-    .sk-cell-skill { width: auto; }
-    .sk-cell-actions { width: 1%; white-space: nowrap; }
-    .sk-table thead th:nth-child(2) { width: 140px; } /* fixed widths, so the columns don't jump when filtering */
-    .sk-table thead th:nth-child(3) { width: 170px; }
-    .sk-type { white-space: nowrap; font-size: var(--fs-small); color: var(--dark); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 2px 12px; } /* neutral pill, like the home case study pills */
-    .sk-cell-type .res-tags, .sk-cell-cat .res-tags { margin: 0; }
-    .sk-table .sk-cell-actions { padding-left: var(--space-xs); }
-    .sk-actions { margin-top: -8px; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-xs); } /* -8px: the button's centre lines up with the title's first line */
-    .sk-row-title { display: block; font-family: 'ITC Avant Garde', sans-serif; font-weight: 800; font-size: var(--fs-h4); letter-spacing: -0.02em; margin: 0 0 var(--space-xs); }
-    .sk-row-desc { display: block; font-size: var(--fs-small); line-height: 1.65; color: var(--text-2); max-width: 62ch; }
-    .res-tags { margin-bottom: var(--space-s); display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; }
+    .sk-page { padding-bottom: var(--space-section); }
+
+    /* The one I made: the page's one bold moment. Pink is the "Made by me" colour across the site. */
+    .sk-feature { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-m) var(--space-xl); align-items: end; padding: var(--space-xl); background: var(--pink-tint); border: 1px solid var(--pink); border-radius: var(--radius-card); transition: transform .2s ease; }
+    .sk-feature:hover { transform: translateY(-3px); }
+    .sk-feature .res-tag { align-self: start; }
+    .sk-feature-title { font-size: var(--fs-h2); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin: var(--space-s) 0 var(--space-xs); }
+    .sk-feature-title a { color: var(--dark); text-decoration: none; }
+    .sk-feature-title a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); } /* the whole card opens the skill */
+    .sk-feature-title a:focus-visible { outline: none; }
+    .sk-feature:has(a:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px; }
+    .sk-feature-desc { font-size: var(--fs-body); line-height: 1.75; color: var(--text-2); max-width: 56ch; margin: 0; }
+    .sk-feature-btn { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 2px 20px 0; border-radius: var(--radius-sm); background: var(--dark); color: var(--white); font-size: var(--fs-small); font-weight: 700; white-space: nowrap; }
+    .sk-feature:hover .sk-feature-btn { text-decoration: underline; text-underline-offset: 4px; }
+    .sk-feature:active { transform: translateY(-2px); }
+
+    /* Filter */
+    .sk-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-s); margin: var(--space-section) 0 0; }
+    .sk-toolbar .pf-toolbar-left { display: flex; align-items: center; gap: var(--space-s); }
+    .sk-toolbar .pf-dd-btn { height: 40px; box-sizing: border-box; padding-top: 2px; padding-bottom: 0; }
+
+    /* The two groups, named after the intro */
+    .sk-group { margin-top: var(--space-xl); }
+    .sk-group[hidden] { display: none; }
+    .sk-group-title { font-size: var(--fs-h2); font-weight: 800; letter-spacing: -0.02em; margin: 0 0 var(--space-m); }
+    .sk-list { list-style: none; margin: 0; padding: 0; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
+    .sk-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-xs) var(--space-xl); padding: var(--space-m); transition: background-color .2s ease; }
+    .sk-item[hidden] { display: none; }
+    .sk-item + .sk-item { border-top: 1px solid var(--line); }
+    .sk-item:hover { background: var(--off-white); }
+    .sk-item-title { font-size: var(--fs-h4); font-weight: 800; letter-spacing: -0.02em; margin: 0 0 4px; }
+    .sk-item-link { color: var(--dark); text-decoration: none; }
+    .sk-item-link::after { content: ""; position: absolute; inset: 0; } /* the whole row opens the skill */
+    .sk-item-link:focus-visible { outline: none; }
+    .sk-item:has(.sk-item-link:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
+    .sk-item-desc { font-size: var(--fs-small); line-height: 1.65; color: var(--text-2); max-width: 62ch; margin: 0; }
+    .sk-item-meta { display: flex; flex-wrap: wrap; gap: 4px var(--space-s); font-size: var(--fs-small); color: var(--text-3); margin: var(--space-xs) 0 0; }
+    .sk-need { color: var(--dark); }
+    .sk-item-side { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: var(--space-s); }
+    .sk-tags { display: flex; gap: var(--space-xs); flex-wrap: wrap; justify-content: flex-end; }
+    .sk-item-cta { margin-top: auto; font-size: var(--fs-small); font-weight: 700; color: var(--dark); white-space: nowrap; text-underline-offset: 4px; }
+    .sk-item:hover .sk-item-cta { text-decoration: underline; }
     .res-tag, .res-gate { white-space: nowrap; font-size: var(--fs-label); font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dark); background: var(--off-white); border: 1px solid var(--line); padding: 5px 10px 3px; border-radius: var(--radius-pill); }
-    .res-tag--made    { background: var(--pink-tint);       border-color: var(--pink); }
+    .res-tag--made    { background: var(--white);           border-color: var(--pink); }
     .res-tag--tried   { background: var(--mint-tint);       border-color: var(--mint); }
     .res-tag--testing { background: var(--periwinkle-tint); border-color: var(--periwinkle); }
     .res-tag--eye     { background: var(--purple-tint);     border-color: var(--purple); }
-    /* Secondary button: white rounded rectangle (same shape and height as the search box), grey outline, dark Demi text */
-    .btn-secondary { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 2px 16px 0; border-radius: var(--radius-sm); background: var(--white); border: 1.5px solid var(--line); font-size: var(--fs-small); font-weight: 700; color: var(--dark); text-decoration: none; white-space: nowrap; }
-    .btn-secondary:hover { border-color: var(--text-3); }
-    .btn-secondary:active { border-color: var(--dark); } /* pressed: darker outline, nothing moves */
-    .btn-secondary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-    @media (max-width: 900px) {
-      .sk-table thead { display: none; }
-      .sk-table, .sk-table tbody, .sk-row, .sk-table td, .sk-table tbody th { display: block; width: auto; }
-      .sk-row { padding: var(--space-m); }
-      .sk-row + .sk-row { border-top: 1px solid var(--line); }
-      .sk-row + .sk-row td, .sk-row + .sk-row th { border-top: 0; }
-      .sk-table td, .sk-table tbody th { padding: 0; }
-      .sk-narrow { display: block; }
-      .pf-divider.sk-narrow { display: inline-block; }
-      .sk-table td.sk-cell-type, .sk-table td.sk-cell-cat { display: flex; align-items: center; gap: var(--space-xs); }
-      .sk-cell-type::before, .sk-cell-cat::before { flex: none; width: 44px; font-size: var(--fs-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); } /* names the pills, since phones have no header row */
-      .sk-cell-type::before { content: "type"; }
-      .sk-cell-cat::before { content: "label"; }
-      .sk-cell-type { margin-top: var(--space-s); }
-      .sk-cell-cat { margin-top: var(--space-xs); }
-      .sk-cell-actions { margin-top: var(--space-s); }
-      .sk-actions { justify-content: flex-start; margin-top: 0; }
-      .sk-cell-cat, .sk-cell-actions { width: auto; }
-      .sk-table .sk-cell-actions { padding-left: 0; }
+    .sk-empty { font-size: var(--fs-small); color: var(--text-2); margin-top: var(--space-xl); }
+    .sk-empty[hidden] { display: none; }
+
+    .sk-howto { margin-top: var(--space-section); max-width: var(--measure-lead); }
+    .sk-howto h2 { font-weight: 800; font-size: var(--fs-h4); letter-spacing: -0.02em; margin: 0 0 var(--space-s); }
+    .sk-howto ol { margin: 0 0 var(--space-s); padding-left: 1.25em; }
+    .sk-howto li, .sk-howto p { font-size: var(--fs-small); line-height: 1.65; color: var(--text-2); margin: 0 0 var(--space-xs); }
+
+    @media (max-width: 760px) {
+      .sk-feature { grid-template-columns: minmax(0, 1fr); padding: var(--space-m); align-items: start; }
+      .sk-feature-btn { justify-self: start; }
+      .sk-item { grid-template-columns: minmax(0, 1fr); }
+      .sk-item-side { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+      .sk-tags { justify-content: flex-start; }
+      .sk-item-cta { margin: 0 0 0 auto; }
     }
-    @media (max-width: 640px) {
-      .sk-search, .sk-search input { width: 100%; }
-      .pf-divider.sk-narrow { display: none; } /* the site hides this divider on phones */
-      .sk-toolbar .pf-toolbar-right { width: 100%; justify-content: space-between; } /* count left, sort right, like the Vault */
-      .sk-toolbar .pf-toolbar-left { flex-wrap: wrap; width: 100%; }
-    }
+    @media (prefers-reduced-motion: reduce) { .sk-feature, .sk-item { transition: none; } .sk-feature:hover, .sk-feature:active { transform: none; } }
   </style>
 </head>
 <body class="page-wide" data-vault-autoopen>
@@ -116,14 +105,21 @@
         <p class="page-lead">One I made, the ones I trust, and the ones I'm testing right now.</p>
       </div>
     </div>
-    <div class="container" style="padding-bottom:100px" data-vault-gate>
-      <div class="sk-toolbar" role="search">
-        <div class="pf-toolbar-left">
-          <div class="sk-search">
-            <label class="sk-sr-only" for="skSearch">Search skills</label>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="search" id="skSearch" placeholder="search skills" autocomplete="off">
+    <div class="container sk-page" data-vault-gate>
+      <section aria-labelledby="skMade">
+        <h2 class="sk-sr-only" id="skMade">the one I made</h2>
+        <article class="sk-feature" id="row-ux-case-study-to-presentation">
+          <div>
+            <span class="res-tag res-tag--made">Made by me</span>
+            <h3 class="sk-feature-title"><a href="/case-study-to-presentation">UX case study to presentation</a></h3>
+            <p class="sk-feature-desc">My Claude skill that strips your case study down to the story beats, suggests a visual for each slide and writes your speaker notes.</p>
           </div>
+          <span class="sk-feature-btn" aria-hidden="true">Get the skill →</span>
+        </article>
+      </section>
+
+      <div class="sk-toolbar">
+        <div class="pf-toolbar-left">
           <div class="pf-dd">
             <button type="button" class="pf-dd-btn" aria-expanded="false" aria-controls="skMenu-type">
               type <span class="pf-dd-count" hidden></span><svg class="pf-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -136,126 +132,71 @@
               <div class="pf-menu-foot"><button type="button" class="pf-clear" id="skClearCat">clear</button></div>
             </div>
           </div>
-          <button type="button" class="pf-clear pf-clear-all" id="skClearAll" hidden>clear all</button>
         </div>
-        <div class="pf-toolbar-right">
-          <p class="sk-sr-only" id="skSortStatus" aria-live="polite"></p>
-          <p class="sk-sr-only" id="skAnnounce" aria-live="polite"></p>
-          <p class="pf-status" id="skStatus">showing 7 skills</p>
-          <span class="pf-divider sk-narrow" aria-hidden="true"></span>
-          <div class="pf-dd pf-sort sk-narrow">
-            <button type="button" class="pf-dd-btn" aria-expanded="false" aria-controls="skMenu-sort" id="skSortBtn">
-              <span class="sk-sr-only">sort by </span><span id="skSortLabel">default order</span><svg class="pf-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <div class="pf-menu" id="skMenu-sort" role="menu" aria-label="Sort by" hidden>
-              <button type="button" class="pf-sort-opt" role="menuitemradio" aria-checked="true" data-sort="none">default order <span class="pf-check" aria-hidden="true">✓</span></button>
-              <button type="button" class="pf-sort-opt" role="menuitemradio" aria-checked="false" data-sort="ascending">label A to Z <span class="pf-check" aria-hidden="true">✓</span></button>
-              <button type="button" class="pf-sort-opt" role="menuitemradio" aria-checked="false" data-sort="descending">label Z to A <span class="pf-check" aria-hidden="true">✓</span></button>
-            </div>
-          </div>
-        </div>
+        <p class="pf-status" id="skStatus" aria-live="polite">showing 6 skills</p>
       </div>
-      <div class="sk-table-wrap">
-      <table class="sk-table">
-        <thead>
-          <tr><th scope="col">skill</th><th scope="col">type</th><th scope="col" aria-sort="none" id="skCatTh"><button type="button" class="sk-sort" id="skSort">label<span class="sk-sr-only" id="skSortHint">, sort A to Z</span><svg class="sk-sort-icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path class="up" d="M3 5 6 2l3 3"/><path class="down" d="M3 7l3 3 3-3"/></svg></button></th><th scope="col"><span class="sk-sr-only">actions</span></th></tr>
-        </thead>
-        <tbody>
-        <tr class="sk-row" data-types="job-search" data-label="made" id="row-ux-case-study-to-presentation">
-          <th scope="row" class="sk-cell-skill" aria-labelledby="t-ux-case-study-to-presentation">
-            <span class="sk-row-title" id="t-ux-case-study-to-presentation">UX case study to presentation</span>
-            <span class="sk-row-desc">My Claude skill that strips your case study down to the story beats, suggests a visual for each slide and writes your speaker notes.</span>
-          </th>
-          <td class="sk-cell-type"><div class="res-tags"><span class="sk-type">job search</span></div></td>
-          <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--made">Made by me</span></div></td>
-          <td class="sk-cell-actions">
-            <div class="sk-actions">
-            <a class="btn-secondary" href="/case-study-to-presentation">Get the skill <span aria-hidden="true">→</span></a>
+
+      <section class="sk-group" aria-labelledby="skTrust">
+        <h2 class="sk-group-title" id="skTrust">the ones I trust</h2>
+        <ul class="sk-list" role="list">
+          <li class="sk-item" data-types="research" id="row-lyssna-s-ai-research-skills">
+            <div class="sk-item-main">
+              <h3 class="sk-item-title"><a class="sk-item-link" href="https://www.lyssna.com/ai-skills/" target="_blank" rel="noopener">Lyssna&#x27;s AI research skills<span class="sk-sr-only"> (opens in new tab)</span></a></h3>
+              <p class="sk-item-desc">5 free AI skills built by researchers. They catch what most AI tools miss, like small sample sizes, leading questions and the minority view.</p>
+              <p class="sk-item-meta"><span class="sk-meta-type">research</span></p>
             </div>
-          </td>
-        </tr>
-        <tr class="sk-row" data-types="research" data-label="tried" id="row-lyssna-s-ai-research-skills">
-          <th scope="row" class="sk-cell-skill" aria-labelledby="t-lyssna-s-ai-research-skills">
-            <span class="sk-row-title" id="t-lyssna-s-ai-research-skills">Lyssna&#39;s AI research skills</span>
-            <span class="sk-row-desc">5 free AI skills built by researchers. They catch what most AI tools miss, like small sample sizes, leading questions and the minority view.</span>
-          </th>
-          <td class="sk-cell-type"><div class="res-tags"><span class="sk-type">research</span></div></td>
-          <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--tried">Tried &amp; true</span></div></td>
-          <td class="sk-cell-actions">
-            <div class="sk-actions">
-            <a class="btn-secondary" href="https://www.lyssna.com/ai-skills/" target="_blank" rel="noopener">Get the skills <span aria-hidden="true">↗</span><span class="sk-sr-only"> (opens in new tab)</span></a>
+            <div class="sk-item-side"><span class="sk-item-cta" aria-hidden="true">Open on Lyssna ↗</span></div>
+          </li>
+          <li class="sk-item" data-types="ui" id="row-frontend-design-skill">
+            <div class="sk-item-main">
+              <h3 class="sk-item-title"><a class="sk-item-link" href="https://github.com/anthropics/skills/tree/main/skills/frontend-design" target="_blank" rel="noopener">Frontend Design skill<span class="sk-sr-only"> (opens in new tab)</span></a></h3>
+              <p class="sk-item-desc">Anthropic&#x27;s own skill that stops Claude from defaulting to generic-looking UI.</p>
+              <p class="sk-item-meta"><span class="sk-meta-type">UI</span></p>
             </div>
-          </td>
-        </tr>
-        <tr class="sk-row" data-types="ui" data-label="tried" id="row-frontend-design-skill">
-          <th scope="row" class="sk-cell-skill" aria-labelledby="t-frontend-design-skill">
-            <span class="sk-row-title" id="t-frontend-design-skill">Frontend Design skill</span>
-            <span class="sk-row-desc">Anthropic&#39;s own skill that stops Claude from defaulting to generic-looking UI.</span>
-          </th>
-          <td class="sk-cell-type"><div class="res-tags"><span class="sk-type">UI</span></div></td>
-          <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--tried">Tried &amp; true</span></div></td>
-          <td class="sk-cell-actions">
-            <div class="sk-actions">
-            <a class="btn-secondary" href="https://github.com/anthropics/skills/tree/main/skills/frontend-design" target="_blank" rel="noopener">Get the skill <span aria-hidden="true">↗</span><span class="sk-sr-only"> (opens in new tab)</span></a>
+            <div class="sk-item-side"><span class="sk-item-cta" aria-hidden="true">Open on GitHub ↗</span></div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="sk-group" aria-labelledby="skTesting">
+        <h2 class="sk-group-title" id="skTesting">the ones I'm testing</h2>
+        <ul class="sk-list" role="list">
+          <li class="sk-item" data-types="job-search" id="row-portfolio-analytics-skill">
+            <div class="sk-item-main">
+              <h3 class="sk-item-title"><a class="sk-item-link" href="https://resume.haxuco.chatgpt.site/" target="_blank" rel="noopener">portfolio analytics skill<span class="sk-sr-only"> (opens in new tab)</span></a></h3>
+              <p class="sk-item-desc">Hang Xu&#x27;s skill shows if a company opened your portfolio, how long they stayed and where they dropped off. The one I&#x27;m most excited to try while I rework my portfolio.</p>
+              <p class="sk-item-meta"><span class="sk-meta-type">job search</span><span class="sk-need">For coded portfolios</span></p>
             </div>
-          </td>
-        </tr>
-        <tr class="sk-row" data-types="job-search" data-label="testing" id="row-portfolio-analytics-skill">
-          <th scope="row" class="sk-cell-skill" aria-labelledby="t-portfolio-analytics-skill">
-            <span class="sk-row-title" id="t-portfolio-analytics-skill">portfolio analytics skill</span>
-            <span class="sk-row-desc">Hang Xu&#39;s skill shows if a company opened your portfolio, how long they stayed and where they dropped off. The one I&#39;m most excited to try while I rework my portfolio. For coded portfolios.</span>
-          </th>
-          <td class="sk-cell-type"><div class="res-tags"><span class="sk-type">job search</span></div></td>
-          <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--testing">Testing</span></div></td>
-          <td class="sk-cell-actions">
-            <div class="sk-actions">
-            <a class="btn-secondary" href="https://resume.haxuco.chatgpt.site/" target="_blank" rel="noopener">Get the skill <span aria-hidden="true">↗</span><span class="sk-sr-only"> (opens in new tab)</span></a>
+            <div class="sk-item-side"><span class="sk-tags"><span class="res-tag res-tag--testing">Testing</span></span><span class="sk-item-cta" aria-hidden="true">Open Hang's page ↗</span></div>
+          </li>
+          <li class="sk-item" data-types="research ui" id="row-ux-audit-skill">
+            <div class="sk-item-main">
+              <h3 class="sk-item-title"><a class="sk-item-link" href="https://designcareer.guide/ux-audit-skill/" target="_blank" rel="noopener">UX audit skill<span class="sk-sr-only"> (opens in new tab)</span></a></h3>
+              <p class="sk-item-desc">Dan Winer&#x27;s skill checks your screenshots against 15+ usability frameworks and gives you findings rated by severity, with the heuristic cited.</p>
+              <p class="sk-item-meta"><span class="sk-meta-type">research, UI</span></p>
             </div>
-          </td>
-        </tr>
-        <tr class="sk-row" data-types="research ui" data-label="eye" id="row-ux-audit-skill">
-          <th scope="row" class="sk-cell-skill" aria-labelledby="t-ux-audit-skill">
-            <span class="sk-row-title" id="t-ux-audit-skill">UX audit skill</span>
-            <span class="sk-row-desc">Dan Winer&#39;s skill checks your screenshots against 15+ usability frameworks and gives you findings rated by severity, with the heuristic cited.</span>
-          </th>
-          <td class="sk-cell-type"><div class="res-tags"><span class="sk-type">research</span><span class="sk-type">UI</span></div></td>
-          <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--eye">Caught my eye</span><span class="res-gate">Needs email</span></div></td>
-          <td class="sk-cell-actions">
-            <div class="sk-actions">
-            <a class="btn-secondary" href="https://designcareer.guide/ux-audit-skill/" target="_blank" rel="noopener">Get the skill <span aria-hidden="true">↗</span><span class="sk-sr-only"> (opens in new tab)</span></a>
+            <div class="sk-item-side"><span class="sk-tags"><span class="res-tag res-tag--eye">Caught my eye</span><span class="res-gate">Needs email</span></span><span class="sk-item-cta" aria-hidden="true">Open Dan's page ↗</span></div>
+          </li>
+          <li class="sk-item" data-types="research ui" id="row-63-free-design-skills">
+            <div class="sk-item-main">
+              <h3 class="sk-item-title"><a class="sk-item-link" href="https://github.com/Owl-Listener/designer-skills" target="_blank" rel="noopener">63 free design skills<span class="sk-sr-only"> (opens in new tab)</span></a></h3>
+              <p class="sk-item-desc">Marie Claire Dean&#x27;s collection covers research, systems, UI, interaction and delivery. If you&#x27;re just starting out with Claude and want to build your tool stack, start here.</p>
+              <p class="sk-item-meta"><span class="sk-meta-type">research, UI</span></p>
             </div>
-          </td>
-        </tr>
-        <tr class="sk-row" data-types="research ui" data-label="eye" id="row-63-free-design-skills">
-          <th scope="row" class="sk-cell-skill" aria-labelledby="t-63-free-design-skills">
-            <span class="sk-row-title" id="t-63-free-design-skills">63 free design skills</span>
-            <span class="sk-row-desc">Marie Claire Dean&#39;s collection covers research, systems, UI, interaction and delivery. If you&#39;re just starting out with Claude and want to build your tool stack, start here.</span>
-          </th>
-          <td class="sk-cell-type"><div class="res-tags"><span class="sk-type">research</span><span class="sk-type">UI</span></div></td>
-          <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--eye">Caught my eye</span></div></td>
-          <td class="sk-cell-actions">
-            <div class="sk-actions">
-            <a class="btn-secondary" href="https://github.com/Owl-Listener/designer-skills" target="_blank" rel="noopener">Get the skills <span aria-hidden="true">↗</span><span class="sk-sr-only"> (opens in new tab)</span></a>
+            <div class="sk-item-side"><span class="sk-tags"><span class="res-tag res-tag--eye">Caught my eye</span></span><span class="sk-item-cta" aria-hidden="true">Open on GitHub ↗</span></div>
+          </li>
+          <li class="sk-item" data-types="accessibility" id="row-accesslint-accessibility-skills">
+            <div class="sk-item-main">
+              <h3 class="sk-item-title"><a class="sk-item-link" href="https://github.com/accesslint/claude-marketplace" target="_blank" rel="noopener">AccessLint accessibility skills<span class="sk-sr-only"> (opens in new tab)</span></a></h3>
+              <p class="sk-item-desc">Open-source skills that check a live site for accessibility issues against WCAG 2.2: contrast, alt text, keyboard access, focus and labels.</p>
+              <p class="sk-item-meta"><span class="sk-meta-type">accessibility</span><span class="sk-need">Needs Claude Code</span></p>
             </div>
-          </td>
-        </tr>
-        <tr class="sk-row" data-types="accessibility" data-label="eye" id="row-accesslint-accessibility-skills">
-          <th scope="row" class="sk-cell-skill" aria-labelledby="t-accesslint-accessibility-skills">
-            <span class="sk-row-title" id="t-accesslint-accessibility-skills">AccessLint accessibility skills</span>
-            <span class="sk-row-desc">Open-source skills that check a live site for accessibility issues against WCAG 2.2: contrast, alt text, keyboard access, focus and labels. For Claude Code users.</span>
-          </th>
-          <td class="sk-cell-type"><div class="res-tags"><span class="sk-type">accessibility</span></div></td>
-          <td class="sk-cell-cat"><div class="res-tags"><span class="res-tag res-tag--eye">Caught my eye</span></div></td>
-          <td class="sk-cell-actions">
-            <div class="sk-actions">
-            <a class="btn-secondary" href="https://github.com/accesslint/claude-marketplace" target="_blank" rel="noopener">Get the skills <span aria-hidden="true">↗</span><span class="sk-sr-only"> (opens in new tab)</span></a>
-            </div>
-          </td>
-        </tr>
-          <tr class="sk-empty" id="skEmpty" hidden><td colspan="4">No skills match that. <button type="button" class="pf-clear" id="skReset">clear search and filters</button></td></tr>
-        </tbody>
-      </table>
-      </div>
+            <div class="sk-item-side"><span class="sk-tags"><span class="res-tag res-tag--eye">Caught my eye</span></span><span class="sk-item-cta" aria-hidden="true">Open on GitHub ↗</span></div>
+          </li>
+        </ul>
+      </section>
+      <p class="sk-empty" id="skEmpty" hidden>No skills of that type yet. <button type="button" class="pf-clear" id="skReset">clear the filter</button></p>
+
       <section class="sk-howto" aria-labelledby="skHowto">
         <h2 id="skHowto">how to install a skill</h2>
         <ol>
@@ -293,83 +234,37 @@
 
   <script src="/nav.js"></script>
   <script>
-    // Search + type filter (same toolbar pattern as the Vault)
-    const rows = Array.from(document.querySelectorAll('.sk-row'));
-    const q = document.getElementById('skSearch');
+    // Type filter: hides rows, and a group with nothing left
+    const items = Array.from(document.querySelectorAll('.sk-item'));
+    const groups = Array.from(document.querySelectorAll('.sk-group'));
     const boxes = Array.from(document.querySelectorAll('#skMenu-type input'));
     const ddBtn = document.querySelector('.sk-toolbar .pf-dd-btn');
     const menu = document.getElementById('skMenu-type');
     const statusEl = document.getElementById('skStatus');
-    document.querySelectorAll('.pf-opt-n').forEach(n => { n.textContent = rows.filter(r => r.dataset.types.split(' ').includes(n.dataset.n)).length; });
-    let announceTimer;
+    document.querySelectorAll('.pf-opt-n').forEach(n => { n.textContent = items.filter(r => r.dataset.types.split(' ').includes(n.dataset.n)).length; });
     function applyFilters() {
-      const term = q.value.trim().toLowerCase();
       const cats = boxes.filter(b => b.checked).map(b => b.value);
       let shown = 0;
-      rows.forEach(r => {
-        const ok = (!cats.length || r.dataset.types.split(' ').some(t => cats.includes(t))) && (!term || (r.querySelector('.sk-cell-skill').textContent + ' ' + r.querySelector('.sk-cell-type').textContent).toLowerCase().includes(term));
-        r.hidden = !ok; if (ok) shown++;
-      });
+      items.forEach(r => { const ok = !cats.length || r.dataset.types.split(' ').some(t => cats.includes(t)); r.hidden = !ok; if (ok) shown++; });
+      groups.forEach(g => { g.hidden = !g.querySelector('.sk-item:not([hidden])'); });
       const badge = ddBtn.querySelector('.pf-dd-count');
       badge.hidden = !cats.length; badge.textContent = cats.length;
       ddBtn.classList.toggle('is-active', cats.length > 0);
-      document.getElementById('skClearAll').hidden = !(cats.length || term);
       document.getElementById('skEmpty').hidden = shown > 0;
-      statusEl.textContent = shown === rows.length ? 'showing ' + rows.length + ' skills' : 'showing ' + shown + ' of ' + rows.length;
-      // Screen readers hear the count once typing pauses, not after every letter
-      clearTimeout(announceTimer);
-      announceTimer = setTimeout(() => { document.getElementById('skAnnounce').textContent = shown ? statusEl.textContent : 'No skills match'; }, 600);
+      statusEl.textContent = shown === items.length ? 'showing ' + items.length + ' skills' : 'showing ' + shown + ' of ' + items.length;
     }
-    function resetAll() { q.value = ''; boxes.forEach(b => { b.checked = false; }); applyFilters(); q.focus(); }
-    q.addEventListener('input', applyFilters);
+    function clearAll(focusEl) { boxes.forEach(b => { b.checked = false; }); applyFilters(); if (focusEl) focusEl.focus(); }
     boxes.forEach(b => b.addEventListener('change', applyFilters));
-    document.getElementById('skClearCat').addEventListener('click', () => { boxes.forEach(b => { b.checked = false; }); applyFilters(); boxes[0].focus(); });
-    document.getElementById('skClearAll').addEventListener('click', resetAll);
-    document.getElementById('skReset').addEventListener('click', resetAll);
+    document.getElementById('skClearCat').addEventListener('click', () => clearAll(boxes[0]));
+    document.getElementById('skReset').addEventListener('click', () => clearAll(ddBtn));
     function closeMenu(focusBtn) { if (menu.hidden) return; menu.hidden = true; ddBtn.setAttribute('aria-expanded', 'false'); if (focusBtn) ddBtn.focus(); }
     ddBtn.addEventListener('click', e => {
       e.stopPropagation();
       if (!menu.hidden) return closeMenu(false);
-      if (typeof closeSort === 'function') closeSort(false);
       menu.hidden = false; ddBtn.setAttribute('aria-expanded', 'true'); boxes[0].focus();
     });
     document.addEventListener('click', e => { if (!menu.contains(e.target)) closeMenu(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) closeMenu(true); });
-    // Sort by label: default → A to Z → Z to A → back to the default order. aria-sort tells screen readers the state.
-    const tbody = document.querySelector('.sk-table tbody');
-    const catTh = document.getElementById('skCatTh');
-    const catName = r => r.querySelector('.sk-cell-cat .res-tag').textContent.trim().toLowerCase();
-    const NEXT = { none: 'ascending', ascending: 'descending', descending: 'none' };
-    const HINT = { none: ', sort A to Z', ascending: ', sort Z to A', descending: ', reset to the default order' };
-    const SAID = { none: 'default order', ascending: 'A to Z', descending: 'Z to A' };
-    const SORT_LABEL = { none: 'default order', ascending: 'label A to Z', descending: 'label Z to A' };
-    function applySort(dir) {
-      catTh.setAttribute('aria-sort', dir);
-      const ordered = dir === 'none' ? rows.slice()
-        : rows.slice().sort((a, b) => dir === 'ascending' ? catName(a).localeCompare(catName(b)) : catName(b).localeCompare(catName(a)));
-      ordered.forEach(r => tbody.insertBefore(r, document.getElementById('skEmpty')));
-      document.getElementById('skSortHint').textContent = HINT[dir];
-      document.getElementById('skSortStatus').textContent = 'Sorted by label, ' + SAID[dir];
-      document.getElementById('skSortLabel').textContent = SORT_LABEL[dir];
-      sortOpts.forEach(o => o.setAttribute('aria-checked', String(o.dataset.sort === dir)));
-    }
-    // Column header (wide screens): default → A to Z → Z to A → default
-    document.getElementById('skSort').addEventListener('click', () => applySort(NEXT[catTh.getAttribute('aria-sort')]));
-    // Sort menu (narrow screens, where the header row is hidden): same three states
-    const sortBtn = document.getElementById('skSortBtn');
-    const sortMenu = document.getElementById('skMenu-sort');
-    const sortOpts = Array.from(sortMenu.querySelectorAll('.pf-sort-opt'));
-    function closeSort(focusBtn) { if (sortMenu.hidden) return; sortMenu.hidden = true; sortBtn.setAttribute('aria-expanded', 'false'); if (focusBtn) sortBtn.focus(); }
-    sortBtn.addEventListener('click', e => {
-      e.stopPropagation();
-      if (!sortMenu.hidden) return closeSort(false);
-      closeMenu(false);
-      sortMenu.hidden = false; sortBtn.setAttribute('aria-expanded', 'true');
-      (sortOpts.find(o => o.getAttribute('aria-checked') === 'true') || sortOpts[0]).focus();
-    });
-    sortOpts.forEach(o => o.addEventListener('click', () => { applySort(o.dataset.sort); closeSort(true); }));
-    document.addEventListener('click', e => { if (!sortMenu.contains(e.target)) closeSort(false); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sortMenu.hidden) closeSort(true); });
   </script>
 </body>
 </html>
