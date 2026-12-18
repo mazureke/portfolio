@@ -201,14 +201,14 @@
   <script src="/nav.js"></script>
   <script>
 
-const links=[...document.querySelectorAll('.toc a')];
-const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+const tocLinks=[...document.querySelectorAll('.toc a')];
+const secs=tocLinks.map(a=>document.querySelector(a.getAttribute('href')));
 const spy=new IntersectionObserver((es)=>{
   es.forEach(e=>{
     if(e.isIntersecting){
-      links.forEach(l=>{l.classList.remove('on');l.removeAttribute('aria-current')});
+      tocLinks.forEach(l=>{l.classList.remove('on');l.removeAttribute('aria-current')});
       const i=secs.indexOf(e.target);
-      if(i>-1){links[i].classList.add('on');links[i].setAttribute('aria-current','true')}
+      if(i>-1){tocLinks[i].classList.add('on');tocLinks[i].setAttribute('aria-current','true')}
     }
   });
 },{rootMargin:'-10% 0px -70% 0px',threshold:0});
