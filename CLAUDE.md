@@ -38,7 +38,7 @@ All design rules live in BRAND.md, which is loaded here:
   - The tiny print on the home desk's boarding pass.
 
 ## Shipping
-- **One preview link, always:** Emilie keeps one link open in her browser preview panel, so every preview goes on the `staging` branch: https://portfolio-git-staging-howdy-5373s-projects.vercel.app (add `?key=vault-7h2k9p` for Vault pages). Never send her a new preview link.
+- **One preview link, always:** Emilie keeps one link open in her browser preview panel, so every preview goes on the `staging` branch: https://portfolio-git-staging-dandydesign.vercel.app (add `?key=vault-7h2k9p` for Vault pages). Never send her a new preview link.
 - **Branch:** work on a local `preview/<topic>` branch made from the latest `origin/main`. To show it, push it to staging: `git push --force-with-lease origin HEAD:staging`.
   - Before replacing staging, check it holds nothing unmerged from another session (`git fetch origin +refs/heads/staging:refs/remotes/origin/staging`, then `git log origin/main..origin/staging`). If it does and it isn't yours, ask Emilie first.
   - One topic on staging at a time.
