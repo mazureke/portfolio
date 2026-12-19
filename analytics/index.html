@@ -38,6 +38,7 @@
     .bs-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-s); font-size: var(--fs-small); color: var(--text-2); margin: 0 0 var(--space-s); min-height: 24px; }
     .bs-skip { font-size: var(--fs-small); color: var(--text-2); margin: calc(-1 * var(--space-xs)) 0 var(--space-s); }
     .bs-skip strong { color: var(--dark); font-weight: 700; }
+    .bs-warn { display: inline-block; color: var(--dark); background: var(--coral-tint); border: 1px solid var(--coral); border-radius: var(--radius-sm); padding: 4px 10px; }
     .bs-flag { display: inline-block; font-size: var(--fs-small); font-weight: 700; color: var(--dark); background: var(--off-white); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 2px 10px; white-space: nowrap; }
 
     .bs-panel { background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-card); }
@@ -73,6 +74,10 @@
     .bs-tip { position: absolute; pointer-events: none; background: var(--dark); color: var(--white); font-size: var(--fs-small); line-height: 1.4; padding: 8px 12px; border-radius: var(--radius-sm); white-space: nowrap; transform: translate(-50%, -100%); opacity: 0; transition: opacity .12s; box-shadow: 0 4px 16px rgba(0,0,0,.18); }
     .bs-tip.on { opacity: 1; }
     .bs-details { margin-top: var(--space-s); }
+    .bs-defs { margin-top: var(--space-l); }
+    .bs-defs dl { margin: var(--space-s) 0 0; max-width: var(--measure-lead); font-size: var(--fs-small); color: var(--text-2); }
+    .bs-defs dt { font-weight: 700; color: var(--dark); margin-top: var(--space-xs); }
+    .bs-defs dd { margin: 2px 0 0; }
     .bs-details summary { font-size: var(--fs-small); font-weight: 700; color: var(--dark); cursor: pointer; width: fit-content; text-underline-offset: 4px; }
     .bs-details summary:hover, .bs-details summary:active { text-decoration: underline; }
     .bs-details summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
@@ -158,8 +163,8 @@
         </select>
         <label class="bs-sr" for="bsTraffic">Traffic</label>
         <select class="bs-select" id="bsTraffic">
-          <option value="people" selected>people</option>
-          <option value="all">people and bots</option>
+          <option value="people" selected>without bots</option>
+          <option value="all">with bots</option>
           <option value="bots">bots only</option>
         </select>
         <button type="button" class="bs-textbtn" id="bsSignout">sign out</button>
@@ -176,10 +181,24 @@
 
     <div id="bsApp" hidden>
       <p class="bs-meta" id="bsMeta"></p>
+      <p class="bs-skip" id="bsHealth"></p>
       <p class="bs-skip" id="bsSkip"></p>
       <div class="bs-panel bs-strip" id="bsStrip" role="group" aria-label="Numbers for this period. Pick one to chart it."></div>
       <section class="bs-panel bs-chart" id="bsChart" aria-labelledby="bsChartTitle"></section>
       <div class="bs-grid" id="bsGrid"></div>
+      <details class="bs-details bs-defs">
+        <summary>what these numbers mean</summary>
+        <dl>
+          <dt>visits</dt><dd>One browser tab on your site. A new visit starts after 30 minutes away, so one person can make several. It isn't a count of people.</dd>
+          <dt>page views</dt><dd>Every page opened, including the same page twice.</dd>
+          <dt>Vault visits</dt><dd>Visits that opened at least one Vault page: resources, UX portfolios, Claude skills or a skill page.</dd>
+          <dt>resource clicks</dt><dd>Clicks on a Vault card, a Claude skill card or a UX portfolio.</dd>
+          <dt>likely hiring</dt><dd>A visit that opened 2 or more case studies, or the resume.</dd>
+          <dt>avg time</dt><dd>Only while the tab is in front and someone scrolled, tapped or typed in the last 30 seconds.</dd>
+          <dt>without bots</dt><dd>Leaves out browsers that say they're automated, like crawlers and test scripts. Visits with no scroll or tap still count, since some real people just read.</dd>
+          <dt>periods</dt><dd>Whole days in Alberta Time, ending yesterday. Today shows separately as "today so far".</dd>
+        </dl>
+      </details>
     </div>
 
     <div class="bs-panel bs-error" id="bsError" role="alert" hidden>
@@ -219,6 +238,23 @@
     function fmt(n) { return Number(n || 0).toLocaleString('en-CA'); }
     function clock(ms) { var s = Math.round((ms || 0) / 1000); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
     function day(ymd, opts) { return new Date(ymd + 'T12:00:00Z').toLocaleDateString('en-CA', Object.assign({ month: 'short', day: 'numeric', timeZone: 'UTC' }, opts || {})); }
+    // "today, 6:00 am", "yesterday, 6:00 am", "Dec 16, 6:00 am" in Alberta Time
+    function when(iso) {
+      var tz = { timeZone: 'America/Edmonton' };
+      var dayOf = function (t) { return new Date(t).toLocaleDateString('en-CA', tz); };
+      var t = new Date(iso), now = Date.now();
+      var time = t.toLocaleTimeString('en-CA', Object.assign({ hour: 'numeric', minute: '2-digit' }, tz)).replace(/\./g, '').toLowerCase();
+      var label = dayOf(t) === dayOf(now) ? 'today' : dayOf(t) === dayOf(now - 864e5) ? 'yesterday'
+        : t.toLocaleDateString('en-CA', Object.assign({ month: 'short', day: 'numeric' }, tz));
+      return label + ', ' + time;
+    }
+    function ago(iso) {
+      var m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+      if (m < 2) return 'just now';
+      if (m < 60) return m + ' minutes ago';
+      var h = Math.round(m / 60); if (h < 48) return h === 1 ? '1 hour ago' : h + ' hours ago';
+      return Math.round(h / 24) + ' days ago';
+    }
     function hourLabel(h) { h = Number(h); return (h % 12 || 12) + (h < 12 ? ' am' : ' pm'); }
     var PERIOD_WORDS = { '1': 'the day before', '7': 'the week before', '30': 'the 30 days before', '365': 'the year before' };
 
@@ -256,9 +292,9 @@
 
     // ---------- the strip ----------
     var METRICS = [
-      { key: 'visitors', name: 'visitors', unit: 'visitors' },
+      { key: 'visitors', name: 'visits', unit: 'visits' },
       { key: 'views', name: 'page views', unit: 'page views' },
-      { key: 'vaultVisitors', name: 'Vault visitors', unit: 'Vault visitors' },
+      { key: 'vaultVisitors', name: 'Vault visits', unit: 'Vault visits' },
       { key: 'resourceClicks', name: 'resource clicks', unit: 'resource clicks' }
     ];
     function pick(d, key) {
@@ -400,14 +436,14 @@
         d.resources.map(function (r) { var x = resourceName(r.key); return { name: x.name, sub: x.kind ? '(' + x.kind + ')' : '', n: r.n }; }),
         { cols: ['resource', 'clicks'] }));
       grid.appendChild(list('bsSources', 'sources', 'No visits in this period yet.',
-        d.sources.map(function (s) { return { name: sourceName(s.name), n: s.n }; }), { cols: ['where visitors came from', 'visitors'] }));
+        d.sources.map(function (s) { return { name: sourceName(s.name), n: s.n }; }), { cols: ['where visits came from', 'visits'] }));
       grid.appendChild(list('bsPages', 'pages', 'No page views in this period yet.',
         d.pages.map(function (p) { return { name: pageName(p.path), n: p.n, extra: clock(p.avg_ms), full: pageName(p.path) + ': ' + p.pct_end + '% reached the end, average scroll ' + p.avg_scroll + '%' }; }),
         { cols: ['page', 'avg time', 'views'] }));
       var where = state.whereTab || 'countries';
       grid.appendChild(list('bsWhere', 'audience', 'No visits in this period yet.',
         (where === 'countries' ? d.countries : d.devices).map(function (c) { return { name: c.name, n: c.n }; }),
-        { cols: [where === 'countries' ? 'country' : 'device', 'visitors'],
+        { cols: [where === 'countries' ? 'country' : 'device', 'visits'],
           tabs: tabs('countries or devices', ['countries', 'devices'], where, function (n) { state.whereTab = n; renderGrid(state.data); $('bsWhere').querySelector('[aria-selected="true"]').focus(); }) }));
       grid.appendChild(list('bsClicks', 'clicks', 'No clicks in this period yet.',
         d.clicks.map(function (c) { var to = c.target ? (c.target[0] === '/' ? pageName(c.target) : c.target) : ''; return { name: clickName(c.label), sub: to ? 'to ' + to : '', n: c.n }; }),
@@ -440,6 +476,17 @@
       var range = d.period === 1 ? day(d.start, { weekday: 'long' }) : day(d.start) + ' to ' + day(last);
       meta.appendChild(el('span', { text: range + ', Alberta Time.' }));
       if (d.firstDay) meta.appendChild(el('span', { text: 'Counting since ' + day(d.firstDay) + '.' }));
+
+      // Is tracking working? The daily self-check (api/analytics/check.js), and the last real visit, no alarm.
+      var health = $('bsHealth'); health.textContent = '';
+      var c = d.check, line = '';
+      if (!c) line = 'Tracking check hasn\u2019t run yet. It runs every morning at 6:00 am.';
+      else if (Date.now() - Date.parse(c.at) > 36 * 3600000) health.appendChild(el('span', { class: 'bs-warn', text: '\u26a0 Tracking check hasn\u2019t run since ' + when(c.at) + '.' }));
+      else if (!c.ok) health.appendChild(el('span', { class: 'bs-warn', text: '\u26a0 Tracking check failed ' + when(c.at) + ': ' + c.problems.join('; ') + '.' }));
+      else line = 'Tracking check passed ' + when(c.at) + '.';
+      if (line) health.appendChild(document.createTextNode(line));
+      health.appendChild(document.createTextNode((health.childNodes.length ? ' ' : '') +
+        (d.lastVisit ? 'Last visit recorded ' + ago(d.lastVisit) + '.' : 'No visits recorded yet.')));
 
       // Where her own visits are skipped: every browser signed in here.
       var skip = $('bsSkip'); skip.textContent = '';

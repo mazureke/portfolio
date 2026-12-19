@@ -240,6 +240,7 @@ function parseBatch(body) {
       utmSource: body.us == null ? null : cleanTag(body.us),
       utmCampaign: body.uc == null ? null : cleanTag(body.uc),
       interacted: body.it === true,
+      check: body.check === true, // the daily self-check's test visit: stored apart (env 'check'), never counted
       events
     }
   };

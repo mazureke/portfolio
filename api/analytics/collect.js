@@ -24,7 +24,9 @@ module.exports = async (req, res) => {
 
   try {
     await a.ensureSchema(q);
-    await a.record(q, batch, a.context(req));
+    const ctx = a.context(req);
+    if (batch.check) ctx.env = 'check'; // the daily self-check (api/analytics/check.js): kept out of every report
+    await a.record(q, batch, ctx);
     try { await a.maybePrune(q); } catch (e) { console.error('analytics prune failed:', e.message); }
   } catch (e) {
     console.error('analytics collect failed:', e.message);

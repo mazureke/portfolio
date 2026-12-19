@@ -1,4 +1,7 @@
 {
+  "crons": [
+    { "path": "/api/analytics/check", "schedule": "0 12 * * *" }
+  ],
   "routes": [
     {
       "src": "/",
