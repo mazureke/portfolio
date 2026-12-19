@@ -37,7 +37,7 @@ function setQueryRunner(fn) {
 
 // Idempotent schema. Each statement is safe to run on every cold start. To change the schema later,
 // append new statements here (never edit or drop existing ones) and bump SCHEMA_VERSION.
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS analytics_sessions (
      id            text PRIMARY KEY,
@@ -84,7 +84,9 @@ const SCHEMA = [
    )`,
   // v3 (Dec 18, 2026): which browser each owner sign-in is, so backstage can list where her visits are skipped.
   `ALTER TABLE analytics_owner_sessions ADD COLUMN IF NOT EXISTS browser text`,
-  `ALTER TABLE analytics_owner_sessions ADD COLUMN IF NOT EXISTS last_seen_at timestamptz`
+  `ALTER TABLE analytics_owner_sessions ADD COLUMN IF NOT EXISTS last_seen_at timestamptz`,
+  // v4: which site each sign-in is on (staging and live share this database; each sets its own skip cookie).
+  `ALTER TABLE analytics_owner_sessions ADD COLUMN IF NOT EXISTS env text`
 ];
 
 let schemaReady = null;

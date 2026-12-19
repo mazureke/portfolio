@@ -491,10 +491,10 @@
 
       // Where her own visits are skipped: every browser signed in here.
       var skip = $('bsSkip'); skip.textContent = '';
-      var list = (d.skipped || []).map(function (b) {
-        var name = b.browser || 'a browser not named yet (open backstage in it)';
-        return b.current ? name + ' (this one)' : name + ', since ' + b.since;
-      });
+      var named = (d.skipped || []).filter(function (b) { return b.browser; });
+      var unnamed = (d.skipped || []).length - named.length;
+      var list = named.map(function (b) { return b.current ? b.browser + ' (this one)' : b.browser + ', since ' + b.since; });
+      if (unnamed) list.push(unnamed + (unnamed === 1 ? ' older sign-in' : ' older sign-ins') + ' not named yet (open backstage in that browser to name it)');
       skip.appendChild(el('strong', { text: 'Not counting your visits on: ' }));
       skip.appendChild(document.createTextNode(list.length ? list.join(' · ') + '.' : 'no browsers yet.'));
     }

@@ -84,9 +84,9 @@ function skipCookie(req) {
 
 async function startSession(q, req, res) {
   const token = crypto.randomBytes(32).toString('base64url');
-  await q(`INSERT INTO analytics_owner_sessions (token_hash, expires_at, browser, last_seen_at)
-             VALUES ($1, now() + ($2 || ' days')::interval, $3, now())`,
-    [hash(token), String(SESSION_DAYS), browserLabel(req.headers['user-agent'])]);
+  await q(`INSERT INTO analytics_owner_sessions (token_hash, expires_at, browser, last_seen_at, env)
+             VALUES ($1, now() + ($2 || ' days')::interval, $3, now(), $4)`,
+    [hash(token), String(SESSION_DAYS), browserLabel(req.headers['user-agent']), siteEnv()]);
   res.setHeader('Set-Cookie', [cookieHeader(token, SESSION_DAYS * 86400), skipCookie(req)]);
 }
 
@@ -99,14 +99,19 @@ async function isOwner(q, req) {
 
 // Each dashboard load: note which browser this sign-in is (sign-ins from before v3 get named here),
 // then list every signed-in browser, i.e. every browser where her visits are skipped.
+// Staging and the live site share this database, but each sets its own skip cookie: list only this site's.
+function siteEnv() { return process.env.VERCEL_ENV || 'development'; }
+
 async function skippedBrowsers(q, req) {
   const token = readCookie(req, COOKIE);
   const mine = token ? hash(token) : '';
-  if (mine) await q(`UPDATE analytics_owner_sessions SET browser = coalesce($2, browser), last_seen_at = now() WHERE token_hash = $1`,
-    [mine, browserLabel(req.headers['user-agent'])]);
+  if (mine) await q(`UPDATE analytics_owner_sessions SET browser = coalesce($2, browser), env = coalesce(env, $3), last_seen_at = now()
+                     WHERE token_hash = $1`, [mine, browserLabel(req.headers['user-agent']), siteEnv()]);
+  // Sign-ins from before the site was recorded show until they're opened on this site again.
   const rows = await q(`SELECT token_hash, browser,
       to_char(created_at AT TIME ZONE 'America/Edmonton', 'Mon FMDD') AS since
-    FROM analytics_owner_sessions WHERE expires_at > now() ORDER BY (token_hash = $1) DESC, created_at`, [mine]);
+    FROM analytics_owner_sessions WHERE expires_at > now() AND (env = $2 OR env IS NULL)
+    ORDER BY (token_hash = $1) DESC, created_at`, [mine, siteEnv()]);
   return rows.map(r => ({ browser: r.browser || null, since: r.since, current: r.token_hash === mine }));
 }
 
