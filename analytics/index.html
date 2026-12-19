@@ -36,6 +36,8 @@
 
     .bs { padding-top: var(--space-m); padding-bottom: var(--space-section); }
     .bs-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-s); font-size: var(--fs-small); color: var(--text-2); margin: 0 0 var(--space-s); min-height: 24px; }
+    .bs-skip { font-size: var(--fs-small); color: var(--text-2); margin: calc(-1 * var(--space-xs)) 0 var(--space-s); }
+    .bs-skip strong { color: var(--dark); font-weight: 700; }
     .bs-flag { display: inline-block; font-size: var(--fs-small); font-weight: 700; color: var(--dark); background: var(--off-white); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 2px 10px; white-space: nowrap; }
 
     .bs-panel { background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-card); }
@@ -174,6 +176,7 @@
 
     <div id="bsApp" hidden>
       <p class="bs-meta" id="bsMeta"></p>
+      <p class="bs-skip" id="bsSkip"></p>
       <div class="bs-panel bs-strip" id="bsStrip" role="group" aria-label="Numbers for this period. Pick one to chart it."></div>
       <section class="bs-panel bs-chart" id="bsChart" aria-labelledby="bsChartTitle"></section>
       <div class="bs-grid" id="bsGrid"></div>
@@ -437,6 +440,15 @@
       var range = d.period === 1 ? day(d.start, { weekday: 'long' }) : day(d.start) + ' to ' + day(last);
       meta.appendChild(el('span', { text: range + ', Alberta Time.' }));
       if (d.firstDay) meta.appendChild(el('span', { text: 'Counting since ' + day(d.firstDay) + '.' }));
+
+      // Where her own visits are skipped: every browser signed in here.
+      var skip = $('bsSkip'); skip.textContent = '';
+      var list = (d.skipped || []).map(function (b) {
+        var name = b.browser || 'a browser not named yet (open backstage in it)';
+        return b.current ? name + ' (this one)' : name + ', since ' + b.since;
+      });
+      skip.appendChild(el('strong', { text: 'Not counting your visits on: ' }));
+      skip.appendChild(document.createTextNode(list.length ? list.join(' · ') + '.' : 'no browsers yet.'));
     }
 
     function render() {

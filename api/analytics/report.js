@@ -65,6 +65,8 @@ module.exports = async (req, res) => {
   try { await a.ensureSchema(q); } catch (e) { console.error('analytics schema failed:', e.message); return a.send(res, 503, { error: 'database' }); }
   if (!(await o.isOwner(q, req))) return a.send(res, 401, { error: 'sign in' });
   res.setHeader('Set-Cookie', o.skipCookie(req)); // keep skipping her own visits on the site
+  let skipped = [];
+  try { skipped = await o.skippedBrowsers(q, req); } catch (e) { console.error('analytics skipped list failed:', e.message); }
 
   const url = new URL(req.url, 'http://x');
   const period = PERIODS.includes(Number(url.searchParams.get('period'))) ? Number(url.searchParams.get('period')) : 7;
@@ -147,7 +149,7 @@ module.exports = async (req, res) => {
       previous: totals(prev[0], count(prevStart, start)),
       todaySoFar: totals(now[0], count(today, tomorrow)),
       chart: { unit: period === 1 ? 'hour' : 'day', buckets },
-      resources, sources, pages, clicks, countries, devices,
+      resources, sources, pages, clicks, countries, devices, skipped,
       hiring: hiring.filter(h => h.day >= start && h.day < today).slice(0, 50).map(h => ({ at: h.at, source: h.source,
         country: h.country, city: h.city, caseStudies: h.case_studies || [], resume: h.resume === true }))
     });

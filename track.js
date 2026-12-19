@@ -33,7 +33,18 @@
   var dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true;
   var off = false;
   try { off = local && local.getItem('em_analytics_off') === '1'; } catch (e) {}
-  if (/(^|;\s*)em_skip=1(;|$)/.test(document.cookie)) off = true; // set when Emilie signs in to backstage
+  var skipped = /(^|;\s*)em_skip=1(;|$)/.test(document.cookie); // set when Emilie signs in to backstage
+  if (skipped) {
+    off = true;
+    // Only Emilie's browsers have this cookie: a small tag so she can see at a glance that she isn't counted.
+    try {
+      var tag = document.createElement('p');
+      tag.className = 'em-skip-tag';
+      tag.textContent = 'not counted';
+      tag.title = 'Your visits in this browser are left out of your site analytics.';
+      (document.querySelector('main') || document.body).appendChild(tag);
+    } catch (e) {}
+  }
   if (dnt || off) return;
   if (/^\/analytics(\/|$)/.test(location.pathname)) return; // never track the private dashboard
 

@@ -5,6 +5,7 @@
 // No client secret is used or needed. The Client ID below is public by design.
 
 const crypto = require('crypto');
+const { browserLabel } = require('./_analytics');
 
 const GOOGLE_CLIENT_ID = '306880726640-lrgsgak35lir4jsuqb5395j44rft19cp.apps.googleusercontent.com';
 const OWNER_EMAIL = 'howdy@dandydesign.ca';
@@ -83,8 +84,9 @@ function skipCookie(req) {
 
 async function startSession(q, req, res) {
   const token = crypto.randomBytes(32).toString('base64url');
-  await q(`INSERT INTO analytics_owner_sessions (token_hash, expires_at) VALUES ($1, now() + ($2 || ' days')::interval)`,
-    [hash(token), String(SESSION_DAYS)]);
+  await q(`INSERT INTO analytics_owner_sessions (token_hash, expires_at, browser, last_seen_at)
+             VALUES ($1, now() + ($2 || ' days')::interval, $3, now())`,
+    [hash(token), String(SESSION_DAYS), browserLabel(req.headers['user-agent'])]);
   res.setHeader('Set-Cookie', [cookieHeader(token, SESSION_DAYS * 86400), skipCookie(req)]);
 }
 
@@ -95,6 +97,19 @@ async function isOwner(q, req) {
   return rows.length > 0;
 }
 
+// Each dashboard load: note which browser this sign-in is (sign-ins from before v3 get named here),
+// then list every signed-in browser, i.e. every browser where her visits are skipped.
+async function skippedBrowsers(q, req) {
+  const token = readCookie(req, COOKIE);
+  const mine = token ? hash(token) : '';
+  if (mine) await q(`UPDATE analytics_owner_sessions SET browser = coalesce($2, browser), last_seen_at = now() WHERE token_hash = $1`,
+    [mine, browserLabel(req.headers['user-agent'])]);
+  const rows = await q(`SELECT token_hash, browser,
+      to_char(created_at AT TIME ZONE 'America/Edmonton', 'Mon FMDD') AS since
+    FROM analytics_owner_sessions WHERE expires_at > now() ORDER BY (token_hash = $1) DESC, created_at`, [mine]);
+  return rows.map(r => ({ browser: r.browser || null, since: r.since, current: r.token_hash === mine }));
+}
+
 async function endSession(q, req, res) {
   const token = readCookie(req, COOKIE);
   if (token) await q(`DELETE FROM analytics_owner_sessions WHERE token_hash = $1`, [hash(token)]);
@@ -103,6 +118,6 @@ async function endSession(q, req, res) {
 
 module.exports = {
   GOOGLE_CLIENT_ID, OWNER_EMAIL, SKIP,
-  verifyGoogleToken, startSession, skipCookie, readCookie, isOwner, endSession,
+  verifyGoogleToken, startSession, skipCookie, readCookie, skippedBrowsers, isOwner, endSession,
   _setFetchCerts(fn) { fetchCerts = fn; certCache = { keys: null, until: 0 }; }
 };

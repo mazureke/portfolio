@@ -37,7 +37,7 @@ function setQueryRunner(fn) {
 
 // Idempotent schema. Each statement is safe to run on every cold start. To change the schema later,
 // append new statements here (never edit or drop existing ones) and bump SCHEMA_VERSION.
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS analytics_sessions (
      id            text PRIMARY KEY,
@@ -81,7 +81,10 @@ const SCHEMA = [
      token_hash  text PRIMARY KEY,
      created_at  timestamptz NOT NULL DEFAULT now(),
      expires_at  timestamptz NOT NULL
-   )`
+   )`,
+  // v3 (Dec 18, 2026): which browser each owner sign-in is, so backstage can list where her visits are skipped.
+  `ALTER TABLE analytics_owner_sessions ADD COLUMN IF NOT EXISTS browser text`,
+  `ALTER TABLE analytics_owner_sessions ADD COLUMN IF NOT EXISTS last_seen_at timestamptz`
 ];
 
 let schemaReady = null;
@@ -250,6 +253,25 @@ function deviceGroup(ua) {
   return ua ? 'desktop' : null;
 }
 
+// "Chrome · Mac", "Safari · iPhone", "Claude app · Mac": a readable name for one of Emilie's own browsers.
+function browserLabel(ua) {
+  ua = String(ua || '');
+  if (!ua) return null;
+  const app = /Claude\//.test(ua) ? 'Claude app'
+    : /Edg(e|A|iOS)?\//.test(ua) ? 'Edge'
+    : /SamsungBrowser/.test(ua) ? 'Samsung Internet'
+    : /Firefox|FxiOS/.test(ua) ? 'Firefox'
+    : /Chrome|CriOS/.test(ua) ? 'Chrome'
+    : /Safari/.test(ua) ? 'Safari' : 'Browser';
+  const os = /iPhone|iPod/.test(ua) ? 'iPhone'
+    : /iPad/.test(ua) ? 'iPad'
+    : /Android/.test(ua) ? 'Android'
+    : /Mac OS X|Macintosh/.test(ua) ? 'Mac'
+    : /Windows/.test(ua) ? 'Windows'
+    : /Linux|CrOS/.test(ua) ? 'Linux' : 'other device';
+  return app + ' · ' + os;
+}
+
 // A short, explainable bot signal from the user agent, evaluated here and then discarded.
 function botSignal(ua) {
   if (!ua) return 'no user agent';
@@ -326,6 +348,6 @@ module.exports = {
   RETENTION_DAYS, MAX_BODY_BYTES,
   getRunner, setQueryRunner, ensureSchema, maybePrune,
   sameOrigin, optedOut, clientIp, tooMany,
-  parseBatch, cleanPath, cleanHost, context, botSignal, deviceGroup,
+  parseBatch, cleanPath, cleanHost, context, botSignal, deviceGroup, browserLabel,
   record, send
 };

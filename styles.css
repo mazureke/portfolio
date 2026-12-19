@@ -738,3 +738,13 @@ html.vault-locked [data-vault-swap] { display: none; }
 /* Privacy link in the Vault popup's fine print */
 .vp-fine a { color: var(--dark); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .vp-fine a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
+/* "not counted": only in Emilie's own browsers (the em_skip cookie, see track.js), so she can see her
+   visits are left out of her analytics. Visitors never see it. */
+.em-skip-tag {
+  position: fixed; left: var(--space-s); bottom: var(--space-s); z-index: 40; margin: 0;
+  font-size: var(--fs-small); line-height: 1; color: var(--dark); white-space: nowrap;
+  background: var(--off-white); border: 1px solid var(--line); border-radius: var(--radius-pill);
+  padding: 6px 10px; pointer-events: none;
+}
+@media print { .em-skip-tag { display: none; } }
