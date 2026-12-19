@@ -65,6 +65,14 @@ module.exports = async (req, res) => {
   try { await a.ensureSchema(q); } catch (e) { console.error('analytics schema failed:', e.message); return a.send(res, 503, { error: 'database' }); }
   if (!(await o.isOwner(q, req))) return a.send(res, 401, { error: 'sign in' });
   res.setHeader('Set-Cookie', o.skipCookie(req)); // keep skipping her own visits on the site
+
+  const url = new URL(req.url, 'http://x');
+  const period = PERIODS.includes(Number(url.searchParams.get('period'))) ? Number(url.searchParams.get('period')) : 7;
+  const traffic = ['people', 'all', 'bots'].includes(url.searchParams.get('traffic')) ? url.searchParams.get('traffic') : 'people';
+  const defaultEnv = process.env.VERCEL_ENV === 'production' ? 'production' : (process.env.VERCEL_ENV || 'development');
+  const env = ['production', 'preview', 'development'].includes(url.searchParams.get('env')) ? url.searchParams.get('env') : defaultEnv;
+
+  // Backstage health and the skipped-browser list. Each fails on its own, never the whole report.
   let skipped = [], check = null, lastVisit = null;
   try { check = await a.readCheck(q, env); } catch (e) { console.error('analytics check read failed:', e.message); }
   try {
@@ -72,12 +80,6 @@ module.exports = async (req, res) => {
     lastVisit = lv[0] && lv[0].at ? new Date(lv[0].at).toISOString() : null;
   } catch (e) { console.error('analytics health read failed:', e.message); }
   try { skipped = await o.skippedBrowsers(q, req); } catch (e) { console.error('analytics skipped list failed:', e.message); }
-
-  const url = new URL(req.url, 'http://x');
-  const period = PERIODS.includes(Number(url.searchParams.get('period'))) ? Number(url.searchParams.get('period')) : 7;
-  const traffic = ['people', 'all', 'bots'].includes(url.searchParams.get('traffic')) ? url.searchParams.get('traffic') : 'people';
-  const defaultEnv = process.env.VERCEL_ENV === 'production' ? 'production' : (process.env.VERCEL_ENV || 'development');
-  const env = ['production', 'preview', 'development'].includes(url.searchParams.get('env')) ? url.searchParams.get('env') : defaultEnv;
 
   const today = albertaDate();
   const start = addDays(today, -period);          // current period: [start, today)
