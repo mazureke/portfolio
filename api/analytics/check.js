@@ -18,13 +18,7 @@ function baseUrl(req) {
   return 'https://' + String(req.headers.host || 'localhost');
 }
 
-// Staging and the live site share one database, so each keeps its own result.
-const keyFor = env => 'last_check:' + (env || process.env.VERCEL_ENV || 'development');
-
-async function readCheck(q, env) {
-  const rows = await q(`SELECT value FROM analytics_meta WHERE key = $1`, [keyFor(env)]);
-  try { return rows[0] ? JSON.parse(rows[0].value) : null; } catch (e) { return null; }
-}
+const readCheck = a.readCheck;
 
 async function runCheck(q, base, fetchFn) {
   const problems = [];
@@ -79,7 +73,7 @@ async function handler(req, res, fetchFn) {
     if (last && Date.now() - Date.parse(last.at) < 3600000) return a.send(res, 200, { ok: last.ok, at: last.at, saved: true });
     const result = await runCheck(q, baseUrl(req), fetchFn || fetch);
     await q(`INSERT INTO analytics_meta (key, value) VALUES ($1, $2)
-             ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`, [keyFor(), JSON.stringify(result)]);
+             ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`, [a.checkKey(), JSON.stringify(result)]);
     if (!result.ok) console.error('tracking check failed:', result.problems.join('; '));
     return a.send(res, 200, { ok: result.ok, at: result.at }); // problems are shown on backstage only
   } catch (e) {

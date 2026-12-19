@@ -256,6 +256,14 @@ function deviceGroup(ua) {
   return ua ? 'desktop' : null;
 }
 
+// The daily self-check's saved result (api/analytics/check.js writes it, backstage reads it).
+// Staging and the live site share one database, so each keeps its own.
+const checkKey = env => 'last_check:' + (env || process.env.VERCEL_ENV || 'development');
+async function readCheck(q, env) {
+  const rows = await q(`SELECT value FROM analytics_meta WHERE key = $1`, [checkKey(env)]);
+  try { return rows[0] ? JSON.parse(rows[0].value) : null; } catch (e) { return null; }
+}
+
 // "Chrome · Mac", "Safari · iPhone", "Claude app · Mac": a readable name for one of Emilie's own browsers.
 function browserLabel(ua) {
   ua = String(ua || '');
@@ -351,6 +359,6 @@ module.exports = {
   RETENTION_DAYS, MAX_BODY_BYTES,
   getRunner, setQueryRunner, ensureSchema, maybePrune,
   sameOrigin, optedOut, clientIp, tooMany,
-  parseBatch, cleanPath, cleanHost, context, botSignal, deviceGroup, browserLabel,
+  parseBatch, cleanPath, cleanHost, context, botSignal, deviceGroup, browserLabel, checkKey, readCheck,
   record, send
 };

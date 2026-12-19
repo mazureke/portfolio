@@ -66,8 +66,8 @@ module.exports = async (req, res) => {
   if (!(await o.isOwner(q, req))) return a.send(res, 401, { error: 'sign in' });
   res.setHeader('Set-Cookie', o.skipCookie(req)); // keep skipping her own visits on the site
   let skipped = [], check = null, lastVisit = null;
+  try { check = await a.readCheck(q, env); } catch (e) { console.error('analytics check read failed:', e.message); }
   try {
-    check = await require('./check').readCheck(q, env);
     const lv = await q(`SELECT max(last_seen_at) AS at FROM analytics_sessions WHERE env = $1 AND bot_signal IS NULL`, [env]);
     lastVisit = lv[0] && lv[0].at ? new Date(lv[0].at).toISOString() : null;
   } catch (e) { console.error('analytics health read failed:', e.message); }
