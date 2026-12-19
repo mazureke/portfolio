@@ -106,8 +106,8 @@ module.exports = async (req, res) => {
          WHERE kind = 'click' AND ${IS_RESOURCE} AND day >= $4::date AND day < $5::date
          GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 50`, inPeriod),
       q(`${BASE}
-         SELECT coalesce(utm_source, referrer_host, 'direct') AS name, count(*)::int AS n FROM ss
-         WHERE day >= $4::date AND day < $5::date GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 50`, inPeriod),
+         SELECT utm_source, utm_campaign, referrer_host, count(*)::int AS n FROM ss
+         WHERE day >= $4::date AND day < $5::date GROUP BY 1, 2, 3 ORDER BY 4 DESC LIMIT 500`, inPeriod),
       q(`${BASE}
          SELECT path, count(*)::int AS n, round(avg(active_ms))::int AS avg_ms,
            round(avg(scroll_pct))::int AS avg_scroll, round(100.0 * avg((scroll_pct >= 90)::int))::int AS pct_end
@@ -120,11 +120,11 @@ module.exports = async (req, res) => {
       // Likely hiring: 2+ case studies, or the resume, in one visit. Fetched across both periods and today.
       q(`${BASE}
          SELECT ss.day::text AS day, to_char(ss.created_at AT TIME ZONE '${TZ}', 'Mon FMDD, FMHH12:MI am') AS at,
-           coalesce(ss.utm_source, ss.referrer_host, 'direct') AS source, ss.country, ss.city,
+           ss.utm_source, ss.utm_campaign, ss.referrer_host, ss.country, ss.city,
            array_remove(array_agg(DISTINCT ev.path) FILTER (WHERE ev.kind = 'page' AND ev.path = ANY($4)), NULL) AS case_studies,
            bool_or(ev.kind = 'click' AND ev.target LIKE '%resume%.pdf') AS resume
          FROM ss JOIN ev ON ev.session_id = ss.id
-         GROUP BY ss.id, ss.day, ss.created_at, 3, ss.country, ss.city
+         GROUP BY ss.id, ss.day, ss.created_at, ss.utm_source, ss.utm_campaign, ss.referrer_host, ss.country, ss.city
          HAVING count(DISTINCT ev.path) FILTER (WHERE ev.kind = 'page' AND ev.path = ANY($4)) >= 2
              OR bool_or(ev.kind = 'click' AND ev.target LIKE '%resume%.pdf')
          ORDER BY ss.created_at DESC LIMIT 500`, [...p, CASE_STUDIES]),
@@ -148,6 +148,23 @@ module.exports = async (req, res) => {
       resourceClicks: r.resource_clicks, hiring: hires });
     const firstDay = coverage[0] && coverage[0].first_day;
 
+    // Sources: channels (LinkedIn, search…) with their parts, and the finer list (each /go link or site).
+    const chan = new Map(), detail = new Map();
+    for (const r of sources) {
+      const c = a.channelOf(r.utm_source, r.referrer_host);
+      const dname = c + ' \u00b7 ' + a.sourceDetail(r.utm_source, r.utm_campaign, r.referrer_host);
+      const ch = chan.get(c) || { name: c, n: 0, parts: new Map() };
+      ch.n += r.n; ch.parts.set(dname, (ch.parts.get(dname) || 0) + r.n); chan.set(c, ch);
+      detail.set(dname, (detail.get(dname) || 0) + r.n);
+    }
+    const byN = (x, y) => y.n - x.n || (x.name < y.name ? -1 : 1);
+    const channels = [...chan.values()].map(ch => ({ name: ch.name, n: ch.n, parts: ch.parts.size })).sort(byN);
+    const sourceDetails = [...detail].map(([name, n]) => ({ name, n })).sort(byN).slice(0, 50);
+    const fromLabel = h => {
+      const c = a.channelOf(h.utm_source, h.referrer_host), d = a.sourceDetail(h.utm_source, h.utm_campaign, h.referrer_host);
+      return c === 'direct or unknown' ? c : c + ' (' + d + ')';
+    };
+
     return a.send(res, 200, {
       env, traffic, period, today, start, prevStart, timezone: 'Alberta Time', firstDay,
       // The earlier period only counts as real when tracking had started by its first day.
@@ -156,8 +173,8 @@ module.exports = async (req, res) => {
       previous: totals(prev[0], count(prevStart, start)),
       todaySoFar: totals(now[0], count(today, tomorrow)),
       chart: { unit: period === 1 ? 'hour' : 'day', buckets },
-      resources, sources, pages, clicks, countries, devices, skipped, check, lastVisit,
-      hiring: hiring.filter(h => h.day >= start && h.day < today).slice(0, 50).map(h => ({ at: h.at, source: h.source,
+      resources, channels, sourceDetails, pages, clicks, countries, devices, skipped, check, lastVisit,
+      hiring: hiring.filter(h => h.day >= start && h.day < today).slice(0, 50).map(h => ({ at: h.at, source: fromLabel(h),
         country: h.country, city: h.city, caseStudies: h.case_studies || [], resume: h.resume === true }))
     });
   } catch (e) {

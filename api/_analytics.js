@@ -256,6 +256,33 @@ function deviceGroup(ua) {
   return ua ? 'desktop' : null;
 }
 
+// Where a visit came from, grouped into channels (her call, Dec 18, 2026: LinkedIn often arrives with no
+// referrer, so tagged /go links plus grouping). Tags win over the referrer. Labels are for backstage.
+const CHANNEL_RULES = [
+  ['LinkedIn', /(^|\.)linkedin\.com$|^lnkd\.in$|^com\.linkedin\.android$/],
+  ['AI assistants', /^(chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com)$/],
+  ['newsletter and email', /(^|\.)kit\.com$|(^|\.)convertkit\.com$|^mail\.google\.com$|^outlook\.(live|office|office365)\.com$|^mail\.yahoo\.com$/],
+  ['search', /(^|\.)google\.[a-z.]+$|(^|\.)bing\.com$|^duckduckgo\.com$|^search\.yahoo\.com$|(^|\.)ecosia\.org$|^search\.brave\.com$|(^|\.)yandex\.[a-z]+$/]
+];
+function channelOf(utmSource, ref) {
+  if (utmSource) {
+    if (/^(linkedin|li)$/.test(utmSource)) return 'LinkedIn';
+    if (/newsletter|kit|email/.test(utmSource)) return 'newsletter and email';
+    return 'other tagged links';
+  }
+  if (!ref) return 'direct or unknown';
+  for (const [name, re] of CHANNEL_RULES) if (re.test(ref)) return name;
+  return 'other sites';
+}
+// The finer label inside a channel: the /go link's name, or the site.
+function sourceDetail(utmSource, utmCampaign, ref) {
+  if (utmSource) return (utmCampaign ? 'go/' + utmCampaign : 'tagged link') + (/^(linkedin|li)$/.test(utmSource) ? '' : ', ' + utmSource);
+  if (!ref) return 'no referrer';
+  if (ref === 'com.linkedin.android') return 'Android app';
+  if (ref === 'lnkd.in') return 'lnkd.in short link';
+  return ref;
+}
+
 // The daily self-check's saved result (api/analytics/check.js writes it, backstage reads it).
 // Staging and the live site share one database, so each keeps its own.
 const checkKey = env => 'last_check:' + (env || process.env.VERCEL_ENV || 'development');
@@ -359,6 +386,6 @@ module.exports = {
   RETENTION_DAYS, MAX_BODY_BYTES,
   getRunner, setQueryRunner, ensureSchema, maybePrune,
   sameOrigin, optedOut, clientIp, tooMany,
-  parseBatch, cleanPath, cleanHost, context, botSignal, deviceGroup, browserLabel, checkKey, readCheck,
+  parseBatch, cleanPath, cleanHost, context, botSignal, deviceGroup, browserLabel, checkKey, readCheck, channelOf, sourceDetail,
   record, send
 };

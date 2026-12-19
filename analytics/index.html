@@ -194,6 +194,7 @@
           <dt>Vault visits</dt><dd>Visits that opened at least one Vault page: resources, UX portfolios, Claude skills or a skill page.</dd>
           <dt>resource clicks</dt><dd>Clicks on a Vault card, a Claude skill card or a UX portfolio.</dd>
           <dt>likely hiring</dt><dd>A visit that opened 2 or more case studies, or the resume.</dd>
+          <dt>sources</dt><dd>Where each visit came from. A tagged link (dandydesign.ca/go/…) wins; otherwise the site the visitor clicked from. LinkedIn's apps often hide that, so untagged LinkedIn clicks can land in "direct or unknown".</dd>
           <dt>avg time</dt><dd>Only while the tab is in front and someone scrolled, tapped or typed in the last 30 seconds.</dd>
           <dt>without bots</dt><dd>Leaves out browsers that say they're automated, like crawlers and test scripts. Visits with no scroll or tap still count, since some real people just read.</dd>
           <dt>periods</dt><dd>Whole days in Alberta Time, ending yesterday. Today shows separately as "today so far".</dd>
@@ -435,8 +436,13 @@
       grid.appendChild(list('bsResources', 'top resources', 'No resource clicks in this period yet.',
         d.resources.map(function (r) { var x = resourceName(r.key); return { name: x.name, sub: x.kind ? '(' + x.kind + ')' : '', n: r.n }; }),
         { cols: ['resource', 'clicks'] }));
+      var srcTab = state.sourceTab || 'channels';
       grid.appendChild(list('bsSources', 'sources', 'No visits in this period yet.',
-        d.sources.map(function (s) { return { name: sourceName(s.name), n: s.n }; }), { cols: ['where visits came from', 'visits'] }));
+        srcTab === 'channels'
+          ? d.channels.map(function (c) { return { name: c.name, n: c.n }; })
+          : d.sourceDetails.map(function (s) { var i = s.name.indexOf(' \u00b7 '); return { name: s.name.slice(i + 3), sub: '(' + s.name.slice(0, i) + ')', n: s.n, full: s.name }; }),
+        { cols: [srcTab === 'channels' ? 'channel' : 'link or site', 'visits'],
+          tabs: tabs('channels or links and sites', ['channels', 'links & sites'], srcTab, function (n) { state.sourceTab = n; renderGrid(state.data); $('bsSources').querySelector('[aria-selected="true"]').focus(); }) }));
       grid.appendChild(list('bsPages', 'pages', 'No page views in this period yet.',
         d.pages.map(function (p) { return { name: pageName(p.path), n: p.n, extra: clock(p.avg_ms), full: pageName(p.path) + ': ' + p.pct_end + '% reached the end, average scroll ' + p.avg_scroll + '%' }; }),
         { cols: ['page', 'avg time', 'views'] }));

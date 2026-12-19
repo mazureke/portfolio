@@ -1,0 +1,4 @@
+{
+  "_about": "Short links for LinkedIn and other places: dandydesign.ca/go/<name> lands on 'to' with utm_source (default linkedin) and utm_campaign=<name>. Names: lowercase letters, numbers and dashes. Never reuse a name: retire it with \"to\": \"/\" instead.",
+  "profile": { "to": "/", "note": "LinkedIn profile: intro link and About" }
+}

@@ -88,6 +88,16 @@
         var q = new URLSearchParams(location.search);
         us = tag(q.get('utm_source'));
         uc = tag(q.get('utm_campaign'));
+        // Once read, take the tags out of the address bar, so a visitor who copies the link and shares
+        // it elsewhere doesn't credit that visit to LinkedIn too. The page itself doesn't change.
+        var dropped = false;
+        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (k) {
+          if (q.has(k)) { q.delete(k); dropped = true; }
+        });
+        if (dropped && window.history && history.replaceState) {
+          var rest = q.toString();
+          history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+        }
       } catch (e) {}
     }
     var s = { sid: newId(), last: Date.now(), ref: ref, us: us, uc: uc };
