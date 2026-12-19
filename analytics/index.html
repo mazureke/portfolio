@@ -480,7 +480,8 @@
       // Is tracking working? The daily self-check (api/analytics/check.js), and the last real visit, no alarm.
       var health = $('bsHealth'); health.textContent = '';
       var c = d.check, line = '';
-      if (!c) line = 'Tracking check hasn\u2019t run yet. It runs every morning at 6:00 am.';
+      if (d.env !== 'production') line = 'The daily tracking check runs on the live site only.';
+      else if (!c) line = 'Tracking check hasn\u2019t run yet. It runs every morning at 6:00 am.';
       else if (Date.now() - Date.parse(c.at) > 36 * 3600000) health.appendChild(el('span', { class: 'bs-warn', text: '\u26a0 Tracking check hasn\u2019t run since ' + when(c.at) + '.' }));
       else if (!c.ok) health.appendChild(el('span', { class: 'bs-warn', text: '\u26a0 Tracking check failed ' + when(c.at) + ': ' + c.problems.join('; ') + '.' }));
       else line = 'Tracking check passed ' + when(c.at) + '.';

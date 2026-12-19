@@ -70,6 +70,9 @@ async function handler(req, res, fetchFn) {
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return a.send(res, 405); }
   const q = a.getRunner();
   if (!q) return a.send(res, 503, { error: 'no database' });
+  // Staging sits behind Vercel's login (Deployment Protection), so the server can't load its pages:
+  // the check only runs on the live site. Backstage on staging says so.
+  if (process.env.VERCEL && process.env.VERCEL_ENV !== 'production') return a.send(res, 200, { ok: null, liveOnly: true });
   try {
     await a.ensureSchema(q);
     const last = await readCheck(q);
