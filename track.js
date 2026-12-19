@@ -15,6 +15,22 @@
   var HEARTBEAT = 15000;
   var MAX_QUEUE = 50;
 
+  // ---------- link tags ----------
+  // Read the tags from a /go link, then take them out of the address bar for everyone (counted or not),
+  // so a visitor who copies the link and shares it doesn't credit that visit to LinkedIn too.
+  var LANDING_TAGS = { source: null, campaign: null };
+  try {
+    var lq = new URLSearchParams(location.search), dropped = false;
+    LANDING_TAGS.source = lq.get('utm_source'); LANDING_TAGS.campaign = lq.get('utm_campaign');
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (k) {
+      if (lq.has(k)) { lq.delete(k); dropped = true; }
+    });
+    if (dropped && window.history && history.replaceState) {
+      var rest = lq.toString();
+      history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+    }
+  } catch (e) {}
+
   // ---------- opt-out ----------
   function storage(kind) { try { return window[kind]; } catch (e) { return null; } }
   var local = storage('localStorage');
@@ -85,19 +101,8 @@
         }
       } catch (e) {}
       try {
-        var q = new URLSearchParams(location.search);
-        us = tag(q.get('utm_source'));
-        uc = tag(q.get('utm_campaign'));
-        // Once read, take the tags out of the address bar, so a visitor who copies the link and shares
-        // it elsewhere doesn't credit that visit to LinkedIn too. The page itself doesn't change.
-        var dropped = false;
-        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (k) {
-          if (q.has(k)) { q.delete(k); dropped = true; }
-        });
-        if (dropped && window.history && history.replaceState) {
-          var rest = q.toString();
-          history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
-        }
+        us = tag(LANDING_TAGS.source);
+        uc = tag(LANDING_TAGS.campaign);
       } catch (e) {}
     }
     var s = { sid: newId(), last: Date.now(), ref: ref, us: us, uc: uc };
