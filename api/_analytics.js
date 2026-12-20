@@ -268,6 +268,9 @@ function channelOf(utmSource, ref) {
   if (utmSource) {
     if (/^(linkedin|li)$/.test(utmSource)) return 'LinkedIn';
     if (/newsletter|kit|email/.test(utmSource)) return 'newsletter and email';
+    if (utmSource === 'resume') return 'resume';
+    // Her own profiles on other sites (short links in api/_go-links.json): grouped with the sites they're on.
+    if (/^(gumroad|passionfroot|adplist|lottiefiles)$/.test(utmSource)) return 'other sites';
     return 'other tagged links';
   }
   if (!ref) return 'direct or unknown';
@@ -276,7 +279,9 @@ function channelOf(utmSource, ref) {
 }
 // The finer label inside a channel: the /go link's name, or the site.
 function sourceDetail(utmSource, utmCampaign, ref) {
-  if (utmSource) return (utmCampaign ? 'go/' + utmCampaign : 'tagged link') + (/^(linkedin|li)$/.test(utmSource) ? '' : ', ' + utmSource);
+  // The source is added only when the name doesn't already say it ("go/resume", not "go/resume, resume").
+  if (utmSource) return (utmCampaign ? 'go/' + utmCampaign : 'tagged link') +
+    (/^(linkedin|li)$/.test(utmSource) || (utmCampaign && utmCampaign.indexOf(utmSource) === 0) ? '' : ', ' + utmSource);
   if (!ref) return 'no referrer';
   if (ref === 'com.linkedin.android') return 'Android app';
   if (ref === 'lnkd.in') return 'lnkd.in short link';

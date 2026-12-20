@@ -8,6 +8,8 @@
   <link rel="icon" href="/brand_assets/Rainbow Favicon Bold.svg">
   <link rel="stylesheet" href="/styles.css">
   <style>
+    /* /go links land on a section: keep its title clear of the fixed menu */
+    .resource-section[id] { scroll-margin-top: calc(var(--nav-h) + var(--space-m)); }
     .divider-section {
       background: var(--dark);
       color: white;
@@ -79,7 +81,7 @@
     <div class="container" style="padding-bottom:100px">
 
       <!-- PODCASTS -->
-      <div class="resource-section">
+      <div class="resource-section" id="podcasts">
         <div class="section-header">
           <h2 class="section-title">podcasts</h2>
           <p class="section-count">7 podcasts</p>
@@ -166,7 +168,7 @@
       </div>
 
       <!-- PUBLICATIONS -->
-      <div class="resource-section">
+      <div class="resource-section" id="publications">
         <div class="section-header">
           <h2 class="section-title">publications</h2>
           <p class="section-count">9 articles</p>
@@ -275,7 +277,7 @@
       </div>
 
       <!-- SPEAKING -->
-      <div class="resource-section">
+      <div class="resource-section" id="speaking">
         <div class="section-header">
           <h2 class="section-title">speaking</h2>
           <p class="section-count">6 events</p>

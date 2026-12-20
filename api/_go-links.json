@@ -1,4 +1,19 @@
 {
-  "_about": "Short links for LinkedIn and other places: dandydesign.ca/go/<name> lands on 'to' with utm_source (default linkedin) and utm_campaign=<name>. Names: lowercase letters, numbers and dashes. Never reuse a name: retire it with \"to\": \"/\" instead.",
-  "profile": { "to": "/", "note": "LinkedIn profile: intro link and About" }
+  "_about": "Short links: dandydesign.ca/go/<name> lands on 'to' with utm_source=<source> (default linkedin) and utm_campaign=<name>. Names follow platform + place (her call, Dec 20, 2026). Lowercase letters, numbers and dashes. Never reuse a name: retire it with \"to\": \"/\" instead. Where each one is pasted: claude/short-links-audit-dec-2026.md in her Ghostwriter project.",
+  "linkedin-contact-portfolio": { "to": "/", "note": "LinkedIn contact info, website labelled Portfolio" },
+  "linkedin-contact-links": { "to": "/links", "note": "LinkedIn contact info, website labelled Personal" },
+  "linkedin-featured-newsletter": { "to": "/subscribe", "note": "LinkedIn Featured, newsletter card" },
+  "linkedin-featured-help": { "to": "/resources", "note": "LinkedIn Featured, old ux help card, now the Vault" },
+  "linkedin-job-help": { "to": "/resources", "note": "LinkedIn Dandy Design job media, old ux help item, now the Vault" },
+  "linkedin-job-speaking": { "to": "/community#speaking", "note": "LinkedIn Dandy Design job media, talks. Repoint to the speaking page when it exists" },
+  "linkedin-job-publications": { "to": "/community#publications", "note": "LinkedIn Dandy Design job media, publications. Repoint to career advice when it exists" },
+  "newsletter-welcome-vault": { "to": "/resources?key=vault-7h2k9p", "source": "newsletter", "note": "Kit welcome email, Open the Vault button (keeps the Vault key)" },
+  "email-signature": { "to": "/", "source": "email", "note": "Gmail signature" },
+  "kit-profile": { "to": "/", "source": "kit", "note": "Kit creator profile, Website link" },
+  "resume": { "to": "/", "source": "resume", "note": "Resume PDF, site link (tracked job resumes use /r/ later)" },
+  "gumroad-portfolios": { "to": "/ux-portfolios?key=vault-7h2k9p", "source": "gumroad", "note": "Gumroad 50+ UX portfolios, Open the portfolios button (keeps the Vault key)" },
+  "passionfroot-speaking": { "to": "/community#speaking", "source": "passionfroot", "note": "Passionfroot storefront link list. Repoint to the speaking page when it exists" },
+  "adplist-profile": { "to": "/resources", "source": "adplist", "note": "ADPList bio" },
+  "lottiefiles-profile": { "to": "/", "source": "lottiefiles", "note": "LottieFiles profile" },
+  "profile": { "to": "/", "note": "Retired Dec 20, 2026 (was never pasted anywhere): use linkedin-contact-portfolio" }
 }
