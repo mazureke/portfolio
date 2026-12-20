@@ -1,5 +1,5 @@
 {
-  "_about": "Short links: dandydesign.ca/go/<name> lands on 'to' with utm_source=<source> (default linkedin) and utm_campaign=<name>. Names follow platform + place (her call, Dec 20, 2026). Lowercase letters, numbers and dashes. Never reuse a name: retire it with \"to\": \"/\" instead. Where each one is pasted: claude/short-links-audit-dec-2026.md in her Ghostwriter project.",
+  "_about": "Short links: dandydesign.ca/go/<name> lands on 'to' with utm_source=<source> (default linkedin) and utm_campaign=<name>. Names follow platform + place (her call, Dec 20, 2026). Lowercase letters, numbers and dashes. Never reuse a name: retire it with \"to\": \"/\" instead. Where each one is pasted: claude/short-links-audit-dec-2026.md in her Ghostwriter project. Optional 'title' is what link preview crawlers see (api/go.js).",
   "linkedin-contact-portfolio": {
     "to": "/",
     "note": "LinkedIn contact info, website labelled Portfolio"
@@ -10,7 +10,8 @@
   },
   "linkedin-featured-newsletter": {
     "to": "/subscribe",
-    "note": "LinkedIn Featured, newsletter card"
+    "note": "LinkedIn Featured, newsletter card",
+    "title": "Handpicked UX resources straight to your inbox"
   },
   "linkedin-featured-help": {
     "to": "/resources",
@@ -74,6 +75,7 @@
   },
   "linkedin-featured-tools": {
     "to": "/resources?area=tools",
-    "note": "LinkedIn Featured, tool stack card (affiliate experiment, her call Dec 20, 2026)"
+    "note": "LinkedIn Featured, tool stack card (affiliate experiment, her call Dec 20, 2026)",
+    "title": "The tools I actually use"
   }
 }
