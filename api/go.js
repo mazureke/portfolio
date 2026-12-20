@@ -23,13 +23,16 @@ module.exports = (req, res) => {
     to = u.pathname + u.search + u.hash;
   }
   res.setHeader('X-Robots-Tag', 'noindex');
+  // Never cache at Vercel's edge: crawlers and people get different answers from the same address,
+  // and a cached crawler page was served to people (found Dec 20, 2026).
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('Vary', 'User-Agent');
   const ua = String((req.headers && req.headers['user-agent']) || '');
   if (link && PREVIEW_BOT.test(ua)) {
     const self = 'https://dandydesign.ca/go/' + name;
     const title = link.title || 'Emilie Mazurek';
     res.statusCode = 200;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=300');
     return res.end('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' +
       '<title>' + esc(title) + '</title>' +
       '<link rel="canonical" href="' + esc(self) + '">' +
@@ -42,6 +45,5 @@ module.exports = (req, res) => {
   }
   res.statusCode = 302;
   res.setHeader('Location', to);
-  res.setHeader('Cache-Control', 'public, max-age=300');
   return res.end();
 };
