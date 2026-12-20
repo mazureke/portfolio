@@ -29,6 +29,10 @@
     "to": "/community#publications",
     "note": "LinkedIn Dandy Design job media, publications. Repoint to career advice when it exists"
   },
+  "linkedin-job-podcasts": {
+    "to": "/community#podcasts",
+    "note": "LinkedIn Dandy Design job media, podcasts (was /podcasts, broken). Repoint to career advice when it exists"
+  },
   "newsletter-welcome-vault": {
     "to": "/resources?key=vault-7h2k9p",
     "source": "newsletter",
