@@ -232,7 +232,7 @@
       content: ''; position: absolute; left: -24px; right: -24px; bottom: 0; height: 160px; pointer-events: none; z-index: 1;
       background: linear-gradient(to bottom, rgba(248, 246, 241, 0), var(--bg));
     }
-    body.vault-preview .res-toolbar { position: static; } /* its filters are hidden while locked, so it mustn't sit over the ask when scrolled */
+    body.vault-preview .res-toolbar { position: static; } /* not sticky while locked, so it never sits over the ask when scrolled */
     body.vault-preview .vault-ask > * { min-width: 0; }
     /* As scrolling reaches the stop, the whole page dims and blurs except the ask (the popup's overlay: --scrim + --scrim-blur), so the ask is the one thing in focus
        (HoneyBook-style backdrop blur). A fixed layer over the page, menu included: its strength follows how close the
@@ -967,7 +967,7 @@
       });
       areaSelect.value = area;
       resPanels.forEach(p => { p.hidden = p.id !== 'tab-' + area; });
-      filtersEl.hidden = area !== 'vault' || preview;
+      filtersEl.hidden = area !== 'vault'; // shown while locked too: any control there opens the popup (see below)
       if (area !== 'vault' || preview) boxes.forEach(b => { b.checked = false; });
       applyFilters();
       if (preview) layoutPreview(); else clearPreview();
@@ -1018,6 +1018,12 @@
       document.getElementById(b.getAttribute('aria-controls')).hidden = true;
       if (focusBtn) b.focus();
     }
+    // Locked: the filters and sort show (so the page looks like the real Vault), but using any of them opens the popup
+    filtersEl.addEventListener('click', e => {
+      if (!document.body.classList.contains('vault-preview') || !e.target.closest('button') || !window.Vault) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      window.Vault.open();
+    }, true);
     filtersEl.querySelectorAll('.pf-dd-btn').forEach(b => b.addEventListener('click', e => {
       e.stopPropagation();
       const wasOpen = openMenuBtn === b;
