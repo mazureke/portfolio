@@ -251,7 +251,15 @@
       will-change: opacity;
     }
     html:has(body.vault-preview) { overscroll-behavior-y: none; } /* no rubber-band past the stop, so the ask can't be pulled under the blur */
-    body.vault-preview .vault-ask { position: relative; z-index: 2; transform-origin: 50% 50%; will-change: transform; }
+    body.vault-preview .vault-ask { position: relative; z-index: 2; will-change: transform; }
+    /* The pink panel is drawn in three pieces so it can widen as the ask locks in without stretching its corners:
+       the end caps slide out (translate) and the middle stretches (scaleX). The text and field never change size. */
+    .vault-ask-bg { display: none; }
+    body.vault-preview .vault-ask-bg { display: block; position: absolute; inset: -1px; z-index: -1; pointer-events: none; }
+    .vault-ask-bg i { position: absolute; top: 0; bottom: 0; background: var(--pink-tint); border: 1px solid var(--pink); will-change: transform; }
+    .vault-ask-bg i:nth-child(1) { left: 15px; right: 15px; border-left: 0; border-right: 0; }
+    .vault-ask-bg i:nth-child(2) { left: 0; width: 16px; border-right: 0; border-radius: var(--radius-card) 0 0 var(--radius-card); }
+    .vault-ask-bg i:nth-child(3) { right: 0; width: 16px; border-left: 0; border-radius: 0 var(--radius-card) var(--radius-card) 0; }
     body.vault-focused * { pointer-events: none; } /* blurred: only the ask (and the popup) respond */
     body.vault-focused .vault-ask, body.vault-focused .vault-ask *, body.vault-focused .vp, body.vault-focused .vp *, body.vault-focused [class*=toast], body.vault-focused [class*=toast] * { pointer-events: auto; }
     body.vault-preview .footer { display: none; }
@@ -259,7 +267,7 @@
     .vault-ask { display: none; }
     body.vault-preview .vault-ask {
       grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-l); align-items: center;
-      padding: var(--space-l); background: var(--pink-tint); border: 1px solid var(--pink); border-radius: var(--radius-card);
+      padding: var(--space-l); border: 1px solid transparent; border-radius: var(--radius-card); /* the pink panel is .vault-ask-bg */
     }
     .vault-ask-title { font-size: var(--fs-h2); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 var(--space-xs); }
     .vault-ask-desc { font-size: var(--fs-body); line-height: 1.6; color: var(--text-2); margin: 0; text-wrap: pretty; }
@@ -560,7 +568,7 @@
         <h2 class="vault-sr-only">the vault</h2>
         <div class="res-grid">
           <div class="vault-focus" id="vaultFocus" aria-hidden="true"></div>
-          <div class="vault-ask" id="vaultAsk">
+          <div class="vault-ask" id="vaultAsk"><div class="vault-ask-bg" id="vaultAskBg" aria-hidden="true"><i></i><i></i><i></i></div>
             <div>
               <h3 class="vault-ask-title">the good stuff is in here.</h3>
               <p class="vault-ask-desc">Claude skills, 50+ UX portfolios and more, free when you join my monthly letter.</p>
@@ -856,26 +864,34 @@
 
     // Focus on the ask near the end of the scroll (see .vault-focus)
     const vaultFocus = document.getElementById('vaultFocus');
+    const vaultAskBg = document.getElementById('vaultAskBg');
     let focusFrame = 0;
     document.body.appendChild(vaultFocus); // out of the grid, so its blur covers the whole page
     function updateFocus() {
       focusFrame = 0;
-      if (!document.body.classList.contains('vault-preview')) { document.body.classList.remove('vault-focused'); vaultAsk.style.transform = ''; return; }
+      if (!document.body.classList.contains('vault-preview')) { document.body.classList.remove('vault-focused'); vaultAsk.style.transform = ''; Array.from(vaultAskBg.children).forEach(i => i.style.transform = ''); return; }
       const st = vaultFocus.style;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const ramp = Math.min(360, max);
       const t = ramp > 0 ? Math.max(0, Math.min(1, (window.scrollY - (max - ramp)) / ramp)) : 0;
       st.opacity = t;
-      // The ask grows a little as it locks in, becoming the popup (never wider than the screen)
-      const grow = Math.min(1.06, (window.innerWidth - 16) / vaultAsk.offsetWidth);
-      vaultAsk.style.transform = grow > 1 ? 'scale(' + (1 + (grow - 1) * t).toFixed(4) + ')' : '';
+      // As it locks in, the ask slides to the middle of the screen and its pink panel widens on both sides
+      // (more padding, the same text and field): it becomes the popup
+      const W0 = vaultAsk.offsetWidth, baseLeft = vaultGrid.getBoundingClientRect().left + vaultAsk.offsetLeft;
+      const dx = (window.innerWidth / 2 - (baseLeft + W0 / 2)) * t;
+      const e = Math.max(0, Math.min(72, (window.innerWidth - 32 - W0) / 2)) * t;
+      vaultAsk.style.transform = dx ? 'translateX(' + dx.toFixed(1) + 'px)' : '';
+      const [mid, capL, capR] = vaultAskBg.children, midW = W0 + 2 - 30;
+      mid.style.transform = e ? 'scaleX(' + ((midW + 2 * e) / midW).toFixed(5) + ')' : '';
+      capL.style.transform = e ? 'translateX(' + (-e).toFixed(1) + 'px)' : '';
+      capR.style.transform = e ? 'translateX(' + e.toFixed(1) + 'px)' : '';
       // Once the blur is on, only the ask can be hovered or clicked
       document.body.classList.toggle('vault-focused', t > 0.3);
       // The clear hole follows the ask, with room for its border and focus ring
       const ask = vaultAsk.getBoundingClientRect(), pad = 12;
-      st.setProperty('--hole-x', Math.round(ask.left - pad) + 'px');
+      st.setProperty('--hole-x', Math.round(ask.left - e - pad) + 'px');
       st.setProperty('--hole-y', Math.round(ask.top - pad) + 'px');
-      st.setProperty('--hole-w', Math.round(ask.width + pad * 2) + 'px');
+      st.setProperty('--hole-w', Math.round(ask.width + 2 * e + pad * 2) + 'px');
       st.setProperty('--hole-h', Math.round(ask.height + pad * 2) + 'px');
     }
     function queueFocus() { if (!focusFrame) focusFrame = requestAnimationFrame(updateFocus); }
