@@ -222,11 +222,10 @@
     }
 
 
-    /* ── Locked Vault preview: a peek row, blurred rows that fade, then the ask, which ends the list (Dec 2026) ── */
+    /* ── Locked Vault preview: two clear rows, the ask, then one blurred row fading out (Dec 2026, option B1) ── */
     .vault-ask { display: none; }
     body.vault-preview .vault-ask {
       grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-l); align-items: center;
-      position: relative; z-index: 1; margin-top: calc(-1 * var(--space-xl)); /* the fading row runs under it, so the list reads as going on */
       padding: var(--space-l); background: var(--pink-tint); border: 1px solid var(--pink); border-radius: var(--radius-card);
     }
     .vault-ask-title { font-size: var(--fs-h2); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 var(--space-xs); }
@@ -748,9 +747,9 @@
 
 
     // ── Locked Vault preview ──
-    // Row 1 (one card per column): chips and titles clear, descriptions blurred; a click opens the popup and,
-    // after unlocking, the card's page. Then two rows blurred, not clickable, the last one fading under the ask
-    // (its own email form), which ends the list. The rest stay hidden. Re-laid out when the number of columns changes.
+    // Two rows: chips and titles clear, descriptions blurred; hover shows the corner arrow, a click opens the popup
+    // and, after unlocking, the card's page. Then the ask (its own email form). Then one row blurred, not clickable,
+    // fading to nothing, so the list looks like it goes on; the page ends there. Re-laid out when the columns change.
     const vaultAsk = document.getElementById('vaultAsk');
     function columns() { return getComputedStyle(vaultGrid).gridTemplateColumns.split(' ').filter(Boolean).length || 1; }
     function clearPreview() {
@@ -765,17 +764,16 @@
       const cols = columns();
       const regular = Array.from(vaultGrid.querySelectorAll('.res-card:not(.res-feature)'));
       regular.forEach((c, i) => {
-        if (i < cols) {
+        if (i < cols * 2) {
           c.classList.add('is-peek');
           const d = c.querySelector('.res-card-desc'); if (d) { d.setAttribute('aria-hidden', 'true'); d.dataset.previewHidden = '1'; }
         } else if (i < cols * 3) {
-          c.classList.add('is-deep');
-          if (i >= cols * 2) c.classList.add('is-fade');
+          c.classList.add('is-deep', 'is-fade');
           c.inert = true; c.setAttribute('aria-hidden', 'true'); c.dataset.previewInert = '1';
         } else c.classList.add('is-cut');
       });
-      const lastShown = regular[Math.min(cols * 3, regular.length) - 1];
-      if (lastShown) lastShown.after(vaultAsk);
+      const lastPeek = regular[Math.min(cols * 2, regular.length) - 1];
+      if (lastPeek) lastPeek.after(vaultAsk);
     }
     let lastCols = 0;
     window.addEventListener('resize', () => {
