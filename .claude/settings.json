@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && git config user.name 'Emilie Mazurek' && git config user.email 'howdy@dandydesign.ca' && git config core.hooksPath .githooks"
+          }
+        ]
+      }
+    ]
+  }
+}

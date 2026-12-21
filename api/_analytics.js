@@ -172,8 +172,10 @@ const LABEL_RE = /^[a-z0-9][a-z0-9:_.-]{0,79}$/;
 const HOST_RE = /^(?=.{1,253}$)[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 const TAG_RE = /^[a-z0-9_.-]{1,40}$/;
 // The Vault funnel (backstage's "vault funnel" panel): steps, and the one detail word each can carry.
+const SEARCH_PLACES = new Set(['newsletters']);
+const SEARCH_OUTCOMES = new Set(['results', 'none']);
 const VAULT_STEPS = new Set(['locked-view', 'ask-seen', 'field-start', 'submit', 'result', 'stop', 'popup-close']);
-const VAULT_DETAILS = new Set(['banner', 'popup', 'new', 'existing', 'format', 'bot-check', 'too-many', 'error']);
+const VAULT_DETAILS = new Set(['banner', 'popup', 'newsletters', 'new', 'existing', 'format', 'bot-check', 'too-many', 'error']); // newsletters: the newsletter popup or signup card (Dec 21, 2026)
 
 function cleanPath(value) {
   if (typeof value !== 'string' || value[0] !== '/' || value.length > 200) return null;
@@ -241,6 +243,11 @@ function parseBatch(body) {
       if (!VAULT_STEPS.has(e.label)) return { error: 'step' };
       if (e.target != null && !VAULT_DETAILS.has(e.target)) return { error: 'step detail' };
       events.push({ id: e.id, kind: 'vault', path, label: e.label, target: e.target || null, activeMs: 0, scroll: 0 });
+    } else if (e.kind === 'search') {
+      // A search on the site (Dec 21, 2026): where, and whether it found anything. Never the words typed.
+      if (!SEARCH_PLACES.has(e.label)) return { error: 'search' };
+      if (e.target != null && !SEARCH_OUTCOMES.has(e.target)) return { error: 'search outcome' };
+      events.push({ id: e.id, kind: 'search', path, label: e.label, target: e.target || null, activeMs: 0, scroll: 0 });
     } else {
       return { error: 'kind' };
     }
