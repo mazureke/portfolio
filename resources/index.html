@@ -238,20 +238,13 @@
     }
     .vault-ask-title { font-size: var(--fs-h2); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 var(--space-xs); }
     .vault-ask-desc { font-size: var(--fs-body); line-height: 1.6; color: var(--text-2); margin: 0; text-wrap: pretty; }
-    .vault-ask-form { display: flex; flex-direction: column; gap: var(--space-xs); container-type: inline-size; }
+    .vault-ask-form { display: flex; flex-direction: column; gap: var(--space-xs);  }
     .vault-ask-fine { font-size: var(--fs-small); line-height: 1.6; color: var(--text-3); margin: 0; }
     .vault-ask-fine a { color: var(--dark); text-underline-offset: 3px; }
     .vault-ask-fine a:hover, .vault-ask-fine a:active { text-decoration-thickness: 2px; }
-    .vault-ask-field { display: flex; }
-    .vault-ask-field .vp-input { flex: 1; min-width: 0; border-radius: var(--radius-sm) 0 0 var(--radius-sm); border-right: 0; }
-    .vault-ask-field .vp-btn { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; white-space: nowrap; }
-    /* Too narrow for the field and button side by side: the button goes under the field, full width */
-    @container (max-width: 380px) {
-      .vault-ask-field { flex-direction: column; gap: var(--space-xs); }
-      .vault-ask-field .vp-input { flex: 0 0 auto; border-radius: var(--radius-sm); border-right: 1px solid var(--line); }
-      .vault-ask-field .vp-input:hover { border-color: var(--text-3); }
-      .vault-ask-field .vp-btn { border-radius: var(--radius-sm); width: 100%; }
-    }
+    /* The button always sits under the field, full width; never joined to it (Emilie's rule) */
+    .vault-ask-field { display: flex; flex-direction: column; gap: var(--space-xs); }
+    .vault-ask-field .vp-btn { width: 100%; white-space: nowrap; }
     .vault-ask .vp-error::before { content: "! "; font-weight: 700; color: var(--coral); }
     body.vault-preview .res-card.is-peek .res-card-desc { filter: blur(5px); user-select: none; }
     body.vault-preview .res-card.is-deep { cursor: default; }
