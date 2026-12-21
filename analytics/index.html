@@ -25,7 +25,7 @@
     .bs-logo:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
     .bs-title { font-size: var(--fs-h3); font-weight: 800; letter-spacing: -0.02em; line-height: 1; color: var(--dark); padding-left: var(--space-s); border-left: 1px solid var(--line); }
     .bs-controls { display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; }
-    .bs-select { font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--dark); padding: 9px 40px 9px 16px; border: 1.5px solid var(--line); border-radius: var(--radius-pill); -webkit-appearance: none; appearance: none; cursor: pointer; white-space: nowrap;
+    .bs-select { font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--dark); padding: 0 40px 0 16px; min-height: 36px; box-sizing: border-box; border: 1.5px solid var(--line); border-radius: var(--radius-pill); -webkit-appearance: none; appearance: none; cursor: pointer; white-space: nowrap;
       background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231A1A1A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center; }
     .bs-select:hover { border-color: var(--dark); }
     .bs-select:active { background-color: var(--off-white); }
@@ -35,8 +35,10 @@
     .bs-textbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 
     /* header chips: the period's status lives here, so the page opens on numbers (Dec 20, 2026) */
+    .bs-brand { order: 1; margin-right: auto; } .bs-controls { order: 2; } .bs-signout { order: 3; }
+    .bs-statusrow { display: flex; align-items: center; gap: var(--space-xs); }
     .bs-chips { display: contents; }
-    .bs-chip { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--dark); background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-pill); padding: 7px 14px; white-space: nowrap; }
+    .bs-chip { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--dark); background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-pill); padding: 0 14px; min-height: 36px; box-sizing: border-box; white-space: nowrap; }
     .bs-chip--flag { background: var(--off-white); }
     .bs-status { cursor: pointer; }
     .bs-status:hover { border-color: var(--dark); }
@@ -170,22 +172,41 @@
       .bs-grid { grid-template-columns: 1fr; }
       .bs-funnel-body, .bs-funnel-more { grid-template-columns: 1fr; }
     }
+    /* header below 1280: logo and sign out on top; then status on the left, the two pickers on the right
+       (one row from 900, two rows from 640); phones stack everything (below) */
+    @media (max-width: 1279px) {
+      .bs-brand { flex: 1 1 auto; }
+      .bs-signout { order: 2; min-height: 40px; }
+      .bs-controls { order: 3; flex: 1 1 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-xs); }
+      .bs-controls .bs-select, .bs-chip { min-height: 40px; }
+    }
+    @media (max-width: 899px) {
+      .bs-controls { grid-template-columns: 1fr 1fr; }
+      /* two equal columns, so the chips line up with the pickers under them */
+      .bs-statusrow { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xs); }
+      .bs-chip--flag, .bs-status { width: 100%; }
+      .bs-chips:empty + .bs-status-wrap { grid-column: 1 / -1; } /* live site: no flag chip, so the status fills the row */
+      .bs-controls .bs-select { width: 100%; }
+    }
     @media (max-width: 639px) {
       /* the strip stays one row and swipes sideways (her call) */
       .bs-strip { grid-auto-columns: minmax(150px, 42%); overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
       .bs-stat { scroll-snap-align: start; padding: var(--space-s); }
-      .bs-top-inner { padding-top: var(--space-s); padding-bottom: var(--space-s); }
-      .bs-controls { width: 100%; flex-wrap: wrap; }
-      /* row 1: status and sign out; row 2: the two pickers with their full labels */
-      .bs-chips, .bs-status-wrap { order: 1; }
-      .bs-status-wrap { flex: 1 0 auto; }
-      #bsSignout { order: 2; }
-      .bs-controls .bs-select { order: 3; }
-      .bs-controls #bsPeriod { flex: 1 1 auto; }
-      .bs-controls #bsTraffic { flex: 0 0 auto; }
+      .bs-top-inner { padding-top: var(--space-s); padding-bottom: var(--space-s); column-gap: var(--space-xs); }
+      .bs-brand { gap: 12px; }
+      .bs-title { padding-left: 12px; }
+      /* phones: one column, every control full width and at least 44px tall (Apple's touch-target minimum);
+         sign out sits on the logo row */
+      .bs-controls { grid-template-columns: 1fr; }
+      .bs-statusrow { grid-template-columns: minmax(0, 1fr); }
+      .bs-signout { margin-left: auto; } /* on the narrowest phones it wraps under the logo, kept to the right */
+      .bs-status, .bs-controls .bs-select { width: 100%; }
+      .bs-controls .bs-select, .bs-chip { min-height: 44px; }
+      .bs-status { justify-content: flex-start; padding-left: var(--space-s); }
+      .bs-controls .bs-select { padding-left: var(--space-s); }
+      .bs-signout { min-height: 44px; }
       .bs-pop { width: min(320px, calc(100vw - 48px)); }
-      .bs-select { flex: 1 1 0; min-width: 0; padding-left: 12px; padding-right: 32px; background-position: right 12px center; }
-      .bs-logo img { width: 130px; }
+      .bs-logo img { width: 118px; }
       .bs-visit { grid-template-columns: 1fr; gap: 2px; }
       .bs-step, .bs-cols.bs-step-cols { grid-template-columns: minmax(0, 1fr) 40px 88px; gap: var(--space-xs); }
       .bs-step .pct { white-space: normal; }
@@ -206,10 +227,12 @@
         <h1 class="bs-title" id="bsTitle" hidden>backstage</h1>
       </div>
       <div class="bs-controls" id="bsControls" hidden>
-        <span class="bs-chips" id="bsChips"></span>
-        <div class="bs-status-wrap" id="bsStatusWrap">
-          <button type="button" class="bs-chip bs-status" id="bsStatus" aria-expanded="false" aria-controls="bsStatusPanel"></button>
-          <div class="bs-pop" id="bsStatusPanel" role="region" aria-label="Tracking status" hidden></div>
+        <div class="bs-statusrow">
+          <span class="bs-chips" id="bsChips"></span>
+          <div class="bs-status-wrap" id="bsStatusWrap">
+            <button type="button" class="bs-chip bs-status" id="bsStatus" aria-expanded="false" aria-controls="bsStatusPanel"></button>
+            <div class="bs-pop" id="bsStatusPanel" role="region" aria-label="Tracking status" hidden></div>
+          </div>
         </div>
         <label class="bs-sr" for="bsPeriod">Period</label>
         <select class="bs-select" id="bsPeriod">
@@ -224,8 +247,8 @@
           <option value="all">with bots</option>
           <option value="bots">bots only</option>
         </select>
-        <button type="button" class="bs-textbtn" id="bsSignout">sign out</button>
       </div>
+      <button type="button" class="bs-textbtn bs-signout" id="bsSignout" hidden>sign out</button>
     </div>
   </header>
 
@@ -665,7 +688,7 @@
     }
 
     function signedIn(yes) {
-      $('bsTitle').hidden = !yes; $('bsControls').hidden = !yes;
+      $('bsTitle').hidden = !yes; $('bsControls').hidden = !yes; $('bsSignout').hidden = !yes;
       $('bsSignin').hidden = yes;
       document.title = (yes ? 'backstage' : 'sign in') + ' — Emilie Mazurek';
     }
