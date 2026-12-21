@@ -130,8 +130,24 @@
     .bs-table .num { text-align: right; font-variant-numeric: tabular-nums; }
 
     /* vault funnel: steps as bars (each as wide as its share of step 1), with counts next to every percentage */
-    .bs-funnel { margin-top: var(--space-s); padding: var(--space-m); }
-    .bs-funnel-body { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: var(--space-l); margin-top: var(--space-s); }
+    /* vault funnel: a section of cards (Amplitude / Juicebox pattern): stat cards, then funnel + trend, then the two tables */
+    .bs-funnel { margin-top: var(--space-l); }
+    .bs-sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-s); flex-wrap: wrap; margin-bottom: var(--space-s); }
+    .bs-sec-title { font-size: var(--fs-h3); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin: 0; color: var(--dark); }
+    .bs-fstats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-s); }
+    .bs-fstat { padding: var(--space-s) var(--space-m); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .bs-fstat .bs-stat-name { white-space: normal; }
+    .bs-fstat .bs-stat-head { display: block; } /* the ⓘ follows the last word when a name wraps */
+    .bs-fstat .bs-info { display: inline-grid; vertical-align: -6px; margin-left: 2px; }
+    .bs-fstat .bs-stat-value { margin-top: auto; } /* names can wrap on phones; numbers still line up along the bottom */
+    .bs-fstat p { margin: 0; font-size: var(--fs-small); color: var(--text-2); }
+    .bs-frow { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-s); margin-top: var(--space-s); }
+    .bs-frow.solo { grid-template-columns: minmax(0, 1fr); }
+    .bs-frow.even { grid-template-columns: 1fr 1fr; }
+    .bs-card { padding: var(--space-m); min-width: 0; position: relative; }
+    .bs-card-head { margin-bottom: var(--space-s); }
+    .bs-card-title { font-size: var(--fs-h4); font-weight: 800; letter-spacing: -0.01em; line-height: 1.3; margin: 0; color: var(--dark); }
+    .bs-card-sub { display: block; font-size: var(--fs-small); color: var(--text-2); margin-top: 2px; }
     /* steps: Amplitude-style conversion bars on one baseline; the faded top of each bar is who left since the step before */
     .bs-fun { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-s); }
     .bs-fun li { display: grid; grid-template-rows: auto 160px auto; align-content: start; gap: var(--space-xs); min-width: 0; }
@@ -154,7 +170,7 @@
     .bs-fun-key i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
     .bs-fun-key .k-kept { background: var(--pink); }
     .bs-fun-key .k-lost { background: repeating-linear-gradient(135deg, var(--pink-tint) 0 3px, var(--white) 3px 5px); box-shadow: inset 0 0 0 1px var(--pink); }
-    .bs-trend { margin-top: var(--space-l); padding-top: var(--space-m); border-top: 1px solid var(--line); position: relative; }
+    .bs-trend { position: relative; }
     .bs-trend svg { display: block; width: 100%; height: auto; overflow: visible; }
     .bs-trend .grid { stroke: var(--line); stroke-width: 1; }
     .bs-trend .tick { font-size: 12px; fill: var(--text-2); }
@@ -166,14 +182,7 @@
     .bs-trend svg:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: var(--radius-sm); }
     .bs-trend .cross-line { stroke: var(--dark); stroke-width: 1; }
     .bs-trend .cross-cur { fill: var(--purple); stroke: var(--white); stroke-width: 2; }
-    .bs-side { display: flex; flex-direction: column; gap: var(--space-s); }
-    .bs-kit { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--space-s); }
-    .bs-kit-n { font-size: var(--fs-h2); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-    .bs-kit p { margin: 4px 0 0; font-size: var(--fs-small); color: var(--text-2); }
-    .bs-kit-name { font-size: var(--fs-small); font-weight: 700; color: var(--dark); }
-    .bs-kit .bs-stat-head { margin-top: 4px; }
     .bs-h3s { font-size: var(--fs-small); font-weight: 700; margin: 0 0 var(--space-xs); }
-    .bs-funnel-more { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-l); margin-top: var(--space-m); padding-top: var(--space-m); border-top: 1px solid var(--line); }
     .bs-h3 { font-size: var(--fs-small); font-weight: 700; margin: 0 0 var(--space-xs); color: var(--dark); }
     .bs-note { font-size: var(--fs-small); color: var(--text-2); margin: var(--space-s) 0 0; }
 
@@ -224,9 +233,12 @@
     .bs-signin h1 { font-size: var(--fs-h1); font-weight: 800; letter-spacing: -0.03em; line-height: 1; margin: 0 0 var(--space-l); }
     .bs-signin-error { font-size: var(--fs-body); font-weight: 700; color: var(--dark); margin: var(--space-s) 0 0; }
 
+    /* 5 stat cards with no gaps: 3 + 2 on tablets, 2 + 2 + 1 wide on phones */
+    @media (max-width: 1023px) { .bs-frow { grid-template-columns: minmax(0, 1fr); } .bs-fstats { grid-template-columns: repeat(6, minmax(0, 1fr)); } .bs-fstat { grid-column: span 2; } .bs-fstat:nth-child(n+4) { grid-column: span 3; } }
+    @media (max-width: 767px) { .bs-frow.even { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 639px) { .bs-fstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bs-fstat, .bs-fstat:nth-child(n+4) { grid-column: auto; } .bs-fstat:last-child { grid-column: 1 / -1; } .bs-card { padding: var(--space-s); } }
     @media (max-width: 899px) {
       .bs-grid { grid-template-columns: 1fr; }
-      .bs-funnel-body, .bs-funnel-more { grid-template-columns: 1fr; }
     }
     /* header: one row from 900; below that, logo and sign out on top and the two pickers in equal columns;
        phones stack the pickers full width (below) */
@@ -308,7 +320,7 @@
     <div id="bsApp" hidden>
       <div class="bs-panel bs-strip" id="bsStrip" role="group" aria-label="Numbers for this period. Pick one to chart it."></div>
       <section class="bs-panel bs-chart" id="bsChart" aria-labelledby="bsChartTitle"></section>
-      <section class="bs-panel bs-funnel" id="bsFunnel" aria-labelledby="bsFunnelH"></section>
+      <section class="bs-funnel" id="bsFunnel" aria-labelledby="bsFunnelH"></section>
       <div class="bs-grid" id="bsGrid"></div>
       <details class="bs-details bs-defs">
         <summary>about the pickers</summary>
@@ -430,7 +442,7 @@
       bsPages: ['Views of each page.', 'Avg time counts only while the tab is in front and someone scrolled, tapped or typed in the last 30 seconds.'],
       bsWhere: ['Country comes from the visitor\u2019s internet connection, so a VPN can show the wrong one.', 'Device comes from the browser: desktop, phone or tablet.'],
       bsClicks: ['Links clicked on your site, and where each one went.'],
-      bsFunnel: ['Visits to a locked Vault page, then each step after. A visit counts at a step only if it reached every step before it.', 'Saw the ask: the pink banner or the popup. Got in: a new reader got the confirm email, or an existing reader was let straight in.', 'No email or typed text is ever recorded.']
+      bsFunnel: ['Visits to a locked Vault page, then each step after. A visit counts at a step only if it reached every step before it.', 'Saw the ask: the pink banner or the popup. Got in: a new reader got the confirm email, or an existing reader was let straight in.', 'Unlocked visitors and your own visits aren\u2019t counted. No email or typed text is ever recorded.']
     };
     function clearPops(owner) { document.querySelectorAll('.bs-pop[data-owner="' + owner + '"]').forEach(function (n) { n.remove(); }); }
     function withId(n, id) { n.id = id; return n; }
@@ -773,7 +785,6 @@
       var wrap = el('div', { class: 'bs-trend' });
       parent.appendChild(wrap);
       var title = 'got in \u00f7 reached, per ' + unit;
-      wrap.appendChild(el('h3', { class: 'bs-h3s', text: title }));
       var W = Math.max(240, Math.round(wrap.clientWidth)), H = 150, padL = 40, padR = 12, padB = 24, padT = 10, plotW = W - padL - padR, plotH = H - padB - padT;
       var X = function (i) { return padL + (n === 1 ? plotW / 2 : i / (n - 1) * plotW); };
       var Y = function (v) { return padT + plotH - v / 100 * plotH; };
@@ -840,10 +851,10 @@
     }
     function renderFunnel(d) {
       var box = $('bsFunnel'); box.textContent = ''; clearPops('funnel');
-      box.appendChild(el('div', { class: 'bs-chart-head' }, [titled(el('h2', { class: 'bs-h2', id: 'bsFunnelH', text: 'vault funnel' }), 'the vault funnel', NOTES.bsFunnel, 'funnel'),
-        el('span', { class: 'bs-today', text: 'visits that reached each step, after every step before it' })]));
+      box.appendChild(el('div', { class: 'bs-sec-head' }, [titled(el('h2', { class: 'bs-sec-title', id: 'bsFunnelH', text: 'vault funnel' }), 'the vault funnel', NOTES.bsFunnel, 'funnel'),
+        el('span', { class: 'bs-today', text: 'locked Vault visits and what they did next' })]));
       var f = d.funnel;
-      if (!f) { box.appendChild(el('p', { class: 'bs-empty', text: 'The funnel couldn\u2019t load just now. The rest of the page is fine.' })); return; }
+      if (!f) { box.appendChild(el('div', { class: 'bs-panel bs-card' }, [el('p', { class: 'bs-empty', text: 'The funnel couldn\u2019t load just now. The rest of the page is fine.' })])); return; }
       var s = f.steps, top = s.reached, got = s.gotNew + s.gotExisting;
       var steps = [
         { name: 'reached the locked Vault', n: s.reached, before: null },
@@ -868,49 +879,55 @@
           el('div', { class: 'bs-fun-name', 'aria-hidden': 'true' }, [st.name, st.sub ? el('span', { class: 'sub', text: st.sub }) : null])
         ]));
       });
-      var left = el('div', null, [ol,
-        el('div', { class: 'bs-fun-key', 'aria-hidden': 'true' }, [
-          el('span', null, [el('i', { class: 'k-kept' }), 'went on']),
-          el('span', null, [el('i', { class: 'k-lost' }), 'left since the step before']),
-          el('span', { text: '% = of the step before' })
-        ])]);
-      if (!top) left.appendChild(el('p', { class: 'bs-note', text: 'No locked Vault visits in this period yet. It fills in as people arrive.' }));
-
-      var kitText = f.kitNew == null ? (f.kitError ? 'Kit didn\u2019t answer just now.' : 'Kit isn\u2019t connected here.') : null;
-      function kitBox(n, name, note, problem) {
-        return el('div', { class: 'bs-kit' }, [
-          el('div', { class: 'bs-kit-n', text: n }),
-          el('div', { class: 'bs-stat-head' }, [el('strong', { class: 'bs-kit-name', text: name }), info(name, note, 'funnel')]),
+      function card(title, sub, kids, cls) {
+        return el('section', { class: 'bs-panel bs-card' + (cls ? ' ' + cls : '') }, [
+          el('div', { class: 'bs-card-head' }, [el('h3', { class: 'bs-card-title', text: title }), sub ? el('span', { class: 'bs-card-sub', text: sub }) : null])].concat(kids));
+      }
+      function fstat(name, value, note, problem) {
+        return el('div', { class: 'bs-panel bs-fstat' }, [
+          el('div', { class: 'bs-stat-head' }, [el('span', { class: 'bs-stat-name', text: name }), note ? info(name, note, 'funnel') : null]),
+          el('span', { class: 'bs-stat-value', text: value }),
           problem ? el('p', { text: problem }) : null
         ]);
       }
-      var side = el('div', { class: 'bs-side' }, [
-        kitBox(f.kitNew == null ? '\u2013' : fmt(f.kitNew), 'new subscribers', ['People who joined your list in this period and confirmed, from Kit.', 'Counts every sign-up place, not only the Vault, so it can be higher than \u201cgot in\u201d.'], kitText),
-        kitBox(fmt(f.confirmLink), 'confirm link visits', ['Visits from the button in the confirm email (go/newsletter-confirmed).', 'People often confirm later or on another device, so this sits beside the funnel, not inside it.'])
-      ]);
-      box.appendChild(el('div', { class: 'bs-funnel-body' }, [left, side]));
+      // 1. the headline numbers, each in its own card
+      var kitText = f.kitNew == null ? (f.kitError ? 'Kit didn\u2019t answer just now.' : 'Kit isn\u2019t connected here.') : null;
+      box.appendChild(el('div', { class: 'bs-fstats' }, [
+        fstat('reached the Vault', fmt(top), ['Visits that opened a Vault page while it was locked.']),
+        fstat('got in', fmt(got), ['New readers who got the confirm email, plus existing readers let straight in.']),
+        fstat('got in rate', top ? pct(got, top) : '\u2013', ['Got in \u00f7 reached the Vault.', 'Low numbers swing a lot: read the counts too.']),
+        fstat('new subscribers', f.kitNew == null ? '\u2013' : fmt(f.kitNew), ['People who joined your list in this period and confirmed, from Kit.', 'Counts every sign-up place, not only the Vault, so it can be higher than \u201cgot in\u201d.'], kitText),
+        fstat('confirm link visits', fmt(f.confirmLink), ['Visits from the button in the confirm email (go/newsletter-confirmed).', 'People often confirm later or on another device, so this sits apart from the funnel.'])
+      ]));
+      // 2. where people leave, and whether it's getting better
+      var funnelCard = card('where do people leave?', '% = of the step before', [ol,
+        el('div', { class: 'bs-fun-key', 'aria-hidden': 'true' }, [
+          el('span', null, [el('i', { class: 'k-kept' }), 'went on']),
+          el('span', null, [el('i', { class: 'k-lost' }), 'left since the step before'])
+        ])]);
+      if (!top) funnelCard.appendChild(el('p', { class: 'bs-note', text: 'No locked Vault visits in this period yet. It fills in as people arrive.' }));
+      var hasTrend = top && f.daily && f.daily.length > 1;
+      var unitWord = UNIT[d.period] || 'day';
+      var trendCard = hasTrend ? card('is it getting better?', 'got in \u00f7 reached, per ' + unitWord, []) : null;
+      box.appendChild(el('div', { class: 'bs-frow' + (hasTrend ? '' : ' solo') }, [funnelCard, trendCard]));
       // drawn once it's on the page, so it's sized to its real width (text stays 12px at every width)
-      if (top && f.daily && f.daily.length > 1) funnelTrend(d, f.daily, left);
-
-      // which way in, and why people stopped
+      if (hasTrend) funnelTrend(d, f.daily, trendCard);
+      // 3. which way in, and why people stopped
       var w = f.ways;
-      var ways = el('div', null, [el('h3', { class: 'bs-h3', text: 'which way in' }),
+      var ways = card('which way did they come in?', 'the pink banner on Resources, or the popup on other Vault pages', [
         el('table', { class: 'bs-table' }, [
           el('thead', null, [el('tr', null, [el('th', { text: 'step' }), el('th', { class: 'num', text: 'banner' }), el('th', { class: 'num', text: 'popup' })])]),
           el('tbody', null, [['saw the ask', w.saw], ['started typing', w.started], ['submitted', w.submitted]].map(function (r) {
             return el('tr', null, [el('td', { text: r[0] }), el('td', { class: 'num', text: fmt(r[1].banner) }), el('td', { class: 'num', text: fmt(r[1].popup) })]);
           }))
         ])]);
-      var stops = el('div', null, [el('h3', { class: 'bs-h3', text: 'why people stopped' })]);
-      if (!f.stops.length) stops.appendChild(el('p', { class: 'bs-empty', text: 'Nothing yet in this period.' }));
-      else stops.appendChild(el('table', { class: 'bs-table' }, [
-        el('thead', null, [el('tr', null, [el('th', { text: 'what happened' }), el('th', { class: 'num', text: 'times' })])]),
-        el('tbody', null, f.stops.map(function (r) { return el('tr', null, [el('td', { text: STOP_NAMES[r.reason] || r.reason }), el('td', { class: 'num', text: fmt(r.n) })]); }))
-      ]));
-      box.appendChild(el('div', { class: 'bs-funnel-more' }, [ways, stops]));
-      box.appendChild(el('p', { class: 'bs-note', text: 'Low numbers swing a lot: read the counts, not just the percentages. Unlocked visitors and your own visits aren\u2019t counted.' }));
+      var stops = card('why did people stop?', 'times each happened', [!f.stops.length ? el('p', { class: 'bs-empty', text: 'Nothing yet in this period.' }) :
+        el('table', { class: 'bs-table' }, [
+          el('thead', null, [el('tr', null, [el('th', { text: 'what happened' }), el('th', { class: 'num', text: 'times' })])]),
+          el('tbody', null, f.stops.map(function (r) { return el('tr', null, [el('td', { text: STOP_NAMES[r.reason] || r.reason }), el('td', { class: 'num', text: fmt(r.n) })]); }))
+        ])]);
+      box.appendChild(el('div', { class: 'bs-frow even' }, [ways, stops]));
     }
-
     function render() {
       var d = state.data; if (!d) return;
       renderMeta(d); renderStrip(d); renderChart(d); renderFunnel(d); renderGrid(d);
