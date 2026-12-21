@@ -584,7 +584,7 @@
                 <button class="vp-btn" type="submit" data-analytics="vault-ask-unlock">unlock the vault</button>
               </div>
               <p class="vp-error" id="vaultAskError" role="alert" hidden></p>
-              <p class="vault-ask-fine" id="vaultAskHint">Already a reader? Same email works.<br>Unsubscribe any time. <a href="/privacy">Privacy</a></p>
+              <p class="vault-ask-fine" id="vaultAskHint">Already a reader? Same email&nbsp;works.<br>Unsubscribe any time. <a href="/privacy">Privacy</a></p>
             </form>
           </div>
 
@@ -869,6 +869,7 @@
     // Focus on the ask near the end of the scroll (see .vault-focus)
     const vaultFocus = document.getElementById('vaultFocus');
     const vaultAskBg = document.getElementById('vaultAskBg');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let focusFrame = 0;
     document.body.appendChild(vaultFocus); // out of the grid, so its blur covers the whole page
     function updateFocus() {
@@ -885,9 +886,10 @@
       const W0 = vaultAsk.offsetWidth, H0 = vaultAsk.offsetHeight, baseLeft = vaultGrid.getBoundingClientRect().left + vaultAsk.offsetLeft;
       const vw = window.innerWidth, base = parseFloat(getComputedStyle(vaultAsk).paddingTop) || 0;
       const want = vw <= 640 ? [32, 24] : vw <= 1024 ? [32, 32] : [48, 48];
-      const dx = (vw / 2 - (baseLeft + W0 / 2)) * t;
-      const ev = Math.max(0, want[0] - base) * t;
-      const eh = Math.max(0, Math.min(want[1] - base, (vw - 32 - W0) / 2)) * t;
+      const m = reduceMotion.matches ? 0 : t; // reduced motion: no slide or growth, only the overlay fades in
+      const dx = (vw / 2 - (baseLeft + W0 / 2)) * m;
+      const ev = Math.max(0, want[0] - base) * m;
+      const eh = Math.max(0, Math.min(want[1] - base, (vw - 32 - W0) / 2)) * m;
       vaultAsk.style.transform = dx ? 'translateX(' + dx.toFixed(1) + 'px)' : '';
       const [mid, top, bot, lft, rgt, tl, tr, bl, br] = vaultAskBg.children;
       const iw = W0 + 2 - 30, ih = H0 + 2 - 30, sx = ((iw + 2 * eh) / iw).toFixed(5), sy = ((ih + 2 * ev) / ih).toFixed(5);
