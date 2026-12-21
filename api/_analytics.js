@@ -419,6 +419,6 @@ module.exports = {
   RETENTION_DAYS, MAX_BODY_BYTES,
   getRunner, setQueryRunner, ensureSchema, maybePrune,
   sameOrigin, optedOut, clientIp, tooMany,
-  parseBatch, cleanPath, cleanHost, context, botSignal, deviceGroup, browserLabel, checkKey, readCheck, channelOf, sourceDetail, sourceCode,
+  parseBatch, cleanPath, cleanHost, context, botSignal, deviceGroup, browserLabel, checkKey, readCheck, channelOf, sourceDetail, sourceCode, cleanTag,
   record, send
 };
