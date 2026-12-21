@@ -626,6 +626,8 @@ html.vp-open { overflow: hidden; }
 /* Fanned real Vault cards, built at real token sizes and scaled down as one picture */
 .vp-media { margin: calc(var(--space-xl) * -1) calc(var(--space-xl) * -1) var(--space-l); height: 196px; background: var(--off-white); border-radius: var(--radius-card) var(--radius-card) 0 0; overflow: hidden; }
 .vp-media[hidden] { display: none; }
+.vp--newsletter .vp-media { background: var(--periwinkle-tint); border-bottom: 1px solid var(--line); }
+.vp--newsletter .vp-sheet--back { height: 230px; padding-top: 90px; } /* shorter back letters, so the colour shows under them */ /* the newsletter popup's letter picture: periwinkle with the cards' neutral stroke (Emilie, Dec 21, 2026) */
 .vp-fan { position: relative; width: 100%; height: 100%; }
 .vp-card {
   position: absolute; top: 64px; left: 50%; width: 280px; /* clears the close button */ box-sizing: border-box;
