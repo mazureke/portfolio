@@ -763,14 +763,30 @@
     // End the page a set distance under the ask, so when scrolling stops the ask is still on screen
     // with blurred cards below it (and the list looks like it goes on).
     function capPreview() {
-      // The page ends where the cards are cut off, so at the bottom of the scroll the ask sits ~100px from the top
-      // and the cards run off the bottom of the screen
-      const below = Math.max(240, window.innerHeight - vaultAsk.offsetHeight - 100);
-      const end = vaultAsk.offsetTop - vaultGrid.offsetTop + vaultAsk.offsetHeight + below;
-      vaultGrid.style.maxHeight = end + 'px';
+      // The page ends partway through a row of cards, so at the bottom of the scroll the ask is in view and
+      // the last row is cut off mid-card: the list always looks like it goes on, at any screen size.
+      vaultGrid.style.maxHeight = '';
+      const g = vaultGrid.offsetTop;
+      const askTop = vaultAsk.offsetTop - g, askBottom = askTop + vaultAsk.offsetHeight;
+      const cards = Array.from(vaultGrid.querySelectorAll('.res-card.is-peek')).filter(c => c.offsetTop - g > askBottom);
+      const rows = [];
+      cards.forEach(c => {
+        const top = c.offsetTop - g, bottom = top + c.offsetHeight;
+        const row = rows.find(r => r.top === top);
+        if (row) row.bottom = Math.max(row.bottom, bottom); else rows.push({ top, bottom });
+      });
+      const target = askBottom + Math.max(200, window.innerHeight - vaultAsk.offsetHeight - 100);
+      const fits = end => window.innerHeight - (end - askTop) >= 72; // the ask's top stays clear of the menu bar
+      let end = null;
+      for (let i = rows.length - 1; i >= 0; i--) {
+        const mid = Math.round(rows[i].top + (rows[i].bottom - rows[i].top) * 0.55);
+        if (rows[i].top < target && fits(mid)) { end = mid; break; }
+      }
+      if (end === null && rows.length) end = Math.round(rows[0].top + (rows[0].bottom - rows[0].top) * 0.45);
+      if (end !== null) vaultGrid.style.maxHeight = end + 'px';
       // Cards entirely below the cut can't be seen, so keyboard and screen readers skip them too
       vaultGrid.querySelectorAll('.res-card.is-peek').forEach(c => {
-        const gone = c.offsetTop - vaultGrid.offsetTop >= end;
+        const gone = end !== null && c.offsetTop - g >= end;
         c.inert = gone; if (gone) c.setAttribute('aria-hidden', 'true'); else c.removeAttribute('aria-hidden');
       });
     }
@@ -787,10 +803,8 @@
       const cols = columns();
       const regular = Array.from(vaultGrid.querySelectorAll('.res-card:not(.res-feature)'));
       regular.forEach((c, i) => {
-        if (i < cols * 4) {
-          c.classList.add('is-peek');
-          const d = c.querySelector('.res-card-desc'); if (d) { d.setAttribute('aria-hidden', 'true'); d.dataset.previewHidden = '1'; }
-        } else c.classList.add('is-cut');
+        c.classList.add('is-peek');
+        const d = c.querySelector('.res-card-desc'); if (d) { d.setAttribute('aria-hidden', 'true'); d.dataset.previewHidden = '1'; }
       });
       const lastPeek = regular[Math.min(cols, regular.length) - 1];
       if (lastPeek) lastPeek.after(vaultAsk);
