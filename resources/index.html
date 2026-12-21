@@ -374,6 +374,15 @@
       .nl-card:not(.nl-card--feature) .res-card-desc { grid-column: 1 / -1; grid-row: 3; }
     }
 
+    /* Search results (Dec 21, 2026): matched words get the tag recipe (pink tint, pink outline, dark text);
+       "mentions figma" or a sentence from the letter sits under the description */
+    .nl-mark { background: var(--pink-tint); color: inherit; border-radius: 3px; box-shadow: 0 0 0 1px var(--pink); padding: 0 1px; }
+    .nl-why { display: flex; align-items: center; gap: 6px; margin-top: var(--space-xs); font-size: var(--fs-small); line-height: 1.6; color: var(--text-2); }
+    .nl-why[hidden] { display: none; }
+    .nl-why svg { flex-shrink: 0; color: var(--text-3); }
+    .nl-why.nl-snip { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--dark); }
+    .nl-card:not(.nl-card--feature) .nl-why { grid-column: 2; grid-row: 3; }
+    @media (max-width: 639px) { .nl-card:not(.nl-card--feature) .nl-why { grid-column: 1 / -1; grid-row: 4; } }
     /* Locked browsers see a quiet lock by the read time (Emilie, Dec 21, 2026); unlocked browsers don't */
     .nl-lock, .nl-sr-lock { display: none; }
     body.vault-locked .nl-lock { display: block; flex-shrink: 0; color: var(--text-3); }
@@ -1033,6 +1042,7 @@
     </div>
   </div>
   <script src="/nav.js"></script>
+  <script src="/letter-search.js"></script>
   <script>
     // Cards: a click anywhere on a card opens its title link ("redundant click"), unless the visitor is selecting text
     document.querySelectorAll('.res-card').forEach(card => {
@@ -1364,46 +1374,7 @@
       });
     }, true);
 
-    // ── Search the letters: every word typed must appear in the title or description (case, accents and emoji ignored) ──
-    const nlSearch = document.getElementById('nlSearch'), nlClear = document.getElementById('nlClear');
-    const nlStatus = document.getElementById('nlStatus'), nlEmpty = document.getElementById('nlEmpty');
     const nlCards = Array.from(document.querySelectorAll('#tab-newsletters .nl-card'));
-    const fold = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-    nlCards.forEach(c => { c.dataset.find = fold(c.querySelector('.nl-link').textContent + ' ' + c.querySelector('.res-card-desc').textContent); });
-    function searchLetters() {
-      const words = fold(nlSearch.value).split(' ').filter(Boolean);
-      let shown = 0;
-      nlCards.forEach(c => { const ok = words.every(w => c.dataset.find.includes(w)); c.hidden = !ok; if (ok) shown++; });
-      nlClear.hidden = !nlSearch.value;
-      const searching = words.length > 0;
-      document.body.classList.toggle('nl-searching', searching);
-      if (nlCards[0]) nlCards[0].classList.toggle('nl-card--feature', !searching); // while searching, the newest letter is a plain row
-      // Each year's heading shows once, above that year's first visible letter
-      const shownYears = new Set(nlCards.filter(c => !c.hidden).map(c => c.dataset.date.slice(0, 4)));
-      const used = new Set();
-      nlYears.forEach(h => {
-        const y = h.textContent;
-        const isFeature = h.classList.contains('nl-year--feature');
-        let show;
-        if (!searching) show = !isFeature;
-        else if (isFeature) show = !nlCards[0].hidden;
-        else show = shownYears.has(y) && !used.has(y) && (() => { let n = h.nextElementSibling; while (n && !n.classList.contains('nl-year')) { if (n.classList.contains('nl-card') && !n.hidden) return true; n = n.nextElementSibling; } return false; })();
-        if (show) used.add(y);
-        h.hidden = !show;
-      });
-      nlStatus.textContent = shown === nlCards.length ? 'showing ' + shown + ' letters' : 'showing ' + shown + ' of ' + nlCards.length;
-      nlEmpty.hidden = shown > 0;
-      if (!shown) {
-        nlEmpty.textContent = 'No letters match “' + nlSearch.value.trim() + '”. Try another word, or ';
-        const b = document.createElement('button'); b.type = 'button'; b.textContent = 'clear the search'; b.addEventListener('click', clearSearch);
-        nlEmpty.append(b, '.');
-      }
-    }
-    function clearSearch() { nlSearch.value = ''; searchLetters(); nlSearch.focus(); }
-    nlSearch.addEventListener('input', searchLetters);
-    nlSearch.addEventListener('keydown', e => { if (e.key === 'Escape' && nlSearch.value) { e.stopPropagation(); clearSearch(); } });
-    nlClear.addEventListener('click', clearSearch);
-
     // ── Featured newest letter: the first card gets the letter picture, a tag and a "read the letter" cue,
     //    with the signup card beside it (layout c, her pick). ──
     (function featured() {
@@ -1452,6 +1423,162 @@
         window.Vault.submitEmail(email, null, { kind: 'newsletter', title: nlCards[0].querySelector('.nl-link').textContent.trim(), date: nlCards[0].querySelector('.nl-date').textContent.trim() });
       });
     })();
+
+    // ── Search the letters (Dec 21, 2026, her calls; plan doc "Search inside the letters") ──
+    // Titles and descriptions are matched here; the letters' text is searched on the server (/api/letters-search),
+    // so no locked text reaches the page. Matching rules live in /letter-search.js, shared with the server.
+    // While searching: best match first (title, then description, then most mentions; newer wins a tie), no year
+    // headings, a total in the status line, matched words highlighted. A letter that only matches inside shows
+    // "mentions figma" (locked) or a sentence from the letter (unlocked, staging only until the real lock).
+    const LS = window.LetterSearch;
+    const nlSearch = document.getElementById('nlSearch'), nlClear = document.getElementById('nlClear');
+    const nlStatus = document.getElementById('nlStatus'), nlEmpty = document.getElementById('nlEmpty');
+    const nlGrid = document.getElementById('nlGrid');
+    const nlOrder = Array.from(nlGrid.children); // the page's own order, put back when the search is cleared
+    const lockSvg = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg>';
+    nlCards.forEach(c => {
+      const a = c.querySelector('.nl-link'), d = c.querySelector('.res-card-desc');
+      c._a = a; c._d = d; c._title = a.textContent; c._desc = d.textContent;
+      c._tt = LS.tokens(c._title); c._dt = LS.tokens(c._desc);
+      c._slug = c.dataset.slug;
+      const why = document.createElement('p'); why.className = 'nl-why'; why.hidden = true; d.after(why); c._why = why;
+    });
+    // Paint text with <mark>s, built from text nodes (never HTML from the server)
+    function paint(el, text, ranges) {
+      el.textContent = '';
+      let at = 0;
+      ranges.forEach(([s, e]) => {
+        if (s < at) return;
+        if (s > at) el.append(text.slice(at, s));
+        const m = document.createElement('mark'); m.className = 'nl-mark'; m.textContent = text.slice(s, e); el.append(m);
+        at = e;
+      });
+      if (at < text.length) el.append(text.slice(at));
+    }
+    const quote = w => '“' + w + '”';
+    const joinWords = ws => ws.length < 2 ? ws.join('') : ws.slice(0, -1).join(', ') + ' and ' + ws[ws.length - 1];
+
+    let server = null, serverKey = '', serverFailed = '', ctrl = null, fetchTimer = 0, trackTimer = 0, tracked = '';
+    function keyOf(words) { return words.join(' '); }
+    function fetchBody(words) {
+      const key = keyOf(words);
+      if (ctrl) ctrl.abort();
+      ctrl = new AbortController();
+      const url = '/api/letters-search?q=' + encodeURIComponent(key) + (isUnlocked() ? '&full=1' : '');
+      fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' } })
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(data => { server = data; serverKey = key + (isUnlocked() ? '|u' : ''); serverFailed = ''; render(true); })
+        .catch(err => { if (err && err.name === 'AbortError') return; serverFailed = key; render(true); });
+    }
+
+    function render(announce) {
+      const raw = nlSearch.value;
+      const words = LS.parse(raw);
+      const searching = words.length > 0;
+      nlClear.hidden = !raw;
+      document.body.classList.toggle('nl-searching', searching);
+      if (nlCards[0]) nlCards[0].classList.toggle('nl-card--feature', !searching); // while searching, the newest letter is a plain row
+      const key = keyOf(words);
+      const have = searching && serverKey === key + (isUnlocked() ? '|u' : '') && server;
+      const body = new Map(have ? server.letters.map(l => [l.slug, l]) : []);
+      const typos = have ? server.typos : words.map(() => false);
+      // How to write each word: as typed (so "AI" keeps its capitals), or the corrected word for a typo
+      const typed = new Map(); LS.tokens(raw).forEach(t => { if (!typed.has(t.w)) typed.set(t.w, raw.slice(t.start, t.end).replace(/['’]s$/i, '')); });
+      const shown = words.map((w, i) => have && server.typos[i] ? server.shown[i] : (typed.get(w) || w));
+      const ms = words.map((w, i) => LS.matcher(w, typos[i]));
+      const results = [];
+      nlCards.forEach(c => {
+        c._a.dataset.analytics = (searching ? 'newsletter-search:' : 'newsletter:') + c._slug;
+        if (!searching) {
+          c.hidden = false; c._a.textContent = c._title; c._d.textContent = c._desc; c._why.hidden = true;
+          return;
+        }
+        const b = body.get(c._slug);
+        const inT = ms.map(m => c._tt.some(m)), inD = ms.map(m => c._dt.some(m)), inB = words.map((w, i) => !!(b && b.has[i]));
+        const ok = words.every((w, i) => inT[i] || inD[i] || inB[i]);
+        c.hidden = !ok;
+        if (!ok) return;
+        paint(c._a, c._title, LS.ranges(c._tt, words, typos));
+        paint(c._d, c._desc, LS.ranges(c._dt, words, typos));
+        // Words found only inside the letter: say so (locked), or show where (unlocked, when the server sends a sentence)
+        const inside = words.map((w, i) => i).filter(i => !inT[i] && !inD[i] && inB[i]);
+        const why = c._why;
+        why.className = 'nl-why'; why.textContent = '';
+        if (inside.length && b && b.snippet && isUnlocked()) {
+          why.className = 'nl-why nl-snip';
+          paint(why, b.snippet.text, b.snippet.marks);
+          why.hidden = false;
+        } else if (inside.length) {
+          if (!isUnlocked()) why.insertAdjacentHTML('afterbegin', lockSvg);
+          const span = document.createElement('span'); span.textContent = 'mentions ' + joinWords(inside.map(i => shown[i]));
+          why.append(span);
+          why.hidden = false;
+        } else why.hidden = true;
+        let score = 0;
+        words.forEach((w, i) => { score += (inT[i] ? 30 : 0) + (inD[i] ? 10 : 0); });
+        score += Math.min(b ? b.hits : 0, 10);
+        results.push({ c, score });
+      });
+      // Order: the page's own order when not searching; best match first while searching
+      if (searching) {
+        results.sort((x, y) => y.score - x.score || (y.c.dataset.date > x.c.dataset.date ? 1 : y.c.dataset.date < x.c.dataset.date ? -1 : 0));
+        nlGrid.append(...results.map(r => r.c));
+      } else {
+        nlGrid.append(...nlOrder);
+      }
+      nlYears.forEach(h => { h.hidden = searching || h.classList.contains('nl-year--feature'); });
+      // Status (announced): wait for the server's answer so it's said once; titles-only if the server can't answer
+      const settled = !searching || have || serverFailed === key;
+      if (announce !== false && settled) {
+        const n = results.length;
+        nlStatus.textContent = !searching ? 'showing ' + nlCards.length + ' letters'
+          : n === 0 ? 'no letters found'
+          : n + (n === 1 ? ' letter mentions ' : ' letters mention ') + joinWords(shown.map(quote));
+      }
+      nlEmpty.hidden = !searching || !settled || results.length > 0;
+      if (!nlEmpty.hidden) {
+        nlEmpty.textContent = 'No letters mention ' + quote(raw.trim()) + '. Try ';
+        ['portfolio', 'LinkedIn', 'AI', 'interviews'].forEach((t, i, all) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = t;
+          b.addEventListener('click', () => { nlSearch.value = t; onInput(); nlSearch.focus(); });
+          nlEmpty.append(b, i < all.length - 2 ? ', ' : i === all.length - 2 ? ' or ' : ', ');
+        });
+        const clr = document.createElement('button'); clr.type = 'button'; clr.textContent = 'clear the search'; clr.addEventListener('click', clearSearch);
+        nlEmpty.append('or ', clr, '.');
+      }
+      if (settled && searching) trackSearch(key, results.length);
+    }
+    // Backstage: that a search happened and whether it found anything (never the words), once it's been still for a moment
+    function trackSearch(key, n) {
+      clearTimeout(trackTimer);
+      trackTimer = setTimeout(() => {
+        if (key === tracked || keyOf(LS.parse(nlSearch.value)) !== key) return;
+        tracked = key;
+        (window.emq = window.emq || []).push({ kind: 'search', label: 'newsletters', target: n ? 'results' : 'none' });
+      }, 1500);
+    }
+    // Keep the search in the address, so back and shared links keep it
+    function syncUrl() {
+      const p = new URLSearchParams(location.search);
+      const v = nlSearch.value.trim();
+      if (v) p.set('q', v); else p.delete('q');
+      const qs = p.toString();
+      history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+    }
+    function onInput() {
+      render(false);
+      const words = LS.parse(nlSearch.value);
+      clearTimeout(fetchTimer);
+      if (words.length) fetchTimer = setTimeout(() => fetchBody(words), 180);
+      else { if (ctrl) ctrl.abort(); render(true); }
+      syncUrl();
+    }
+    function searchLetters() { onInput(); } // called by setArea when the newsletters area opens
+    function clearSearch() { nlSearch.value = ''; onInput(); nlSearch.focus(); }
+    nlSearch.addEventListener('input', onInput);
+    nlSearch.addEventListener('keydown', e => { if (e.key === 'Escape' && nlSearch.value) { e.stopPropagation(); clearSearch(); } });
+    nlClear.addEventListener('click', clearSearch);
+    (function fromUrl() { const q = new URLSearchParams(location.search).get('q'); if (q) nlSearch.value = q.slice(0, 100); })();
 
     // ── Preview only (staging and local): the "see as" switch. Removed before live. ──
     (function previewBar() {

@@ -280,7 +280,8 @@
     if (!step || typeof step.label !== 'string') return;
     activity(false);
     pageSnapshot(false);
-    var ev = { id: newId(), kind: 'vault', path: path, label: step.label };
+    // kind 'search' (the newsletters search, Dec 21, 2026): only that a search happened and whether it found anything
+    var ev = { id: newId(), kind: step.kind === 'search' ? 'search' : 'vault', path: path, label: step.label };
     if (typeof step.target === 'string') ev.target = step.target;
     queue.push(ev);
     if (queue.length > MAX_QUEUE) queue.splice(0, queue.length - MAX_QUEUE);
