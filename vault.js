@@ -68,7 +68,7 @@
     newsletter: {
       title: 'pop in your email to read it.',
       desc: 'Every letter I’ve sent lives here for subscribers, this one included. Subscribe and I’ll send you a new one each month. Already a reader? Use the email you subscribed with.',
-      btn: 'read the letter',
+      btn: 'unlock the letters',
       opens: 'my letters'
     }
   };
