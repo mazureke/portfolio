@@ -62,13 +62,13 @@
     vault: {
       title: 'the good stuff is in here.',
       desc: 'Everything I’ve saved for you, from Claude skills to 50+ UX portfolios. Subscribe to my monthly letter to unlock it all. Already a reader? Use the email you subscribed with.',
-      btn: 'unlock the vault',
+      btn: 'unlock',
       opens: 'the Vault'
     },
     newsletter: {
       title: 'pop in your email to read it.',
       desc: 'Every letter I’ve sent lives here for subscribers, this one included. Subscribe and I’ll send you a new one each month. Already a reader? Use the email you subscribed with.',
-      btn: 'unlock the letters',
+      btn: 'unlock',
       opens: 'my letters'
     }
   };
@@ -87,7 +87,7 @@
           '<input class="vp-input" id="vpEmail" name="email" type="email" autocomplete="email" aria-describedby="vpError" required>' +
           '<div class="vp-trap" aria-hidden="true"><label for="vpWebsite">Leave this empty</label><input id="vpWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>' +
           '<p class="vp-error" id="vpError" role="alert" hidden></p>' +
-          '<button class="vp-btn" type="submit"><span class="vp-btn-text">unlock the vault</span><span class="vp-spinner" aria-hidden="true"></span></button>' +
+          '<button class="vp-btn" type="submit"><span class="vp-btn-text">unlock</span><span class="vp-spinner" aria-hidden="true"></span></button>' +
         '</form>' +
         '<p class="vp-fine">Unsubscribe any time. <a href="/privacy">Privacy</a></p>' +
       '</div>' +
@@ -416,7 +416,7 @@
     gated.forEach(function (el) { el.inert = true; });
     var cta = document.createElement('div');
     cta.className = 'vault-gate-cta';
-    cta.innerHTML = '<button type="button" class="vp-btn">unlock the vault</button>';
+    cta.innerHTML = '<button type="button" class="vp-btn">unlock</button>';
     cta.querySelector('button').addEventListener('click', open);
     // data-vault-swap: a locked control (e.g. the skill download) that the unlock button replaces in place.
     var swap = document.querySelector('[data-vault-swap]');

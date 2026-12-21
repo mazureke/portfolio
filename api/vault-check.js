@@ -1,5 +1,5 @@
 // POST /api/vault-check  { email, token, website }
-// Called when someone presses "unlock the vault" in the Vault popup.
+// Called when someone presses "unlock" in the Vault popup.
 //   200 { status: 'open' }                              confirmed subscriber: open the Vault
 //   200 { status: 'inbox', provider, poll }             new or unconfirmed: show "check your inbox"
 //   400 { status: 'invalid' }                           not an email address
