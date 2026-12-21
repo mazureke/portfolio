@@ -38,6 +38,26 @@
     "source": "newsletter",
     "note": "Kit welcome email, Open the Vault button (keeps the Vault key)"
   },
+  "newsletter-confirmed": {
+    "to": "/resources?key=vault-7h2k9p",
+    "source": "newsletter",
+    "note": "Kit forms, 'after confirming' redirect: counts confirmed subscribers (keeps the Vault key)"
+  },
+  "newsletter-footer": {
+    "to": "/",
+    "source": "newsletter",
+    "note": "Website icon in the newsletter footer (replaces the retired /ux-help link)"
+  },
+  "newsletter-jan-cold-1": {
+    "to": "/ux-portfolios?key=vault-7h2k9p",
+    "source": "newsletter",
+    "note": "Cold list email 1 (Jan 6, 2027), every UX portfolios link (keeps the Vault key)"
+  },
+  "newsletter-jan-cold-2": {
+    "to": "/ux-portfolios?key=vault-7h2k9p",
+    "source": "newsletter",
+    "note": "Cold list email 2 (Jan 13, 2027), 'Yes, keep me on the list' (keeps the Vault key)"
+  },
   "email-signature": {
     "to": "/",
     "source": "email",
