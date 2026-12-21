@@ -46,17 +46,17 @@
   "newsletter-footer": {
     "to": "/",
     "source": "newsletter",
-    "note": "Website icon in the newsletter footer (replaces the retired /ux-help link)"
+    "note": "Never used: Kit's automatic email tags replaced short links in emails (Dec 20, 2026). Kept so the name is never reused"
   },
   "newsletter-jan-cold-1": {
     "to": "/ux-portfolios?key=vault-7h2k9p",
     "source": "newsletter",
-    "note": "Cold list email 1 (Jan 6, 2027), every UX portfolios link (keeps the Vault key)"
+    "note": "Never used: Kit's automatic email tags replaced short links in emails (Dec 20, 2026). Kept so the name is never reused"
   },
   "newsletter-jan-cold-2": {
     "to": "/ux-portfolios?key=vault-7h2k9p",
     "source": "newsletter",
-    "note": "Cold list email 2 (Jan 13, 2027), 'Yes, keep me on the list' (keeps the Vault key)"
+    "note": "Never used: Kit's automatic email tags replaced short links in emails (Dec 20, 2026). Kept so the name is never reused"
   },
   "email-signature": {
     "to": "/",

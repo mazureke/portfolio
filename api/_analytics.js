@@ -189,7 +189,9 @@ function cleanHost(value) {
 
 function cleanTag(value) {
   if (typeof value !== 'string') return null;
-  const t = value.trim().toLowerCase();
+  // Kit's automatic email tags can hold spaces or capitals (a campaign may be the email's subject):
+  // fold them into a short slug instead of dropping them (Dec 20, 2026).
+  const t = value.trim().toLowerCase().replace(/[^a-z0-9_.-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
   return TAG_RE.test(t) ? t : null;
 }
 
@@ -278,10 +280,15 @@ function channelOf(utmSource, ref) {
   return 'other sites';
 }
 // The finer label inside a channel: the /go link's name, or the site.
+const GO_NAMES = new Set(Object.keys(require('./_go-links.json')).filter(k => k !== '_about'));
 function sourceDetail(utmSource, utmCampaign, ref) {
-  // The source is added only when the name doesn't already say it ("go/resume", not "go/resume, resume").
-  if (utmSource) return (utmCampaign ? 'go/' + utmCampaign : 'tagged link') +
-    (/^(linkedin|li)$/.test(utmSource) || (utmCampaign && utmCampaign.indexOf(utmSource) === 0) ? '' : ', ' + utmSource);
+  if (utmSource) {
+    // A /go link: "go/<name>" (the source is added only when the name doesn't already say it).
+    if (utmCampaign && GO_NAMES.has(utmCampaign)) return 'go/' + utmCampaign +
+      (/^(linkedin|li)$/.test(utmSource) || utmCampaign.indexOf(utmSource) === 0 ? '' : ', ' + utmSource);
+    // Any other tagged link, e.g. Kit's automatic email tags: "kit · <campaign>".
+    return utmSource + (utmCampaign ? ' · ' + utmCampaign : '');
+  }
   if (!ref) return 'no referrer';
   if (ref === 'com.linkedin.android') return 'Android app';
   if (ref === 'lnkd.in') return 'lnkd.in short link';
