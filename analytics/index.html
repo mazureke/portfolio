@@ -466,6 +466,7 @@
     .bs-lt-links .h { color: var(--text-2); }
     .bs-lt-links .n { text-align: right; }
     .bs-lt-links span:not(.h) { overflow-wrap: anywhere; }
+    .bs-lt-more { margin: var(--space-xs) 0 0 -8px; }
     .bs-lt-visits { margin: var(--space-xs) 0 0; color: var(--text-2); }
     .bs-lt-visits strong { color: var(--dark); }
     @media (max-width: 639px) {
@@ -1475,8 +1476,10 @@
     }
     function chev() { var c = el('span', { class: 'bs-lt-chev', 'aria-hidden': 'true' }); c.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'; return c; }
     function one(v) { return v == null ? '\u2013' : Number(v).toFixed(1); }
-    function lettersTable(letters, usual) {
-      var tbody = el('tbody');
+    // The latest 3 letters show; the rest open in place (her call, Dec 21: older letters were noise). "your usual" stays the last 12.
+    var LETTERS_SHOWN = 3;
+    function lettersTable(all, usual) {
+      var tbody = el('tbody'), letters = state.lettersAll ? all : all.slice(0, LETTERS_SHOWN);
       function rate(v, avg) {
         var c = vsUsual(v, avg);
         return [el('td', null, [one(v), el('span', { class: 'm' + (c.up ? ' up' : ''), text: c.text })]),
@@ -1502,13 +1505,24 @@
       tbody.appendChild(el('tr', { class: 'bs-lt-usual' }, [el('th', { scope: 'row' }, ['your usual', el('span', { class: 'when', text: 'average of the last ' + usual.of })]), el('td', { class: 'wide' }),
         el('td', { text: one(usual.openRate) }), el('td', { class: 'vs' }), el('td', { text: one(usual.clickRate) }), el('td', { class: 'vs' }), el('td', { class: 'wide', text: one(usual.unsubRate) })]));
       var sr = function (t) { return el('span', { class: 'bs-sr', text: t }); };
-      return el('div', { class: 'bs-lt-scroll' }, [el('table', { class: 'bs-lt' }, [
+      var more = null;
+      if (all.length > LETTERS_SHOWN) {
+        more = el('button', { type: 'button', class: 'bs-textbtn bs-lt-more', 'aria-expanded': state.lettersAll ? 'true' : 'false',
+          text: state.lettersAll ? 'show the latest ' + LETTERS_SHOWN : 'show all ' + all.length + ' letters' });
+        more.addEventListener('click', function () {
+          state.lettersAll = !state.lettersAll;
+          var fresh = lettersTable(all, usual); wrap.replaceWith(fresh);
+          fresh.querySelector('.bs-lt-more').focus();
+        });
+      }
+      var wrap = el('div', null, [el('div', { class: 'bs-lt-scroll' }, [el('table', { class: 'bs-lt' }, [
         el('caption', { class: 'bs-sr', text: 'Your latest letters: open, click and unsubscribe rates, each with how far it is from your usual, in percentage points' }),
         el('thead', null, [el('tr', null, [el('th', { scope: 'col', text: 'letter' }), el('th', { scope: 'col', class: 'wide', text: 'sent to' }),
           el('th', { scope: 'col', text: 'opened %' }), el('th', { scope: 'col', class: 'vs' }, [sr('opened, '), 'vs usual']),
           el('th', { scope: 'col', text: 'clicked %' }), el('th', { scope: 'col', class: 'vs' }, [sr('clicked, '), 'vs usual']),
           el('th', { scope: 'col', class: 'wide', text: 'unsub %' })])]),
-        tbody])]);
+        tbody])]), more]);
+      return wrap;
     }
     // a letter's links load when its row opens (one Kit call each, kept for the visit)
     function letterDetail(l, cell) {
