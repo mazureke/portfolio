@@ -200,6 +200,9 @@
     .bs-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
     .bs-cols { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-s); font-size: var(--fs-label); color: var(--text-2); padding: 0 0 6px; }
     .bs-cols.three, .bs-row.three { grid-template-columns: minmax(0, 1fr) 64px 56px; }
+    .bs-cols.dest, .bs-row.dest { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 56px; }
+    .bs-cols.dest span:nth-child(2) { text-align: left; }
+    .bs-dest { min-width: 0; overflow-wrap: anywhere; color: var(--text-2); font-size: var(--fs-small); }
     .bs-cols span + span { text-align: right; }
     .bs-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
     .bs-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-s); align-items: center; font-size: var(--fs-small); color: var(--dark); }
@@ -278,7 +281,7 @@
     /* 5 stat cards with no gaps: 3 + 2 on tablets, 2 + 2 + 1 wide on phones */
     @media (max-width: 1023px) { .bs-frow { grid-template-columns: minmax(0, 1fr); } .bs-fstats { grid-template-columns: repeat(6, minmax(0, 1fr)); } .bs-fstat { grid-column: span 2; } .bs-fstat:nth-child(n+4) { grid-column: span 3; } }
     @media (max-width: 767px) { .bs-frow.even { grid-template-columns: minmax(0, 1fr); } }
-    @media (max-width: 639px) { .bs-cols.three, .bs-row.three { grid-template-columns: minmax(0, 1fr) 52px 40px; gap: var(--space-xs); } /* number columns only as wide as their numbers, so names get the room */
+    @media (max-width: 639px) { .bs-cols.three, .bs-row.three { grid-template-columns: minmax(0, 1fr) 52px 40px; gap: var(--space-xs); } .bs-cols.dest, .bs-row.dest { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 40px; gap: var(--space-xs); } /* number columns only as wide as their numbers, so names get the room */
       .bs-funnel { padding: var(--space-s); } .bs-fstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bs-fstat, .bs-fstat:nth-child(n+4) { grid-column: auto; } .bs-fstat:last-child { grid-column: 1 / -1; } .bs-card { padding: var(--space-s); } }
     @media (max-width: 899px) {
       .bs-grid { grid-template-columns: 1fr; }
@@ -698,6 +701,12 @@
       var label = it.icon
         ? el('span', { class: 'has-ico', title: it.full || it.name }, [it.icon.cloneNode(true), el('span', { class: 'bs-name' }, [it.name, it.sub ? el('span', { class: 'sub', text: ' ' + it.sub }) : null])])
         : el('span', { title: it.full || it.name }, [it.name, it.sub ? el('span', { class: 'sub', text: ' ' + it.sub }) : null]);
+      if (it.dest != null) // the link, where it goes (its own column, so destinations scan down), then the count
+        return el('li', { class: 'bs-row dest' }, [
+          el('div', { class: 'bs-bar', style: '--w:' + Math.max(2, it.n / max * 100) + '%' }, [label]),
+          el('span', { class: 'bs-dest', text: it.dest || '\u2013' }),
+          el('span', { class: 'bs-n', text: fmt(it.n) })
+        ]);
       if (it.share != null) // count, then its share of the list's total (her pick, Dec 21)
         return el('li', { class: 'bs-row three' }, [
           el('div', { class: 'bs-bar', style: '--w:' + Math.max(2, it.n / max * 100) + '%' }, [label]),
@@ -738,7 +747,7 @@
         var hits = o.items.filter(function (it) { return !t || o.text(it).toLowerCase().indexOf(t) !== -1; });
         count.textContent = t ? hits.length + ' of ' + o.items.length + ' match' : o.items.length + (o.capped ? ' (top ' + o.items.length + ')' : '') + ' ' + o.unit;
         body.textContent = '';
-        if (o.cols) body.appendChild(el('div', { class: 'bs-cols' + (o.cols.length === 3 ? ' three' : ''), 'aria-hidden': 'true' }, o.cols.map(function (c) { return el('span', { text: c }); })));
+        if (o.cols) body.appendChild(el('div', { class: 'bs-cols' + (o.dest ? ' dest' : o.cols.length === 3 ? ' three' : ''), 'aria-hidden': 'true' }, o.cols.map(function (c) { return el('span', { text: c }); })));
         if (!hits.length) { body.appendChild(el('p', { class: 'bs-empty', text: 'No matches.' })); return; }
         body.appendChild(o.wrap(hits.map(o.make)));
       }
@@ -762,12 +771,12 @@
       var max = Math.max.apply(null, items.map(function (it) { return it.n; }).concat([1]));
       if (opts.share) { var total = items.reduce(function (t, it) { return t + it.n; }, 0); items = items.map(function (it) { return Object.assign({}, it, { share: pct(it.n, total) }); }); }
       if (items.length > SHOWN) end.appendChild(expandBtn(title, items.length, function (b) {
-        openDrawer({ title: title, items: items, unit: opts.unit || 'rows', capped: items.length >= 50, cols: opts.cols,
+        openDrawer({ title: title, items: items, unit: opts.unit || 'rows', capped: items.length >= 50, cols: opts.cols, dest: opts.dest,
           text: function (it) { return it.full || (it.name + ' ' + (it.sub || '')); },
           make: function (it) { return rowEl(it, max); },
           wrap: function (rows) { return el('ul', { class: 'bs-rows', role: 'list' }, rows); } }, b);
       }));
-      if (opts.cols) panel.appendChild(el('div', { class: 'bs-cols' + (opts.cols.length === 3 ? ' three' : ''), 'aria-hidden': 'true' }, opts.cols.map(function (c) { return el('span', { text: c }); })));
+      if (opts.cols) panel.appendChild(el('div', { class: 'bs-cols' + (opts.dest ? ' dest' : opts.cols.length === 3 ? ' three' : ''), 'aria-hidden': 'true' }, opts.cols.map(function (c) { return el('span', { text: c }); })));
       panel.appendChild(el('ul', { class: 'bs-rows', role: 'list' }, items.slice(0, SHOWN).map(function (it) { return rowEl(it, max); })));
       return panel;
     }
@@ -824,8 +833,8 @@
         { cols: ['country', 'visits', 'share'], share: true, unit: 'countries' }));
       grid.appendChild(deviceCard(d.devices));
       grid.appendChild(list('bsClicks', 'clicks', 'No clicks in this period yet.',
-        d.clicks.map(function (c) { var to = c.target ? (c.target[0] === '/' ? pageName(c.target) : c.target) : ''; return { name: clickName(c.label), sub: to ? 'to ' + to : '', n: c.n }; }),
-        { cols: ['link', 'clicks'], unit: 'links' }));
+        d.clicks.map(function (c) { var to = c.target ? (c.target[0] === '/' ? pageName(c.target) : c.target) : ''; return { name: clickName(c.label), dest: to, n: c.n, full: clickName(c.label) + ' ' + to }; }),
+        { cols: ['link', 'goes to', 'clicks'], dest: true, unit: 'links' }));
 
       // likely hiring visits: a list of visits, not a ranking
       function visitText(v) {
