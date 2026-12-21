@@ -109,7 +109,9 @@
   // Each step counts once per page for each way in, so a visitor who taps the field three times is one start.
   var stepsSent = {};
   function funnelStep(label, target, every) {
-    if (kind === 'newsletter') return; // newsletter steps come with the build (backstage); not mixed into the Vault funnel
+    // Newsletters (the popup's newsletter version and the signup card): one general way in, "newsletters" (her call, Dec 21, 2026).
+    // They never fire locked-view, so they don't change the Vault funnel's counts; a per-letter breakdown is a possible fast follow.
+    if (kind === 'newsletter' && /^(ask-seen|field-start|submit|popup-close)$/.test(label)) target = 'newsletters';
     var key = label + ':' + (target || '');
     if (!every && stepsSent[key]) return;
     stepsSent[key] = true;

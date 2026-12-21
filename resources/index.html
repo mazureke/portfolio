@@ -1434,7 +1434,16 @@
       const form = document.getElementById('nlSignupForm'); if (!form) return;
       const input = document.getElementById('nlSignupEmail'), err = document.getElementById('nlSignupError');
       const setErr = m => { err.textContent = m; err.hidden = !m; input.setAttribute('aria-invalid', m ? 'true' : 'false'); };
-      input.addEventListener('input', () => setErr(''));
+      // Funnel steps for backstage, way in "newsletters": saw the card (most of it on screen for a second), started typing
+      const step = l => { if (window.Vault && window.Vault.step) window.Vault.step(l, 'newsletters'); };
+      const started = () => { step('ask-seen'); step('field-start'); };
+      input.addEventListener('input', () => { setErr(''); started(); });
+      input.addEventListener('pointerdown', started);
+      let seenTimer = 0;
+      if ('IntersectionObserver' in window) new IntersectionObserver(en => en.forEach(x => {
+        clearTimeout(seenTimer);
+        if (x.isIntersecting && !isUnlocked() && state.area === 'newsletters') seenTimer = setTimeout(() => step('ask-seen'), 1000);
+      }), { threshold: 0.6 }).observe(document.getElementById('nlSignup'));
       form.addEventListener('submit', e => {
         e.preventDefault();
         const email = input.value.trim();
