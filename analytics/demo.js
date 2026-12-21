@@ -15,43 +15,60 @@
   }
   function sum(list, k) { return list.reduce(function (a, b) { return a + b[k]; }, 0); }
 
-  window.bsDemo = function (period, traffic) {
-    seed = 42 + Number(period);
-    period = Number(period);
-    var live = period !== 1, span = period === 0 ? 1 : period;
+  // The same windows as report.js's periodWindow (the earlier period is only used for the sample's numbers).
+  function windowFor(key, from, to, today) {
+    var first = function (x) { return x.slice(0, 8) + '01'; }, oldest = addDays(today, -364), start, end;
+    if (key === 'today') start = end = today;
+    else if (key === 'yesterday') start = end = addDays(today, -1);
+    else if (key === '30') { start = addDays(today, -29); end = today; }
+    else if (key === '365') { start = oldest; end = today; }
+    else if (key === 'mtd') { start = first(today); end = today; }
+    else if (key === 'lastmonth') { end = addDays(first(today), -1); start = first(end); }
+    else if (key === 'ytd') { start = today.slice(0, 4) + '-01-01'; end = today; }
+    else if (key === 'all') { start = addDays(today, -60); end = today; } // the sample "began counting" 61 days ago
+    else if (key === 'custom' && from && to) { start = from < to ? from : to; end = from < to ? to : from; if (end > today) end = today; if (start < oldest) start = oldest; }
+    else { start = addDays(today, -6); end = today; }
+    var days = Math.round((new Date(end + 'T12:00:00Z') - new Date(start + 'T12:00:00Z')) / 864e5) + 1;
+    return { start: start, end: end, days: days, live: end === today, prevStart: addDays(start, -days) };
+  }
+
+  window.bsDemo = function (period, traffic, from, to) {
+    var today = TZ_TODAY, w = windowFor(String(period), from, to, today);
+    period = { '0': 'today', '1': 'yesterday' }[period] || String(period);
+    seed = 42 + w.days;
+    var live = w.live, span = w.days, start = w.start, prevStart = w.prevStart;
     var clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Edmonton', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
     var nowHour = Number(clock.slice(0, 2));
-    var today = TZ_TODAY, start = live ? addDays(today, -(span - 1)) : addDays(today, -1), prevStart = addDays(start, -span);
     var buckets = [];
     if (span === 1) {
-      for (var h = 0; h < (period === 0 ? nowHour + 1 : 24); h++) {
+      for (var h = 0; h < (live ? nowHour + 1 : 24); h++) {
         var f = h < 6 ? 0.1 : h < 9 ? 0.6 : h < 18 ? 1.3 : 0.7;
         var c = { visitors: around(2 * f, 1), views: 0, vaultVisitors: 0, resourceClicks: 0 };
         c.views = around(c.visitors * 2, 1); c.vaultVisitors = around(c.visitors * 0.5, 1); c.resourceClicks = around(c.visitors * 0.3, 1);
         var p = { visitors: around(1.8 * f, 1), views: 0, vaultVisitors: 0, resourceClicks: 0 };
         p.views = around(p.visitors * 2, 1); p.vaultVisitors = around(p.visitors * 0.5, 1); p.resourceClicks = around(p.visitors * 0.3, 1);
-        buckets.push(Object.assign({ key: String(h), prev: p, partial: period === 0 && h === nowHour || undefined }, c));
+        buckets.push(Object.assign({ key: String(h), prev: p, partial: live && h === nowHour || undefined }, c));
       }
     } else {
-      for (var i = 0; i < period; i++) {
-        var growth = 0.8 + 0.4 * i / period;
-        var b = Object.assign({ key: addDays(start, i), prevKey: addDays(prevStart, i), prev: day(i - period, 0.85) }, day(i, growth));
-        if (i === period - 1) { b.partial = true; ['visitors', 'views', 'vaultVisitors', 'resourceClicks'].forEach(function (k) { b[k] = Math.round(b[k] * nowHour / 24); }); } // today so far
+      for (var i = 0; i < span; i++) {
+        var growth = 0.8 + 0.4 * i / span;
+        var b = Object.assign({ key: addDays(start, i), prevKey: addDays(prevStart, i), prev: day(i - span, 0.85) }, day(i, growth));
+        if (live && i === span - 1) { b.partial = true; ['visitors', 'views', 'vaultVisitors', 'resourceClicks'].forEach(function (k) { b[k] = Math.round(b[k] * nowHour / 24); }); } // today so far
         buckets.push(b);
       }
     }
     var keys = ['visitors', 'views', 'vaultVisitors', 'resourceClicks'];
     var cur = {}, prev = {};
     keys.forEach(function (k) { cur[k] = sum(buckets, k); prev[k] = sum(buckets.map(function (b) { return b.prev; }), k); });
-    var scale = Math.max(1, period / 7);
+    var scale = Math.max(1, span / 7);
     cur.hiring = Math.round(2 * scale); prev.hiring = Math.round(1 * scale);
     var reached = Math.round(cur.vaultVisitors * 0.8), saw = Math.round(reached * 0.74), started = Math.round(saw * 0.39),
       submitted = Math.round(started * 0.78), gotNew = Math.round(submitted * 0.67), gotExisting = Math.round(submitted * 0.22);
     var n = function (x) { return Math.max(1, Math.round(x * scale)); };
     return {
-      env: 'preview', traffic: traffic || 'people', period: period, today: today, start: start, prevStart: prevStart,
-      lastDay: live ? today : start, live: live, asOf: live ? clock : null,
-      timezone: 'Alberta Time', firstDay: addDays(today, -800), previousComplete: true,
+      env: 'preview', traffic: traffic || 'people', period: period, today: today, start: start, prevStart: prevStart, days: span,
+      lastDay: w.end, live: live, asOf: live ? clock : null,
+      timezone: 'Alberta Time', firstDay: addDays(today, -60), previousComplete: period !== 'all',
       current: cur, previous: prev, todaySoFar: { visitors: 6, views: 13, vaultVisitors: 3, resourceClicks: 2, hiring: 0 },
       chart: { unit: span === 1 ? 'hour' : 'day', buckets: buckets },
       resources: [

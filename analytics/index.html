@@ -30,6 +30,77 @@
     .bs-select:hover { border-color: var(--dark); }
     .bs-select:active { background-color: var(--off-white); }
     .bs-select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    /* the period menu (her pick, Dec 21, 2026, Plausible's pattern): presets apply at once; only "custom range…"
+       opens the calendar (Cally, vendor/). A dropdown on wide screens, a bottom sheet on phones. */
+    .bs-pick { position: relative; }
+    .bs-pick-btn { text-align: left; }
+    .bs-pmenu { position: absolute; top: calc(100% + 8px); left: 0; right: auto; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--white); color: var(--dark); box-shadow: 0 12px 32px rgba(26, 26, 26, .14); width: max-content; max-width: calc(100vw - 32px); z-index: 40; }
+    .bs-pmenu[open] { display: grid; grid-template-columns: auto; }
+    .bs-pmenu.custom[open] { grid-template-columns: 220px minmax(0, 1fr); }
+    .bs-pmenu::backdrop { background: var(--scrim); backdrop-filter: blur(var(--scrim-blur)); -webkit-backdrop-filter: blur(var(--scrim-blur)); }
+    .bs-pm-head { display: none; }
+    .bs-pm-list { list-style: none; margin: 0; padding: var(--space-xs); width: 220px; }
+    .bs-pm-list hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
+    .bs-pm-item { display: flex; align-items: center; width: 100%; min-height: 38px; padding: 0 12px; text-align: left; border: 0; border-radius: var(--radius-sm); background: none; font: inherit; font-size: var(--fs-small); color: var(--dark); cursor: pointer; white-space: nowrap; }
+    .bs-pm-item:hover { box-shadow: inset 0 0 0 1.5px var(--line); }
+    .bs-pm-item:active { box-shadow: inset 0 0 0 1.5px var(--text-3); }
+    .bs-pm-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+    .bs-pm-item[aria-current="true"] { background: var(--beige); font-weight: 700; box-shadow: none; }
+    .bs-pm-cal { display: none; border-left: 1px solid var(--line); padding: var(--space-s) 20px 20px; width: 640px; max-width: 100%; gap: var(--space-s); align-content: start; }
+    .bs-pmenu.custom .bs-pm-cal { display: grid; }
+    .bs-pmenu.one .bs-pm-cal { width: 360px; }
+    .bs-pm-back { display: none; justify-self: start; }
+    .bs-pm-range { font-size: var(--fs-small); color: var(--text-2); min-height: 1.6em; margin: 0; }
+    .bs-pm-range strong { color: var(--dark); }
+    .bs-pm-actions { display: flex; gap: var(--space-xs); justify-content: flex-end; }
+    .bs-pm-btn { font: inherit; font-size: var(--fs-small); font-weight: 700; min-height: 44px; padding: 0 20px; border-radius: var(--radius-sm); border: 1px solid var(--dark); background: var(--dark); color: var(--white); cursor: pointer; }
+    .bs-pm-btn:hover { background: #000; }
+    .bs-pm-btn:active { transform: scale(.97); }
+    .bs-pm-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .bs-pm-btn.sec { background: var(--white); color: var(--dark); border-color: var(--line); }
+    .bs-pm-btn.sec:hover { border-color: var(--text-3); }
+    .bs-pm-btn[hidden] { display: none; }
+    .bs-pm-x { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-2); cursor: pointer; }
+    .bs-pm-x:hover { background: var(--off-white); color: var(--dark); }
+    .bs-pm-x:active { transform: scale(.95); }
+    .bs-pm-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    /* Cally, styled through its parts */
+    .bs-pm-cal calendar-range { display: block; width: 100%; }
+    .bs-pm-cal calendar-range::part(container) { display: block; width: 100%; }
+    .bs-pm-months { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-m); }
+    .bs-pmenu.one .bs-pm-months { grid-template-columns: 1fr; }
+    .bs-pm-cal calendar-range svg { width: 16px; height: 16px; }
+    .bs-pm-cal calendar-range::part(header) { display: flex; align-items: center; justify-content: space-between; }
+    .bs-pm-cal calendar-range::part(button) { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: var(--radius-sm); background: none; color: var(--dark); cursor: pointer; }
+    .bs-pm-cal calendar-range::part(button):hover { background: var(--off-white); }
+    .bs-pm-cal calendar-range::part(heading) { font-weight: 800; font-size: var(--fs-h4); }
+    .bs-pm-cal calendar-month { width: 100%; }
+    .bs-pm-cal calendar-month::part(heading) { font-weight: 800; font-size: var(--fs-h4); text-transform: lowercase; margin-bottom: var(--space-xs); }
+    .bs-pm-cal calendar-month::part(table) { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .bs-pm-cal calendar-month::part(th) { font-size: var(--fs-label); color: var(--text-3); font-weight: 400; text-transform: uppercase; letter-spacing: .06em; padding-bottom: 6px; }
+    .bs-pm-cal calendar-month::part(td) { padding: 1px 0; }
+    .bs-pm-cal calendar-month::part(day) { width: 100%; height: 40px; border: 0; border-radius: var(--radius-sm); background: none; font: inherit; font-size: var(--fs-small); color: var(--dark); cursor: pointer; }
+    .bs-pm-cal calendar-month::part(day):hover { box-shadow: inset 0 0 0 1.5px var(--line); }
+    .bs-pm-cal calendar-month::part(day):focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+    .bs-pm-cal calendar-month::part(today) { box-shadow: inset 0 0 0 1.5px var(--dark); font-weight: 700; }
+    .bs-pm-cal calendar-month::part(range-inner) { background: var(--pink-tint); border-radius: 0; }
+    .bs-pm-cal calendar-month::part(range-start) { background: var(--pink); border-radius: var(--radius-sm) 0 0 var(--radius-sm); font-weight: 700; }
+    .bs-pm-cal calendar-month::part(range-end) { background: var(--pink); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-weight: 700; }
+    .bs-pm-cal calendar-month::part(range-start range-end) { border-radius: var(--radius-sm); }
+    .bs-pm-cal calendar-month::part(outside) { color: var(--text-3); }
+    .bs-pm-cal calendar-month::part(disallowed) { color: #B5B5B5; cursor: default; box-shadow: none; }
+    @media (max-width: 639px) {
+      .bs-pmenu, .bs-pmenu.custom[open] { position: fixed; inset: auto 0 0 0; width: 100%; max-width: none; max-height: 88vh; overflow: auto; border-radius: var(--radius-card) var(--radius-card) 0 0; border-bottom: 0; grid-template-columns: 1fr; padding-bottom: env(safe-area-inset-bottom); }
+      .bs-pm-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 0 20px; }
+      .bs-pm-head h2 { font-size: var(--fs-h4); font-weight: 800; margin: 0; }
+      .bs-pm-list { width: auto; padding: 4px 12px var(--space-s); }
+      .bs-pm-item { min-height: 48px; font-size: 16px; }
+      .bs-pmenu.custom .bs-pm-list { display: none; }
+      .bs-pm-cal, .bs-pmenu.one .bs-pm-cal { border-left: 0; width: auto; padding: var(--space-xs) 20px 20px; }
+      .bs-pm-back { display: block; }
+      .bs-pm-actions .bs-pm-btn { flex: 1; }
+      .bs-pm-cal calendar-month::part(day) { height: 44px; font-size: 16px; }
+    }
     .bs-textbtn { font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--dark); background: none; border: 0; padding: 8px; cursor: pointer; text-underline-offset: 4px; white-space: nowrap; }
     .bs-textbtn:hover, .bs-textbtn:active { text-decoration: underline; }
     .bs-textbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
@@ -303,6 +374,7 @@
       .bs-signout { order: 2; min-height: 40px; }
       .bs-controls { order: 3; flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xs); }
       .bs-controls .bs-select { width: 100%; min-height: 40px; }
+      .bs-pick { min-width: 0; }
     }
     @media (max-width: 639px) {
       /* the strip stays one row and swipes sideways (her call) */
@@ -348,14 +420,19 @@
         <h1 class="bs-title" id="bsTitle" hidden>backstage</h1>
       </div>
       <div class="bs-controls" id="bsControls" hidden>
-        <label class="bs-sr" for="bsPeriod">Period</label>
-        <select class="bs-select" id="bsPeriod">
-          <option value="0">today</option>
-          <option value="1">yesterday</option>
-          <option value="7" selected>last 7 days</option>
-          <option value="30">last 30 days</option>
-          <option value="365">last 12 months</option>
-        </select>
+        <div class="bs-pick">
+          <button type="button" class="bs-select bs-pick-btn" id="bsPeriod" aria-haspopup="dialog" aria-expanded="false" aria-controls="bsPmenu">last 7 days</button>
+          <dialog class="bs-pmenu" id="bsPmenu" aria-label="choose a period">
+            <div class="bs-pm-head"><h2 id="bsPmTitle">period</h2><button type="button" class="bs-pm-x" id="bsPmClose" aria-label="close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+            <ul class="bs-pm-list" id="bsPmList"></ul>
+            <div class="bs-pm-cal">
+              <button type="button" class="bs-textbtn bs-pm-back" id="bsPmBack">← all periods</button>
+              <p class="bs-pm-range" id="bsPmRange" aria-live="polite"></p>
+              <div id="bsPmCalBox"></div>
+              <div class="bs-pm-actions"><button type="button" class="bs-pm-btn sec" id="bsPmCancel">cancel</button><button type="button" class="bs-pm-btn" id="bsPmApply" hidden>apply</button></div>
+            </div>
+          </dialog>
+        </div>
         <label class="bs-sr" for="bsTraffic">Traffic</label>
         <select class="bs-select" id="bsTraffic">
           <option value="people" selected>without bots</option>
@@ -383,7 +460,7 @@
         <summary>about the pickers</summary>
         <dl>
           <dt>without bots</dt><dd>Leaves out browsers that say they're automated, like crawlers and test scripts. Visits with no scroll or tap still count, since some real people just read.</dd>
-          <dt>periods</dt><dd>Alberta Time. Today and the last 7, 30 and 365 days run up to now (today's point is dashed until the day ends), each compared with the period before it up to the same time of day. Yesterday is a full day.</dd>
+          <dt>periods</dt><dd>Alberta Time. A period that ends today runs up to now (today's point is dashed until the day ends) and is compared with the period before it up to the same time of day: month to date with last month up to the same date, year to date with last year. Yesterday, last month and custom ranges that end before today are whole days. All time starts when counting began and has nothing to compare with. Visits are kept a year, so a custom range goes back a year at most.</dd>
         </dl>
       </details>
       <div class="bs-foot" id="bsFoot"></div>
@@ -395,23 +472,29 @@
     </div>
   </main>
 
+  <script type="module" src="/vendor/cally-0.10.1.js"></script>
   <script>
   (function () {
     'use strict';
     var CLIENT_ID = '306880726640-lrgsgak35lir4jsuqb5395j44rft19cp.apps.googleusercontent.com';
     var $ = function (id) { return document.getElementById(id); };
-    var state = { period: '7', traffic: 'people', metric: 'visitors', data: null };
+    var state = { period: '7', from: null, to: null, traffic: 'people', metric: 'visitors', data: null };
+    // The period menu: presets in groups (her pick, Dec 21, 2026), then a custom range.
+    var PRESETS = [['today', 'today'], ['yesterday', 'yesterday'], null, ['7', 'last 7 days'], ['30', 'last 30 days'], null,
+      ['mtd', 'month to date'], ['lastmonth', 'last month'], ['ytd', 'year to date'], null, ['365', 'last 12 months'], ['all', 'all time'], null, ['custom', 'custom range\u2026']];
+    var PERIOD_NAMES = {}; PRESETS.forEach(function (x) { if (x) PERIOD_NAMES[x[0]] = x[1]; });
+    var YMD = /^\d{4}-\d{2}-\d{2}$/;
 
     // Your own visits are never counted once you've opened the dashboard in this browser.
     try { localStorage.setItem('em_analytics_off', '1'); } catch (e) {}
     try {
       var saved = JSON.parse(sessionStorage.getItem('bs_view') || '{}');
-      if (['0', '1', '7', '30', '365'].indexOf(saved.period) > -1) state.period = saved.period;
+      var sp = { '0': 'today', '1': 'yesterday' }[saved.period] || saved.period;
+      if (PERIOD_NAMES[sp] && (sp !== 'custom' || (YMD.test(saved.from || '') && YMD.test(saved.to || '')))) { state.period = sp; state.from = saved.from || null; state.to = saved.to || null; }
       if (['people', 'all', 'bots'].indexOf(saved.traffic) > -1) state.traffic = saved.traffic;
     } catch (e) {}
-    $('bsPeriod').value = state.period;
     $('bsTraffic').value = state.traffic;
-    function remember() { try { sessionStorage.setItem('bs_view', JSON.stringify({ period: state.period, traffic: state.traffic })); } catch (e) {} }
+    function remember() { try { sessionStorage.setItem('bs_view', JSON.stringify({ period: state.period, from: state.from, to: state.to, traffic: state.traffic })); } catch (e) {} }
 
     // ---------- helpers: all text goes in with textContent ----------
     function el(tag, attrs, kids) {
@@ -444,15 +527,17 @@
       return Math.round(h / 24) + ' days ago';
     }
     function hourLabel(h) { h = Number(h); return (h % 12 || 12) + (h < 12 ? ' am' : ' pm'); }
-    var PERIOD_WORDS = { '0': 'yesterday by this time', '1': 'the day before', '7': 'the week before', '30': 'the 30 days before', '365': 'the year before' };
+    var PERIOD_WORDS = { today: 'yesterday by this time', yesterday: 'the day before', '7': 'the week before', '30': 'the 30 days before',
+      mtd: 'last month by this date', lastmonth: 'the month before', ytd: 'last year by this date', '365': 'the year before' };
+    function periodWords(d) { return PERIOD_WORDS[d.period] || (d.days === 1 ? 'the day before' : 'the ' + d.days + ' days before'); }
 
     // "was 127 the 7 days before, up 12%": the % only once both periods have 20 or more (her rule).
     // Change against the previous period, as a small status tag (arrow + words, never colour alone).
     // Under 20 the previous number is too small for a % to mean much, so it shows the difference in visits instead.
     function versus(cur, prev, complete) {
       var tag = function (kind, text, label) { return el('span', { class: 'bs-delta bs-delta--' + kind, title: label }, [el('span', { 'aria-hidden': 'true', text: text }), el('span', { class: 'bs-sr', text: label })]); };
-      if (!complete) return tag('flat', 'new', 'No earlier period to compare with yet');
-      var diff = cur - prev, was = 'was ' + fmt(prev) + ' ' + PERIOD_WORDS[state.period];
+      if (!complete) return tag('flat', 'new', state.data && state.data.period === 'all' ? 'All time has no earlier period to compare with' : 'No earlier period to compare with yet');
+      var diff = cur - prev, was = 'was ' + fmt(prev) + ' ' + periodWords(state.data || {});
       if (diff === 0) return tag('flat', '\u2013 same', 'No change: ' + was);
       var up = diff > 0, arrow = up ? '\u25b2 ' : '\u25bc ';
       var text = prev >= 20 ? Math.abs(Math.round(diff / prev * 100)) + '%' : (up ? '+' : '\u2212') + fmt(Math.abs(diff));
@@ -560,9 +645,10 @@
     // ---------- the chart: one smooth line with a light fill ----------
     // Points are grouped to suit the period (the Plausible / Collibra pattern): hours for yesterday, days for a week,
     // weeks for 30 days, months for a year, so a long period reads as a trend, not fuzz.
-    var UNIT = { '0': 'hour', '1': 'hour', '7': 'day', '30': 'week', '365': 'month' };
+    // By length: 1 day by hour, up to 2 weeks by day, up to 3 months by week, longer by month.
+    function unitFor(d) { var n = d.days || 7; return n === 1 ? 'hour' : n <= 14 ? 'day' : n <= 92 ? 'week' : 'month'; }
     function grouped(d) {
-      return groupBuckets(d.chart.buckets, d.chart.unit === 'hour' ? 'hour' : UNIT[d.period] || 'day', ['visitors', 'views', 'vaultVisitors', 'resourceClicks']);
+      return groupBuckets(d.chart.buckets, d.chart.unit === 'hour' ? 'hour' : unitFor(d), ['visitors', 'views', 'vaultVisitors', 'resourceClicks']);
     }
     // Days into weeks or months (sums of each key), the same way for every chart.
     function groupBuckets(src, unit, keys) {
@@ -893,16 +979,7 @@
       // a labelled landmark only while it holds a banner, so screen readers can jump to it
       if (box.children.length) { box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'notices'); } else { box.removeAttribute('role'); box.removeAttribute('aria-label'); }
 
-      // the period picker shows its dates
-      var last = d.lastDay || new Date(new Date(d.today + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
-      var yr = function (x) { return day(x) + ', ' + x.slice(0, 4); };
-      var range = d.period <= 1 ? day(d.start)
-        : d.start.slice(0, 4) !== last.slice(0, 4) ? yr(d.start) + '\u2013' + day(last) // across a new year: the start's year (the end is this year)
-        : day(d.start) + '\u2013' + (d.start.slice(5, 7) === last.slice(5, 7) ? new Date(last + 'T12:00:00Z').getUTCDate() : day(last));
-      Array.prototype.forEach.call($('bsPeriod').options, function (o) {
-        // below 900 (pickers in columns or stacked): the name only, as the dates don't fit; wider screens add them
-        o.textContent = o.dataset.name + (Number(o.value) === d.period && !matchMedia('(max-width: 899px)').matches ? ' (' + range + ')' : '');
-      });
+      periodLabel(d);
 
       // the details, at the bottom of the page
       var foot = $('bsFoot'); foot.textContent = '';
@@ -916,14 +993,109 @@
       foot.appendChild(el('p', null, [el('strong', { text: 'Not counting your visits on: ' }), list.length ? list.join(' \u00b7 ') + '.' : 'no browsers yet.']));
     }
 
-    Array.prototype.forEach.call($('bsPeriod').options, function (o) { o.dataset.name = o.textContent; });
+    // "Dec 15–21", "Nov 1–30", "Dec 22, 2025–Dec 21": a range the way the picker and menu show it
+    function rangeText(a, b) {
+      var thisYear = (state.data && state.data.today || b).slice(0, 4);
+      if (a === b) return day(a, a.slice(0, 4) !== thisYear ? { year: 'numeric' } : null);
+      if (a.slice(0, 4) !== b.slice(0, 4)) return day(a, { year: 'numeric' }) + '\u2013' + day(b, b.slice(0, 4) !== thisYear ? { year: 'numeric' } : null);
+      if (b.slice(0, 4) !== thisYear) return day(a) + '\u2013' + day(b, { year: 'numeric' });
+      return day(a) + '\u2013' + (a.slice(5, 7) === b.slice(5, 7) ? new Date(b + 'T12:00:00Z').getUTCDate() : day(b));
+    }
+    // The picker button: the preset's name, plus its dates from 900px (they don't fit beside the traffic picker
+    // below that); a custom range shows its dates.
+    function periodLabel(d) {
+      var range = rangeText(d.start, d.lastDay || d.start), name = PERIOD_NAMES[d.period] || 'last 7 days';
+      var text = d.period === 'custom' ? range : name + (matchMedia('(max-width: 899px)').matches ? '' : ' (' + range + ')');
+      $('bsPeriod').textContent = text;
+      $('bsPeriod').setAttribute('aria-label', 'period: ' + (d.period === 'custom' ? 'custom range, ' : name + ', ') + range);
+    }
+
+    // ---------- the period menu ----------
+    var PHONE = matchMedia('(max-width: 639px)'), pmenu = $('bsPmenu'), pList = $('bsPmList'), pDraft = null;
+    function renderPresets(current) {
+      pList.textContent = '';
+      PRESETS.forEach(function (x) {
+        if (!x) { var sep = el('li', { 'aria-hidden': 'true' }); sep.appendChild(el('hr')); pList.appendChild(sep); return; }
+        var li = el('li'); li.appendChild(el('button', { type: 'button', class: 'bs-pm-item', 'data-p': x[0], 'aria-current': String(x[0] === current), text: x[1] }));
+        pList.appendChild(li);
+      });
+    }
+    function focusPresets() { (pList.querySelector('[aria-current="true"]') || pList.querySelector('.bs-pm-item')).focus(); }
+    // keep the dropdown on screen: under the button, nudged left when it would run off the right edge
+    function placeMenu() {
+      if (PHONE.matches) { pmenu.style.left = ''; return; }
+      pmenu.style.left = '0px';
+      var r = pmenu.getBoundingClientRect(), over = r.right - (document.documentElement.clientWidth - 16);
+      if (over > 0) pmenu.style.left = Math.round(-over) + 'px';
+    }
+    function openMenu() {
+      renderPresets(state.period); pmenu.classList.remove('custom'); $('bsPmTitle').textContent = 'period';
+      if (PHONE.matches) pmenu.showModal(); else pmenu.show();
+      $('bsPeriod').setAttribute('aria-expanded', 'true');
+      placeMenu(); focusPresets();
+    }
+    function closeMenu(back) {
+      if (!pmenu.open) return;
+      pmenu.close(); $('bsPeriod').setAttribute('aria-expanded', 'false');
+      if (back !== false) $('bsPeriod').focus();
+    }
+    function choose(key, from, to) {
+      state.period = key; state.from = from || null; state.to = to || null;
+      remember(); closeMenu(); load();
+    }
+    function pmRange(parts) { var p = $('bsPmRange'); p.textContent = ''; parts.forEach(function (x) { p.appendChild(typeof x === 'string' ? document.createTextNode(x) : x); }); }
+    function addDaysYmd(ymd, n) { var x = new Date(ymd + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+    function daysWord(r) { var n = Math.round((new Date(r[1] + 'T12:00:00Z') - new Date(r[0] + 'T12:00:00Z')) / 864e5) + 1; return n + (n === 1 ? ' day' : ' days'); }
+    var calendar = null;
+    function showCustom() {
+      var d = state.data || {}, today = d.today || new Date().toISOString().slice(0, 10);
+      var two = matchMedia('(min-width: 1000px)').matches;
+      pmenu.classList.add('custom'); pmenu.classList.toggle('one', !two); $('bsPmTitle').textContent = 'custom range';
+      Array.prototype.forEach.call(pList.querySelectorAll('.bs-pm-item'), function (b) { b.setAttribute('aria-current', String(b.getAttribute('data-p') === 'custom')); });
+      var box = $('bsPmCalBox'); box.textContent = '';
+      // visits are kept a year, so the calendar goes back a year
+      calendar = el('calendar-range', { 'page-by': 'single', months: two ? '2' : '1', min: addDaysYmd(today, -364), max: today, locale: 'en-CA' });
+      calendar.innerHTML = '<span slot="previous" aria-label="previous month"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+        '<span slot="next" aria-label="next month"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+        '<div class="bs-pm-months"><calendar-month></calendar-month>' + (two ? '<calendar-month offset="1"></calendar-month>' : '') + '</div>';
+      box.appendChild(calendar);
+      pDraft = state.period === 'custom' && state.from ? [state.from, state.to] : null;
+      if (pDraft) calendar.value = pDraft.join('/');
+      var end = pDraft ? pDraft[1] : today;
+      // two months: the range's first month on the left, or last month when the range fits in one month
+      calendar.focusedDate = !two ? end : pDraft && pDraft[0].slice(0, 7) !== end.slice(0, 7) ? pDraft[0].slice(0, 8) + '01' : addDaysYmd(end.slice(0, 8) + '01', -1).slice(0, 8) + '01';
+      $('bsPmApply').hidden = !pDraft;
+      pmRange(pDraft ? [el('strong', { text: rangeText(pDraft[0], pDraft[1]) }), ' \u00b7 ' + daysWord(pDraft)] : ['Pick a start date.']);
+      calendar.addEventListener('rangestart', function () { pDraft = null; $('bsPmApply').hidden = true; pmRange(['Now pick an end date.']); });
+      calendar.addEventListener('change', function (e) {
+        var v = String(e.target.value || '').split('/'); if (v.length !== 2) return;
+        pDraft = v; $('bsPmApply').hidden = false;
+        pmRange([el('strong', { text: rangeText(v[0], v[1]) }), ' \u00b7 ' + daysWord(v)]);
+      });
+      placeMenu();
+      requestAnimationFrame(function () { if (calendar.focus) calendar.focus(); });
+    }
+    $('bsPeriod').addEventListener('click', function () { if (pmenu.open) closeMenu(); else openMenu(); });
+    pList.addEventListener('click', function (e) {
+      var b = e.target.closest('.bs-pm-item'); if (!b) return;
+      var k = b.getAttribute('data-p');
+      if (k === 'custom') showCustom(); else choose(k);
+    });
+    $('bsPmApply').addEventListener('click', function () { if (pDraft) choose('custom', pDraft[0], pDraft[1]); });
+    $('bsPmCancel').addEventListener('click', function () { closeMenu(); });
+    $('bsPmClose').addEventListener('click', function () { closeMenu(); });
+    $('bsPmBack').addEventListener('click', function () { renderPresets(state.period); pmenu.classList.remove('custom'); $('bsPmTitle').textContent = 'period'; focusPresets(); });
+    pmenu.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); closeMenu(); } });
+    pmenu.addEventListener('cancel', function (e) { e.preventDefault(); closeMenu(); });
+    pmenu.addEventListener('click', function (e) { if (e.target === pmenu && PHONE.matches) closeMenu(); }); // a tap on the dimmed area
+    document.addEventListener('pointerdown', function (e) { if (pmenu.open && !PHONE.matches && !pmenu.contains(e.target) && !$('bsPeriod').contains(e.target)) closeMenu(false); });
 
     // ---------- vault funnel ----------
     var STOP_NAMES = { 'popup-close': 'closed the popup', format: 'email format error', 'bot-check': 'bot check didn\u2019t pass', 'too-many': 'too many tries', error: 'sign-up error (Kit or network)' };
     function pct(n, of) { return of ? Math.round(n / of * 100) + '%' : '\u2013'; }
     // got in ÷ reached, per day (or week or month, like the main chart). A gap where nobody reached the Vault.
     function funnelTrend(d, daily, parent) {
-      var unit = UNIT[d.period] || 'day', pts = groupBuckets(daily, unit, ['reached', 'got']).points, n = pts.length;
+      var unit = unitFor(d) === 'hour' ? 'day' : unitFor(d), pts = groupBuckets(daily, unit, ['reached', 'got']).points, n = pts.length;
       var rate = pts.map(function (p) { return p.reached ? p.got / p.reached * 100 : null; });
       var wrap = el('div', { class: 'bs-trend' });
       parent.appendChild(wrap);
@@ -1050,7 +1222,7 @@
         ])]);
       if (!top) funnelCard.appendChild(el('p', { class: 'bs-note', text: 'No locked Vault visits in this period yet. It fills in as people arrive.' }));
       var hasTrend = top && f.daily && f.daily.length > 1;
-      var unitWord = UNIT[d.period] || 'day';
+      var unitWord = unitFor(d) === 'hour' ? 'day' : unitFor(d);
       var trendCard = hasTrend ? card('is it getting better?', 'got in \u00f7 reached, per ' + unitWord, []) : null;
       box.appendChild(el('div', { class: 'bs-frow' + (hasTrend ? '' : ' solo') }, [funnelCard, trendCard]));
       // drawn once it's on the page, so it's sized to its real width (text stays 12px at every width)
@@ -1100,7 +1272,7 @@
         var sc = document.createElement('script'); sc.src = '/analytics/demo.js'; sc.onload = ok; sc.onerror = fail; document.head.appendChild(sc);
       });
       return ready.then(function () {
-        var d = window.bsDemo(state.period, state.traffic); d.sample = true;
+        var d = window.bsDemo(state.period, state.traffic, state.from, state.to); d.sample = true;
         return { status: 200, ok: true, json: function () { return d; } };
       });
     }
@@ -1111,7 +1283,7 @@
       $('bsError').hidden = true;
       if (state.data) $('bsApp').setAttribute('aria-busy', 'true');
       else { $('bsApp').hidden = false; skeleton(); }
-      return (DEMO ? demoReport() : fetch('/api/analytics/report?period=' + state.period + '&traffic=' + state.traffic, { credentials: 'same-origin', cache: 'no-store' }))
+      return (DEMO ? demoReport() : fetch('/api/analytics/report?period=' + state.period + (state.period === 'custom' ? '&from=' + state.from + '&to=' + state.to : '') + '&traffic=' + state.traffic, { credentials: 'same-origin', cache: 'no-store' }))
         .then(function (r) {
           if (r.status === 401) { showSignin(); return null; }
           if (!r.ok) throw new Error('report ' + r.status);
@@ -1152,8 +1324,7 @@
     }
 
     var resizeTimer;
-    window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (state.data) { renderChart(state.data); renderFunnel(state.data); } }, 150); });
-    $('bsPeriod').addEventListener('change', function (e) { state.period = e.target.value; remember(); load(); });
+    window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (state.data) { renderChart(state.data); renderFunnel(state.data); periodLabel(state.data); } }, 150); });
     $('bsTraffic').addEventListener('change', function (e) { state.traffic = e.target.value; remember(); load(); });
     $('bsRetry').addEventListener('click', load);
     $('bsSignout').addEventListener('click', function () {

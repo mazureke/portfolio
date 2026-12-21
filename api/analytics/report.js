@@ -1,8 +1,8 @@
 // GET /api/analytics/report?period=7&traffic=people&env=production — owner only (signed-in cookie).
+//     period=custom&from=YYYY-MM-DD&to=YYYY-MM-DD for a custom range (up to a year back, ending today at the latest).
 //   200 { ...aggregates }   401 not signed in
-// Periods are whole days in Alberta Time (America/Edmonton) that end at the end of yesterday, so a
-// half-finished today never drags a comparison down. Today is reported separately as "today so far".
-// The previous period is the same number of days just before. "Visitors" are tab sessions, an estimate.
+// Periods are days in Alberta Time (America/Edmonton). One that ends today runs up to now, and is compared with
+// the period before it cut at the same time of day. "Visitors" are tab sessions, an estimate.
 // Traffic: people = likely human + unknown (default), all, bots.
 const a = require('../_analytics');
 const o = require('../_owner');
@@ -10,9 +10,51 @@ const o = require('../_owner');
 const TZ = 'America/Edmonton';
 const VAULT_PATHS = ['/resources', '/ux-portfolios', '/claude-skills', '/case-study-to-presentation'];
 const CASE_STUDIES = ['/barstool', '/proposify', '/veerum', '/max-retail'];
-// 0 = today so far; 1 = yesterday (a full day); 7, 30, 365 = that many days ending now, today so far included
-// (her pick, Dec 21, 2026: Mixpanel, Amplitude, Shopify and Plausible include today; Google Ads doesn't).
-const PERIODS = [0, 1, 7, 30, 365];
+// The period menu (her picks, Dec 21, 2026: today included, as in Mixpanel, Amplitude, Shopify and Plausible;
+// Plausible's preset list; a custom range). "0" and "1" are the old names for today and yesterday.
+const PERIODS = ['today', 'yesterday', '7', '30', 'mtd', 'lastmonth', 'ytd', '365', 'all', 'custom'];
+const OLD_NAMES = { '0': 'today', '1': 'yesterday' };
+const YMD = /^\d{4}-\d{2}-\d{2}$/;
+const pad2 = n => String(n).padStart(2, '0');
+const firstOf = ymd => ymd.slice(0, 8) + '01';
+const daysInMonth = ymd => new Date(Date.UTC(+ymd.slice(0, 4), +ymd.slice(5, 7), 0)).getUTCDate();
+const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5);
+const validDay = s => YMD.test(s || '') && new Date(s + 'T12:00:00Z').toISOString().slice(0, 10) === s;
+
+// The period's days (start and end included) and the earlier period it's compared with, as Alberta local times
+// ("YYYY-MM-DD" means midnight; the end is not included).
+function periodWindow(key, from, to, today, clock, firstDay) {
+  const oldest = addDays(today, -364); // visits are kept a year
+  let start, end;
+  if (key === 'today') start = end = today;
+  else if (key === 'yesterday') start = end = addDays(today, -1);
+  else if (key === '7') { start = addDays(today, -6); end = today; }
+  else if (key === '30') { start = addDays(today, -29); end = today; }
+  else if (key === '365') { start = oldest; end = today; }
+  else if (key === 'mtd') { start = firstOf(today); end = today; }
+  else if (key === 'lastmonth') { end = addDays(firstOf(today), -1); start = firstOf(end); }
+  else if (key === 'ytd') { start = today.slice(0, 4) + '-01-01'; end = today; }
+  else if (key === 'all') { start = firstDay && firstDay > oldest ? firstDay : oldest; if (start > today) start = today; end = today; }
+  else { // custom: swapped if backwards, kept within the last year
+    start = from < to ? from : to; end = from < to ? to : from;
+    if (end > today) end = today; if (start < oldest) start = oldest; if (start > end) start = end;
+  }
+  const live = end === today, days = daysBetween(start, end) + 1;
+  const cut = d => live ? d + ' ' + clock : addDays(d, 1); // the earlier period stops at the same point
+  let prevStart, prevEnd, prevTo;
+  if (key === 'all') { prevStart = prevEnd = start; prevTo = start; } // nothing before "all time"
+  else if (key === 'lastmonth') { prevEnd = addDays(start, -1); prevStart = firstOf(prevEnd); prevTo = start; }
+  else if (key === 'mtd' || key === 'ytd') {
+    // the same stretch of last month (or last year), up to the same date and time; a missing date (the 31st,
+    // Feb 29) stops at the end of the shorter month
+    prevStart = key === 'mtd' ? firstOf(addDays(start, -1)) : (+today.slice(0, 4) - 1) + '-01-01';
+    const month = key === 'mtd' ? prevStart : prevStart.slice(0, 5) + today.slice(5, 7) + '-01';
+    const dom = Math.min(+today.slice(8, 10), daysInMonth(month));
+    prevEnd = month.slice(0, 8) + pad2(dom);
+    prevTo = dom < +today.slice(8, 10) ? addDays(prevEnd, 1) : cut(prevEnd);
+  } else { prevStart = addDays(start, -days); prevEnd = addDays(end, -days); prevTo = live ? cut(prevEnd) : start; }
+  return { start, end, live, days, curFrom: start, curTo: cut(end), prevStart, prevEnd, prevFrom: prevStart, prevTo, hasPrev: key !== 'all' };
+}
 
 
 function albertaDate() {
@@ -146,8 +188,10 @@ module.exports = async (req, res) => {
   res.setHeader('Set-Cookie', o.skipCookie(req)); // keep skipping her own visits on the site
 
   const url = new URL(req.url, 'http://x');
-  const asked = url.searchParams.get('period');
-  const period = asked !== null && PERIODS.includes(Number(asked)) ? Number(asked) : 7;
+  let period = url.searchParams.get('period') || '7';
+  period = OLD_NAMES[period] || period;
+  const from = url.searchParams.get('from'), to = url.searchParams.get('to');
+  if (!PERIODS.includes(period) || (period === 'custom' && !(validDay(from) && validDay(to)))) period = '7';
   const traffic = ['people', 'all', 'bots'].includes(url.searchParams.get('traffic')) ? url.searchParams.get('traffic') : 'people';
   const defaultEnv = process.env.VERCEL_ENV === 'production' ? 'production' : (process.env.VERCEL_ENV || 'development');
   const env = ['production', 'preview', 'development'].includes(url.searchParams.get('env')) ? url.searchParams.get('env') : defaultEnv;
@@ -163,15 +207,15 @@ module.exports = async (req, res) => {
 
   const today = albertaDate(), clock = albertaClock();
   const tomorrow = addDays(today, 1);
-  // Windows are Alberta local times, end not included. A period that runs to now is compared with the period
-  // before it cut at the same time of day, so a morning never looks like a drop.
-  const live = period !== 1;                                   // runs to now (today, last 7 / 30 / 365 days)
-  const span = period === 0 ? 1 : period;                      // days in the window
-  const start = live ? addDays(today, -(span - 1)) : addDays(today, -1);        // first day of the period
-  const prevStart = addDays(start, -span);
-  const curFrom = start, curTo = live ? today + ' ' + clock : today;
-  const prevFrom = prevStart, prevTo = live ? addDays(today, -span) + ' ' + clock : start;
-  const lastDay = live ? today : addDays(today, -1);           // last day shown in the chart
+  // When counting began ("all time" starts there).
+  let firstDay = null;
+  try {
+    const coverage = await q(`SELECT (min(created_at) AT TIME ZONE '${TZ}')::date::text AS first_day FROM analytics_events WHERE env = $1`, [env]);
+    firstDay = coverage[0] && coverage[0].first_day;
+  } catch (e) { console.error('analytics coverage read failed:', e.message); }
+  const w = periodWindow(period, from, to, today, clock, firstDay);
+  const { start, live, curFrom, curTo, prevStart, prevFrom, prevTo } = w;
+  const span = w.days, lastDay = w.end;                        // lastDay: the last day shown in the chart
   const p = [env, traffic, prevStart];
   const inPeriod = [...p, curFrom, curTo];
   try {
@@ -185,7 +229,7 @@ module.exports = async (req, res) => {
       const days = [];
       if (daily) for (let d = start; d <= lastDay; d = addDays(d, 1)) days.push({ key: d, reached: (byDay[d] && byDay[d].reached) || 0, got: (byDay[d] && byDay[d].got) || 0, partial: live && d === today || undefined });
       let kit = null, kitError = false;
-      try { kit = await kitNewSubscribers(q, start, live ? tomorrow : today); } catch (e) { kitError = true; console.error('analytics kit count failed:', e.message); }
+      try { kit = await kitNewSubscribers(q, start, addDays(lastDay, 1)); } catch (e) { kitError = true; console.error('analytics kit count failed:', e.message); }
       const r = fr[0] || {};
       funnel = {
         steps: { reached: r.reached || 0, saw: r.saw || 0, started: r.started || 0, submitted: r.submitted || 0,
@@ -207,7 +251,7 @@ module.exports = async (req, res) => {
            (count(DISTINCT session_id) FILTER (WHERE kind = 'page' AND path = ANY($6)))::int AS vault_visitors,
            (count(*) FILTER (WHERE kind = 'click' AND ${IS_RESOURCE}))::int AS resource_clicks
          FROM ev WHERE lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 1`;
-    const [cur, prev, now, series, resources, sources, pages, clicks, hiring, countries, devices, coverage] = await Promise.all([
+    const [cur, prev, now, series, resources, sources, pages, clicks, hiring, countries, devices] = await Promise.all([
       q(TOTALS, [...p, curFrom, curTo, VAULT_PATHS]),
       q(TOTALS, [...p, prevFrom, prevTo, VAULT_PATHS]),
       q(TOTALS, [...p, today, tomorrow, VAULT_PATHS]),
@@ -236,7 +280,7 @@ module.exports = async (req, res) => {
            array_remove(array_agg(DISTINCT ev.path) FILTER (WHERE ev.kind = 'page' AND ev.path = ANY($4)), NULL) AS case_studies,
            bool_or(ev.kind = 'click' AND ev.target LIKE '%resume%.pdf') AS resume
          FROM ss JOIN ev ON ev.session_id = ss.id
-         GROUP BY ss.id, ss.day, ss.created_at, ss.utm_source, ss.utm_campaign, ss.referrer_host, ss.country, ss.city
+         GROUP BY ss.id, ss.day, ss.lts, ss.created_at, ss.utm_source, ss.utm_campaign, ss.referrer_host, ss.country, ss.city
          HAVING count(DISTINCT ev.path) FILTER (WHERE ev.kind = 'page' AND ev.path = ANY($4)) >= 2
              OR bool_or(ev.kind = 'click' AND ev.target LIKE '%resume%.pdf')
          ORDER BY ss.created_at DESC LIMIT 500`, [...p, CASE_STUDIES]),
@@ -245,22 +289,20 @@ module.exports = async (req, res) => {
          WHERE lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 50`, inPeriod),
       q(`${BASE}
          SELECT coalesce(device, 'unknown') AS name, count(*)::int AS n FROM ss
-         WHERE lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 2 DESC`, inPeriod),
-      q(`SELECT (min(created_at) AT TIME ZONE '${TZ}')::date::text AS first_day FROM analytics_events WHERE env = $1`, [env])
+         WHERE lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 2 DESC`, inPeriod)
     ]);
 
     // Zero-filled chart buckets.
     const buckets = [];
     const byKey = Object.fromEntries(series.map(r => [String(r.bucket), r]));
     const nowHour = Number(clock.slice(0, 2));
-    if (span === 1) for (let h = 0; h < (period === 0 ? nowHour + 1 : 24); h++) buckets.push({ key: String(h), ...pickSeries(byKey[String(h)]), partial: period === 0 && h === nowHour || undefined });
+    if (span === 1) for (let h = 0; h < (live ? nowHour + 1 : 24); h++) buckets.push({ key: String(h), ...pickSeries(byKey[String(h)]), partial: live && h === nowHour || undefined });
     else for (let d = start; d <= lastDay; d = addDays(d, 1)) buckets.push({ key: d, ...pickSeries(byKey[d]), partial: live && d === today || undefined });
 
     const within = (h, from, to) => h.lts >= (from.length === 10 ? from + ' 00:00:00' : from) && h.lts < (to.length === 10 ? to + ' 00:00:00' : to);
     const count = (from, to) => hiring.filter(h => within(h, from, to)).length;
     const totals = (r, hires) => ({ visitors: r.visitors, views: r.views, vaultVisitors: r.vault_visitors,
       resourceClicks: r.resource_clicks, hiring: hires });
-    const firstDay = coverage[0] && coverage[0].first_day;
 
     // Sources: channels (LinkedIn, search…) with their parts, and the finer list (each /go link or site).
     const chan = new Map(), detail = new Map(), codes = new Map();
@@ -281,9 +323,9 @@ module.exports = async (req, res) => {
     };
 
     return a.send(res, 200, {
-      env, traffic, period, today, start, prevStart, timezone: 'Alberta Time', firstDay,
+      env, traffic, period, today, start, prevStart, prevEnd: w.prevEnd, days: span, timezone: 'Alberta Time', firstDay,
       // The earlier period only counts as real when tracking had started by its first day.
-      previousComplete: Boolean(firstDay && firstDay <= prevStart),
+      previousComplete: Boolean(w.hasPrev && firstDay && firstDay <= prevStart),
       lastDay, live, asOf: live ? clock.slice(0, 5) : null,
       current: totals(cur[0], count(curFrom, curTo)),
       previous: totals(prev[0], count(prevFrom, prevTo)),
