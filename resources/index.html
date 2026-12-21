@@ -1279,8 +1279,36 @@
       history.replaceState(null, '', location.pathname + '?' + params.toString());
     }
 
+    // ── The intro under the title changes with the area (Emilie, Dec 21, 2026: option B). Her own words, split from
+    //    the page's original intro, plus her signup line for newsletters. The intro keeps the height of the longest one
+    //    at the current width, so the page doesn't jump when you switch areas. ──
+    const AREA_LEADS = {
+      vault: 'My stash of favourite freebies.',
+      tools: 'The tools I actually use.',
+      courses: 'Courses worth the money.',
+      newsletters: 'A letter once a month, around what I’m learning as a senior designer.'
+    };
+    const pageLead = document.querySelector('.page-hero .page-lead');
+    const glue = t => { const w = t.split(' '); return w.length <= 3 ? w.join('\u00a0') : w.slice(0, -3).join(' ') + ' ' + w.slice(-3).join('\u00a0'); }; // last 3 words wrap together (BRAND.md)
+    function holdLeadHeight() {
+      if (!pageLead) return;
+      const probe = pageLead.cloneNode(false);
+      probe.style.cssText = 'position:absolute;visibility:hidden;left:-9999px;min-height:0;width:' + pageLead.getBoundingClientRect().width + 'px';
+      probe.setAttribute('aria-hidden', 'true');
+      pageLead.after(probe);
+      let tallest = 0;
+      Object.values(AREA_LEADS).forEach(t => { probe.textContent = glue(t); tallest = Math.max(tallest, probe.getBoundingClientRect().height); });
+      probe.remove();
+      pageLead.style.minHeight = tallest + 'px';
+    }
+    function setLead(area) { if (pageLead && AREA_LEADS[area]) pageLead.textContent = glue(AREA_LEADS[area]); }
+    let leadTimer = 0;
+    window.addEventListener('resize', () => { clearTimeout(leadTimer); leadTimer = setTimeout(holdLeadHeight, 100); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(holdLeadHeight); // measure again once Avant Garde has loaded
+
     function setArea(area, opts) {
       if (!AREAS.includes(area)) area = 'tools';
+      setLead(area);
       const preview = area === 'vault' && document.body.classList.contains('vault-locked');
       document.body.classList.toggle('vault-preview', preview);
       state.area = area;
@@ -1635,6 +1663,7 @@
       }
       const area = params.get('area') || (isUnlocked() ? 'vault' : 'tools');
       if (area === 'vault' && params.get('cat')) boxes.forEach(b => { if (b.dataset.group === 'cat' && b.value === params.get('cat')) b.checked = true; });
+      holdLeadHeight();
       const opened = setArea(area, { sync: cameWithKey });
       if (!opened) setArea('tools', { sync: false });
     })();
