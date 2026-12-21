@@ -69,8 +69,14 @@
     .bs-stat[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--dark); }
     .bs-stat-name { font-size: var(--fs-small); font-weight: 700; white-space: nowrap; }
     .bs-stat-value { font-size: var(--fs-h2); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-    .bs-stat-vs { font-size: var(--fs-small); color: var(--text-2); line-height: 1.4; }
-    .bs-change { display: block; font-weight: 700; color: var(--dark); }
+    .bs-stat-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); flex-wrap: wrap; }
+    /* change tag: the brand tag recipe (tint + outline + dark text), with an arrow so it never relies on colour */
+    .bs-delta { font-size: var(--fs-small); font-weight: 700; color: var(--dark); border: 1px solid; border-radius: var(--radius-pill); padding: 1px 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .bs-delta--up { background: var(--mint-tint); border-color: var(--mint); }
+    .bs-delta--down { background: var(--coral-tint); border-color: var(--coral); }
+    .bs-delta--flat { background: var(--off-white); border-color: var(--line); }
+    .bs-spark { display: block; width: 100%; height: 24px; overflow: visible; }
+    .bs-spark polyline { stroke: var(--periwinkle); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
     .bs-stat-more { font-size: var(--fs-small); font-weight: 700; text-underline-offset: 4px; }
     a.bs-stat:hover .bs-stat-more { text-decoration: underline; }
 
@@ -315,15 +321,28 @@
     var PERIOD_WORDS = { '1': 'the day before', '7': 'the week before', '30': 'the 30 days before', '365': 'the year before' };
 
     // "was 127 the 7 days before, up 12%": the % only once both periods have 20 or more (her rule).
+    // Change against the previous period, as a small status tag (arrow + words, never colour alone).
+    // Under 20 the previous number is too small for a % to mean much, so it shows the difference in visits instead.
     function versus(cur, prev, complete) {
-      var box = el('span', { class: 'bs-stat-vs' });
-      if (!complete) { box.textContent = 'no earlier data yet'; return box; }
-      if (cur >= 20 && prev >= 20) {
-        var pct = Math.round((cur - prev) / prev * 100);
-        box.appendChild(el('span', { class: 'bs-change', text: pct === 0 ? 'no change' : (pct > 0 ? '↑ up ' : '↓ down ') + Math.abs(pct) + '%' }));
-      }
-      box.appendChild(document.createTextNode('was ' + fmt(prev) + ' ' + PERIOD_WORDS[state.period]));
-      return box;
+      var tag = function (kind, text, label) { return el('span', { class: 'bs-delta bs-delta--' + kind, title: label }, [el('span', { 'aria-hidden': 'true', text: text }), el('span', { class: 'bs-sr', text: label })]); };
+      if (!complete) return tag('flat', 'new', 'No earlier period to compare with yet');
+      var diff = cur - prev, was = 'was ' + fmt(prev) + ' ' + PERIOD_WORDS[state.period];
+      if (diff === 0) return tag('flat', '\u2013 same', 'No change: ' + was);
+      var up = diff > 0, arrow = up ? '\u25b2 ' : '\u25bc ';
+      var text = prev >= 20 ? Math.abs(Math.round(diff / prev * 100)) + '%' : (up ? '+' : '\u2212') + fmt(Math.abs(diff));
+      return tag(up ? 'up' : 'down', arrow + text, (up ? 'Up ' : 'Down ') + text + ': ' + was);
+    }
+    // A tiny trend line of the period, one point per day (or hour), drawn in the chart's colour.
+    function spark(buckets, key) {
+      var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('class', 'bs-spark'); svg.setAttribute('viewBox', '0 0 100 24'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+      if (!buckets || buckets.length < 2) return svg;
+      var vals = buckets.map(function (b) { return b[key] || 0; }), max = Math.max.apply(null, vals.concat([1]));
+      var pts = vals.map(function (v, i) { return (i / (vals.length - 1) * 100).toFixed(2) + ',' + (22 - v / max * 20).toFixed(2); }).join(' ');
+      var line = document.createElementNS(ns, 'polyline');
+      line.setAttribute('points', pts); line.setAttribute('fill', 'none'); line.setAttribute('vector-effect', 'non-scaling-stroke');
+      svg.appendChild(line);
+      return svg;
     }
 
     var PAGE_NAMES = { '/': 'home', '/resources': 'resources', '/ux-portfolios': 'UX portfolios', '/claude-skills': 'Claude skills',
@@ -364,8 +383,8 @@
         var b = el('button', { type: 'button', class: 'bs-stat', 'aria-pressed': on ? 'true' : 'false', 'aria-controls': 'bsChart',
           'data-metric': m.key }, [
           el('span', { class: 'bs-stat-name', text: m.name }),
-          el('span', { class: 'bs-stat-value', text: fmt(d.current[m.key]) }),
-          versus(d.current[m.key], d.previous[m.key], d.previousComplete)
+          el('span', { class: 'bs-stat-row' }, [el('span', { class: 'bs-stat-value', text: fmt(d.current[m.key]) }), versus(d.current[m.key], d.previous[m.key], d.previousComplete)]),
+          spark(d.chart.buckets, m.key)
         ]);
         b.addEventListener('click', function () { if (state.metric !== m.key) pick(d, m.key); });
         b.addEventListener('keydown', function (e) {
@@ -379,8 +398,7 @@
       // Likely hiring: a few visits a week, so it jumps to its list instead of charting 0s and 1s.
       strip.appendChild(el('a', { href: '#bsHiring', class: 'bs-stat' }, [
         el('span', { class: 'bs-stat-name', text: 'likely hiring' }),
-        el('span', { class: 'bs-stat-value', text: fmt(d.current.hiring) }),
-        versus(d.current.hiring, d.previous.hiring, d.previousComplete),
+        el('span', { class: 'bs-stat-row' }, [el('span', { class: 'bs-stat-value', text: fmt(d.current.hiring) }), versus(d.current.hiring, d.previous.hiring, d.previousComplete)]),
         d.current.hiring ? el('span', { class: 'bs-stat-more', text: 'see the visits' }) : null
       ]));
     }
