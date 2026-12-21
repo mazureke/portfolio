@@ -12,7 +12,7 @@
   },
   "linkedin-featured-newsletter": {
     "to": "/subscribe",
-    "label": "featured: newsletter",
+    "label": "featured: free resources",
     "note": "LinkedIn Featured, newsletter card",
     "title": "Handpicked UX resources straight to your inbox"
   },
@@ -23,22 +23,22 @@
   },
   "linkedin-job-help": {
     "to": "/resources",
-    "label": "job: UX help",
+    "label": "experience: UX help",
     "note": "LinkedIn Dandy Design job media, old ux help item, now the Vault"
   },
   "linkedin-job-speaking": {
     "to": "/community#speaking",
-    "label": "job: talks",
+    "label": "experience: talks",
     "note": "LinkedIn Dandy Design job media, talks. Repoint to the speaking page when it exists"
   },
   "linkedin-job-publications": {
     "to": "/community#publications",
-    "label": "job: publications",
+    "label": "experience: publications",
     "note": "LinkedIn Dandy Design job media, publications. Repoint to career advice when it exists"
   },
   "linkedin-job-podcasts": {
     "to": "/community#podcasts",
-    "label": "job: podcasts",
+    "label": "experience: podcasts",
     "note": "LinkedIn Dandy Design job media, podcasts (was /podcasts, broken). Repoint to career advice when it exists"
   },
   "newsletter-welcome-vault": {
