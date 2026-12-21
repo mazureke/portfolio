@@ -30,6 +30,77 @@
     .bs-select:hover { border-color: var(--dark); }
     .bs-select:active { background-color: var(--off-white); }
     .bs-select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    /* the period menu (her pick, Dec 21, 2026, Plausible's pattern): presets apply at once; only "custom range…"
+       opens the calendar (Cally, vendor/). A dropdown on wide screens, a bottom sheet on phones. */
+    .bs-pick { position: relative; }
+    .bs-pick-btn { text-align: left; }
+    .bs-pmenu { position: absolute; top: calc(100% + 8px); left: 0; right: auto; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--white); color: var(--dark); box-shadow: 0 12px 32px rgba(26, 26, 26, .14); width: max-content; max-width: calc(100vw - 32px); z-index: 40; }
+    .bs-pmenu[open] { display: grid; grid-template-columns: auto; }
+    .bs-pmenu.custom[open] { grid-template-columns: 220px minmax(0, 1fr); }
+    .bs-pmenu::backdrop { background: var(--scrim); backdrop-filter: blur(var(--scrim-blur)); -webkit-backdrop-filter: blur(var(--scrim-blur)); }
+    .bs-pm-head { display: none; }
+    .bs-pm-list { list-style: none; margin: 0; padding: var(--space-xs); width: 220px; }
+    .bs-pm-list hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
+    .bs-pm-item { display: flex; align-items: center; width: 100%; min-height: 38px; padding: 0 12px; text-align: left; border: 0; border-radius: var(--radius-sm); background: none; font: inherit; font-size: var(--fs-small); color: var(--dark); cursor: pointer; white-space: nowrap; }
+    .bs-pm-item:hover { box-shadow: inset 0 0 0 1.5px var(--line); }
+    .bs-pm-item:active { box-shadow: inset 0 0 0 1.5px var(--text-3); }
+    .bs-pm-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+    .bs-pm-item[aria-current="true"] { background: var(--beige); font-weight: 700; box-shadow: none; }
+    .bs-pm-cal { display: none; border-left: 1px solid var(--line); padding: var(--space-s) 20px 20px; width: 640px; max-width: 100%; gap: var(--space-s); align-content: start; }
+    .bs-pmenu.custom .bs-pm-cal { display: grid; }
+    .bs-pmenu.one .bs-pm-cal { width: 360px; }
+    .bs-pm-back { display: none; justify-self: start; }
+    .bs-pm-range { font-size: var(--fs-small); color: var(--text-2); min-height: 1.6em; margin: 0; }
+    .bs-pm-range strong { color: var(--dark); }
+    .bs-pm-actions { display: flex; gap: var(--space-xs); justify-content: flex-end; }
+    .bs-pm-btn { font: inherit; font-size: var(--fs-small); font-weight: 700; min-height: 44px; padding: 0 20px; border-radius: var(--radius-sm); border: 1px solid var(--dark); background: var(--dark); color: var(--white); cursor: pointer; }
+    .bs-pm-btn:hover { background: #000; }
+    .bs-pm-btn:active { transform: scale(.97); }
+    .bs-pm-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .bs-pm-btn.sec { background: var(--white); color: var(--dark); border-color: var(--line); }
+    .bs-pm-btn.sec:hover { border-color: var(--text-3); }
+    .bs-pm-btn[hidden] { display: none; }
+    .bs-pm-x { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-2); cursor: pointer; }
+    .bs-pm-x:hover { background: var(--off-white); color: var(--dark); }
+    .bs-pm-x:active { transform: scale(.95); }
+    .bs-pm-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    /* Cally, styled through its parts */
+    .bs-pm-cal calendar-range { display: block; width: 100%; }
+    .bs-pm-cal calendar-range::part(container) { display: block; width: 100%; }
+    .bs-pm-months { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-m); }
+    .bs-pmenu.one .bs-pm-months { grid-template-columns: 1fr; }
+    .bs-pm-cal calendar-range svg { width: 16px; height: 16px; }
+    .bs-pm-cal calendar-range::part(header) { display: flex; align-items: center; justify-content: space-between; }
+    .bs-pm-cal calendar-range::part(button) { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: var(--radius-sm); background: none; color: var(--dark); cursor: pointer; }
+    .bs-pm-cal calendar-range::part(button):hover { background: var(--off-white); }
+    .bs-pm-cal calendar-range::part(heading) { font-weight: 800; font-size: var(--fs-h4); }
+    .bs-pm-cal calendar-month { width: 100%; }
+    .bs-pm-cal calendar-month::part(heading) { font-weight: 800; font-size: var(--fs-h4); text-transform: lowercase; margin-bottom: var(--space-xs); }
+    .bs-pm-cal calendar-month::part(table) { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .bs-pm-cal calendar-month::part(th) { font-size: var(--fs-label); color: var(--text-3); font-weight: 400; text-transform: uppercase; letter-spacing: .06em; padding-bottom: 6px; }
+    .bs-pm-cal calendar-month::part(td) { padding: 1px 0; }
+    .bs-pm-cal calendar-month::part(day) { width: 100%; height: 40px; border: 0; border-radius: var(--radius-sm); background: none; font: inherit; font-size: var(--fs-small); color: var(--dark); cursor: pointer; }
+    .bs-pm-cal calendar-month::part(day):hover { box-shadow: inset 0 0 0 1.5px var(--line); }
+    .bs-pm-cal calendar-month::part(day):focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+    .bs-pm-cal calendar-month::part(today) { box-shadow: inset 0 0 0 1.5px var(--dark); font-weight: 700; }
+    .bs-pm-cal calendar-month::part(range-inner) { background: var(--pink-tint); border-radius: 0; }
+    .bs-pm-cal calendar-month::part(range-start) { background: var(--pink); border-radius: var(--radius-sm) 0 0 var(--radius-sm); font-weight: 700; }
+    .bs-pm-cal calendar-month::part(range-end) { background: var(--pink); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-weight: 700; }
+    .bs-pm-cal calendar-month::part(range-start range-end) { border-radius: var(--radius-sm); }
+    .bs-pm-cal calendar-month::part(outside) { color: var(--text-3); }
+    .bs-pm-cal calendar-month::part(disallowed) { color: #B5B5B5; cursor: default; box-shadow: none; }
+    @media (max-width: 639px) {
+      .bs-pmenu, .bs-pmenu.custom[open] { position: fixed; inset: auto 0 0 0; width: 100%; max-width: none; max-height: 88vh; overflow: auto; border-radius: var(--radius-card) var(--radius-card) 0 0; border-bottom: 0; grid-template-columns: 1fr; padding-bottom: env(safe-area-inset-bottom); }
+      .bs-pm-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 0 20px; }
+      .bs-pm-head h2 { font-size: var(--fs-h4); font-weight: 800; margin: 0; }
+      .bs-pm-list { width: auto; padding: 4px 12px var(--space-s); }
+      .bs-pm-item { min-height: 48px; font-size: 16px; }
+      .bs-pmenu.custom .bs-pm-list { display: none; }
+      .bs-pm-cal, .bs-pmenu.one .bs-pm-cal { border-left: 0; width: auto; padding: var(--space-xs) 20px 20px; }
+      .bs-pm-back { display: block; }
+      .bs-pm-actions .bs-pm-btn { flex: 1; }
+      .bs-pm-cal calendar-month::part(day) { height: 44px; font-size: 16px; }
+    }
     .bs-textbtn { font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--dark); background: none; border: 0; padding: 8px; cursor: pointer; text-underline-offset: 4px; white-space: nowrap; }
     .bs-textbtn:hover, .bs-textbtn:active { text-decoration: underline; }
     .bs-textbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
@@ -130,8 +201,25 @@
     .bs-table .num { text-align: right; font-variant-numeric: tabular-nums; }
 
     /* vault funnel: steps as bars (each as wide as its share of step 1), with counts next to every percentage */
+    /* vault funnel: a section of cards (Amplitude / Juicebox pattern): stat cards, then funnel + trend, then the two tables */
     .bs-funnel { margin-top: var(--space-s); padding: var(--space-m); }
-    .bs-funnel-body { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: var(--space-l); margin-top: var(--space-s); }
+    .bs-sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-s); flex-wrap: wrap; margin-bottom: var(--space-s); }
+    /* cards inside the funnel card: thinner border and smaller corners, so they read as parts of it (Gestalt: common region + proximity) */
+    .bs-funnel .bs-panel { border-width: 1px; border-radius: var(--radius-sm); }
+    .bs-fstats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-s); }
+    .bs-fstat { padding: var(--space-s) var(--space-m); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .bs-fstat .bs-stat-name { white-space: normal; }
+    .bs-fstat .bs-stat-head { display: block; } /* the ⓘ follows the last word when a name wraps */
+    .bs-fstat .bs-info { display: inline-grid; vertical-align: -6px; margin-left: 2px; }
+    .bs-fstat .bs-stat-value { margin-top: auto; } /* names can wrap on phones; numbers still line up along the bottom */
+    .bs-fstat p { margin: 0; font-size: var(--fs-small); color: var(--text-2); }
+    .bs-frow { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-s); margin-top: var(--space-s); }
+    .bs-frow.solo { grid-template-columns: minmax(0, 1fr); }
+    .bs-frow.even { grid-template-columns: 1fr 1fr; }
+    .bs-card { padding: var(--space-m); min-width: 0; position: relative; }
+    .bs-card-head { margin-bottom: var(--space-s); }
+    .bs-card-title { font-size: var(--fs-small); font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; margin: 0; color: var(--dark); }
+    .bs-card-sub { display: block; font-size: var(--fs-small); color: var(--text-2); margin-top: 2px; }
     /* steps: Amplitude-style conversion bars on one baseline; the faded top of each bar is who left since the step before */
     .bs-fun { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-s); }
     .bs-fun li { display: grid; grid-template-rows: auto 160px auto; align-content: start; gap: var(--space-xs); min-width: 0; }
@@ -154,7 +242,7 @@
     .bs-fun-key i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
     .bs-fun-key .k-kept { background: var(--pink); }
     .bs-fun-key .k-lost { background: repeating-linear-gradient(135deg, var(--pink-tint) 0 3px, var(--white) 3px 5px); box-shadow: inset 0 0 0 1px var(--pink); }
-    .bs-trend { margin-top: var(--space-l); padding-top: var(--space-m); border-top: 1px solid var(--line); position: relative; }
+    .bs-trend { position: relative; }
     .bs-trend svg { display: block; width: 100%; height: auto; overflow: visible; }
     .bs-trend .grid { stroke: var(--line); stroke-width: 1; }
     .bs-trend .tick { font-size: 12px; fill: var(--text-2); }
@@ -166,14 +254,7 @@
     .bs-trend svg:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: var(--radius-sm); }
     .bs-trend .cross-line { stroke: var(--dark); stroke-width: 1; }
     .bs-trend .cross-cur { fill: var(--purple); stroke: var(--white); stroke-width: 2; }
-    .bs-side { display: flex; flex-direction: column; gap: var(--space-s); }
-    .bs-kit { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--space-s); }
-    .bs-kit-n { font-size: var(--fs-h2); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-    .bs-kit p { margin: 4px 0 0; font-size: var(--fs-small); color: var(--text-2); }
-    .bs-kit-name { font-size: var(--fs-small); font-weight: 700; color: var(--dark); }
-    .bs-kit .bs-stat-head { margin-top: 4px; }
     .bs-h3s { font-size: var(--fs-small); font-weight: 700; margin: 0 0 var(--space-xs); }
-    .bs-funnel-more { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-l); margin-top: var(--space-m); padding-top: var(--space-m); border-top: 1px solid var(--line); }
     .bs-h3 { font-size: var(--fs-small); font-weight: 700; margin: 0 0 var(--space-xs); color: var(--dark); }
     .bs-note { font-size: var(--fs-small); color: var(--text-2); margin: var(--space-s) 0 0; }
 
@@ -181,30 +262,84 @@
     .bs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-s); margin-top: var(--space-s); }
     .bs-list { padding: var(--space-m); display: flex; flex-direction: column; min-width: 0; scroll-margin-top: var(--space-m); }
     .bs-titled { display: flex; align-items: center; gap: 2px; min-width: 0; }
-    .bs-list-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-s); margin-bottom: var(--space-s); min-height: 32px; }
+    .bs-list-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-xs) var(--space-s); margin-bottom: var(--space-s); min-height: 32px; }
     .bs-tabs { display: flex; gap: 4px; }
-    .bs-tab { font: inherit; font-size: var(--fs-small); font-weight: 500; color: var(--dark); background: none; border: 0; border-radius: var(--radius-sm); padding: 6px 10px; cursor: pointer; }
+    .bs-tab { white-space: nowrap; font: inherit; font-size: var(--fs-small); font-weight: 500; color: var(--dark); background: none; border: 0; border-radius: var(--radius-sm); padding: 6px 10px; cursor: pointer; }
     .bs-tab:hover { box-shadow: inset 0 0 0 1.5px var(--line); }
     .bs-tab:active { box-shadow: inset 0 0 0 1.5px var(--text-3); }
     .bs-tab[aria-selected="true"] { background: var(--beige); font-weight: 700; box-shadow: none; cursor: default; }
     .bs-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
     .bs-cols { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-s); font-size: var(--fs-label); color: var(--text-2); padding: 0 0 6px; }
     .bs-cols.three, .bs-row.three { grid-template-columns: minmax(0, 1fr) 64px 56px; }
+    .bs-cols.dest, .bs-row.dest { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 56px; }
+    .bs-cols.dest span:nth-child(2) { text-align: left; }
+    .bs-dest { min-width: 0; overflow-wrap: anywhere; color: var(--text-2); font-size: var(--fs-small); }
     .bs-cols span + span { text-align: right; }
     .bs-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
     .bs-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-s); align-items: center; font-size: var(--fs-small); color: var(--dark); }
     .bs-bar { position: relative; min-width: 0; padding: 7px 10px; border-radius: var(--radius-sm); }
     .bs-bar::before { content: ""; position: absolute; inset: 0; width: var(--w, 0%); background: var(--mint-tint); border-radius: var(--radius-sm); }
-    .bs-bar > span { position: relative; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bs-bar > span { position: relative; display: block; overflow-wrap: anywhere; } /* names wrap, never cut off: a hover title can't be read on touch (her call, Dec 21) */
     /* a flag or device icon before the name, in a fixed 20px slot so names line up */
-    .bs-bar > span.has-ico { display: flex; align-items: center; gap: var(--space-xs); }
-    .bs-bar > span.has-ico > .bs-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .bs-bar > span.has-ico { display: flex; align-items: flex-start; gap: var(--space-xs); }
+    .bs-bar > span.has-ico > .bs-name { min-width: 0; }
     .bs-ico { flex: none; width: 20px; height: 20px; display: grid; place-items: center; font-size: 16px; line-height: 1; color: var(--text-2); }
     .bs-ico svg { width: 18px; height: 18px; }
+    /* devices: one split bar (2px gaps between parts), then a key with the counts */
+    .bs-split { display: flex; gap: 2px; height: 48px; margin-top: var(--space-xs); }
+    .bs-seg { min-width: 4px; display: flex; align-items: center; justify-content: center; font-size: var(--fs-small); font-weight: 700; color: var(--dark); font-variant-numeric: tabular-nums; }
+    .bs-seg:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+    .bs-seg:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+    .bs-seg:only-child { border-radius: var(--radius-sm); }
+    .bs-seg--desktop { background: var(--pink); }
+    .bs-seg--mobile { background: var(--mint); }
+    .bs-seg--tablet { background: var(--purple-tint); box-shadow: inset 0 0 0 1px var(--purple); }
+    .bs-seg--unknown { background: var(--off-white); box-shadow: inset 0 0 0 1px var(--line); }
+    .bs-split-key { list-style: none; margin: var(--space-s) 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+    .bs-split-key li { display: grid; grid-template-columns: 12px 20px minmax(0, 1fr) 64px 56px; gap: var(--space-xs); align-items: center; font-size: var(--fs-small); padding: 4px 0; }
+    .bs-swatch { width: 12px; height: 12px; border-radius: 3px; }
+    @media (max-width: 639px) { .bs-split-key li { grid-template-columns: 12px 20px minmax(0, 1fr) 52px 40px; } }
+    #bsHiring { grid-column: 1 / -1; }
+    .bs-htable td, .bs-htable th { vertical-align: top; padding-right: var(--space-s); }
+    .bs-htable td.when { white-space: nowrap; color: var(--text-2); }
+    @media (max-width: 639px) { /* phones: each visit is a small block (when on top), the column names hidden but still read */
+      .bs-htable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      .bs-htable tr { display: grid; grid-template-columns: 1fr; padding: 8px 0; border-top: 1px solid var(--line); }
+      .bs-htable td { display: block; border: 0; padding: 0; }
+      .bs-htable td:nth-child(2) { font-weight: 700; }
+      .bs-htable td:nth-child(n+3) { color: var(--text-2); }
+    } /* seven cards: the visit log spans the full width at the bottom */
     .bs-bar .sub { color: var(--text-2); }
     .bs-n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .bs-n.sub { color: var(--text-2); }
-    .bs-more { margin-top: var(--space-xs); align-self: flex-start; }
+    /* expand button (icon button pattern) beside a list's heading, only when it has more than 10 rows */
+    .bs-head-end { display: flex; align-items: center; gap: var(--space-xs); }
+    .bs-iconbtn { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-2); cursor: pointer; }
+    .bs-iconbtn:hover { background: var(--off-white); color: var(--dark); }
+    .bs-iconbtn:active { transform: scale(0.95); }
+    .bs-iconbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+    .bs-iconbtn svg { width: 20px; height: 20px; }
+    /* the full list: a side panel (a bottom sheet on phones), the shared scrim + blur behind it */
+    .bs-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(480px, 100vw); height: 100dvh; max-height: none; max-width: none; padding: 0; border: 0; background: var(--white); color: var(--dark); box-shadow: -8px 0 32px rgba(0,0,0,.12); }
+    .bs-drawer::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(var(--scrim-blur)); backdrop-filter: blur(var(--scrim-blur)); }
+    .bs-drawer[open] { display: flex; flex-direction: column; animation: bsIn 0.2s ease; }
+    @keyframes bsIn { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .bs-drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-s); padding: var(--space-m) var(--space-m) var(--space-s); }
+    .bs-drawer-head .bs-iconbtn { margin: -8px -8px 0 0; }
+    .bs-drawer-count { display: block; font-size: var(--fs-small); color: var(--text-2); margin-top: 2px; }
+    .bs-drawer-search { padding: 0 var(--space-m) var(--space-s); border-bottom: 1px solid var(--line); }
+    .bs-drawer-search label { display: block; font-size: var(--fs-small); font-weight: 700; margin-bottom: 6px; }
+    .bs-drawer-search input { width: 100%; height: 44px; box-sizing: border-box; padding: 0 12px; font: inherit; font-size: var(--fs-body); color: var(--dark); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+    .bs-drawer-search input:hover { border-color: var(--text-3); }
+    .bs-drawer-search input:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; border-color: var(--dark); }
+    .bs-drawer-body { flex: 1; overflow-y: auto; padding: var(--space-s) var(--space-m) var(--space-m); }
+    .bs-drawer-body:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+    @media (max-width: 639px) {
+      .bs-drawer { inset: auto 0 0 0; width: 100vw; height: auto; max-height: 85dvh; border-radius: var(--radius-card) var(--radius-card) 0 0; box-shadow: 0 -8px 32px rgba(0,0,0,.12); }
+      @keyframes bsIn { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+      .bs-drawer-head, .bs-drawer-search, .bs-drawer-body { padding-left: var(--space-s); padding-right: var(--space-s); }
+    }
+    @media (prefers-reduced-motion: reduce) { .bs-drawer[open] { animation: none; } }
     .bs-empty { font-size: var(--fs-small); color: var(--text-2); margin: 0; padding: 7px 0; }
     .bs-visit { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: var(--space-s); font-size: var(--fs-small); padding: 8px 0; border-top: 1px solid var(--line); }
     .bs-list-head + .bs-visit { border-top: 0; }
@@ -224,9 +359,13 @@
     .bs-signin h1 { font-size: var(--fs-h1); font-weight: 800; letter-spacing: -0.03em; line-height: 1; margin: 0 0 var(--space-l); }
     .bs-signin-error { font-size: var(--fs-body); font-weight: 700; color: var(--dark); margin: var(--space-s) 0 0; }
 
+    /* 5 stat cards with no gaps: 3 + 2 on tablets, 2 + 2 + 1 wide on phones */
+    @media (max-width: 1023px) { .bs-frow { grid-template-columns: minmax(0, 1fr); } .bs-fstats { grid-template-columns: repeat(6, minmax(0, 1fr)); } .bs-fstat { grid-column: span 2; } .bs-fstat:nth-child(n+4) { grid-column: span 3; } }
+    @media (max-width: 767px) { .bs-frow.even { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 639px) { .bs-cols.three, .bs-row.three { grid-template-columns: minmax(0, 1fr) 52px 40px; gap: var(--space-xs); } .bs-cols.dest, .bs-row.dest { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 40px; gap: var(--space-xs); } /* number columns only as wide as their numbers, so names get the room */
+      .bs-funnel { padding: var(--space-s); } .bs-fstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bs-fstat, .bs-fstat:nth-child(n+4) { grid-column: auto; } .bs-fstat:last-child { grid-column: 1 / -1; } .bs-card { padding: var(--space-s); } }
     @media (max-width: 899px) {
       .bs-grid { grid-template-columns: 1fr; }
-      .bs-funnel-body, .bs-funnel-more { grid-template-columns: 1fr; }
     }
     /* header: one row from 900; below that, logo and sign out on top and the two pickers in equal columns;
        phones stack the pickers full width (below) */
@@ -235,6 +374,7 @@
       .bs-signout { order: 2; min-height: 40px; }
       .bs-controls { order: 3; flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xs); }
       .bs-controls .bs-select { width: 100%; min-height: 40px; }
+      .bs-pick { min-width: 0; }
     }
     @media (max-width: 639px) {
       /* the strip stays one row and swipes sideways (her call) */
@@ -280,13 +420,19 @@
         <h1 class="bs-title" id="bsTitle" hidden>backstage</h1>
       </div>
       <div class="bs-controls" id="bsControls" hidden>
-        <label class="bs-sr" for="bsPeriod">Period</label>
-        <select class="bs-select" id="bsPeriod">
-          <option value="1">yesterday</option>
-          <option value="7" selected>last 7 days</option>
-          <option value="30">last 30 days</option>
-          <option value="365">last 12 months</option>
-        </select>
+        <div class="bs-pick">
+          <button type="button" class="bs-select bs-pick-btn" id="bsPeriod" aria-haspopup="dialog" aria-expanded="false" aria-controls="bsPmenu">last 7 days</button>
+          <dialog class="bs-pmenu" id="bsPmenu" aria-label="choose a period">
+            <div class="bs-pm-head"><h2 id="bsPmTitle">period</h2><button type="button" class="bs-pm-x" id="bsPmClose" aria-label="close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+            <ul class="bs-pm-list" id="bsPmList"></ul>
+            <div class="bs-pm-cal">
+              <button type="button" class="bs-textbtn bs-pm-back" id="bsPmBack">← all periods</button>
+              <p class="bs-pm-range" id="bsPmRange" aria-live="polite"></p>
+              <div id="bsPmCalBox"></div>
+              <div class="bs-pm-actions"><button type="button" class="bs-pm-btn sec" id="bsPmCancel">cancel</button><button type="button" class="bs-pm-btn" id="bsPmApply" hidden>apply</button></div>
+            </div>
+          </dialog>
+        </div>
         <label class="bs-sr" for="bsTraffic">Traffic</label>
         <select class="bs-select" id="bsTraffic">
           <option value="people" selected>without bots</option>
@@ -314,7 +460,7 @@
         <summary>about the pickers</summary>
         <dl>
           <dt>without bots</dt><dd>Leaves out browsers that say they're automated, like crawlers and test scripts. Visits with no scroll or tap still count, since some real people just read.</dd>
-          <dt>periods</dt><dd>Whole days in Alberta Time, ending yesterday. Today shows separately as "today so far".</dd>
+          <dt>periods</dt><dd>Alberta Time. A period that ends today runs up to now (today's point is dashed until the day ends) and is compared with the period before it up to the same time of day: month to date with last month up to the same date, year to date with last year. Yesterday, last month and custom ranges that end before today are whole days. All time starts when counting began and has nothing to compare with. Visits are kept a year, so a custom range goes back a year at most.</dd>
         </dl>
       </details>
       <div class="bs-foot" id="bsFoot"></div>
@@ -326,23 +472,29 @@
     </div>
   </main>
 
+  <script type="module" src="/vendor/cally-0.10.1.js"></script>
   <script>
   (function () {
     'use strict';
     var CLIENT_ID = '306880726640-lrgsgak35lir4jsuqb5395j44rft19cp.apps.googleusercontent.com';
     var $ = function (id) { return document.getElementById(id); };
-    var state = { period: '7', traffic: 'people', metric: 'visitors', data: null, open: {} };
+    var state = { period: '7', from: null, to: null, traffic: 'people', metric: 'visitors', data: null };
+    // The period menu: presets in groups (her pick, Dec 21, 2026), then a custom range.
+    var PRESETS = [['today', 'today'], ['yesterday', 'yesterday'], null, ['7', 'last 7 days'], ['30', 'last 30 days'], null,
+      ['mtd', 'month to date'], ['lastmonth', 'last month'], ['ytd', 'year to date'], null, ['365', 'last 12 months'], ['all', 'all time'], null, ['custom', 'custom range\u2026']];
+    var PERIOD_NAMES = {}; PRESETS.forEach(function (x) { if (x) PERIOD_NAMES[x[0]] = x[1]; });
+    var YMD = /^\d{4}-\d{2}-\d{2}$/;
 
     // Your own visits are never counted once you've opened the dashboard in this browser.
     try { localStorage.setItem('em_analytics_off', '1'); } catch (e) {}
     try {
       var saved = JSON.parse(sessionStorage.getItem('bs_view') || '{}');
-      if (['1', '7', '30', '365'].indexOf(saved.period) > -1) state.period = saved.period;
+      var sp = { '0': 'today', '1': 'yesterday' }[saved.period] || saved.period;
+      if (PERIOD_NAMES[sp] && (sp !== 'custom' || (YMD.test(saved.from || '') && YMD.test(saved.to || '')))) { state.period = sp; state.from = saved.from || null; state.to = saved.to || null; }
       if (['people', 'all', 'bots'].indexOf(saved.traffic) > -1) state.traffic = saved.traffic;
     } catch (e) {}
-    $('bsPeriod').value = state.period;
     $('bsTraffic').value = state.traffic;
-    function remember() { try { sessionStorage.setItem('bs_view', JSON.stringify({ period: state.period, traffic: state.traffic })); } catch (e) {} }
+    function remember() { try { sessionStorage.setItem('bs_view', JSON.stringify({ period: state.period, from: state.from, to: state.to, traffic: state.traffic })); } catch (e) {} }
 
     // ---------- helpers: all text goes in with textContent ----------
     function el(tag, attrs, kids) {
@@ -375,15 +527,17 @@
       return Math.round(h / 24) + ' days ago';
     }
     function hourLabel(h) { h = Number(h); return (h % 12 || 12) + (h < 12 ? ' am' : ' pm'); }
-    var PERIOD_WORDS = { '1': 'the day before', '7': 'the week before', '30': 'the 30 days before', '365': 'the year before' };
+    var PERIOD_WORDS = { today: 'yesterday by this time', yesterday: 'the day before', '7': 'the week before', '30': 'the 30 days before',
+      mtd: 'last month by this date', lastmonth: 'the month before', ytd: 'last year by this date', '365': 'the year before' };
+    function periodWords(d) { return PERIOD_WORDS[d.period] || (d.days === 1 ? 'the day before' : 'the ' + d.days + ' days before'); }
 
     // "was 127 the 7 days before, up 12%": the % only once both periods have 20 or more (her rule).
     // Change against the previous period, as a small status tag (arrow + words, never colour alone).
     // Under 20 the previous number is too small for a % to mean much, so it shows the difference in visits instead.
     function versus(cur, prev, complete) {
       var tag = function (kind, text, label) { return el('span', { class: 'bs-delta bs-delta--' + kind, title: label }, [el('span', { 'aria-hidden': 'true', text: text }), el('span', { class: 'bs-sr', text: label })]); };
-      if (!complete) return tag('flat', 'new', 'No earlier period to compare with yet');
-      var diff = cur - prev, was = 'was ' + fmt(prev) + ' ' + PERIOD_WORDS[state.period];
+      if (!complete) return tag('flat', 'new', state.data && state.data.period === 'all' ? 'All time has no earlier period to compare with' : 'No earlier period to compare with yet');
+      var diff = cur - prev, was = 'was ' + fmt(prev) + ' ' + periodWords(state.data || {});
       if (diff === 0) return tag('flat', '\u2013 same', 'No change: ' + was);
       var up = diff > 0, arrow = up ? '\u25b2 ' : '\u25bc ';
       var text = prev >= 20 ? Math.abs(Math.round(diff / prev * 100)) + '%' : (up ? '+' : '\u2212') + fmt(Math.abs(diff));
@@ -428,9 +582,10 @@
       bsResources: ['Clicks on a Vault card, a Claude skill card or a UX portfolio, most clicked first.'],
       bsSources: ['Where each visit came from. A dandydesign.ca/go/ link wins; otherwise the site they clicked from.', 'LinkedIn\u2019s apps often hide where a click came from, so untagged LinkedIn visits can land in \u201cdirect or unknown\u201d.'],
       bsPages: ['Views of each page.', 'Avg time counts only while the tab is in front and someone scrolled, tapped or typed in the last 30 seconds.'],
-      bsWhere: ['Country comes from the visitor\u2019s internet connection, so a VPN can show the wrong one.', 'Device comes from the browser: desktop, phone or tablet.'],
+      bsWhere: ['Country comes from the visitor\u2019s internet connection, so a VPN can show the wrong one.'],
+      bsDevices: ['Device comes from the browser: desktop, mobile (phones) or tablet.', 'Each part of the bar is its share of all visits.'],
       bsClicks: ['Links clicked on your site, and where each one went.'],
-      bsFunnel: ['Visits to a locked Vault page, then each step after. A visit counts at a step only if it reached every step before it.', 'Saw the ask: the pink banner or the popup. Got in: a new reader got the confirm email, or an existing reader was let straight in.', 'No email or typed text is ever recorded.']
+      bsFunnel: ['Visits to a locked Vault page, then each step after. A visit counts at a step only if it reached every step before it.', 'Saw the ask: the pink banner or the popup. Got in: a new reader got the confirm email, or an existing reader was let straight in.', 'Unlocked visitors and your own visits aren\u2019t counted. No email or typed text is ever recorded.']
     };
     function clearPops(owner) { document.querySelectorAll('.bs-pop[data-owner="' + owner + '"]').forEach(function (n) { n.remove(); }); }
     function withId(n, id) { n.id = id; return n; }
@@ -490,21 +645,22 @@
     // ---------- the chart: one smooth line with a light fill ----------
     // Points are grouped to suit the period (the Plausible / Collibra pattern): hours for yesterday, days for a week,
     // weeks for 30 days, months for a year, so a long period reads as a trend, not fuzz.
-    var UNIT = { '1': 'hour', '7': 'day', '30': 'week', '365': 'month' };
+    // By length: 1 day by hour, up to 2 weeks by day, up to 3 months by week, longer by month.
+    function unitFor(d) { var n = d.days || 7; return n === 1 ? 'hour' : n <= 14 ? 'day' : n <= 92 ? 'week' : 'month'; }
     function grouped(d) {
-      return groupBuckets(d.chart.buckets, d.chart.unit === 'hour' ? 'hour' : UNIT[d.period] || 'day', ['visitors', 'views', 'vaultVisitors', 'resourceClicks']);
+      return groupBuckets(d.chart.buckets, d.chart.unit === 'hour' ? 'hour' : unitFor(d), ['visitors', 'views', 'vaultVisitors', 'resourceClicks']);
     }
     // Days into weeks or months (sums of each key), the same way for every chart.
     function groupBuckets(src, unit, keys) {
-      if (unit === 'hour' || unit === 'day') return { unit: unit, points: src.map(function (b) { return Object.assign({ from: b.key, to: b.key, days: 1 }, b); }) };
+      if (unit === 'hour' || unit === 'day') return { unit: unit, points: src.map(function (b) { return Object.assign({ from: b.key, to: b.key, days: 1 }, b, { partial: !!b.partial }); }) };
       var out = [], cur = null;
       src.forEach(function (b, i) {
         var k = unit === 'week' ? Math.floor((src.length - 1 - i) / 7) : b.key.slice(0, 7); // weeks count back from the newest day, so the latest week is whole
         if (!cur || cur.k !== k) { cur = { k: k, from: b.key, to: b.key, days: 0 }; keys.forEach(function (x) { cur[x] = 0; }); out.push(cur); }
-        cur.to = b.key; cur.days++;
+        cur.to = b.key; cur.days++; if (b.partial) cur.today = true;
         keys.forEach(function (x) { cur[x] += b[x] || 0; });
       });
-      out.forEach(function (pt) { pt.partial = unit === 'month' ? pt.days < new Date(Date.UTC(+pt.from.slice(0, 4), +pt.from.slice(5, 7), 0)).getUTCDate() : pt.days < 7; });
+      out.forEach(function (pt) { pt.partial = pt.today || unit === 'month' ? pt.days < new Date(Date.UTC(+pt.from.slice(0, 4), +pt.from.slice(5, 7), 0)).getUTCDate() : pt.days < 7; });
       return { unit: unit, points: out };
     }
     function pointLabel(pt, unit, short) {
@@ -536,7 +692,7 @@
       var title = m.name + (unit === 'hour' ? ' by hour, ' + day(d.start, { weekday: 'short' }) : ' per ' + unit);
       box.appendChild(el('div', { class: 'bs-chart-head' }, [
         el('h2', { class: 'bs-h2', id: 'bsChartTitle', text: title }),
-        el('span', { class: 'bs-today', text: 'today so far: ' + fmt(d.todaySoFar[m.key]) })
+        el('span', { class: 'bs-today', text: d.live && d.asOf ? 'up to ' + hourLabel(d.asOf.slice(0, 2)).replace(/ (am|pm)$/, ':' + d.asOf.slice(3, 5) + ' $1') + ' today' : 'today so far: ' + fmt(d.todaySoFar[m.key]) })
       ]));
       var W = Math.max(280, Math.round(box.clientWidth - 2 * parseFloat(getComputedStyle(box).paddingLeft))), H = 220, padL = 40, padR = 12, padB = 24, padT = 10;
       var vals = pts.map(function (b) { return b[m.key] || 0; });
@@ -637,34 +793,88 @@
     }
 
     // ---------- ranked lists: bar behind the row, top 5, "show all" ----------
+    var SHOWN = 10; // rows a list shows before its expand button appears (her pick, Dec 21: Plausible's pattern)
+    function rowEl(it, max) {
+      var label = it.icon
+        ? el('span', { class: 'has-ico', title: it.full || it.name }, [it.icon.cloneNode(true), el('span', { class: 'bs-name' }, [it.name, it.sub ? el('span', { class: 'sub', text: ' ' + it.sub }) : null])])
+        : el('span', { title: it.full || it.name }, [it.name, it.sub ? el('span', { class: 'sub', text: ' ' + it.sub }) : null]);
+      if (it.dest != null) // the link, where it goes (its own column, so destinations scan down), then the count
+        return el('li', { class: 'bs-row dest' }, [
+          el('div', { class: 'bs-bar', style: '--w:' + Math.max(2, it.n / max * 100) + '%' }, [label]),
+          el('span', { class: 'bs-dest', text: it.dest || '\u2013' }),
+          el('span', { class: 'bs-n', text: fmt(it.n) })
+        ]);
+      if (it.share != null) // count, then its share of the list's total (her pick, Dec 21)
+        return el('li', { class: 'bs-row three' }, [
+          el('div', { class: 'bs-bar', style: '--w:' + Math.max(2, it.n / max * 100) + '%' }, [label]),
+          el('span', { class: 'bs-n', text: fmt(it.n) }),
+          el('span', { class: 'bs-n sub', text: it.share })
+        ]);
+      return el('li', { class: 'bs-row' + (it.extra != null ? ' three' : '') }, [
+        el('div', { class: 'bs-bar', style: '--w:' + Math.max(2, it.n / max * 100) + '%' }, [label]),
+        it.extra != null ? el('span', { class: 'bs-n sub', text: it.extra }) : null,
+        el('span', { class: 'bs-n', text: fmt(it.n) })
+      ]);
+    }
+    var EXPAND_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5h4.5V8M8 16.5H3.5V12M16.5 3.5l-5.25 5.25M3.5 16.5l5.25-5.25"/></svg>';
+    var CLOSE_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>';
+    function expandBtn(title, count, open) {
+      var b = el('button', { type: 'button', class: 'bs-iconbtn', 'aria-haspopup': 'dialog', 'aria-label': 'see all ' + count + ' in ' + title, title: 'see all ' + count });
+      b.innerHTML = EXPAND_ICON;
+      b.addEventListener('click', function () { open(b); });
+      return b;
+    }
+    // One side panel for every list: the full list, a search field, Esc / × / a click outside to close.
+    var drawer = null;
+    function openDrawer(o, opener) {
+      if (!drawer) {
+        drawer = el('dialog', { class: 'bs-drawer', 'aria-labelledby': 'bsDrawerH' });
+        drawer.addEventListener('click', function (e) { if (e.target === drawer) drawer.close(); });
+        drawer.addEventListener('close', function () { var o2 = drawer._opener; if (o2 && document.contains(o2)) o2.focus(); });
+        ($('bsMain') || document.querySelector('main') || document.body).appendChild(drawer);
+      }
+      drawer._opener = opener; drawer.textContent = '';
+      var x = el('button', { type: 'button', class: 'bs-iconbtn', 'aria-label': 'close' }); x.innerHTML = CLOSE_ICON;
+      x.addEventListener('click', function () { drawer.close(); });
+      var count = el('span', { class: 'bs-drawer-count', 'aria-live': 'polite' });
+      var q = el('input', { type: 'text', id: 'bsDrawerQ', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'search' }); // text, not search: Esc closes the panel instead of only clearing the field
+      var body = el('div', { class: 'bs-drawer-body', tabindex: '0', role: 'region', 'aria-label': 'the full list' }); // focusable, so the list scrolls by keyboard too
+      function draw() {
+        var t = q.value.trim().toLowerCase();
+        var hits = o.items.filter(function (it) { return !t || o.text(it).toLowerCase().indexOf(t) !== -1; });
+        count.textContent = t ? hits.length + ' of ' + o.items.length + ' match' : o.items.length + (o.capped ? ' (top ' + o.items.length + ')' : '') + ' ' + o.unit;
+        body.textContent = '';
+        if (o.cols) body.appendChild(el('div', { class: 'bs-cols' + (o.dest ? ' dest' : o.cols.length === 3 ? ' three' : ''), 'aria-hidden': 'true' }, o.cols.map(function (c) { return el('span', { text: c }); })));
+        if (!hits.length) { body.appendChild(el('p', { class: 'bs-empty', text: 'No matches.' })); return; }
+        body.appendChild(o.wrap(hits.map(o.make)));
+      }
+      q.addEventListener('input', draw);
+      drawer.appendChild(el('div', { class: 'bs-drawer-head' }, [el('div', null, [el('h2', { class: 'bs-h2', id: 'bsDrawerH', text: o.title }), count]), x]));
+      drawer.appendChild(el('div', { class: 'bs-drawer-search' }, [el('label', { for: 'bsDrawerQ', text: 'search' }), q]));
+      drawer.appendChild(body);
+      draw();
+      drawer.showModal();
+      q.focus();
+    }
+
+    // ---------- ranked lists: bar behind the row, up to 10 rows, the rest in the side panel ----------
     function list(id, title, empty, items, opts) {
       opts = opts || {};
       var panel = el('section', { class: 'bs-panel bs-list', id: id, 'aria-labelledby': id + 'H' });
-      var head = el('div', { class: 'bs-list-head' }, [titled(el('h2', { class: 'bs-h2', id: id + 'H', text: title }), title, NOTES[id], 'grid')]);
-      if (opts.tabs) head.appendChild(opts.tabs);
+      var end = el('div', { class: 'bs-head-end' }, [opts.tabs || null]);
+      var head = el('div', { class: 'bs-list-head' }, [titled(el('h2', { class: 'bs-h2', id: id + 'H', text: title }), title, NOTES[id], 'grid'), end]);
       panel.appendChild(head);
       if (!items.length) { panel.appendChild(el('p', { class: 'bs-empty', text: empty })); return panel; }
-      if (opts.cols) panel.appendChild(el('div', { class: 'bs-cols' + (opts.cols.length === 3 ? ' three' : ''), 'aria-hidden': 'true' }, opts.cols.map(function (c) { return el('span', { text: c }); })));
       var max = Math.max.apply(null, items.map(function (it) { return it.n; }).concat([1]));
-      var open = state.open[id], shown = open ? items.slice(0, 50) : items.slice(0, 5);
-      var ul = el('ul', { class: 'bs-rows', role: 'list' });
-      shown.forEach(function (it) {
-        var label = it.icon
-          ? el('span', { class: 'has-ico', title: it.full || it.name }, [it.icon, el('span', { class: 'bs-name' }, [it.name, it.sub ? el('span', { class: 'sub', text: ' ' + it.sub }) : null])])
-          : el('span', { title: it.full || it.name }, [it.name, it.sub ? el('span', { class: 'sub', text: ' ' + it.sub }) : null]);
-        ul.appendChild(el('li', { class: 'bs-row' + (it.extra != null ? ' three' : '') }, [
-          el('div', { class: 'bs-bar', style: '--w:' + Math.max(2, it.n / max * 100) + '%' }, [label]),
-          it.extra != null ? el('span', { class: 'bs-n sub', text: it.extra }) : null,
-          el('span', { class: 'bs-n', text: fmt(it.n) })
-        ]));
-      });
-      panel.appendChild(ul);
-      if (items.length > 5) {
-        var more = el('button', { type: 'button', class: 'bs-textbtn bs-more', 'aria-expanded': open ? 'true' : 'false',
-          text: open ? 'show top 5' : 'show all ' + Math.min(items.length, 50) });
-        more.addEventListener('click', function () { state.open[id] = !open; renderGrid(state.data); var b = $(id).querySelector('.bs-more'); if (b) b.focus(); });
-        panel.appendChild(more);
-      }
+      if (opts.share) { var total = items.reduce(function (t, it) { return t + it.n; }, 0); items = items.map(function (it) { return Object.assign({}, it, { share: pct(it.n, total) }); }); }
+      if (items.length > SHOWN) end.appendChild(expandBtn(title, items.length, function (b) {
+        openDrawer({ title: title, items: items, unit: opts.unit || 'rows', capped: items.length >= 50, cols: opts.cols, dest: opts.dest,
+          text: function (it) { return it.full || (it.name + ' ' + (it.sub || '')); },
+          make: function (it) { return rowEl(it, max); },
+          wrap: function (rows) { return el('ul', { class: 'bs-rows', role: 'list' }, rows); } }, b);
+      }));
+      if (opts.cols) panel.appendChild(el('div', { class: 'bs-cols' + (opts.dest ? ' dest' : opts.cols.length === 3 ? ' three' : ''), 'aria-hidden': 'true' }, opts.cols.map(function (c) { return el('span', { text: c }); })));
+      panel.appendChild(el('ul', { class: 'bs-rows', role: 'list' }, items.slice(0, SHOWN).map(function (it) { return rowEl(it, max); })));
       return panel;
     }
 
@@ -678,48 +888,75 @@
       return wrap;
     }
 
+    // Devices: one whole split into a few parts, read at a glance, so a tall segmented bar (dataviz skill:
+    // not a pie; lengths on one line compare better than angles), its share printed where it fits, and a key.
+    var DEVICE_ORDER = ['desktop', 'mobile', 'tablet'];
+    function deviceCard(devs) {
+      var panel = el('section', { class: 'bs-panel bs-list', id: 'bsDevices', 'aria-labelledby': 'bsDevicesH' }, [
+        el('div', { class: 'bs-list-head' }, [titled(el('h2', { class: 'bs-h2', id: 'bsDevicesH', text: 'devices' }), 'devices', NOTES.bsDevices, 'grid')])]);
+      var total = devs.reduce(function (t, x) { return t + x.n; }, 0);
+      if (!total) { panel.appendChild(el('p', { class: 'bs-empty', text: 'No visits in this period yet.' })); return panel; }
+      // fixed order and colour per device (colour follows the device, never its rank)
+      var parts = devs.slice().sort(function (x, y) { var i = DEVICE_ORDER.indexOf(x.name), j = DEVICE_ORDER.indexOf(y.name); return (i < 0 ? 9 : i) - (j < 0 ? 9 : j); });
+      var bar = el('div', { class: 'bs-split', 'aria-hidden': 'true' });
+      var key = el('ul', { class: 'bs-split-key', role: 'list' });
+      parts.forEach(function (x) {
+        var share = x.n / total * 100, kind = DEVICE_ORDER.indexOf(x.name) >= 0 ? x.name : 'unknown';
+        bar.appendChild(el('div', { class: 'bs-seg bs-seg--' + kind, style: 'flex-grow:' + x.n }, [share >= 12 ? el('span', { text: pct(x.n, total) }) : null]));
+        key.appendChild(el('li', null, [el('i', { class: 'bs-swatch bs-seg--' + kind, 'aria-hidden': 'true' }), icon('device', x.name),
+          el('span', { class: 'bs-split-name', text: x.name }), el('span', { class: 'bs-n', text: fmt(x.n) }), el('span', { class: 'bs-n sub', text: pct(x.n, total) })]));
+      });
+      panel.appendChild(bar);
+      panel.appendChild(key);
+      return panel;
+    }
     function renderGrid(d) {
       var grid = $('bsGrid'); grid.textContent = ''; clearPops('grid');
       grid.appendChild(list('bsResources', 'top resources', 'No resource clicks in this period yet.',
         d.resources.map(function (r) { var x = resourceName(r.key); return { name: x.name, sub: x.kind ? '(' + x.kind + ')' : '', n: r.n }; }),
-        { cols: ['resource', 'clicks'] }));
+        { cols: ['resource', 'clicks'], unit: 'resources' }));
       var srcTab = state.sourceTab || 'channels';
       grid.appendChild(list('bsSources', 'sources', 'No visits in this period yet.',
         srcTab === 'channels'
           ? d.channels.map(function (c) { return { name: c.name, n: c.n }; })
-          : d.sourceDetails.map(function (s) { var i = s.name.indexOf(' \u00b7 '); return { name: s.name.slice(i + 3), sub: '(' + s.name.slice(0, i) + ')', n: s.n, full: s.name }; }),
-        { cols: [srcTab === 'channels' ? 'channel' : 'link or site', 'visits'],
+          : d.sourceDetails.map(function (s) { var i = s.name.indexOf(' \u00b7 '); return { name: s.name.slice(i + 3), sub: '(' + s.name.slice(0, i) + ')', n: s.n, full: s.name + (s.code ? ' \u00b7 ' + s.code : '') }; }),
+        { cols: [srcTab === 'channels' ? 'channel' : 'link or site', 'visits', 'share'], share: true, unit: srcTab === 'channels' ? 'channels' : 'links and sites',
           tabs: tabs('channels or links and sites', ['channels', 'links & sites'], srcTab, function (n) { state.sourceTab = n; renderGrid(state.data); $('bsSources').querySelector('[aria-selected="true"]').focus(); }) }));
       grid.appendChild(list('bsPages', 'pages', 'No page views in this period yet.',
         d.pages.map(function (p) { return { name: pageName(p.path), n: p.n, extra: clock(p.avg_ms), full: pageName(p.path) + ': ' + p.pct_end + '% reached the end, average scroll ' + p.avg_scroll + '%' }; }),
-        { cols: ['page', 'avg time', 'views'] }));
-      var where = state.whereTab || 'countries';
-      grid.appendChild(list('bsWhere', 'audience', 'No visits in this period yet.',
-        where === 'countries'
-          ? d.countries.map(function (c) { return { name: countryName(c.name), icon: icon('flag', c.name), n: c.n }; })
-          : d.devices.map(function (c) { return { name: c.name, icon: icon('device', c.name), n: c.n }; }),
-        { cols: [where === 'countries' ? 'country' : 'device', 'visits'],
-          tabs: tabs('countries or devices', ['countries', 'devices'], where, function (n) { state.whereTab = n; renderGrid(state.data); $('bsWhere').querySelector('[aria-selected="true"]').focus(); }) }));
+        { cols: ['page', 'avg time', 'views'], unit: 'pages' }));
+      grid.appendChild(list('bsWhere', 'countries', 'No visits in this period yet.',
+        d.countries.map(function (c) { return { name: countryName(c.name), icon: icon('flag', c.name), n: c.n }; }),
+        { cols: ['country', 'visits', 'share'], share: true, unit: 'countries' }));
+      grid.appendChild(deviceCard(d.devices));
       grid.appendChild(list('bsClicks', 'clicks', 'No clicks in this period yet.',
-        d.clicks.map(function (c) { var to = c.target ? (c.target[0] === '/' ? pageName(c.target) : c.target) : ''; return { name: clickName(c.label), sub: to ? 'to ' + to : '', n: c.n }; }),
-        { cols: ['link', 'clicks'] }));
+        d.clicks.map(function (c) { var to = c.target ? (c.target[0] === '/' ? pageName(c.target) : c.target) : ''; return { name: clickName(c.label), dest: to, n: c.n, full: clickName(c.label) + ' ' + to }; }),
+        { cols: ['link', 'goes to', 'clicks'], dest: true, unit: 'links' }));
 
       // likely hiring visits: a list of visits, not a ranking
-      var h = el('section', { class: 'bs-panel bs-list', id: 'bsHiring', 'aria-labelledby': 'bsHiringH' }, [
-        el('div', { class: 'bs-list-head' }, [titled(el('h2', { class: 'bs-h2', id: 'bsHiringH', text: 'likely hiring visits' }), 'likely hiring visits', HIRING_NOTE, 'grid')])]);
-      if (!d.hiring.length) h.appendChild(el('p', { class: 'bs-empty', text: 'None in this period. A visit counts when it opens 2+ case studies or your resume.' }));
-      d.hiring.slice(0, state.open.bsHiring ? 50 : 5).forEach(function (v) {
+      function visitText(v) {
         var did = v.caseStudies.map(pageName).join(', ');
         if (v.resume) did = did ? did + ' and the resume' : 'the resume';
         var place = [v.city, v.country ? countryName(v.country) : null].filter(Boolean).join(', ');
-        h.appendChild(el('div', { class: 'bs-visit' }, [el('span', { class: 'when', text: v.at }),
-          el('span', { class: 'what' }, ['opened ' + did, el('span', { class: 'from', text: 'from ' + sourceName(v.source) + (place ? ', ' + place : '') })])]));
-      });
-      if (d.hiring.length > 5) {
-        var mb = el('button', { type: 'button', class: 'bs-textbtn bs-more', 'aria-expanded': state.open.bsHiring ? 'true' : 'false', text: state.open.bsHiring ? 'show 5' : 'show all ' + d.hiring.length });
-        mb.addEventListener('click', function () { state.open.bsHiring = !state.open.bsHiring; renderGrid(state.data); });
-        h.appendChild(mb);
+        return { when: v.at, what: did, from: sourceName(v.source), where: place || 'unknown' };
       }
+      function visitEl(v) { var t = visitText(v); return el('tr', null, [el('td', { class: 'when', text: t.when }), el('td', { text: t.what }), el('td', { text: t.from }), el('td', { text: t.where })]); }
+      function visitTable(rows) {
+        return el('table', { class: 'bs-table bs-htable' }, [
+          el('caption', { class: 'bs-sr', text: 'likely hiring visits' }),
+          el('thead', null, [el('tr', null, ['when', 'opened', 'from', 'where'].map(function (c) { return el('th', { scope: 'col', text: c }); }))]),
+          el('tbody', null, rows)]);
+      }
+      var hEnd = el('div', { class: 'bs-head-end' });
+      var h = el('section', { class: 'bs-panel bs-list', id: 'bsHiring', 'aria-labelledby': 'bsHiringH' }, [
+        el('div', { class: 'bs-list-head' }, [titled(el('h2', { class: 'bs-h2', id: 'bsHiringH', text: 'likely hiring visits' }), 'likely hiring visits', HIRING_NOTE, 'grid'), hEnd])]);
+      if (!d.hiring.length) h.appendChild(el('p', { class: 'bs-empty', text: 'None in this period. A visit counts when it opens 2+ case studies or your resume.' }));
+      else h.appendChild(visitTable(d.hiring.slice(0, SHOWN).map(visitEl)));
+      if (d.hiring.length > SHOWN) hEnd.appendChild(expandBtn('likely hiring visits', d.hiring.length, function (b) {
+        openDrawer({ title: 'likely hiring visits', items: d.hiring, unit: 'visits', capped: false,
+          text: function (v) { var t = visitText(v); return [t.when, t.what, t.from, t.where].join(' '); },
+          make: visitEl, wrap: visitTable }, b);
+      }));
       grid.appendChild(h);
     }
 
@@ -742,12 +979,7 @@
       // a labelled landmark only while it holds a banner, so screen readers can jump to it
       if (box.children.length) { box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'notices'); } else { box.removeAttribute('role'); box.removeAttribute('aria-label'); }
 
-      // the period picker shows its dates
-      var last = new Date(new Date(d.today + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
-      var range = d.period === 1 ? day(d.start) : day(d.start) + '\u2013' + (d.start.slice(5, 7) === last.slice(5, 7) ? new Date(last + 'T12:00:00Z').getUTCDate() : day(last));
-      Array.prototype.forEach.call($('bsPeriod').options, function (o) {
-        o.textContent = o.dataset.name + (Number(o.value) === d.period ? ' (' + range + ')' : '');
-      });
+      periodLabel(d);
 
       // the details, at the bottom of the page
       var foot = $('bsFoot'); foot.textContent = '';
@@ -761,19 +993,113 @@
       foot.appendChild(el('p', null, [el('strong', { text: 'Not counting your visits on: ' }), list.length ? list.join(' \u00b7 ') + '.' : 'no browsers yet.']));
     }
 
-    Array.prototype.forEach.call($('bsPeriod').options, function (o) { o.dataset.name = o.textContent; });
+    // "Dec 15–21", "Nov 1–30", "Dec 22, 2025–Dec 21": a range the way the picker and menu show it
+    function rangeText(a, b) {
+      var thisYear = (state.data && state.data.today || b).slice(0, 4);
+      if (a === b) return day(a, a.slice(0, 4) !== thisYear ? { year: 'numeric' } : null);
+      if (a.slice(0, 4) !== b.slice(0, 4)) return day(a, { year: 'numeric' }) + '\u2013' + day(b, b.slice(0, 4) !== thisYear ? { year: 'numeric' } : null);
+      if (b.slice(0, 4) !== thisYear) return day(a) + '\u2013' + day(b, { year: 'numeric' });
+      return day(a) + '\u2013' + (a.slice(5, 7) === b.slice(5, 7) ? new Date(b + 'T12:00:00Z').getUTCDate() : day(b));
+    }
+    // The picker button: the preset's name, plus its dates from 900px (they don't fit beside the traffic picker
+    // below that); a custom range shows its dates.
+    function periodLabel(d) {
+      var range = rangeText(d.start, d.lastDay || d.start), name = PERIOD_NAMES[d.period] || 'last 7 days';
+      var text = d.period === 'custom' ? range : name + (matchMedia('(max-width: 899px)').matches ? '' : ' (' + range + ')');
+      $('bsPeriod').textContent = text;
+      $('bsPeriod').setAttribute('aria-label', 'period: ' + (d.period === 'custom' ? 'custom range, ' : name + ', ') + range);
+    }
+
+    // ---------- the period menu ----------
+    var PHONE = matchMedia('(max-width: 639px)'), pmenu = $('bsPmenu'), pList = $('bsPmList'), pDraft = null;
+    function renderPresets(current) {
+      pList.textContent = '';
+      PRESETS.forEach(function (x) {
+        if (!x) { var sep = el('li', { 'aria-hidden': 'true' }); sep.appendChild(el('hr')); pList.appendChild(sep); return; }
+        var li = el('li'); li.appendChild(el('button', { type: 'button', class: 'bs-pm-item', 'data-p': x[0], 'aria-current': String(x[0] === current), text: x[1] }));
+        pList.appendChild(li);
+      });
+    }
+    function focusPresets() { (pList.querySelector('[aria-current="true"]') || pList.querySelector('.bs-pm-item')).focus(); }
+    // keep the dropdown on screen: under the button, nudged left when it would run off the right edge
+    function placeMenu() {
+      if (PHONE.matches) { pmenu.style.left = ''; return; }
+      pmenu.style.left = '0px';
+      var r = pmenu.getBoundingClientRect(), over = r.right - (document.documentElement.clientWidth - 16);
+      if (over > 0) pmenu.style.left = Math.round(-over) + 'px';
+    }
+    function openMenu() {
+      renderPresets(state.period); pmenu.classList.remove('custom'); $('bsPmTitle').textContent = 'period';
+      if (PHONE.matches) pmenu.showModal(); else pmenu.show();
+      $('bsPeriod').setAttribute('aria-expanded', 'true');
+      placeMenu(); focusPresets();
+    }
+    function closeMenu(back) {
+      if (!pmenu.open) return;
+      pmenu.close(); $('bsPeriod').setAttribute('aria-expanded', 'false');
+      if (back !== false) $('bsPeriod').focus();
+    }
+    function choose(key, from, to) {
+      state.period = key; state.from = from || null; state.to = to || null;
+      remember(); closeMenu(); load();
+    }
+    function pmRange(parts) { var p = $('bsPmRange'); p.textContent = ''; parts.forEach(function (x) { p.appendChild(typeof x === 'string' ? document.createTextNode(x) : x); }); }
+    function addDaysYmd(ymd, n) { var x = new Date(ymd + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+    function daysWord(r) { var n = Math.round((new Date(r[1] + 'T12:00:00Z') - new Date(r[0] + 'T12:00:00Z')) / 864e5) + 1; return n + (n === 1 ? ' day' : ' days'); }
+    var calendar = null;
+    function showCustom() {
+      var d = state.data || {}, today = d.today || new Date().toISOString().slice(0, 10);
+      var two = matchMedia('(min-width: 1000px)').matches;
+      pmenu.classList.add('custom'); pmenu.classList.toggle('one', !two); $('bsPmTitle').textContent = 'custom range';
+      Array.prototype.forEach.call(pList.querySelectorAll('.bs-pm-item'), function (b) { b.setAttribute('aria-current', String(b.getAttribute('data-p') === 'custom')); });
+      var box = $('bsPmCalBox'); box.textContent = '';
+      // visits are kept a year, so the calendar goes back a year
+      calendar = el('calendar-range', { 'page-by': 'single', months: two ? '2' : '1', min: addDaysYmd(today, -364), max: today, locale: 'en-CA' });
+      calendar.innerHTML = '<span slot="previous" aria-label="previous month"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+        '<span slot="next" aria-label="next month"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+        '<div class="bs-pm-months"><calendar-month></calendar-month>' + (two ? '<calendar-month offset="1"></calendar-month>' : '') + '</div>';
+      box.appendChild(calendar);
+      pDraft = state.period === 'custom' && state.from ? [state.from, state.to] : null;
+      if (pDraft) calendar.value = pDraft.join('/');
+      var end = pDraft ? pDraft[1] : today;
+      // two months: the range's first month on the left, or last month when the range fits in one month
+      calendar.focusedDate = !two ? end : pDraft && pDraft[0].slice(0, 7) !== end.slice(0, 7) ? pDraft[0].slice(0, 8) + '01' : addDaysYmd(end.slice(0, 8) + '01', -1).slice(0, 8) + '01';
+      $('bsPmApply').hidden = !pDraft;
+      pmRange(pDraft ? [el('strong', { text: rangeText(pDraft[0], pDraft[1]) }), ' \u00b7 ' + daysWord(pDraft)] : ['Pick a start date.']);
+      calendar.addEventListener('rangestart', function () { pDraft = null; $('bsPmApply').hidden = true; pmRange(['Now pick an end date.']); });
+      calendar.addEventListener('change', function (e) {
+        var v = String(e.target.value || '').split('/'); if (v.length !== 2) return;
+        pDraft = v; $('bsPmApply').hidden = false;
+        pmRange([el('strong', { text: rangeText(v[0], v[1]) }), ' \u00b7 ' + daysWord(v)]);
+      });
+      placeMenu();
+      requestAnimationFrame(function () { if (calendar.focus) calendar.focus(); });
+    }
+    $('bsPeriod').addEventListener('click', function () { if (pmenu.open) closeMenu(); else openMenu(); });
+    pList.addEventListener('click', function (e) {
+      var b = e.target.closest('.bs-pm-item'); if (!b) return;
+      var k = b.getAttribute('data-p');
+      if (k === 'custom') showCustom(); else choose(k);
+    });
+    $('bsPmApply').addEventListener('click', function () { if (pDraft) choose('custom', pDraft[0], pDraft[1]); });
+    $('bsPmCancel').addEventListener('click', function () { closeMenu(); });
+    $('bsPmClose').addEventListener('click', function () { closeMenu(); });
+    $('bsPmBack').addEventListener('click', function () { renderPresets(state.period); pmenu.classList.remove('custom'); $('bsPmTitle').textContent = 'period'; focusPresets(); });
+    pmenu.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); closeMenu(); } });
+    pmenu.addEventListener('cancel', function (e) { e.preventDefault(); closeMenu(); });
+    pmenu.addEventListener('click', function (e) { if (e.target === pmenu && PHONE.matches) closeMenu(); }); // a tap on the dimmed area
+    document.addEventListener('pointerdown', function (e) { if (pmenu.open && !PHONE.matches && !pmenu.contains(e.target) && !$('bsPeriod').contains(e.target)) closeMenu(false); });
 
     // ---------- vault funnel ----------
     var STOP_NAMES = { 'popup-close': 'closed the popup', format: 'email format error', 'bot-check': 'bot check didn\u2019t pass', 'too-many': 'too many tries', error: 'sign-up error (Kit or network)' };
     function pct(n, of) { return of ? Math.round(n / of * 100) + '%' : '\u2013'; }
     // got in ÷ reached, per day (or week or month, like the main chart). A gap where nobody reached the Vault.
     function funnelTrend(d, daily, parent) {
-      var unit = UNIT[d.period] || 'day', pts = groupBuckets(daily, unit, ['reached', 'got']).points, n = pts.length;
+      var unit = unitFor(d) === 'hour' ? 'day' : unitFor(d), pts = groupBuckets(daily, unit, ['reached', 'got']).points, n = pts.length;
       var rate = pts.map(function (p) { return p.reached ? p.got / p.reached * 100 : null; });
       var wrap = el('div', { class: 'bs-trend' });
       parent.appendChild(wrap);
       var title = 'got in \u00f7 reached, per ' + unit;
-      wrap.appendChild(el('h3', { class: 'bs-h3s', text: title }));
       var W = Math.max(240, Math.round(wrap.clientWidth)), H = 150, padL = 40, padR = 12, padB = 24, padT = 10, plotW = W - padL - padR, plotH = H - padB - padT;
       var X = function (i) { return padL + (n === 1 ? plotW / 2 : i / (n - 1) * plotW); };
       var Y = function (v) { return padT + plotH - v / 100 * plotH; };
@@ -840,10 +1166,10 @@
     }
     function renderFunnel(d) {
       var box = $('bsFunnel'); box.textContent = ''; clearPops('funnel');
-      box.appendChild(el('div', { class: 'bs-chart-head' }, [titled(el('h2', { class: 'bs-h2', id: 'bsFunnelH', text: 'vault funnel' }), 'the vault funnel', NOTES.bsFunnel, 'funnel'),
-        el('span', { class: 'bs-today', text: 'visits that reached each step, after every step before it' })]));
+      box.appendChild(el('div', { class: 'bs-sec-head' }, [titled(el('h2', { class: 'bs-h2', id: 'bsFunnelH', text: 'vault funnel' }), 'the vault funnel', NOTES.bsFunnel, 'funnel'),
+        el('span', { class: 'bs-today', text: 'locked Vault visits and what they did next' })]));
       var f = d.funnel;
-      if (!f) { box.appendChild(el('p', { class: 'bs-empty', text: 'The funnel couldn\u2019t load just now. The rest of the page is fine.' })); return; }
+      if (!f) { box.appendChild(el('div', { class: 'bs-panel bs-card' }, [el('p', { class: 'bs-empty', text: 'The funnel couldn\u2019t load just now. The rest of the page is fine.' })])); return; }
       var s = f.steps, top = s.reached, got = s.gotNew + s.gotExisting;
       var steps = [
         { name: 'reached the locked Vault', n: s.reached, before: null },
@@ -868,49 +1194,55 @@
           el('div', { class: 'bs-fun-name', 'aria-hidden': 'true' }, [st.name, st.sub ? el('span', { class: 'sub', text: st.sub }) : null])
         ]));
       });
-      var left = el('div', null, [ol,
-        el('div', { class: 'bs-fun-key', 'aria-hidden': 'true' }, [
-          el('span', null, [el('i', { class: 'k-kept' }), 'went on']),
-          el('span', null, [el('i', { class: 'k-lost' }), 'left since the step before']),
-          el('span', { text: '% = of the step before' })
-        ])]);
-      if (!top) left.appendChild(el('p', { class: 'bs-note', text: 'No locked Vault visits in this period yet. It fills in as people arrive.' }));
-
-      var kitText = f.kitNew == null ? (f.kitError ? 'Kit didn\u2019t answer just now.' : 'Kit isn\u2019t connected here.') : null;
-      function kitBox(n, name, note, problem) {
-        return el('div', { class: 'bs-kit' }, [
-          el('div', { class: 'bs-kit-n', text: n }),
-          el('div', { class: 'bs-stat-head' }, [el('strong', { class: 'bs-kit-name', text: name }), info(name, note, 'funnel')]),
+      function card(title, sub, kids, cls) {
+        return el('section', { class: 'bs-panel bs-card' + (cls ? ' ' + cls : '') }, [
+          el('div', { class: 'bs-card-head' }, [el('h3', { class: 'bs-card-title', text: title }), sub ? el('span', { class: 'bs-card-sub', text: sub }) : null])].concat(kids));
+      }
+      function fstat(name, value, note, problem) {
+        return el('div', { class: 'bs-panel bs-fstat' }, [
+          el('div', { class: 'bs-stat-head' }, [el('span', { class: 'bs-stat-name', text: name }), note ? info(name, note, 'funnel') : null]),
+          el('span', { class: 'bs-stat-value', text: value }),
           problem ? el('p', { text: problem }) : null
         ]);
       }
-      var side = el('div', { class: 'bs-side' }, [
-        kitBox(f.kitNew == null ? '\u2013' : fmt(f.kitNew), 'new subscribers', ['People who joined your list in this period and confirmed, from Kit.', 'Counts every sign-up place, not only the Vault, so it can be higher than \u201cgot in\u201d.'], kitText),
-        kitBox(fmt(f.confirmLink), 'confirm link visits', ['Visits from the button in the confirm email (go/newsletter-confirmed).', 'People often confirm later or on another device, so this sits beside the funnel, not inside it.'])
-      ]);
-      box.appendChild(el('div', { class: 'bs-funnel-body' }, [left, side]));
+      // 1. the headline numbers, each in its own card
+      var kitText = f.kitNew == null ? (f.kitError ? 'Kit didn\u2019t answer just now.' : 'Kit isn\u2019t connected here.') : null;
+      box.appendChild(el('div', { class: 'bs-fstats' }, [
+        fstat('reached the Vault', fmt(top), ['Visits that opened a Vault page while it was locked.']),
+        fstat('got in', fmt(got), ['New readers who got the confirm email, plus existing readers let straight in.']),
+        fstat('got in rate', top ? pct(got, top) : '\u2013', ['Got in \u00f7 reached the Vault.', 'Low numbers swing a lot: read the counts too.']),
+        fstat('new subscribers', f.kitNew == null ? '\u2013' : fmt(f.kitNew), ['People who joined your list in this period and confirmed, from Kit.', 'Counts every sign-up place, not only the Vault, so it can be higher than \u201cgot in\u201d.'], kitText),
+        fstat('confirm link visits', fmt(f.confirmLink), ['Visits from the button in the confirm email (go/newsletter-confirmed).', 'People often confirm later or on another device, so this sits apart from the funnel.'])
+      ]));
+      // 2. where people leave, and whether it's getting better
+      var funnelCard = card('where do people leave?', '% = of the step before', [ol,
+        el('div', { class: 'bs-fun-key', 'aria-hidden': 'true' }, [
+          el('span', null, [el('i', { class: 'k-kept' }), 'went on']),
+          el('span', null, [el('i', { class: 'k-lost' }), 'left since the step before'])
+        ])]);
+      if (!top) funnelCard.appendChild(el('p', { class: 'bs-note', text: 'No locked Vault visits in this period yet. It fills in as people arrive.' }));
+      var hasTrend = top && f.daily && f.daily.length > 1;
+      var unitWord = unitFor(d) === 'hour' ? 'day' : unitFor(d);
+      var trendCard = hasTrend ? card('is it getting better?', 'got in \u00f7 reached, per ' + unitWord, []) : null;
+      box.appendChild(el('div', { class: 'bs-frow' + (hasTrend ? '' : ' solo') }, [funnelCard, trendCard]));
       // drawn once it's on the page, so it's sized to its real width (text stays 12px at every width)
-      if (top && f.daily && f.daily.length > 1) funnelTrend(d, f.daily, left);
-
-      // which way in, and why people stopped
+      if (hasTrend) funnelTrend(d, f.daily, trendCard);
+      // 3. which way in, and why people stopped
       var w = f.ways;
-      var ways = el('div', null, [el('h3', { class: 'bs-h3', text: 'which way in' }),
+      var ways = card('which way did they come in?', 'the pink banner on Resources, or the popup on other Vault pages', [
         el('table', { class: 'bs-table' }, [
           el('thead', null, [el('tr', null, [el('th', { text: 'step' }), el('th', { class: 'num', text: 'banner' }), el('th', { class: 'num', text: 'popup' })])]),
           el('tbody', null, [['saw the ask', w.saw], ['started typing', w.started], ['submitted', w.submitted]].map(function (r) {
             return el('tr', null, [el('td', { text: r[0] }), el('td', { class: 'num', text: fmt(r[1].banner) }), el('td', { class: 'num', text: fmt(r[1].popup) })]);
           }))
         ])]);
-      var stops = el('div', null, [el('h3', { class: 'bs-h3', text: 'why people stopped' })]);
-      if (!f.stops.length) stops.appendChild(el('p', { class: 'bs-empty', text: 'Nothing yet in this period.' }));
-      else stops.appendChild(el('table', { class: 'bs-table' }, [
-        el('thead', null, [el('tr', null, [el('th', { text: 'what happened' }), el('th', { class: 'num', text: 'times' })])]),
-        el('tbody', null, f.stops.map(function (r) { return el('tr', null, [el('td', { text: STOP_NAMES[r.reason] || r.reason }), el('td', { class: 'num', text: fmt(r.n) })]); }))
-      ]));
-      box.appendChild(el('div', { class: 'bs-funnel-more' }, [ways, stops]));
-      box.appendChild(el('p', { class: 'bs-note', text: 'Low numbers swing a lot: read the counts, not just the percentages. Unlocked visitors and your own visits aren\u2019t counted.' }));
+      var stops = card('why did people stop?', 'times each happened', [!f.stops.length ? el('p', { class: 'bs-empty', text: 'Nothing yet in this period.' }) :
+        el('table', { class: 'bs-table' }, [
+          el('thead', null, [el('tr', null, [el('th', { text: 'what happened' }), el('th', { class: 'num', text: 'times' })])]),
+          el('tbody', null, f.stops.map(function (r) { return el('tr', null, [el('td', { text: STOP_NAMES[r.reason] || r.reason }), el('td', { class: 'num', text: fmt(r.n) })]); }))
+        ])]);
+      box.appendChild(el('div', { class: 'bs-frow even' }, [ways, stops]));
     }
-
     function render() {
       var d = state.data; if (!d) return;
       renderMeta(d); renderStrip(d); renderChart(d); renderFunnel(d); renderGrid(d);
@@ -940,7 +1272,7 @@
         var sc = document.createElement('script'); sc.src = '/analytics/demo.js'; sc.onload = ok; sc.onerror = fail; document.head.appendChild(sc);
       });
       return ready.then(function () {
-        var d = window.bsDemo(state.period, state.traffic); d.sample = true;
+        var d = window.bsDemo(state.period, state.traffic, state.from, state.to); d.sample = true;
         return { status: 200, ok: true, json: function () { return d; } };
       });
     }
@@ -951,7 +1283,7 @@
       $('bsError').hidden = true;
       if (state.data) $('bsApp').setAttribute('aria-busy', 'true');
       else { $('bsApp').hidden = false; skeleton(); }
-      return (DEMO ? demoReport() : fetch('/api/analytics/report?period=' + state.period + '&traffic=' + state.traffic, { credentials: 'same-origin', cache: 'no-store' }))
+      return (DEMO ? demoReport() : fetch('/api/analytics/report?period=' + state.period + (state.period === 'custom' ? '&from=' + state.from + '&to=' + state.to : '') + '&traffic=' + state.traffic, { credentials: 'same-origin', cache: 'no-store' }))
         .then(function (r) {
           if (r.status === 401) { showSignin(); return null; }
           if (!r.ok) throw new Error('report ' + r.status);
@@ -959,7 +1291,7 @@
         })
         .then(function (d) {
           if (!d || mine !== loading) return;
-          state.data = d; state.open = {};
+          state.data = d;
           signedIn(true); $('bsApp').hidden = false; $('bsApp').removeAttribute('aria-busy');
           render();
         })
@@ -992,8 +1324,7 @@
     }
 
     var resizeTimer;
-    window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (state.data) { renderChart(state.data); renderFunnel(state.data); } }, 150); });
-    $('bsPeriod').addEventListener('change', function (e) { state.period = e.target.value; remember(); load(); });
+    window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (state.data) { renderChart(state.data); renderFunnel(state.data); periodLabel(state.data); } }, 150); });
     $('bsTraffic').addEventListener('change', function (e) { state.traffic = e.target.value; remember(); load(); });
     $('bsRetry').addEventListener('click', load);
     $('bsSignout').addEventListener('click', function () {

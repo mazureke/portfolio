@@ -79,6 +79,7 @@ Order of preference: pink, mint, periwinkle, purple, coral.
 ### Lowercase voice
 Write it into the HTML text, not CSS, so names keep their capitals.
 - **Lowercase:** headings h1–h4, menu and footer links, the resources sidebar, filter pills, "emilie mazurek", "the vault".
+- **"the vault" is always lowercase** (Emilie, Dec 21, 2026: "It's just my vault", not a product name): in body text, buttons, page titles, search descriptions, labels and emails too. A sentence that starts with it capitalizes only the first letter ("The vault is yours").
 - **Keep capitals:**
   - brand, product, company and people names as officially written (Claude, Figma, Lyssna, VEERUM, Barstool Sports Store)
   - acronyms (UX, AI, PDF, ATS, ROI, KPIs)

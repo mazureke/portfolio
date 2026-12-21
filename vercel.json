@@ -14,7 +14,7 @@
       "dest": "/analytics/index.html"
     },
     {
-      "src": "/(?!api/|styles\\.css|brand_assets/|favicon).*",
+      "src": "/(?!api/|styles\\.css|brand_assets/|vendor/|favicon).*",
       "has": [{ "type": "host", "value": "backstage.dandydesign.ca" }],
       "status": 404,
       "dest": "/404"

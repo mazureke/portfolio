@@ -15,39 +15,62 @@
   }
   function sum(list, k) { return list.reduce(function (a, b) { return a + b[k]; }, 0); }
 
-  window.bsDemo = function (period, traffic) {
-    seed = 42 + Number(period);
-    period = Number(period);
-    var today = TZ_TODAY, start = addDays(today, -period), prevStart = addDays(today, -2 * period);
+  // The same windows as report.js's periodWindow (the earlier period is only used for the sample's numbers).
+  function windowFor(key, from, to, today) {
+    var first = function (x) { return x.slice(0, 8) + '01'; }, oldest = addDays(today, -364), start, end;
+    if (key === 'today') start = end = today;
+    else if (key === 'yesterday') start = end = addDays(today, -1);
+    else if (key === '30') { start = addDays(today, -29); end = today; }
+    else if (key === '365') { start = oldest; end = today; }
+    else if (key === 'mtd') { start = first(today); end = today; }
+    else if (key === 'lastmonth') { end = addDays(first(today), -1); start = first(end); }
+    else if (key === 'ytd') { start = today.slice(0, 4) + '-01-01'; end = today; }
+    else if (key === 'all') { start = addDays(today, -60); end = today; } // the sample "began counting" 61 days ago
+    else if (key === 'custom' && from && to) { start = from < to ? from : to; end = from < to ? to : from; if (end > today) end = today; if (start < oldest) start = oldest; }
+    else { start = addDays(today, -6); end = today; }
+    var days = Math.round((new Date(end + 'T12:00:00Z') - new Date(start + 'T12:00:00Z')) / 864e5) + 1;
+    return { start: start, end: end, days: days, live: end === today, prevStart: addDays(start, -days) };
+  }
+
+  window.bsDemo = function (period, traffic, from, to) {
+    var today = TZ_TODAY, w = windowFor(String(period), from, to, today);
+    period = { '0': 'today', '1': 'yesterday' }[period] || String(period);
+    seed = 42 + w.days;
+    var live = w.live, span = w.days, start = w.start, prevStart = w.prevStart;
+    var clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Edmonton', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+    var nowHour = Number(clock.slice(0, 2));
     var buckets = [];
-    if (period === 1) {
-      for (var h = 0; h < 24; h++) {
+    if (span === 1) {
+      for (var h = 0; h < (live ? nowHour + 1 : 24); h++) {
         var f = h < 6 ? 0.1 : h < 9 ? 0.6 : h < 18 ? 1.3 : 0.7;
         var c = { visitors: around(2 * f, 1), views: 0, vaultVisitors: 0, resourceClicks: 0 };
         c.views = around(c.visitors * 2, 1); c.vaultVisitors = around(c.visitors * 0.5, 1); c.resourceClicks = around(c.visitors * 0.3, 1);
         var p = { visitors: around(1.8 * f, 1), views: 0, vaultVisitors: 0, resourceClicks: 0 };
         p.views = around(p.visitors * 2, 1); p.vaultVisitors = around(p.visitors * 0.5, 1); p.resourceClicks = around(p.visitors * 0.3, 1);
-        buckets.push(Object.assign({ key: String(h), prev: p }, c));
+        buckets.push(Object.assign({ key: String(h), prev: p, partial: live && h === nowHour || undefined }, c));
       }
     } else {
-      for (var i = 0; i < period; i++) {
-        var growth = 0.8 + 0.4 * i / period;
-        buckets.push(Object.assign({ key: addDays(start, i), prevKey: addDays(prevStart, i), prev: day(i - period, 0.85) }, day(i, growth)));
+      for (var i = 0; i < span; i++) {
+        var growth = 0.8 + 0.4 * i / span;
+        var b = Object.assign({ key: addDays(start, i), prevKey: addDays(prevStart, i), prev: day(i - span, 0.85) }, day(i, growth));
+        if (live && i === span - 1) { b.partial = true; ['visitors', 'views', 'vaultVisitors', 'resourceClicks'].forEach(function (k) { b[k] = Math.round(b[k] * nowHour / 24); }); } // today so far
+        buckets.push(b);
       }
     }
     var keys = ['visitors', 'views', 'vaultVisitors', 'resourceClicks'];
     var cur = {}, prev = {};
     keys.forEach(function (k) { cur[k] = sum(buckets, k); prev[k] = sum(buckets.map(function (b) { return b.prev; }), k); });
-    var scale = Math.max(1, period / 7);
+    var scale = Math.max(1, span / 7);
     cur.hiring = Math.round(2 * scale); prev.hiring = Math.round(1 * scale);
     var reached = Math.round(cur.vaultVisitors * 0.8), saw = Math.round(reached * 0.74), started = Math.round(saw * 0.39),
       submitted = Math.round(started * 0.78), gotNew = Math.round(submitted * 0.67), gotExisting = Math.round(submitted * 0.22);
     var n = function (x) { return Math.max(1, Math.round(x * scale)); };
     return {
-      env: 'preview', traffic: traffic || 'people', period: period, today: today, start: start, prevStart: prevStart,
-      timezone: 'Alberta Time', firstDay: addDays(today, -800), previousComplete: true,
+      env: 'preview', traffic: traffic || 'people', period: period, today: today, start: start, prevStart: prevStart, days: span,
+      lastDay: w.end, live: live, asOf: live ? clock : null,
+      timezone: 'Alberta Time', firstDay: addDays(today, -60), previousComplete: period !== 'all',
       current: cur, previous: prev, todaySoFar: { visitors: 6, views: 13, vaultVisitors: 3, resourceClicks: 2, hiring: 0 },
-      chart: { unit: period === 1 ? 'hour' : 'day', buckets: buckets },
+      chart: { unit: span === 1 ? 'hour' : 'day', buckets: buckets },
       resources: [
         { key: 'portfolio:/ux-portfolios', n: n(14) }, { key: 'vault-card:50-ux-portfolios-for-inspiration', n: n(11) },
         { key: 'skill-card:ux-case-study-to-presentation', n: n(9) }, { key: 'vault-card:ux-storytelling-guide', n: n(6) },
@@ -58,14 +81,18 @@
         { name: 'newsletter and email', n: n(5), parts: 2 }, { name: 'other sites', n: n(3), parts: 2 }
       ],
       sourceDetails: [
-        { name: 'LinkedIn \u00b7 go/linkedin-featured', n: n(16) }, { name: 'LinkedIn \u00b7 go/linkedin-post', n: n(12) },
-        { name: 'direct or unknown \u00b7 no referrer', n: n(17) }, { name: 'LinkedIn \u00b7 Android app', n: n(6) },
-        { name: 'search \u00b7 google.com', n: n(6) }, { name: 'newsletter and email \u00b7 kit \u00b7 still-want-these', n: n(4) }
+        { name: 'direct or unknown \u00b7 no referrer', n: n(17) }, { name: 'LinkedIn \u00b7 featured: free resources', code: 'go/linkedin-featured-newsletter', n: n(16) },
+        { name: 'LinkedIn \u00b7 contact: portfolio', code: 'go/linkedin-contact-portfolio', n: n(12) }, { name: 'LinkedIn \u00b7 Android app', n: n(6) },
+        { name: 'search \u00b7 google.com', n: n(6) }, { name: 'newsletter and email \u00b7 Kit email: still want these', n: n(4) }
       ],
       pages: [
         { path: '/', n: n(41), avg_ms: 38000, avg_scroll: 55, pct_end: 22 }, { path: '/resources', n: n(33), avg_ms: 71000, avg_scroll: 64, pct_end: 31 },
         { path: '/ux-portfolios', n: n(18), avg_ms: 124000, avg_scroll: 72, pct_end: 40 }, { path: '/about', n: n(11), avg_ms: 52000, avg_scroll: 80, pct_end: 55 },
-        { path: '/barstool', n: n(6), avg_ms: 96000, avg_scroll: 68, pct_end: 35 }, { path: '/claude-skills', n: n(5), avg_ms: 45000, avg_scroll: 60, pct_end: 28 }
+        { path: '/barstool', n: n(6), avg_ms: 96000, avg_scroll: 68, pct_end: 35 }, { path: '/claude-skills', n: n(5), avg_ms: 45000, avg_scroll: 60, pct_end: 28 },
+        { path: '/proposify', n: n(5), avg_ms: 88000, avg_scroll: 62, pct_end: 30 }, { path: '/links', n: n(4), avg_ms: 15000, avg_scroll: 50, pct_end: 45 },
+        { path: '/subscribe', n: n(4), avg_ms: 21000, avg_scroll: 70, pct_end: 60 }, { path: '/veerum', n: n(3), avg_ms: 102000, avg_scroll: 58, pct_end: 25 },
+        { path: '/max-retail', n: n(3), avg_ms: 79000, avg_scroll: 55, pct_end: 20 }, { path: '/case-study-to-presentation', n: n(2), avg_ms: 64000, avg_scroll: 66, pct_end: 33 },
+        { path: '/privacy', n: n(1), avg_ms: 30000, avg_scroll: 90, pct_end: 80 }, { path: '/community', n: n(1), avg_ms: 25000, avg_scroll: 40, pct_end: 15 }
       ],
       clicks: [
         { label: 'menu', target: '/resources', n: n(15) }, { label: 'vault-card:50-ux-portfolios-for-inspiration', target: '/ux-portfolios', n: n(11) },
@@ -79,7 +106,7 @@
       skipped: [{ browser: 'Chrome \u00b7 Mac', current: true, since: 'Dec 18' }],
       check: null, lastVisit: new Date(Date.now() - 40 * 60000).toISOString(),
       hiring: [
-        { at: 'Dec 18, 2:14 pm', source: 'LinkedIn (go/linkedin-featured)', country: 'CA', city: 'Toronto', caseStudies: ['/barstool', '/proposify'], resume: true },
+        { at: 'Dec 18, 2:14 pm', source: 'LinkedIn (featured: free resources)', country: 'CA', city: 'Toronto', caseStudies: ['/barstool', '/proposify'], resume: true },
         { at: 'Dec 16, 10:02 am', source: 'search (google.com)', country: 'US', city: 'Seattle', caseStudies: ['/veerum', '/max-retail'], resume: false }
       ],
       funnel: {
@@ -90,7 +117,7 @@
           submitted: { banner: Math.round(submitted * 0.7), popup: Math.round(submitted * 0.3) }
         },
         stops: [{ reason: 'popup-close', n: n(5) }, { reason: 'format', n: n(2) }, { reason: 'bot-check', n: 1 }],
-        daily: period === 1 ? [] : buckets.map(function (b) { var r = Math.round(b.vaultVisitors * 0.8); return { key: b.key, reached: r, got: r ? Math.min(r, around(r * 0.22, 1)) : 0 }; }),
+        daily: span === 1 ? [] : buckets.map(function (b) { var r = Math.round(b.vaultVisitors * 0.8); return { key: b.key, reached: r, got: r ? Math.min(r, around(r * 0.22, 1)) : 0, partial: b.partial }; }),
         confirmLink: Math.max(1, gotNew - 1), kitNew: gotNew + 2, kitError: false
       }
     };
