@@ -58,10 +58,15 @@
     "source": "gumroad",
     "note": "Gumroad 50+ UX portfolios, Open the portfolios button (keeps the Vault key)"
   },
+  "passionfroot": {
+    "to": "/community#speaking",
+    "source": "passionfroot",
+    "note": "Passionfroot storefront, Events (calendar) icon. Repoint to the speaking page when it's rebuilt"
+  },
   "passionfroot-speaking": {
     "to": "/community#speaking",
     "source": "passionfroot",
-    "note": "Passionfroot storefront link list. Repoint to the speaking page when it exists"
+    "note": "Not used: she pasted go/passionfroot instead (Dec 20, 2026). Kept so the name is never reused"
   },
   "adplist-profile": {
     "to": "/resources",
