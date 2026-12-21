@@ -83,7 +83,7 @@
       skipped: [{ browser: 'Chrome \u00b7 Mac', current: true, since: 'Dec 18' }],
       check: null, lastVisit: new Date(Date.now() - 40 * 60000).toISOString(),
       hiring: [
-        { at: 'Dec 18, 2:14 pm', source: 'LinkedIn (go/linkedin-featured)', country: 'CA', city: 'Toronto', caseStudies: ['/barstool', '/proposify'], resume: true },
+        { at: 'Dec 18, 2:14 pm', source: 'LinkedIn (featured: free resources)', country: 'CA', city: 'Toronto', caseStudies: ['/barstool', '/proposify'], resume: true },
         { at: 'Dec 16, 10:02 am', source: 'search (google.com)', country: 'US', city: 'Seattle', caseStudies: ['/veerum', '/max-retail'], resume: false }
       ],
       funnel: {

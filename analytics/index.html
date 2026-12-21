@@ -228,7 +228,16 @@
     .bs-split-key li { display: grid; grid-template-columns: 12px 20px minmax(0, 1fr) 64px 56px; gap: var(--space-xs); align-items: center; font-size: var(--fs-small); padding: 4px 0; }
     .bs-swatch { width: 12px; height: 12px; border-radius: 3px; }
     @media (max-width: 639px) { .bs-split-key li { grid-template-columns: 12px 20px minmax(0, 1fr) 52px 40px; } }
-    #bsHiring { grid-column: 1 / -1; } /* seven cards: the visit log spans the full width at the bottom */
+    #bsHiring { grid-column: 1 / -1; }
+    .bs-htable td, .bs-htable th { vertical-align: top; padding-right: var(--space-s); }
+    .bs-htable td.when { white-space: nowrap; color: var(--text-2); }
+    @media (max-width: 639px) { /* phones: each visit is a small block (when on top), the column names hidden but still read */
+      .bs-htable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      .bs-htable tr { display: grid; grid-template-columns: 1fr; padding: 8px 0; border-top: 1px solid var(--line); }
+      .bs-htable td { display: block; border: 0; padding: 0; }
+      .bs-htable td:nth-child(2) { font-weight: 700; }
+      .bs-htable td:nth-child(n+3) { color: var(--text-2); }
+    } /* seven cards: the visit log spans the full width at the bottom */
     .bs-bar .sub { color: var(--text-2); }
     .bs-n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .bs-n.sub { color: var(--text-2); }
@@ -253,6 +262,7 @@
     .bs-drawer-search input:hover { border-color: var(--text-3); }
     .bs-drawer-search input:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; border-color: var(--dark); }
     .bs-drawer-body { flex: 1; overflow-y: auto; padding: var(--space-s) var(--space-m) var(--space-m); }
+    .bs-drawer-body:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
     @media (max-width: 639px) {
       .bs-drawer { inset: auto 0 0 0; width: 100vw; height: auto; max-height: 85dvh; border-radius: var(--radius-card) var(--radius-card) 0 0; box-shadow: 0 -8px 32px rgba(0,0,0,.12); }
       @keyframes bsIn { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -741,7 +751,7 @@
       x.addEventListener('click', function () { drawer.close(); });
       var count = el('span', { class: 'bs-drawer-count', 'aria-live': 'polite' });
       var q = el('input', { type: 'text', id: 'bsDrawerQ', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'search' }); // text, not search: Esc closes the panel instead of only clearing the field
-      var body = el('div', { class: 'bs-drawer-body' });
+      var body = el('div', { class: 'bs-drawer-body', tabindex: '0', role: 'region', 'aria-label': 'the full list' }); // focusable, so the list scrolls by keyboard too
       function draw() {
         var t = q.value.trim().toLowerCase();
         var hits = o.items.filter(function (it) { return !t || o.text(it).toLowerCase().indexOf(t) !== -1; });
@@ -841,18 +851,24 @@
         var did = v.caseStudies.map(pageName).join(', ');
         if (v.resume) did = did ? did + ' and the resume' : 'the resume';
         var place = [v.city, v.country ? countryName(v.country) : null].filter(Boolean).join(', ');
-        return { when: v.at, what: 'opened ' + did, from: 'from ' + sourceName(v.source) + (place ? ', ' + place : '') };
+        return { when: v.at, what: did, from: sourceName(v.source), where: place || 'unknown' };
       }
-      function visitEl(v) { var t = visitText(v); return el('div', { class: 'bs-visit' }, [el('span', { class: 'when', text: t.when }), el('span', { class: 'what' }, [t.what, el('span', { class: 'from', text: t.from })])]); }
+      function visitEl(v) { var t = visitText(v); return el('tr', null, [el('td', { class: 'when', text: t.when }), el('td', { text: t.what }), el('td', { text: t.from }), el('td', { text: t.where })]); }
+      function visitTable(rows) {
+        return el('table', { class: 'bs-table bs-htable' }, [
+          el('caption', { class: 'bs-sr', text: 'likely hiring visits' }),
+          el('thead', null, [el('tr', null, ['when', 'opened', 'from', 'where'].map(function (c) { return el('th', { scope: 'col', text: c }); }))]),
+          el('tbody', null, rows)]);
+      }
       var hEnd = el('div', { class: 'bs-head-end' });
       var h = el('section', { class: 'bs-panel bs-list', id: 'bsHiring', 'aria-labelledby': 'bsHiringH' }, [
         el('div', { class: 'bs-list-head' }, [titled(el('h2', { class: 'bs-h2', id: 'bsHiringH', text: 'likely hiring visits' }), 'likely hiring visits', HIRING_NOTE, 'grid'), hEnd])]);
       if (!d.hiring.length) h.appendChild(el('p', { class: 'bs-empty', text: 'None in this period. A visit counts when it opens 2+ case studies or your resume.' }));
-      d.hiring.slice(0, SHOWN).forEach(function (v) { h.appendChild(visitEl(v)); });
+      else h.appendChild(visitTable(d.hiring.slice(0, SHOWN).map(visitEl)));
       if (d.hiring.length > SHOWN) hEnd.appendChild(expandBtn('likely hiring visits', d.hiring.length, function (b) {
         openDrawer({ title: 'likely hiring visits', items: d.hiring, unit: 'visits', capped: false,
-          text: function (v) { var t = visitText(v); return t.when + ' ' + t.what + ' ' + t.from; },
-          make: visitEl, wrap: function (rows) { return el('div', null, rows); } }, b);
+          text: function (v) { var t = visitText(v); return [t.when, t.what, t.from, t.where].join(' '); },
+          make: visitEl, wrap: visitTable }, b);
       }));
       grid.appendChild(h);
     }
