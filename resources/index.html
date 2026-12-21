@@ -318,9 +318,7 @@
     .nl-feature-media, .nl-feature-tag, .nl-cta { display: none; }
     .nl-card--feature { grid-column: span 2; }
     .nl-card--feature .nl-feature-media { display: block; position: relative; overflow: hidden; order: -2; height: 240px; margin-bottom: var(--space-m); border-radius: var(--radius-sm);
-      background: var(--nl-tint, var(--pink-tint)); border: 1px solid var(--nl-stroke, var(--pink)); } /* the tag recipe: brand tint + 1px stroke in the full colour, so the white letter stands out from the white card */
-    body[data-nl-tint="mint"] { --nl-tint: var(--mint-tint); --nl-stroke: var(--mint); }
-    body[data-nl-tint="periwinkle"] { --nl-tint: var(--periwinkle-tint); --nl-stroke: var(--periwinkle); }
+      background: var(--mint-tint); border: 1px solid var(--line); } /* mint so the white letter stands out from the white card; the cards' neutral stroke (Emilie, Dec 21, 2026) */
     .nl-feature-media .vp-sheet { top: 40px; }
     .nl-feature-media .vp-sheet--back { height: 230px; padding-top: 90px; } /* shorter back letters, so the colour shows under them */
     .nl-feature-media .vp-sheet--front { transform: translateX(-50%) rotate(-2deg) scale(0.68); }
@@ -1030,9 +1028,6 @@
   </footer>
 
   <div class="pv-bar" id="pvBar" role="region" aria-label="Preview controls" hidden>
-    <div class="pv-group" role="group" aria-label="Picture colour"><span>colour</span>
-      <button type="button" data-tint="pink">pink</button><button type="button" data-tint="mint">mint</button><button type="button" data-tint="periwinkle">periwinkle</button>
-    </div>
     <div class="pv-group" role="group" aria-label="See it as"><span>see as</span>
       <button type="button" data-as="new">new visitor</button><button type="button" data-as="subscriber">subscriber</button>
     </div>
@@ -1419,12 +1414,6 @@
       const cta = document.createElement('span'); cta.className = 'text-link nl-cta'; cta.setAttribute('aria-hidden', 'true'); cta.textContent = 'read the letter →';
       top.prepend(tag); top.prepend(media); top.append(cta);
     })();
-    // Preview only: ?tint=pink|mint|periwinkle for the featured letter's picture (pink by default)
-    (function tint() {
-      const t = new URLSearchParams(location.search).get('tint');
-      if (/(^|[.-])staging[.-]|^localhost$|^127\.0\.0\.1$/.test(location.hostname) && ['mint', 'periwinkle'].includes(t)) document.body.dataset.nlTint = t;
-    })();
-
     // Year headings above the other letters (newest first)
     const nlYears = [];
     (function years() {
@@ -1461,11 +1450,6 @@
       const bar = document.getElementById('pvBar');
       bar.hidden = false;
       const go = (k, v) => { const p = new URLSearchParams(location.search); p.delete('key'); if (v === null) p.delete(k); else p.set(k, v); p.set('area', state.area); location.search = p.toString(); };
-      const tintNow = document.body.dataset.nlTint || 'pink';
-      bar.querySelectorAll('[data-tint]').forEach(b => {
-        b.setAttribute('aria-pressed', String(b.dataset.tint === tintNow));
-        b.addEventListener('click', () => go('tint', b.dataset.tint));
-      });
       const as = params.get('as') === 'subscriber' ? 'subscriber' : 'new';
       bar.querySelectorAll('[data-as]').forEach(a => {
         a.setAttribute('aria-pressed', String(a.dataset.as === as));
