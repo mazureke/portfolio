@@ -10,11 +10,17 @@ const o = require('../_owner');
 const TZ = 'America/Edmonton';
 const VAULT_PATHS = ['/resources', '/ux-portfolios', '/claude-skills', '/case-study-to-presentation'];
 const CASE_STUDIES = ['/barstool', '/proposify', '/veerum', '/max-retail'];
-const PERIODS = [1, 7, 30, 365];
+// 0 = today so far; 1 = yesterday (a full day); 7, 30, 365 = that many days ending now, today so far included
+// (her pick, Dec 21, 2026: Mixpanel, Amplitude, Shopify and Plausible include today; Google Ads doesn't).
+const PERIODS = [0, 1, 7, 30, 365];
 
 
 function albertaDate() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+// Alberta wall-clock time now, "HH:MM:SS".
+function albertaClock() {
+  return new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date());
 }
 function addDays(ymd, n) {
   const d = new Date(ymd + 'T12:00:00Z');
@@ -31,13 +37,13 @@ WITH cls AS (
          WHEN s.interacted AND EXISTS (SELECT 1 FROM analytics_events e WHERE e.session_id = s.id
               AND (e.kind = 'click' OR e.active_ms >= 2000)) THEN 'human'
          ELSE 'unknown' END AS cls,
-    (s.created_at AT TIME ZONE '${TZ}')::date AS day
+    (s.created_at AT TIME ZONE '${TZ}')::date AS day, (s.created_at AT TIME ZONE '${TZ}') AS lts
   FROM analytics_sessions s
   WHERE s.env = $1 AND s.last_seen_at >= (($3::date)::timestamp AT TIME ZONE '${TZ}')
 ),
 ss AS (SELECT * FROM cls WHERE CASE $2 WHEN 'all' THEN true WHEN 'bots' THEN cls = 'bot' ELSE cls <> 'bot' END),
 ev AS (
-  SELECT e.*, (e.created_at AT TIME ZONE '${TZ}')::date AS day,
+  SELECT e.*, (e.created_at AT TIME ZONE '${TZ}')::date AS day, (e.created_at AT TIME ZONE '${TZ}') AS lts,
     extract(hour FROM e.created_at AT TIME ZONE '${TZ}')::int AS hour
   FROM analytics_events e JOIN ss ON ss.id = e.session_id
   WHERE e.created_at >= (($3::date)::timestamp AT TIME ZONE '${TZ}')
@@ -46,13 +52,13 @@ ev AS (
 const RESOURCE_KEY = `CASE WHEN label = 'portfolio' THEN 'portfolio:' || coalesce(target, 'unknown') ELSE label END`;
 const IS_RESOURCE = `(label LIKE 'vault-card:%' OR label LIKE 'skill-card:%' OR label = 'portfolio')`;
 
-// One window of the four counted numbers. $4 start (inclusive), $5 end (exclusive), $6 vault paths.
+// One window of the four counted numbers. $4 start, $5 end (Alberta local times, end not included), $6 vault paths.
 const TOTALS = `${BASE}
   SELECT count(DISTINCT session_id)::int AS visitors,
     (count(*) FILTER (WHERE kind = 'page'))::int AS views,
     (count(DISTINCT session_id) FILTER (WHERE kind = 'page' AND path = ANY($6)))::int AS vault_visitors,
     (count(*) FILTER (WHERE kind = 'click' AND ${IS_RESOURCE}))::int AS resource_clicks
-  FROM ev WHERE day >= $4::date AND day < $5::date`;
+  FROM ev WHERE lts >= $4::timestamp AND lts < $5::timestamp`;
 
 function pickSeries(r) {
   r = r || {};
@@ -70,7 +76,7 @@ f AS (
     bool_or(label = 'ask-seen' AND target = 'banner') AS sb, bool_or(label = 'ask-seen' AND target = 'popup') AS sp,
     bool_or(label = 'field-start' AND target = 'banner') AS cb, bool_or(label = 'field-start' AND target = 'popup') AS cp,
     bool_or(label = 'submit' AND target = 'banner') AS db, bool_or(label = 'submit' AND target = 'popup') AS dp
-  FROM ev WHERE kind = 'vault' AND day >= $4::date AND day < $5::date GROUP BY session_id
+  FROM ev WHERE kind = 'vault' AND lts >= $4::timestamp AND lts < $5::timestamp GROUP BY session_id
 )
 SELECT
   (count(*) FILTER (WHERE a))::int AS reached,
@@ -89,18 +95,18 @@ f AS (
   SELECT session_id, min(day) FILTER (WHERE label = 'locked-view') AS first_day,
     bool_or(label = 'ask-seen') AS b, bool_or(label = 'field-start') AS c, bool_or(label = 'submit') AS d,
     bool_or(label = 'result' AND target IN ('new', 'existing')) AS r
-  FROM ev WHERE kind = 'vault' AND day >= $4::date AND day < $5::date GROUP BY session_id
+  FROM ev WHERE kind = 'vault' AND lts >= $4::timestamp AND lts < $5::timestamp GROUP BY session_id
 )
 SELECT first_day::text AS bucket, count(*)::int AS reached, (count(*) FILTER (WHERE b AND c AND d AND r))::int AS got
 FROM f WHERE first_day IS NOT NULL GROUP BY 1`;
 // Why people stopped: how many times each happened (not visitors).
 const STOPS = `${BASE}
   SELECT CASE WHEN label = 'popup-close' THEN 'popup-close' ELSE target END AS reason, count(*)::int AS n FROM ev
-  WHERE kind = 'vault' AND label IN ('stop', 'popup-close') AND day >= $4::date AND day < $5::date
+  WHERE kind = 'vault' AND label IN ('stop', 'popup-close') AND lts >= $4::timestamp AND lts < $5::timestamp
   GROUP BY 1 ORDER BY 2 DESC`;
 // Visits that arrived through the newsletter confirm link (Kit's confirm redirect is go/newsletter-confirmed).
 const CONFIRM_LINK = `${BASE}
-  SELECT count(*)::int AS n FROM ss WHERE utm_campaign = 'newsletter-confirmed' AND day >= $4::date AND day < $5::date`;
+  SELECT count(*)::int AS n FROM ss WHERE utm_campaign = 'newsletter-confirmed' AND lts >= $4::timestamp AND lts < $5::timestamp`;
 
 // New confirmed subscribers from Kit for a window: people who joined in it and are active (confirmed) now.
 // Every sign-up place counts (the Vault, the subscribe page, Kit's own forms). Cached for an hour.
@@ -140,7 +146,8 @@ module.exports = async (req, res) => {
   res.setHeader('Set-Cookie', o.skipCookie(req)); // keep skipping her own visits on the site
 
   const url = new URL(req.url, 'http://x');
-  const period = PERIODS.includes(Number(url.searchParams.get('period'))) ? Number(url.searchParams.get('period')) : 7;
+  const asked = url.searchParams.get('period');
+  const period = asked !== null && PERIODS.includes(Number(asked)) ? Number(asked) : 7;
   const traffic = ['people', 'all', 'bots'].includes(url.searchParams.get('traffic')) ? url.searchParams.get('traffic') : 'people';
   const defaultEnv = process.env.VERCEL_ENV === 'production' ? 'production' : (process.env.VERCEL_ENV || 'development');
   const env = ['production', 'preview', 'development'].includes(url.searchParams.get('env')) ? url.searchParams.get('env') : defaultEnv;
@@ -154,13 +161,19 @@ module.exports = async (req, res) => {
   } catch (e) { console.error('analytics health read failed:', e.message); }
   try { skipped = await o.skippedBrowsers(q, req); } catch (e) { console.error('analytics skipped list failed:', e.message); }
 
-  const today = albertaDate();
-  const start = addDays(today, -period);          // current period: [start, today)
-  const prevStart = addDays(today, -2 * period);  // previous period: [prevStart, start)
+  const today = albertaDate(), clock = albertaClock();
   const tomorrow = addDays(today, 1);
+  // Windows are Alberta local times, end not included. A period that runs to now is compared with the period
+  // before it cut at the same time of day, so a morning never looks like a drop.
+  const live = period !== 1;                                   // runs to now (today, last 7 / 30 / 365 days)
+  const span = period === 0 ? 1 : period;                      // days in the window
+  const start = live ? addDays(today, -(span - 1)) : addDays(today, -1);        // first day of the period
+  const prevStart = addDays(start, -span);
+  const curFrom = start, curTo = live ? today + ' ' + clock : today;
+  const prevFrom = prevStart, prevTo = live ? addDays(today, -span) + ' ' + clock : start;
+  const lastDay = live ? today : addDays(today, -1);           // last day shown in the chart
   const p = [env, traffic, prevStart];
-  const inPeriod = [...p, start, today];
-
+  const inPeriod = [...p, curFrom, curTo];
   try {
     // The Vault funnel fails on its own, never the whole report.
     let funnel = null;
@@ -170,9 +183,9 @@ module.exports = async (req, res) => {
         q(FUNNEL_DAILY, inPeriod).catch(e => { console.error('analytics funnel trend failed:', e.message); return null; })]);
       const byDay = Object.fromEntries((daily || []).map(x => [x.bucket, x]));
       const days = [];
-      if (daily) for (let d = start; d < today; d = addDays(d, 1)) days.push({ key: d, reached: (byDay[d] && byDay[d].reached) || 0, got: (byDay[d] && byDay[d].got) || 0 });
+      if (daily) for (let d = start; d <= lastDay; d = addDays(d, 1)) days.push({ key: d, reached: (byDay[d] && byDay[d].reached) || 0, got: (byDay[d] && byDay[d].got) || 0, partial: live && d === today || undefined });
       let kit = null, kitError = false;
-      try { kit = await kitNewSubscribers(q, start, today); } catch (e) { kitError = true; console.error('analytics kit count failed:', e.message); }
+      try { kit = await kitNewSubscribers(q, start, live ? tomorrow : today); } catch (e) { kitError = true; console.error('analytics kit count failed:', e.message); }
       const r = fr[0] || {};
       funnel = {
         steps: { reached: r.reached || 0, saw: r.saw || 0, started: r.started || 0, submitted: r.submitted || 0,
@@ -186,39 +199,39 @@ module.exports = async (req, res) => {
       };
     } catch (e) { console.error('analytics funnel failed:', e.message); }
 
-    // One point per day, or per hour when the period is yesterday (backstage groups days into weeks or months).
+    // One point per day, or per hour for today or yesterday (backstage groups days into weeks or months).
     const SERIES = `${BASE}
-         SELECT ${period === 1 ? 'hour AS bucket' : 'day::text AS bucket'},
+         SELECT ${span === 1 ? 'hour AS bucket' : 'day::text AS bucket'},
            count(DISTINCT session_id)::int AS visitors,
            (count(*) FILTER (WHERE kind = 'page'))::int AS views,
            (count(DISTINCT session_id) FILTER (WHERE kind = 'page' AND path = ANY($6)))::int AS vault_visitors,
            (count(*) FILTER (WHERE kind = 'click' AND ${IS_RESOURCE}))::int AS resource_clicks
-         FROM ev WHERE day >= $4::date AND day < $5::date GROUP BY 1 ORDER BY 1`;
+         FROM ev WHERE lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 1`;
     const [cur, prev, now, series, resources, sources, pages, clicks, hiring, countries, devices, coverage] = await Promise.all([
-      q(TOTALS, [...p, start, today, VAULT_PATHS]),
-      q(TOTALS, [...p, prevStart, start, VAULT_PATHS]),
+      q(TOTALS, [...p, curFrom, curTo, VAULT_PATHS]),
+      q(TOTALS, [...p, prevFrom, prevTo, VAULT_PATHS]),
       q(TOTALS, [...p, today, tomorrow, VAULT_PATHS]),
       // One bar per day, or per hour when the period is yesterday.
       q(SERIES, [...inPeriod, VAULT_PATHS]),
       q(`${BASE}
          SELECT ${RESOURCE_KEY} AS key, count(*)::int AS n FROM ev
-         WHERE kind = 'click' AND ${IS_RESOURCE} AND day >= $4::date AND day < $5::date
+         WHERE kind = 'click' AND ${IS_RESOURCE} AND lts >= $4::timestamp AND lts < $5::timestamp
          GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 50`, inPeriod),
       q(`${BASE}
          SELECT utm_source, utm_campaign, referrer_host, count(*)::int AS n FROM ss
-         WHERE day >= $4::date AND day < $5::date GROUP BY 1, 2, 3 ORDER BY 4 DESC LIMIT 500`, inPeriod),
+         WHERE lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1, 2, 3 ORDER BY 4 DESC LIMIT 500`, inPeriod),
       q(`${BASE}
          SELECT path, count(*)::int AS n, round(avg(active_ms))::int AS avg_ms,
            round(avg(scroll_pct))::int AS avg_scroll, round(100.0 * avg((scroll_pct >= 90)::int))::int AS pct_end
-         FROM ev WHERE kind = 'page' AND day >= $4::date AND day < $5::date
+         FROM ev WHERE kind = 'page' AND lts >= $4::timestamp AND lts < $5::timestamp
          GROUP BY path ORDER BY n DESC, path LIMIT 50`, inPeriod),
       q(`${BASE}
          SELECT label, target, count(*)::int AS n FROM ev
-         WHERE kind = 'click' AND day >= $4::date AND day < $5::date
+         WHERE kind = 'click' AND lts >= $4::timestamp AND lts < $5::timestamp
          GROUP BY 1, 2 ORDER BY 3 DESC, 1 LIMIT 50`, inPeriod),
       // Likely hiring: 2+ case studies, or the resume, in one visit. Fetched across both periods and today.
       q(`${BASE}
-         SELECT ss.day::text AS day, to_char(ss.created_at AT TIME ZONE '${TZ}', 'Mon FMDD, FMHH12:MI am') AS at,
+         SELECT ss.day::text AS day, to_char(ss.lts, 'YYYY-MM-DD HH24:MI:SS') AS lts, to_char(ss.created_at AT TIME ZONE '${TZ}', 'Mon FMDD, FMHH12:MI am') AS at,
            ss.utm_source, ss.utm_campaign, ss.referrer_host, ss.country, ss.city,
            array_remove(array_agg(DISTINCT ev.path) FILTER (WHERE ev.kind = 'page' AND ev.path = ANY($4)), NULL) AS case_studies,
            bool_or(ev.kind = 'click' AND ev.target LIKE '%resume%.pdf') AS resume
@@ -229,20 +242,22 @@ module.exports = async (req, res) => {
          ORDER BY ss.created_at DESC LIMIT 500`, [...p, CASE_STUDIES]),
       q(`${BASE}
          SELECT coalesce(country, 'unknown') AS name, count(*)::int AS n FROM ss
-         WHERE day >= $4::date AND day < $5::date GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 50`, inPeriod),
+         WHERE lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 50`, inPeriod),
       q(`${BASE}
          SELECT coalesce(device, 'unknown') AS name, count(*)::int AS n FROM ss
-         WHERE day >= $4::date AND day < $5::date GROUP BY 1 ORDER BY 2 DESC`, inPeriod),
+         WHERE lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 2 DESC`, inPeriod),
       q(`SELECT (min(created_at) AT TIME ZONE '${TZ}')::date::text AS first_day FROM analytics_events WHERE env = $1`, [env])
     ]);
 
     // Zero-filled chart buckets.
     const buckets = [];
     const byKey = Object.fromEntries(series.map(r => [String(r.bucket), r]));
-    if (period === 1) for (let h = 0; h < 24; h++) buckets.push({ key: String(h), ...pickSeries(byKey[String(h)]) });
-    else for (let d = start; d < today; d = addDays(d, 1)) buckets.push({ key: d, ...pickSeries(byKey[d]) });
+    const nowHour = Number(clock.slice(0, 2));
+    if (span === 1) for (let h = 0; h < (period === 0 ? nowHour + 1 : 24); h++) buckets.push({ key: String(h), ...pickSeries(byKey[String(h)]), partial: period === 0 && h === nowHour || undefined });
+    else for (let d = start; d <= lastDay; d = addDays(d, 1)) buckets.push({ key: d, ...pickSeries(byKey[d]), partial: live && d === today || undefined });
 
-    const count = (from, to) => hiring.filter(h => h.day >= from && h.day < to).length;
+    const within = (h, from, to) => h.lts >= (from.length === 10 ? from + ' 00:00:00' : from) && h.lts < (to.length === 10 ? to + ' 00:00:00' : to);
+    const count = (from, to) => hiring.filter(h => within(h, from, to)).length;
     const totals = (r, hires) => ({ visitors: r.visitors, views: r.views, vaultVisitors: r.vault_visitors,
       resourceClicks: r.resource_clicks, hiring: hires });
     const firstDay = coverage[0] && coverage[0].first_day;
@@ -269,12 +284,13 @@ module.exports = async (req, res) => {
       env, traffic, period, today, start, prevStart, timezone: 'Alberta Time', firstDay,
       // The earlier period only counts as real when tracking had started by its first day.
       previousComplete: Boolean(firstDay && firstDay <= prevStart),
-      current: totals(cur[0], count(start, today)),
-      previous: totals(prev[0], count(prevStart, start)),
+      lastDay, live, asOf: live ? clock.slice(0, 5) : null,
+      current: totals(cur[0], count(curFrom, curTo)),
+      previous: totals(prev[0], count(prevFrom, prevTo)),
       todaySoFar: totals(now[0], count(today, tomorrow)),
-      chart: { unit: period === 1 ? 'hour' : 'day', buckets },
+      chart: { unit: span === 1 ? 'hour' : 'day', buckets },
       resources, channels, sourceDetails, pages, clicks, countries, devices, skipped, check, lastVisit, funnel,
-      hiring: hiring.filter(h => h.day >= start && h.day < today).slice(0, 50).map(h => ({ at: h.at, source: fromLabel(h),
+      hiring: hiring.filter(h => within(h, curFrom, curTo)).slice(0, 50).map(h => ({ at: h.at, source: fromLabel(h),
         country: h.country, city: h.city, caseStudies: h.case_studies || [], resume: h.resume === true }))
     });
   } catch (e) {

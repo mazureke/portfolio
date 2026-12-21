@@ -350,6 +350,7 @@
       <div class="bs-controls" id="bsControls" hidden>
         <label class="bs-sr" for="bsPeriod">Period</label>
         <select class="bs-select" id="bsPeriod">
+          <option value="0">today</option>
           <option value="1">yesterday</option>
           <option value="7" selected>last 7 days</option>
           <option value="30">last 30 days</option>
@@ -382,7 +383,7 @@
         <summary>about the pickers</summary>
         <dl>
           <dt>without bots</dt><dd>Leaves out browsers that say they're automated, like crawlers and test scripts. Visits with no scroll or tap still count, since some real people just read.</dd>
-          <dt>periods</dt><dd>Whole days in Alberta Time, ending yesterday. Today shows separately as "today so far".</dd>
+          <dt>periods</dt><dd>Alberta Time. Today and the last 7, 30 and 365 days run up to now (today's point is dashed until the day ends), each compared with the period before it up to the same time of day. Yesterday is a full day.</dd>
         </dl>
       </details>
       <div class="bs-foot" id="bsFoot"></div>
@@ -405,7 +406,7 @@
     try { localStorage.setItem('em_analytics_off', '1'); } catch (e) {}
     try {
       var saved = JSON.parse(sessionStorage.getItem('bs_view') || '{}');
-      if (['1', '7', '30', '365'].indexOf(saved.period) > -1) state.period = saved.period;
+      if (['0', '1', '7', '30', '365'].indexOf(saved.period) > -1) state.period = saved.period;
       if (['people', 'all', 'bots'].indexOf(saved.traffic) > -1) state.traffic = saved.traffic;
     } catch (e) {}
     $('bsPeriod').value = state.period;
@@ -443,7 +444,7 @@
       return Math.round(h / 24) + ' days ago';
     }
     function hourLabel(h) { h = Number(h); return (h % 12 || 12) + (h < 12 ? ' am' : ' pm'); }
-    var PERIOD_WORDS = { '1': 'the day before', '7': 'the week before', '30': 'the 30 days before', '365': 'the year before' };
+    var PERIOD_WORDS = { '0': 'yesterday by this time', '1': 'the day before', '7': 'the week before', '30': 'the 30 days before', '365': 'the year before' };
 
     // "was 127 the 7 days before, up 12%": the % only once both periods have 20 or more (her rule).
     // Change against the previous period, as a small status tag (arrow + words, never colour alone).
@@ -559,21 +560,21 @@
     // ---------- the chart: one smooth line with a light fill ----------
     // Points are grouped to suit the period (the Plausible / Collibra pattern): hours for yesterday, days for a week,
     // weeks for 30 days, months for a year, so a long period reads as a trend, not fuzz.
-    var UNIT = { '1': 'hour', '7': 'day', '30': 'week', '365': 'month' };
+    var UNIT = { '0': 'hour', '1': 'hour', '7': 'day', '30': 'week', '365': 'month' };
     function grouped(d) {
       return groupBuckets(d.chart.buckets, d.chart.unit === 'hour' ? 'hour' : UNIT[d.period] || 'day', ['visitors', 'views', 'vaultVisitors', 'resourceClicks']);
     }
     // Days into weeks or months (sums of each key), the same way for every chart.
     function groupBuckets(src, unit, keys) {
-      if (unit === 'hour' || unit === 'day') return { unit: unit, points: src.map(function (b) { return Object.assign({ from: b.key, to: b.key, days: 1 }, b); }) };
+      if (unit === 'hour' || unit === 'day') return { unit: unit, points: src.map(function (b) { return Object.assign({ from: b.key, to: b.key, days: 1 }, b, { partial: !!b.partial }); }) };
       var out = [], cur = null;
       src.forEach(function (b, i) {
         var k = unit === 'week' ? Math.floor((src.length - 1 - i) / 7) : b.key.slice(0, 7); // weeks count back from the newest day, so the latest week is whole
         if (!cur || cur.k !== k) { cur = { k: k, from: b.key, to: b.key, days: 0 }; keys.forEach(function (x) { cur[x] = 0; }); out.push(cur); }
-        cur.to = b.key; cur.days++;
+        cur.to = b.key; cur.days++; if (b.partial) cur.today = true;
         keys.forEach(function (x) { cur[x] += b[x] || 0; });
       });
-      out.forEach(function (pt) { pt.partial = unit === 'month' ? pt.days < new Date(Date.UTC(+pt.from.slice(0, 4), +pt.from.slice(5, 7), 0)).getUTCDate() : pt.days < 7; });
+      out.forEach(function (pt) { pt.partial = pt.today || unit === 'month' ? pt.days < new Date(Date.UTC(+pt.from.slice(0, 4), +pt.from.slice(5, 7), 0)).getUTCDate() : pt.days < 7; });
       return { unit: unit, points: out };
     }
     function pointLabel(pt, unit, short) {
@@ -605,7 +606,7 @@
       var title = m.name + (unit === 'hour' ? ' by hour, ' + day(d.start, { weekday: 'short' }) : ' per ' + unit);
       box.appendChild(el('div', { class: 'bs-chart-head' }, [
         el('h2', { class: 'bs-h2', id: 'bsChartTitle', text: title }),
-        el('span', { class: 'bs-today', text: 'today so far: ' + fmt(d.todaySoFar[m.key]) })
+        el('span', { class: 'bs-today', text: d.live && d.asOf ? 'up to ' + hourLabel(d.asOf.slice(0, 2)).replace(/ (am|pm)$/, ':' + d.asOf.slice(3, 5) + ' $1') + ' today' : 'today so far: ' + fmt(d.todaySoFar[m.key]) })
       ]));
       var W = Math.max(280, Math.round(box.clientWidth - 2 * parseFloat(getComputedStyle(box).paddingLeft))), H = 220, padL = 40, padR = 12, padB = 24, padT = 10;
       var vals = pts.map(function (b) { return b[m.key] || 0; });
@@ -893,10 +894,14 @@
       if (box.children.length) { box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'notices'); } else { box.removeAttribute('role'); box.removeAttribute('aria-label'); }
 
       // the period picker shows its dates
-      var last = new Date(new Date(d.today + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
-      var range = d.period === 1 ? day(d.start) : day(d.start) + '\u2013' + (d.start.slice(5, 7) === last.slice(5, 7) ? new Date(last + 'T12:00:00Z').getUTCDate() : day(last));
+      var last = d.lastDay || new Date(new Date(d.today + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
+      var yr = function (x) { return day(x) + ', ' + x.slice(0, 4); };
+      var range = d.period <= 1 ? day(d.start)
+        : d.start.slice(0, 4) !== last.slice(0, 4) ? yr(d.start) + '\u2013' + day(last) // across a new year: the start's year (the end is this year)
+        : day(d.start) + '\u2013' + (d.start.slice(5, 7) === last.slice(5, 7) ? new Date(last + 'T12:00:00Z').getUTCDate() : day(last));
       Array.prototype.forEach.call($('bsPeriod').options, function (o) {
-        o.textContent = o.dataset.name + (Number(o.value) === d.period ? ' (' + range + ')' : '');
+        // below 900 (pickers in columns or stacked): the name only, as the dates don't fit; wider screens add them
+        o.textContent = o.dataset.name + (Number(o.value) === d.period && !matchMedia('(max-width: 899px)').matches ? ' (' + range + ')' : '');
       });
 
       // the details, at the bottom of the page

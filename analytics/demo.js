@@ -18,21 +18,26 @@
   window.bsDemo = function (period, traffic) {
     seed = 42 + Number(period);
     period = Number(period);
-    var today = TZ_TODAY, start = addDays(today, -period), prevStart = addDays(today, -2 * period);
+    var live = period !== 1, span = period === 0 ? 1 : period;
+    var clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Edmonton', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+    var nowHour = Number(clock.slice(0, 2));
+    var today = TZ_TODAY, start = live ? addDays(today, -(span - 1)) : addDays(today, -1), prevStart = addDays(start, -span);
     var buckets = [];
-    if (period === 1) {
-      for (var h = 0; h < 24; h++) {
+    if (span === 1) {
+      for (var h = 0; h < (period === 0 ? nowHour + 1 : 24); h++) {
         var f = h < 6 ? 0.1 : h < 9 ? 0.6 : h < 18 ? 1.3 : 0.7;
         var c = { visitors: around(2 * f, 1), views: 0, vaultVisitors: 0, resourceClicks: 0 };
         c.views = around(c.visitors * 2, 1); c.vaultVisitors = around(c.visitors * 0.5, 1); c.resourceClicks = around(c.visitors * 0.3, 1);
         var p = { visitors: around(1.8 * f, 1), views: 0, vaultVisitors: 0, resourceClicks: 0 };
         p.views = around(p.visitors * 2, 1); p.vaultVisitors = around(p.visitors * 0.5, 1); p.resourceClicks = around(p.visitors * 0.3, 1);
-        buckets.push(Object.assign({ key: String(h), prev: p }, c));
+        buckets.push(Object.assign({ key: String(h), prev: p, partial: period === 0 && h === nowHour || undefined }, c));
       }
     } else {
       for (var i = 0; i < period; i++) {
         var growth = 0.8 + 0.4 * i / period;
-        buckets.push(Object.assign({ key: addDays(start, i), prevKey: addDays(prevStart, i), prev: day(i - period, 0.85) }, day(i, growth)));
+        var b = Object.assign({ key: addDays(start, i), prevKey: addDays(prevStart, i), prev: day(i - period, 0.85) }, day(i, growth));
+        if (i === period - 1) { b.partial = true; ['visitors', 'views', 'vaultVisitors', 'resourceClicks'].forEach(function (k) { b[k] = Math.round(b[k] * nowHour / 24); }); } // today so far
+        buckets.push(b);
       }
     }
     var keys = ['visitors', 'views', 'vaultVisitors', 'resourceClicks'];
@@ -45,9 +50,10 @@
     var n = function (x) { return Math.max(1, Math.round(x * scale)); };
     return {
       env: 'preview', traffic: traffic || 'people', period: period, today: today, start: start, prevStart: prevStart,
+      lastDay: live ? today : start, live: live, asOf: live ? clock : null,
       timezone: 'Alberta Time', firstDay: addDays(today, -800), previousComplete: true,
       current: cur, previous: prev, todaySoFar: { visitors: 6, views: 13, vaultVisitors: 3, resourceClicks: 2, hiring: 0 },
-      chart: { unit: period === 1 ? 'hour' : 'day', buckets: buckets },
+      chart: { unit: span === 1 ? 'hour' : 'day', buckets: buckets },
       resources: [
         { key: 'portfolio:/ux-portfolios', n: n(14) }, { key: 'vault-card:50-ux-portfolios-for-inspiration', n: n(11) },
         { key: 'skill-card:ux-case-study-to-presentation', n: n(9) }, { key: 'vault-card:ux-storytelling-guide', n: n(6) },
@@ -94,7 +100,7 @@
           submitted: { banner: Math.round(submitted * 0.7), popup: Math.round(submitted * 0.3) }
         },
         stops: [{ reason: 'popup-close', n: n(5) }, { reason: 'format', n: n(2) }, { reason: 'bot-check', n: 1 }],
-        daily: period === 1 ? [] : buckets.map(function (b) { var r = Math.round(b.vaultVisitors * 0.8); return { key: b.key, reached: r, got: r ? Math.min(r, around(r * 0.22, 1)) : 0 }; }),
+        daily: span === 1 ? [] : buckets.map(function (b) { var r = Math.round(b.vaultVisitors * 0.8); return { key: b.key, reached: r, got: r ? Math.min(r, around(r * 0.22, 1)) : 0, partial: b.partial }; }),
         confirmLink: Math.max(1, gotNew - 1), kitNew: gotNew + 2, kitError: false
       }
     };
