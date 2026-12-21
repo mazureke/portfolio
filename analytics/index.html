@@ -205,10 +205,10 @@
     .bs-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-s); align-items: center; font-size: var(--fs-small); color: var(--dark); }
     .bs-bar { position: relative; min-width: 0; padding: 7px 10px; border-radius: var(--radius-sm); }
     .bs-bar::before { content: ""; position: absolute; inset: 0; width: var(--w, 0%); background: var(--mint-tint); border-radius: var(--radius-sm); }
-    .bs-bar > span { position: relative; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bs-bar > span { position: relative; display: block; overflow-wrap: anywhere; } /* names wrap, never cut off: a hover title can't be read on touch (her call, Dec 21) */
     /* a flag or device icon before the name, in a fixed 20px slot so names line up */
-    .bs-bar > span.has-ico { display: flex; align-items: center; gap: var(--space-xs); }
-    .bs-bar > span.has-ico > .bs-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .bs-bar > span.has-ico { display: flex; align-items: flex-start; gap: var(--space-xs); }
+    .bs-bar > span.has-ico > .bs-name { min-width: 0; }
     .bs-ico { flex: none; width: 20px; height: 20px; display: grid; place-items: center; font-size: 16px; line-height: 1; color: var(--text-2); }
     .bs-ico svg { width: 18px; height: 18px; }
     .bs-bar .sub { color: var(--text-2); }
@@ -264,7 +264,6 @@
     @media (max-width: 1023px) { .bs-frow { grid-template-columns: minmax(0, 1fr); } .bs-fstats { grid-template-columns: repeat(6, minmax(0, 1fr)); } .bs-fstat { grid-column: span 2; } .bs-fstat:nth-child(n+4) { grid-column: span 3; } }
     @media (max-width: 767px) { .bs-frow.even { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 639px) { .bs-cols.three, .bs-row.three { grid-template-columns: minmax(0, 1fr) 52px 40px; gap: var(--space-xs); } /* number columns only as wide as their numbers, so names get the room */
-      .bs-bar > span, .bs-bar > span.has-ico > .bs-name { white-space: normal; overflow: visible; } /* long names wrap on phones instead of being cut off */
       .bs-funnel { padding: var(--space-s); } .bs-fstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bs-fstat, .bs-fstat:nth-child(n+4) { grid-column: auto; } .bs-fstat:last-child { grid-column: 1 / -1; } .bs-card { padding: var(--space-s); } }
     @media (max-width: 899px) {
       .bs-grid { grid-template-columns: 1fr; }

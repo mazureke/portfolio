@@ -1,121 +1,121 @@
 {
-  "_about": "Short links: dandydesign.ca/go/<name> lands on 'to' with utm_source=<source> (default linkedin) and utm_campaign=<name>. Names follow platform + place (her call, Dec 20, 2026). Lowercase letters, numbers and dashes. Never reuse a name: retire it with \"to\": \"/\" instead. Where each one is pasted: claude/short-links-audit-dec-2026.md in her Ghostwriter project. Optional 'title' is what link preview crawlers see (api/go.js). 'label' is the plain-English name backstage shows for visits from the link (where it's pasted); add one to every new link.",
+  "_about": "Short links: dandydesign.ca/go/<name> lands on 'to' with utm_source=<source> (default linkedin) and utm_campaign=<name>. Names follow platform + place (her call, Dec 20, 2026). Lowercase letters, numbers and dashes. Never reuse a name: retire it with \"to\": \"/\" instead. Where each one is pasted: claude/short-links-audit-dec-2026.md in her Ghostwriter project. Optional 'title' is what link preview crawlers see (api/go.js). 'label' is the short plain-English name backstage shows for visits from the link (where it's pasted, the telling word first, about 25 characters or fewer); add one to every new link.",
   "linkedin-contact-portfolio": {
     "to": "/",
-    "label": "contact info: your Portfolio link",
+    "label": "contact: portfolio",
     "note": "LinkedIn contact info, website labelled Portfolio"
   },
   "linkedin-contact-links": {
     "to": "/links",
-    "label": "contact info: your Personal link",
+    "label": "contact: personal site",
     "note": "LinkedIn contact info, website labelled Personal"
   },
   "linkedin-featured-newsletter": {
     "to": "/subscribe",
-    "label": "Featured section: newsletter card",
+    "label": "featured: newsletter",
     "note": "LinkedIn Featured, newsletter card",
     "title": "Handpicked UX resources straight to your inbox"
   },
   "linkedin-featured-help": {
     "to": "/resources",
-    "label": "Featured section: old mentorship card (never used)",
+    "label": "featured: mentorship (unused)",
     "note": "Not used: the mentorship card was removed instead (Dec 20, 2026). Kept so the name is never reused"
   },
   "linkedin-job-help": {
     "to": "/resources",
-    "label": "Dandy Design job: old UX help item",
+    "label": "job: UX help",
     "note": "LinkedIn Dandy Design job media, old ux help item, now the Vault"
   },
   "linkedin-job-speaking": {
     "to": "/community#speaking",
-    "label": "Dandy Design job: talks",
+    "label": "job: talks",
     "note": "LinkedIn Dandy Design job media, talks. Repoint to the speaking page when it exists"
   },
   "linkedin-job-publications": {
     "to": "/community#publications",
-    "label": "Dandy Design job: publications",
+    "label": "job: publications",
     "note": "LinkedIn Dandy Design job media, publications. Repoint to career advice when it exists"
   },
   "linkedin-job-podcasts": {
     "to": "/community#podcasts",
-    "label": "Dandy Design job: podcasts",
+    "label": "job: podcasts",
     "note": "LinkedIn Dandy Design job media, podcasts (was /podcasts, broken). Repoint to career advice when it exists"
   },
   "newsletter-welcome-vault": {
     "to": "/resources?key=vault-7h2k9p",
-    "label": "welcome email: Open the Vault button",
+    "label": "welcome email",
     "source": "newsletter",
     "note": "Kit welcome email, Open the Vault button (keeps the Vault key)"
   },
   "newsletter-confirmed": {
     "to": "/resources?key=vault-7h2k9p",
-    "label": "confirm email: after confirming",
+    "label": "confirm email",
     "source": "newsletter",
     "note": "Kit forms, 'after confirming' redirect: counts confirmed subscribers (keeps the Vault key)"
   },
   "newsletter-footer": {
     "to": "/",
-    "label": "newsletter footer (never used)",
+    "label": "newsletter footer (unused)",
     "source": "newsletter",
     "note": "Never used: Kit's automatic email tags replaced short links in emails (Dec 20, 2026). Kept so the name is never reused"
   },
   "newsletter-jan-cold-1": {
     "to": "/ux-portfolios?key=vault-7h2k9p",
-    "label": "January cold-list email 1 (never used)",
+    "label": "January email 1 (unused)",
     "source": "newsletter",
     "note": "Never used: Kit's automatic email tags replaced short links in emails (Dec 20, 2026). Kept so the name is never reused"
   },
   "newsletter-jan-cold-2": {
     "to": "/ux-portfolios?key=vault-7h2k9p",
-    "label": "January cold-list email 2 (never used)",
+    "label": "January email 2 (unused)",
     "source": "newsletter",
     "note": "Never used: Kit's automatic email tags replaced short links in emails (Dec 20, 2026). Kept so the name is never reused"
   },
   "email-signature": {
     "to": "/",
-    "label": "your Gmail signature",
+    "label": "Gmail signature",
     "source": "email",
     "note": "Gmail signature"
   },
   "kit-profile": {
     "to": "/",
-    "label": "your Kit creator profile",
+    "label": "Kit profile",
     "source": "kit",
     "note": "Kit creator profile, Website link"
   },
   "resume": {
     "to": "/",
-    "label": "your resume PDF",
+    "label": "resume PDF",
     "source": "resume",
     "note": "Resume PDF, site link (tracked job resumes use /r/ later)"
   },
   "gumroad-portfolios": {
     "to": "/ux-portfolios?key=vault-7h2k9p",
-    "label": "Gumroad: 50+ UX portfolios button",
+    "label": "Gumroad: portfolios",
     "source": "gumroad",
     "note": "Gumroad 50+ UX portfolios, Open the portfolios button (keeps the Vault key)"
   },
   "passionfroot": {
     "to": "/community#speaking",
-    "label": "Passionfroot storefront: Events icon",
+    "label": "Passionfroot: events",
     "source": "passionfroot",
     "note": "Passionfroot storefront, Events (calendar) icon. Repoint to the speaking page when it's rebuilt"
   },
   "passionfroot-speaking": {
     "to": "/community#speaking",
-    "label": "Passionfroot speaking (never used)",
+    "label": "Passionfroot: speaking (unused)",
     "source": "passionfroot",
     "note": "Not used: she pasted go/passionfroot instead (Dec 20, 2026). Kept so the name is never reused"
   },
   "adplist-profile": {
     "to": "/resources",
-    "label": "your ADPList bio",
+    "label": "ADPList bio",
     "source": "adplist",
     "note": "ADPList bio"
   },
   "lottiefiles-profile": {
     "to": "/",
-    "label": "your LottieFiles profile",
+    "label": "LottieFiles profile",
     "source": "lottiefiles",
     "note": "LottieFiles profile"
   },
@@ -126,7 +126,7 @@
   },
   "linkedin-featured-tools": {
     "to": "/resources?area=tools",
-    "label": "Featured section: tool stack card",
+    "label": "featured: tool stack",
     "note": "LinkedIn Featured, tool stack card (affiliate experiment, her call Dec 20, 2026)",
     "title": "The tools I actually use"
   }
