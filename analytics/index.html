@@ -131,9 +131,10 @@
 
     /* vault funnel: steps as bars (each as wide as its share of step 1), with counts next to every percentage */
     /* vault funnel: a section of cards (Amplitude / Juicebox pattern): stat cards, then funnel + trend, then the two tables */
-    .bs-funnel { margin-top: var(--space-l); }
+    .bs-funnel { margin-top: var(--space-s); padding: var(--space-m); }
     .bs-sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-s); flex-wrap: wrap; margin-bottom: var(--space-s); }
-    .bs-sec-title { font-size: var(--fs-h3); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin: 0; color: var(--dark); }
+    /* cards inside the funnel card: thinner border and smaller corners, so they read as parts of it (Gestalt: common region + proximity) */
+    .bs-funnel .bs-panel { border-width: 1px; border-radius: var(--radius-sm); }
     .bs-fstats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-s); }
     .bs-fstat { padding: var(--space-s) var(--space-m); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .bs-fstat .bs-stat-name { white-space: normal; }
@@ -146,7 +147,7 @@
     .bs-frow.even { grid-template-columns: 1fr 1fr; }
     .bs-card { padding: var(--space-m); min-width: 0; position: relative; }
     .bs-card-head { margin-bottom: var(--space-s); }
-    .bs-card-title { font-size: var(--fs-h4); font-weight: 800; letter-spacing: -0.01em; line-height: 1.3; margin: 0; color: var(--dark); }
+    .bs-card-title { font-size: var(--fs-small); font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; margin: 0; color: var(--dark); }
     .bs-card-sub { display: block; font-size: var(--fs-small); color: var(--text-2); margin-top: 2px; }
     /* steps: Amplitude-style conversion bars on one baseline; the faded top of each bar is who left since the step before */
     .bs-fun { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-s); }
@@ -236,7 +237,7 @@
     /* 5 stat cards with no gaps: 3 + 2 on tablets, 2 + 2 + 1 wide on phones */
     @media (max-width: 1023px) { .bs-frow { grid-template-columns: minmax(0, 1fr); } .bs-fstats { grid-template-columns: repeat(6, minmax(0, 1fr)); } .bs-fstat { grid-column: span 2; } .bs-fstat:nth-child(n+4) { grid-column: span 3; } }
     @media (max-width: 767px) { .bs-frow.even { grid-template-columns: minmax(0, 1fr); } }
-    @media (max-width: 639px) { .bs-fstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bs-fstat, .bs-fstat:nth-child(n+4) { grid-column: auto; } .bs-fstat:last-child { grid-column: 1 / -1; } .bs-card { padding: var(--space-s); } }
+    @media (max-width: 639px) { .bs-funnel { padding: var(--space-s); } .bs-fstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bs-fstat, .bs-fstat:nth-child(n+4) { grid-column: auto; } .bs-fstat:last-child { grid-column: 1 / -1; } .bs-card { padding: var(--space-s); } }
     @media (max-width: 899px) {
       .bs-grid { grid-template-columns: 1fr; }
     }
@@ -320,7 +321,7 @@
     <div id="bsApp" hidden>
       <div class="bs-panel bs-strip" id="bsStrip" role="group" aria-label="Numbers for this period. Pick one to chart it."></div>
       <section class="bs-panel bs-chart" id="bsChart" aria-labelledby="bsChartTitle"></section>
-      <section class="bs-funnel" id="bsFunnel" aria-labelledby="bsFunnelH"></section>
+      <section class="bs-panel bs-funnel" id="bsFunnel" aria-labelledby="bsFunnelH"></section>
       <div class="bs-grid" id="bsGrid"></div>
       <details class="bs-details bs-defs">
         <summary>about the pickers</summary>
@@ -851,7 +852,7 @@
     }
     function renderFunnel(d) {
       var box = $('bsFunnel'); box.textContent = ''; clearPops('funnel');
-      box.appendChild(el('div', { class: 'bs-sec-head' }, [titled(el('h2', { class: 'bs-sec-title', id: 'bsFunnelH', text: 'vault funnel' }), 'the vault funnel', NOTES.bsFunnel, 'funnel'),
+      box.appendChild(el('div', { class: 'bs-sec-head' }, [titled(el('h2', { class: 'bs-h2', id: 'bsFunnelH', text: 'vault funnel' }), 'the vault funnel', NOTES.bsFunnel, 'funnel'),
         el('span', { class: 'bs-today', text: 'locked Vault visits and what they did next' })]));
       var f = d.funnel;
       if (!f) { box.appendChild(el('div', { class: 'bs-panel bs-card' }, [el('p', { class: 'bs-empty', text: 'The funnel couldn\u2019t load just now. The rest of the page is fine.' })])); return; }
