@@ -317,10 +317,15 @@
        Unlocked browsers don't see the signup, so the next letter takes its place. Everything is a plain card while searching. */
     .nl-feature-media, .nl-feature-tag, .nl-cta { display: none; }
     .nl-card--feature { grid-column: span 2; }
-    .nl-card--feature .nl-feature-media { display: block; position: relative; overflow: hidden; order: -2; height: 240px; margin-bottom: var(--space-m); background: var(--off-white); border-radius: var(--radius-sm); }
-    .nl-feature-media .vp-sheet--front { transform: translateX(-50%) rotate(-2deg) scale(0.74); }
-    .nl-feature-media .vp-sheet--l { transform: translateX(-50%) translateX(-170px) translateY(26px) rotate(-8deg) scale(0.62); }
-    .nl-feature-media .vp-sheet--r { transform: translateX(-50%) translateX(170px) translateY(26px) rotate(7deg) scale(0.62); }
+    .nl-card--feature .nl-feature-media { display: block; position: relative; overflow: hidden; order: -2; height: 240px; margin-bottom: var(--space-m); border-radius: var(--radius-sm);
+      background: var(--nl-tint, var(--pink-tint)); border: 1px solid var(--nl-stroke, var(--pink)); } /* the tag recipe: brand tint + 1px stroke in the full colour, so the white letter stands out from the white card */
+    body[data-nl-tint="mint"] { --nl-tint: var(--mint-tint); --nl-stroke: var(--mint); }
+    body[data-nl-tint="periwinkle"] { --nl-tint: var(--periwinkle-tint); --nl-stroke: var(--periwinkle); }
+    .nl-feature-media .vp-sheet { top: 40px; }
+    .nl-feature-media .vp-sheet--back { height: 230px; padding-top: 90px; } /* shorter back letters, so the colour shows under them */
+    .nl-feature-media .vp-sheet--front { transform: translateX(-50%) rotate(-2deg) scale(0.68); }
+    .nl-feature-media .vp-sheet--l { transform: translateX(-50%) translateX(-196px) translateY(34px) rotate(-9deg) scale(0.5); }
+    .nl-feature-media .vp-sheet--r { transform: translateX(-50%) translateX(196px) translateY(34px) rotate(8deg) scale(0.5); }
     .nl-card--feature .nl-feature-tag { display: inline-block; order: -1; align-self: flex-start; margin-bottom: var(--space-s); }
     .nl-card--feature .res-card-name { font-size: var(--fs-h2); letter-spacing: -0.02em; line-height: 1.2; }
     .nl-card--feature .res-card-desc { font-size: var(--fs-body); line-height: 1.6; color: var(--text-2); flex: 0 1 auto; }
@@ -378,25 +383,25 @@
 
     /* Search: filters the letters as you type (titles and descriptions). Visible label above, no placeholder, button-shaped box. */
     .nl-tools[hidden] { display: none; }
-    .nl-tools { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-s); }
+    .nl-tools { display: flex; align-items: center; justify-content: space-between; gap: var(--space-s); }
     .nl-search { display: flex; flex-direction: column; gap: var(--space-xs); width: min(100%, 360px); }
-    .nl-search label { font-size: var(--fs-small); font-weight: 700; line-height: 1.4; color: var(--dark); }
+    .nl-search input::placeholder { color: var(--text-3); opacity: 1; } /* the one placeholder on the site (Emilie, Dec 21, 2026): a search box needs no label above it */
     .nl-search-box { position: relative; }
     .nl-search-box > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-3); pointer-events: none; }
     .nl-search input {
-      width: 100%; height: 44px; box-sizing: border-box; padding: 0 44px 0 40px; font: inherit; font-size: var(--fs-small); color: var(--dark);
+      width: 100%; height: 38px; box-sizing: border-box; padding: 0 44px 0 40px; /* the side menu's row height, so the tops line up */ font: inherit; font-size: var(--fs-small); color: var(--dark);
       background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-sm); -webkit-appearance: none; appearance: none;
     }
     .nl-search input::-webkit-search-cancel-button { display: none; }
     .nl-search input:hover { border-color: var(--text-3); }
     .nl-search input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--dark); }
-    .nl-clear { position: absolute; right: 2px; top: 2px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); color: var(--text-3); }
+    .nl-clear { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); color: var(--text-3); }
     .nl-clear[hidden] { display: none; }
     .nl-clear svg { width: 16px; height: 16px; }
     .nl-clear:hover { background: var(--off-white); color: var(--dark); }
-    .nl-clear:active { transform: scale(0.95); }
+    .nl-clear:active { transform: translateY(-50%) scale(0.95); }
     .nl-clear:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
-    .nl-tools .pf-status { padding-bottom: 12px; }
+
     .nl-empty { padding: var(--space-xl) 0; font-size: var(--fs-body); line-height: 1.6; color: var(--text-2); }
     .nl-empty[hidden] { display: none; }
     .nl-empty button { font: inherit; font-weight: 700; color: var(--dark); text-decoration: underline; text-underline-offset: 4px; padding: 0; }
@@ -404,7 +409,8 @@
     @media (max-width: 639px) {
       .nl-tools { flex-direction: column; align-items: stretch; gap: var(--space-xs); }
       .nl-search { width: 100%; }
-      .nl-tools .pf-status { padding-bottom: 0; }
+      .nl-search input { height: 44px; } /* phones: 44px touch target */
+      .nl-clear { width: 40px; height: 40px; }
     }
 
     /* Preview only (staging and local): switch the card hint and who you're seeing it as. Removed before live. */
@@ -532,10 +538,10 @@
             </div>
             <div class="nl-tools" id="nlTools" hidden>
               <div class="nl-search" role="search">
-                <label for="nlSearch">search the letters</label>
+                <label for="nlSearch" class="vault-sr-only">search the letters</label>
                 <div class="nl-search-box">
                   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                  <input id="nlSearch" type="search" autocomplete="off" spellcheck="false" aria-controls="nlGrid" aria-describedby="nlStatus">
+                  <input id="nlSearch" type="search" placeholder="search the letters" autocomplete="off" spellcheck="false" aria-controls="nlGrid" aria-describedby="nlStatus">
                   <button type="button" class="nl-clear" id="nlClear" aria-label="Clear search" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4 4 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
                 </div>
               </div>
@@ -1024,6 +1030,9 @@
   </footer>
 
   <div class="pv-bar" id="pvBar" role="region" aria-label="Preview controls" hidden>
+    <div class="pv-group" role="group" aria-label="Picture colour"><span>colour</span>
+      <button type="button" data-tint="pink">pink</button><button type="button" data-tint="mint">mint</button><button type="button" data-tint="periwinkle">periwinkle</button>
+    </div>
     <div class="pv-group" role="group" aria-label="See it as"><span>see as</span>
       <button type="button" data-as="new">new visitor</button><button type="button" data-as="subscriber">subscriber</button>
     </div>
@@ -1410,6 +1419,12 @@
       const cta = document.createElement('span'); cta.className = 'text-link nl-cta'; cta.setAttribute('aria-hidden', 'true'); cta.textContent = 'read the letter →';
       top.prepend(tag); top.prepend(media); top.append(cta);
     })();
+    // Preview only: ?tint=pink|mint|periwinkle for the featured letter's picture (pink by default)
+    (function tint() {
+      const t = new URLSearchParams(location.search).get('tint');
+      if (/(^|[.-])staging[.-]|^localhost$|^127\.0\.0\.1$/.test(location.hostname) && ['mint', 'periwinkle'].includes(t)) document.body.dataset.nlTint = t;
+    })();
+
     // Year headings above the other letters (newest first)
     const nlYears = [];
     (function years() {
@@ -1446,6 +1461,11 @@
       const bar = document.getElementById('pvBar');
       bar.hidden = false;
       const go = (k, v) => { const p = new URLSearchParams(location.search); p.delete('key'); if (v === null) p.delete(k); else p.set(k, v); p.set('area', state.area); location.search = p.toString(); };
+      const tintNow = document.body.dataset.nlTint || 'pink';
+      bar.querySelectorAll('[data-tint]').forEach(b => {
+        b.setAttribute('aria-pressed', String(b.dataset.tint === tintNow));
+        b.addEventListener('click', () => go('tint', b.dataset.tint));
+      });
       const as = params.get('as') === 'subscriber' ? 'subscriber' : 'new';
       bar.querySelectorAll('[data-as]').forEach(a => {
         a.setAttribute('aria-pressed', String(a.dataset.as === as));
