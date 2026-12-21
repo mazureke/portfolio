@@ -211,6 +211,21 @@
     .bs-bar > span.has-ico > .bs-name { min-width: 0; }
     .bs-ico { flex: none; width: 20px; height: 20px; display: grid; place-items: center; font-size: 16px; line-height: 1; color: var(--text-2); }
     .bs-ico svg { width: 18px; height: 18px; }
+    /* devices: one split bar (2px gaps between parts), then a key with the counts */
+    .bs-split { display: flex; gap: 2px; height: 48px; margin-top: var(--space-xs); }
+    .bs-seg { min-width: 4px; display: flex; align-items: center; justify-content: center; font-size: var(--fs-small); font-weight: 700; color: var(--dark); font-variant-numeric: tabular-nums; }
+    .bs-seg:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+    .bs-seg:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+    .bs-seg:only-child { border-radius: var(--radius-sm); }
+    .bs-seg--desktop { background: var(--pink); }
+    .bs-seg--mobile { background: var(--mint); }
+    .bs-seg--tablet { background: var(--purple-tint); box-shadow: inset 0 0 0 1px var(--purple); }
+    .bs-seg--unknown { background: var(--off-white); box-shadow: inset 0 0 0 1px var(--line); }
+    .bs-split-key { list-style: none; margin: var(--space-s) 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+    .bs-split-key li { display: grid; grid-template-columns: 12px 20px minmax(0, 1fr) 64px 56px; gap: var(--space-xs); align-items: center; font-size: var(--fs-small); padding: 4px 0; }
+    .bs-swatch { width: 12px; height: 12px; border-radius: 3px; }
+    @media (max-width: 639px) { .bs-split-key li { grid-template-columns: 12px 20px minmax(0, 1fr) 52px 40px; } }
+    #bsHiring { grid-column: 1 / -1; } /* seven cards: the visit log spans the full width at the bottom */
     .bs-bar .sub { color: var(--text-2); }
     .bs-n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .bs-n.sub { color: var(--text-2); }
@@ -468,7 +483,8 @@
       bsResources: ['Clicks on a Vault card, a Claude skill card or a UX portfolio, most clicked first.'],
       bsSources: ['Where each visit came from. A dandydesign.ca/go/ link wins; otherwise the site they clicked from.', 'LinkedIn\u2019s apps often hide where a click came from, so untagged LinkedIn visits can land in \u201cdirect or unknown\u201d.'],
       bsPages: ['Views of each page.', 'Avg time counts only while the tab is in front and someone scrolled, tapped or typed in the last 30 seconds.'],
-      bsWhere: ['Country comes from the visitor\u2019s internet connection, so a VPN can show the wrong one.', 'Device comes from the browser: desktop, phone or tablet.'],
+      bsWhere: ['Country comes from the visitor\u2019s internet connection, so a VPN can show the wrong one.'],
+      bsDevices: ['Device comes from the browser: desktop, mobile (phones) or tablet.', 'Each part of the bar is its share of all visits.'],
       bsClicks: ['Links clicked on your site, and where each one went.'],
       bsFunnel: ['Visits to a locked Vault page, then each step after. A visit counts at a step only if it reached every step before it.', 'Saw the ask: the pink banner or the popup. Got in: a new reader got the confirm email, or an existing reader was let straight in.', 'Unlocked visitors and your own visits aren\u2019t counted. No email or typed text is ever recorded.']
     };
@@ -766,6 +782,28 @@
       return wrap;
     }
 
+    // Devices: one whole split into a few parts, read at a glance, so a tall segmented bar (dataviz skill:
+    // not a pie; lengths on one line compare better than angles), its share printed where it fits, and a key.
+    var DEVICE_ORDER = ['desktop', 'mobile', 'tablet'];
+    function deviceCard(devs) {
+      var panel = el('section', { class: 'bs-panel bs-list', id: 'bsDevices', 'aria-labelledby': 'bsDevicesH' }, [
+        el('div', { class: 'bs-list-head' }, [titled(el('h2', { class: 'bs-h2', id: 'bsDevicesH', text: 'devices' }), 'devices', NOTES.bsDevices, 'grid')])]);
+      var total = devs.reduce(function (t, x) { return t + x.n; }, 0);
+      if (!total) { panel.appendChild(el('p', { class: 'bs-empty', text: 'No visits in this period yet.' })); return panel; }
+      // fixed order and colour per device (colour follows the device, never its rank)
+      var parts = devs.slice().sort(function (x, y) { var i = DEVICE_ORDER.indexOf(x.name), j = DEVICE_ORDER.indexOf(y.name); return (i < 0 ? 9 : i) - (j < 0 ? 9 : j); });
+      var bar = el('div', { class: 'bs-split', 'aria-hidden': 'true' });
+      var key = el('ul', { class: 'bs-split-key', role: 'list' });
+      parts.forEach(function (x) {
+        var share = x.n / total * 100, kind = DEVICE_ORDER.indexOf(x.name) >= 0 ? x.name : 'unknown';
+        bar.appendChild(el('div', { class: 'bs-seg bs-seg--' + kind, style: 'flex-grow:' + x.n }, [share >= 12 ? el('span', { text: pct(x.n, total) }) : null]));
+        key.appendChild(el('li', null, [el('i', { class: 'bs-swatch bs-seg--' + kind, 'aria-hidden': 'true' }), icon('device', x.name),
+          el('span', { class: 'bs-split-name', text: x.name }), el('span', { class: 'bs-n', text: fmt(x.n) }), el('span', { class: 'bs-n sub', text: pct(x.n, total) })]));
+      });
+      panel.appendChild(bar);
+      panel.appendChild(key);
+      return panel;
+    }
     function renderGrid(d) {
       var grid = $('bsGrid'); grid.textContent = ''; clearPops('grid');
       grid.appendChild(list('bsResources', 'top resources', 'No resource clicks in this period yet.',
@@ -781,13 +819,10 @@
       grid.appendChild(list('bsPages', 'pages', 'No page views in this period yet.',
         d.pages.map(function (p) { return { name: pageName(p.path), n: p.n, extra: clock(p.avg_ms), full: pageName(p.path) + ': ' + p.pct_end + '% reached the end, average scroll ' + p.avg_scroll + '%' }; }),
         { cols: ['page', 'avg time', 'views'], unit: 'pages' }));
-      var where = state.whereTab || 'countries';
-      grid.appendChild(list('bsWhere', 'audience', 'No visits in this period yet.',
-        where === 'countries'
-          ? d.countries.map(function (c) { return { name: countryName(c.name), icon: icon('flag', c.name), n: c.n }; })
-          : d.devices.map(function (c) { return { name: c.name, icon: icon('device', c.name), n: c.n }; }),
-        { cols: [where === 'countries' ? 'country' : 'device', 'visits', 'share'], share: true, unit: where,
-          tabs: tabs('countries or devices', ['countries', 'devices'], where, function (n) { state.whereTab = n; renderGrid(state.data); $('bsWhere').querySelector('[aria-selected="true"]').focus(); }) }));
+      grid.appendChild(list('bsWhere', 'countries', 'No visits in this period yet.',
+        d.countries.map(function (c) { return { name: countryName(c.name), icon: icon('flag', c.name), n: c.n }; }),
+        { cols: ['country', 'visits', 'share'], share: true, unit: 'countries' }));
+      grid.appendChild(deviceCard(d.devices));
       grid.appendChild(list('bsClicks', 'clicks', 'No clicks in this period yet.',
         d.clicks.map(function (c) { var to = c.target ? (c.target[0] === '/' ? pageName(c.target) : c.target) : ''; return { name: clickName(c.label), sub: to ? 'to ' + to : '', n: c.n }; }),
         { cols: ['link', 'clicks'], unit: 'links' }));
