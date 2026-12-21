@@ -219,6 +219,35 @@
       .res-tabs { flex-wrap: wrap; }
     }
 
+
+    /* ── Locked Vault preview: a peek row, the ask, then blurred rows that fade (Dec 2026, round 4.4) ── */
+    .vault-ask { display: none; }
+    body.vault-preview .vault-ask {
+      grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-l); align-items: center;
+      margin-top: var(--space-xs); padding: var(--space-m) 0 var(--space-xs); border-top: 1px solid var(--line); /* 24px either side of the line */
+    }
+    .vault-ask-title { font-size: var(--fs-h2); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 var(--space-xs); }
+    .vault-ask-desc { font-size: var(--fs-body); line-height: 1.6; color: var(--text-2); margin: 0; text-wrap: pretty; }
+    .vault-ask-form { display: flex; flex-direction: column; gap: var(--space-xs); }
+    .vault-ask-labelrow { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-s); flex-wrap: wrap; }
+    .vault-ask-hint, .vault-ask-fine { font-size: var(--fs-small); line-height: 1.5; color: var(--text-3); margin: 0; }
+    .vault-ask-fine a { color: var(--dark); text-underline-offset: 3px; }
+    .vault-ask-fine a:hover, .vault-ask-fine a:active { text-decoration-thickness: 2px; }
+    .vault-ask-field { display: flex; }
+    .vault-ask-field .vp-input { flex: 1; min-width: 0; border-radius: var(--radius-sm) 0 0 var(--radius-sm); border-right: 0; }
+    .vault-ask-field .vp-btn { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; white-space: nowrap; }
+    .vault-ask .vp-error::before { content: "! "; font-weight: 700; color: var(--coral); }
+    body.vault-preview .res-card.is-peek .res-card-desc { filter: blur(5px); user-select: none; }
+    body.vault-preview .res-card.is-deep { cursor: default; }
+    body.vault-preview .res-card.is-deep:hover, body.vault-preview .res-card.is-deep:active { transform: none; border-color: var(--line); }
+    body.vault-preview .res-card.is-deep .res-card-name, body.vault-preview .res-card.is-deep .res-card-desc { filter: blur(5px); user-select: none; }
+    body.vault-preview .res-card.is-deep .res-card-footer { visibility: hidden; }
+    body.vault-preview .res-card.is-fade { -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 85%); mask-image: linear-gradient(to bottom, #000 0%, transparent 85%); }
+    body.vault-preview .res-card.is-cut { display: none; }
+    @media (max-width: 900px) {
+      body.vault-preview .vault-ask { grid-template-columns: 1fr; gap: var(--space-m); }
+    }
+
     /* ── Vault lock badge on the tab ── */
     .res-tab--vault {
       display: inline-flex;
@@ -520,6 +549,25 @@
       <div id="tab-vault" class="res-tab-panel" hidden>
         <h2 class="vault-sr-only">the vault</h2>
         <div class="res-grid">
+          <div class="vault-ask" id="vaultAsk">
+            <div>
+              <h3 class="vault-ask-title">the good stuff is in here.</h3>
+              <p class="vault-ask-desc">Claude skills, 50+ UX portfolios and more, free when you join my monthly letter.</p>
+            </div>
+            <form class="vault-ask-form" id="vaultAskForm" novalidate>
+              <div class="vault-ask-labelrow">
+                <label class="vp-label" for="vaultAskEmail">your email</label>
+                <span class="vault-ask-hint" id="vaultAskHint">Already a reader? Same email works.</span>
+              </div>
+              <div class="vault-ask-field">
+                <input class="vp-input" id="vaultAskEmail" name="email" type="email" autocomplete="email" placeholder="you@email.com" aria-describedby="vaultAskHint vaultAskError" required>
+                <button class="vp-btn" type="submit" data-analytics="vault-ask-unlock">unlock the vault</button>
+              </div>
+              <p class="vp-error" id="vaultAskError" role="alert" hidden></p>
+              <p class="vault-ask-fine">Unsubscribe any time. <a href="/privacy">Privacy</a></p>
+            </form>
+          </div>
+
           <div data-cat="claude-skills" data-label="" data-added="2026-12-15T10:59:43-06:00" data-order="0" class="res-card res-card--vault res-feature">
             <h3 class="res-card-name"><a class="res-card-link" href="/claude-skills">my favourite Claude skills</a></h3>
             <p class="res-card-desc" id="rc-desc-feature">All the skills I've made, trust, and the ones I'm testing now.</p>
@@ -751,6 +799,67 @@
       return path;
     }
 
+
+    // ── Locked Vault preview ──
+    // Row 1 (one card per column): chips and titles clear, descriptions blurred; a click opens the popup and,
+    // after unlocking, the card's page. Then the ask (its own email form). Then two rows blurred, not clickable,
+    // the last one fading. The rest stay hidden. Re-laid out when the number of columns changes.
+    const vaultAsk = document.getElementById('vaultAsk');
+    function columns() { return getComputedStyle(vaultGrid).gridTemplateColumns.split(' ').filter(Boolean).length || 1; }
+    function clearPreview() {
+      vaultCards.forEach(c => {
+        c.classList.remove('is-peek', 'is-deep', 'is-fade', 'is-cut');
+        if (c.dataset.previewInert) { c.inert = false; c.removeAttribute('aria-hidden'); delete c.dataset.previewInert; }
+        c.querySelectorAll('[data-preview-hidden]').forEach(d => { d.removeAttribute('aria-hidden'); delete d.dataset.previewHidden; });
+      });
+    }
+    function layoutPreview() {
+      clearPreview();
+      const cols = columns();
+      const regular = Array.from(vaultGrid.querySelectorAll('.res-card:not(.res-feature)'));
+      regular.forEach((c, i) => {
+        if (i < cols) {
+          c.classList.add('is-peek');
+          const d = c.querySelector('.res-card-desc'); if (d) { d.setAttribute('aria-hidden', 'true'); d.dataset.previewHidden = '1'; }
+        } else if (i < cols * 3) {
+          c.classList.add('is-deep');
+          if (i >= cols * 2) c.classList.add('is-fade');
+          c.inert = true; c.setAttribute('aria-hidden', 'true'); c.dataset.previewInert = '1';
+        } else c.classList.add('is-cut');
+      });
+      const lastPeek = regular[Math.min(cols, regular.length) - 1];
+      if (lastPeek) lastPeek.after(vaultAsk);
+    }
+    let lastCols = 0;
+    window.addEventListener('resize', () => {
+      if (!document.body.classList.contains('vault-preview')) return;
+      const c = columns(); if (c !== lastCols) { lastCols = c; layoutPreview(); }
+    });
+    // A click on a clear card (or its title link) opens the popup; after unlocking it goes to that card's page
+    vaultGrid.addEventListener('click', e => {
+      if (!document.body.classList.contains('vault-preview')) return;
+      const card = e.target.closest('.res-card');
+      if (!card || card.classList.contains('is-deep')) return;
+      e.preventDefault(); e.stopPropagation();
+      const link = card.querySelector('.res-card-link');
+      const path = link && link.origin === location.origin ? link.pathname : null;
+      window.Vault.open(path);
+    }, true);
+    // The ask's own form: check the email here, then hand it to the popup's Kit check, which shows the result
+    const askForm = document.getElementById('vaultAskForm');
+    const askInput = document.getElementById('vaultAskEmail');
+    const askError = document.getElementById('vaultAskError');
+    function askSetError(msg) { askError.textContent = msg; askError.hidden = !msg; askInput.setAttribute('aria-invalid', msg ? 'true' : 'false'); }
+    askInput.addEventListener('input', () => askSetError(''));
+    askForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const email = askInput.value.trim();
+      if (!window.Vault.validEmail(email)) { askSetError('Please enter a valid email address.'); askInput.focus(); return; }
+      askSetError('');
+      window.Vault.submitEmail(email);
+    });
+    document.addEventListener('vault:unlocked', () => { document.body.classList.remove('vault-preview'); clearPreview(); });
+
     // ── Filtering: area + category + label (same toolbar as UX portfolios) ──
     filtersEl.querySelectorAll('.pf-opt-n').forEach(n => {
       const [g, v] = n.dataset.n.split(':');
@@ -788,20 +897,18 @@
 
     function setArea(area, opts) {
       if (!AREAS.includes(area)) area = 'tools';
-      if (area === 'vault' && document.body.classList.contains('vault-locked')) {
-        areaSelect.value = state.area;
-        window.Vault.open();
-        return false;
-      }
+      const preview = area === 'vault' && document.body.classList.contains('vault-locked');
+      document.body.classList.toggle('vault-preview', preview);
       state.area = area;
       areaLinks.forEach(l => {
         if (l.dataset.area === area) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current');
       });
       areaSelect.value = area;
       resPanels.forEach(p => { p.hidden = p.id !== 'tab-' + area; });
-      filtersEl.hidden = area !== 'vault';
-      if (area !== 'vault') boxes.forEach(b => { b.checked = false; });
+      filtersEl.hidden = area !== 'vault' || preview;
+      if (area !== 'vault' || preview) boxes.forEach(b => { b.checked = false; });
       applyFilters();
+      if (preview) layoutPreview(); else clearPreview();
       if (!opts || opts.sync !== false) syncUrl();
       return true;
     }

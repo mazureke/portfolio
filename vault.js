@@ -7,6 +7,9 @@
    3. Their email, checked against Kit: confirmed → opens now; new or unconfirmed → "check your inbox",
       then this tab checks Kit every 15 s for 10 min, plus an "I've confirmed" link.
 
+   Resources shows a locked Vault as a preview with its own email form (Vault.submitEmail); card clicks call
+   Vault.open(next) so the unlock or the confirm link takes them to that card's page.
+
    Pages:
    - Add data-vault-gate to the part that fades on a locked visit (it becomes inert),
      data-vault-swap to a control the unlock button should replace in place, and
@@ -70,6 +73,8 @@
     '</div>';
 
   var root, lastFocus, pollTimer, pollUntil, pollToken, tsWidget, tsToken, tsWaiters = [];
+  var pendingNext = null; // a Vault page a locked card click was heading to (our own pages only)
+  function safeNext(path) { return typeof path === 'string' && /^\/(claude-skills|case-study-to-presentation|ux-portfolios)(\/|\?|$)/.test(path) ? path : null; }
   var tsState = 'not loaded'; // where Cloudflare's check is up to (used to skip waiting after an error)
 
   function build() {
@@ -94,8 +99,9 @@
       else if (el.dataset.vpInert) { el.inert = false; delete el.dataset.vpInert; }
     });
   }
-  function open() {
+  function open(next) {
     if (unlocked) return;
+    pendingNext = safeNext(next);
     build();
     if (!root.hidden) return;
     lastFocus = document.activeElement;
@@ -111,6 +117,7 @@
   function close() {
     if (!root || root.hidden) return;
     root.hidden = true;
+    pendingNext = null;
     document.documentElement.classList.remove('vp-open');
     setInert(false);
     document.removeEventListener('keydown', onKey);
@@ -228,8 +235,9 @@
   function escapeHtml(s) { return s.replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function showInbox(email, data) {
     // Remember this Vault page, so the confirm link (which lands on Resources) brings them back here
-    if (/^\/(claude-skills|case-study-to-presentation|ux-portfolios)(\/|$)/.test(location.pathname)) {
-      try { localStorage.setItem('em_vault_next', JSON.stringify({ p: location.pathname, t: Date.now() })); } catch (e) {}
+    var back = pendingNext || (/^\/(claude-skills|case-study-to-presentation|ux-portfolios)(\/|$)/.test(location.pathname) ? location.pathname : null);
+    if (back) {
+      try { localStorage.setItem('em_vault_next', JSON.stringify({ p: back, t: Date.now() })); } catch (e) {}
     }
     var who = '<span class="vp-email">' + escapeHtml(email) + '</span>';
     root.querySelector('#vpInboxDesc').innerHTML = data.returning
@@ -294,6 +302,7 @@
 
   /* ── Unlock ───────────────────────────────────────────────── */
   function unlock(message) {
+    var goTo = pendingNext;
     unlocked = true;
     remember();
     // They're already on the page they started from, so the "bring me back here" note isn't needed any more
@@ -309,6 +318,8 @@
     if (root && !root.hidden) close();
     if (message) toast(message);
     document.dispatchEvent(new CustomEvent('vault:unlocked'));
+    // A card click started this: take them straight to the page they wanted (this browser is remembered now)
+    if (goTo && goTo !== location.pathname) { try { localStorage.removeItem('em_vault_next'); } catch (e) {} location.href = goTo; }
   }
 
   /* ── Toast: 6 s, pauses on hover or focus, ×, Esc ─────────── */
@@ -355,9 +366,22 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
+  // An email typed into a form on the page (Resources' Vault preview): run the same Kit check as the popup,
+  // and show its result (check your inbox, or welcome back) in the popup.
+  function submitEmail(email, next) {
+    if (unlocked) return;
+    build();
+    root.querySelector('#vpEmail').value = email;
+    showStep('form');
+    open(next);
+    onSubmit({ preventDefault: function () {} });
+  }
+
   window.Vault = {
     isUnlocked: function () { return unlocked; },
     open: open,
+    submitEmail: submitEmail,
+    validEmail: function (v) { return EMAIL_RE.test(v); },
     close: close,
     unlock: unlock
   };
