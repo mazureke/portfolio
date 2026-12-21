@@ -165,10 +165,12 @@ module.exports = async (req, res) => {
     // The Vault funnel fails on its own, never the whole report.
     let funnel = null;
     try {
-      const [fr, stops, link, daily] = await Promise.all([q(FUNNEL, inPeriod), q(STOPS, inPeriod), q(CONFIRM_LINK, inPeriod), q(FUNNEL_DAILY, inPeriod)]);
-      const byDay = Object.fromEntries(daily.map(x => [x.bucket, x]));
+      // The trend line is extra: if its query fails, the funnel still shows without it.
+      const [fr, stops, link, daily] = await Promise.all([q(FUNNEL, inPeriod), q(STOPS, inPeriod), q(CONFIRM_LINK, inPeriod),
+        q(FUNNEL_DAILY, inPeriod).catch(e => { console.error('analytics funnel trend failed:', e.message); return null; })]);
+      const byDay = Object.fromEntries((daily || []).map(x => [x.bucket, x]));
       const days = [];
-      for (let d = start; d < today; d = addDays(d, 1)) days.push({ key: d, reached: (byDay[d] && byDay[d].reached) || 0, got: (byDay[d] && byDay[d].got) || 0 });
+      if (daily) for (let d = start; d < today; d = addDays(d, 1)) days.push({ key: d, reached: (byDay[d] && byDay[d].reached) || 0, got: (byDay[d] && byDay[d].got) || 0 });
       let kit = null, kitError = false;
       try { kit = await kitNewSubscribers(q, start, today); } catch (e) { kitError = true; console.error('analytics kit count failed:', e.message); }
       const r = fr[0] || {};
