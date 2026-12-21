@@ -335,7 +335,7 @@
     .nl-signup h3 { font-size: var(--fs-h3); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: var(--space-xs); }
     .nl-signup > p { font-size: var(--fs-small); line-height: 1.65; color: var(--text-2); margin-bottom: var(--space-m); text-wrap: pretty; }
     .nl-signup form { display: flex; flex-direction: column; gap: var(--space-xs); }
-    .nl-signup .vp-btn { width: 100%; }
+    .nl-signup .vp-btn { width: 100%; padding-inline: var(--space-s); white-space: nowrap; } /* "subscribe to the newsletter" stays on one line down to 320px */
     .nl-signup .vault-ask-fine { margin-top: var(--space-xs); }
     .nl-signup .vp-error::before { content: "! "; font-weight: 700; color: var(--coral); }
     body.nl-searching .nl-signup { display: none !important; }
@@ -721,14 +721,14 @@
             <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">4 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
           </article>
           <div class="nl-signup" id="nlSignup">
-            <h3>get the next one.</h3>
-            <p>A letter once a month, around what I’m learning as a senior designer. Every past letter opens&nbsp;up&nbsp;too.</p>
+            <h3>never miss a letter.</h3>
+            <p>New ones land in your inbox as I send them, and every past letter unlocks&nbsp;too.</p>
             <form id="nlSignupForm" novalidate>
               <label class="vp-label" for="nlSignupEmail">your email</label>
               <input class="vp-input" id="nlSignupEmail" name="email" type="email" autocomplete="email" aria-describedby="nlSignupError nlSignupFine" required>
               <p class="vp-error" id="nlSignupError" role="alert" hidden></p>
-              <button class="vp-btn" type="submit" data-analytics="newsletters-signup">unlock</button>
-              <p class="vault-ask-fine" id="nlSignupFine">Already subscribed? The same email unlocks every letter here.<br>Unsubscribe any time. <a href="/privacy">Privacy</a></p>
+              <button class="vp-btn" type="submit" data-analytics="newsletters-signup">subscribe to the newsletter</button>
+              <p class="vault-ask-fine" id="nlSignupFine">Already subscribed? Use the same email.<br>Unsubscribe any time. <a href="/privacy">Privacy</a></p>
             </form>
           </div>
           <article class="res-card nl-card" data-slug="i-m-going-to-config-except-i-m-not" data-date="2026-06-10">
@@ -876,16 +876,16 @@
           <div class="vault-ask" id="vaultAsk"><div class="vault-ask-bg" id="vaultAskBg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
             <div>
               <h3 class="vault-ask-title">the good stuff is in here.</h3>
-              <p class="vault-ask-desc">Claude skills, 50+ UX portfolios and more, free when you join my monthly letter.</p>
+              <p class="vault-ask-desc">Unlock the resources I keep coming back to, and get my newsletter with new tools and lessons as I find&nbsp;them.</p>
             </div>
             <form class="vault-ask-form" id="vaultAskForm" novalidate>
               <label class="vp-label" for="vaultAskEmail">your email</label>
               <div class="vault-ask-field">
                 <input class="vp-input" id="vaultAskEmail" name="email" type="email" autocomplete="email" aria-describedby="vaultAskError vaultAskHint" required>
-                <button class="vp-btn" type="submit" data-analytics="vault-ask-unlock">unlock</button>
+                <button class="vp-btn" type="submit" data-analytics="vault-ask-unlock">unlock the vault</button>
               </div>
               <p class="vp-error" id="vaultAskError" role="alert" hidden></p>
-              <p class="vault-ask-fine" id="vaultAskHint">Already a reader? Same email&nbsp;works.<br>Unsubscribe any time. <a href="/privacy">Privacy</a></p>
+              <p class="vault-ask-fine" id="vaultAskHint">Already subscribed? Use the same email.<br>Unsubscribe any time. <a href="/privacy">Privacy</a></p>
             </form>
           </div>
 
@@ -1286,7 +1286,7 @@
       vault: 'My stash of favourite freebies.',
       tools: 'The tools I actually use.',
       courses: 'Courses worth the money.',
-      newsletters: 'A letter once a month, around what I’m learning as a senior designer.'
+      newsletters: 'Lessons from my work as a senior designer, shared as I learn them.'
     };
     const pageLead = document.querySelector('.page-hero .page-lead');
     const glue = t => { const w = t.split(' '); return w.length <= 3 ? w.join('\u00a0') : w.slice(0, -3).join(' ') + ' ' + w.slice(-3).join('\u00a0'); }; // last 3 words wrap together (BRAND.md)

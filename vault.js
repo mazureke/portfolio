@@ -58,20 +58,31 @@
       '</div>' +
     '</div>';
   }
+  var FINE = 'Already subscribed? Use the same email. Unsubscribe any time. <a href="/privacy">Privacy</a>';
   var COPY = {
     vault: {
       title: 'the good stuff is in here.',
-      desc: 'Everything I’ve saved for you, from Claude skills to 50+ UX portfolios. Subscribe to my monthly letter to unlock it all. Already a reader? Use the email you subscribed with.',
-      btn: 'unlock',
-      opens: 'the Vault'
+      desc: 'Unlock the resources I keep coming back to, and get my newsletter with new tools and lessons as I find them.'
     },
     newsletter: {
       title: 'pop in your email to read it.',
-      desc: 'Every letter I’ve sent lives here for subscribers, this one included. Subscribe and I’ll send you a new one each month. Already a reader? Use the email you subscribed with.',
-      btn: 'unlock',
-      opens: 'my letters'
+      desc: 'Unlock every past letter and get new ones as I send them.',
+      btn: 'unlock this letter',
+      opens: 'every letter'
     }
   };
+  // Each Vault page names what its button unlocks (Emilie, Dec 21, 2026).
+  function spot() {
+    var p = location.pathname;
+    if (/^\/ux-portfolios(\/|$)/.test(p)) return { btn: 'unlock the portfolios', opens: 'the portfolios' };
+    if (/^\/claude-skills(\/|$)/.test(p)) return { btn: 'unlock the skills', opens: 'the skills' };
+    if (/^\/case-study-to-presentation(\/|$)/.test(p)) return { btn: 'unlock this skill', opens: 'this skill' };
+    return { btn: 'unlock the vault', opens: 'the vault' };
+  }
+  function copyFor(k) {
+    var c = COPY[k], s = k === 'vault' ? spot() : {};
+    return { title: c.title, desc: c.desc, btn: c.btn || s.btn, opens: c.opens || s.opens };
+  }
   var kind = 'vault';
 
   var HTML =
@@ -81,15 +92,15 @@
       '<div class="vp-media">' + FAN + '</div>' +
       '<div class="vp-step" data-step="form">' +
         '<h2 class="vp-title" id="vpTitle">the good stuff is in here.</h2>' +
-        '<p class="vp-desc" id="vpDesc">Everything I’ve saved for you, from Claude skills to 50+ UX portfolios. Subscribe to my monthly letter to unlock it all. Already a reader? Use the email you subscribed with.</p>' +
+        '<p class="vp-desc" id="vpDesc"></p>' +
         '<form class="vp-form" novalidate>' +
           '<label class="vp-label" for="vpEmail">your email</label>' +
           '<input class="vp-input" id="vpEmail" name="email" type="email" autocomplete="email" aria-describedby="vpError" required>' +
           '<div class="vp-trap" aria-hidden="true"><label for="vpWebsite">Leave this empty</label><input id="vpWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>' +
           '<p class="vp-error" id="vpError" role="alert" hidden></p>' +
-          '<button class="vp-btn" type="submit"><span class="vp-btn-text">unlock</span><span class="vp-spinner" aria-hidden="true"></span></button>' +
+          '<button class="vp-btn" type="submit"><span class="vp-btn-text"></span><span class="vp-spinner" aria-hidden="true"></span></button>' +
         '</form>' +
-        '<p class="vp-fine">Unsubscribe any time. <a href="/privacy">Privacy</a></p>' +
+        '<p class="vp-fine">' + FINE + '</p>' +
       '</div>' +
       '<div class="vp-step" data-step="inbox" hidden>' +
         '<h2 class="vp-title" id="vpInboxTitle" tabindex="-1">check your inbox.</h2>' +
@@ -150,7 +161,7 @@
   }
   function setKind(opts) {
     kind = opts && opts.kind === 'newsletter' ? 'newsletter' : 'vault';
-    var c = COPY[kind];
+    var c = copyFor(kind);
     root.querySelector('#vpTitle').textContent = c.title;
     root.querySelector('#vpDesc').textContent = c.desc;
     root.querySelector('.vp-form .vp-btn-text').textContent = c.btn;
@@ -308,8 +319,8 @@
     }
     var who = '<span class="vp-email">' + escapeHtml(email) + '</span>';
     root.querySelector('#vpInboxDesc').innerHTML = data.returning
-      ? 'Look for my confirm email from howdy@dandydesign.ca at ' + who + '. Its button opens ' + COPY[kind].opens + ' on any device.'
-      : 'I sent a confirm email to ' + who + '. Its button opens ' + COPY[kind].opens + ' on any device.';
+      ? 'Look for my confirm email from howdy@dandydesign.ca at ' + who + '. Its button unlocks ' + copyFor(kind).opens + ' on any device.'
+      : 'I sent a confirm email to ' + who + '. Its button unlocks ' + copyFor(kind).opens + ' on any device.';
     var mail = root.querySelector('.vp-open-mail');
     if (data.provider && data.provider.url) {
       mail.href = data.provider.url;
@@ -418,7 +429,7 @@
     gated.forEach(function (el) { el.inert = true; });
     var cta = document.createElement('div');
     cta.className = 'vault-gate-cta';
-    cta.innerHTML = '<button type="button" class="vp-btn">unlock</button>';
+    cta.innerHTML = '<button type="button" class="vp-btn">' + spot().btn + '</button>';
     cta.querySelector('button').addEventListener('click', open);
     // data-vault-swap: a locked control (e.g. the skill download) that the unlock button replaces in place.
     var swap = document.querySelector('[data-vault-swap]');
