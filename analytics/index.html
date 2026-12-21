@@ -93,6 +93,8 @@
     .bs-step .bs-bar::before { background: var(--pink-tint); }
     .bs-step.sub .bs-bar { padding-left: var(--space-m); }
     .bs-step.sub .bs-bar::before { background: var(--off-white); }
+    .bs-cols.bs-step-cols { grid-template-columns: minmax(0, 1fr) 72px 120px; gap: var(--space-s); }
+    .bs-step { grid-template-columns: minmax(0, 1fr) 72px 120px; }
     .bs-step .pct { text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .bs-side { display: flex; flex-direction: column; gap: var(--space-s); }
     .bs-kit { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--space-s); }
@@ -157,7 +159,9 @@
       .bs-select { flex: 1 1 0; min-width: 0; padding-left: 12px; padding-right: 32px; background-position: right 12px center; }
       .bs-logo img { width: 130px; }
       .bs-visit { grid-template-columns: 1fr; gap: 2px; }
-      .bs-step { grid-template-columns: minmax(0, 1fr) 48px 80px; gap: var(--space-xs); }
+      .bs-step, .bs-cols.bs-step-cols { grid-template-columns: minmax(0, 1fr) 40px 88px; gap: var(--space-xs); }
+      .bs-step .pct { white-space: normal; }
+      .bs-step .bs-bar > span { white-space: normal; overflow: visible; } /* step names wrap on phones instead of being cut off */
     }
     @media (prefers-reduced-motion: reduce) { .bs-tip { transition: none; } .bs-btn:active { transform: none; } }
   </style>
@@ -546,17 +550,18 @@
         ['got in', s.gotNew + s.gotExisting, s.submitted]
       ];
       var ol = el('ol', { class: 'bs-steps' });
-      function row(name, n, prev, sub) {
+      function row(name, n, prevText, sub) {
         ol.appendChild(el('li', { class: 'bs-step' + (sub ? ' sub' : '') }, [
           el('div', { class: 'bs-bar', style: '--w:' + (top ? Math.max(2, n / top * 100) : 2) + '%' }, [el('span', { text: name })]),
           el('span', { class: 'bs-n', text: fmt(n) }),
-          el('span', { class: 'pct', text: prev == null ? (top ? '100%' : '\u2013') : pct(n, prev) + ' of last' })
+          el('span', { class: 'pct', text: prevText })
         ]));
       }
-      rows.forEach(function (r) { row(r[0], r[1], r[2]); });
-      row('new reader (confirm email sent)', s.gotNew, s.submitted, true);
-      row('existing reader (opened straight away)', s.gotExisting, s.submitted, true);
-      var left = el('div', null, [ol]);
+      rows.forEach(function (r) { row(r[0], r[1], r[2] == null ? '' : pct(r[1], r[2])); });
+      var got = s.gotNew + s.gotExisting;
+      row('new reader (confirm email sent)', s.gotNew, pct(s.gotNew, got) + ' of got in', true);
+      row('existing reader (opened straight away)', s.gotExisting, pct(s.gotExisting, got) + ' of got in', true);
+      var left = el('div', null, [el('div', { class: 'bs-cols bs-step-cols', 'aria-hidden': 'true' }, [el('span', { text: 'step' }), el('span', { text: 'visitors' }), el('span', { text: 'from step before' })]), ol]);
       if (!top) left.appendChild(el('p', { class: 'bs-note', text: 'No locked Vault visits in this period yet. It fills in as people arrive.' }));
 
       var kitText = f.kitNew == null ? (f.kitError ? 'Kit didn\u2019t answer just now.' : 'Kit isn\u2019t connected here.') : null;
