@@ -222,14 +222,14 @@
     }
 
 
-    /* ── Locked Vault preview: one clear row, the ask, then two blurred rows fading out; the page ends there (Dec 2026, option B) ── */
+    /* ── Locked Vault preview: titles clear, descriptions blurred; one row, the ask, more cards cut off at the screen's bottom edge; the page ends there (Dec 2026, option B) ── */
     body.vault-preview #tab-vault .res-grid {
       overflow-y: clip; padding-top: var(--space-xs); margin-top: calc(-1 * var(--space-xs)); /* room for the hover lift and focus ring */
-      -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 220px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 220px), transparent);
     }
     body.vault-preview .res-toolbar { position: static; } /* its filters are hidden while locked, so it mustn't sit over the ask when scrolled */
     body.vault-preview .vault-ask > * { min-width: 0; }
-    body.vault-preview .footer { display: none; } /* so scrolling stops at the blurred cards under the ask; the menu stays at the top, Privacy is in the ask */
+    body.vault-preview .footer { display: none; }
+    body.vault-preview .res-body { padding-bottom: 0 !important; } /* the page ends where the cards are cut off */ /* so scrolling stops at the blurred cards under the ask; the menu stays at the top, Privacy is in the ask */
     .vault-ask { display: none; }
     body.vault-preview .vault-ask {
       grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-l); align-items: center;
@@ -311,7 +311,7 @@
       </div>
     </div>
 
-    <div class="container" style="padding-bottom:100px">
+    <div class="container res-body" style="padding-bottom:100px">
 
       <div class="res-layout">
 
@@ -754,24 +754,31 @@
 
 
     // ── Locked Vault preview ──
-    // One row: chips and titles clear, descriptions blurred; hover shows the corner arrow, a click opens the popup
-    // and, after unlocking, the card's page. Then the ask (its own email form). Then two rows blurred, not clickable,
-    // the second fading to nothing. The page ends there (no footer while locked), so scrolling stops with the ask
-    // and the blurred cards in view (Emilie's call, Dec 20, 2026). Re-laid out when the columns change.
+    // Every card shows its chip and title, with the description blurred; hover shows the corner arrow, a click opens
+    // the popup and, after unlocking, the card's page. One row, then the ask (its own email form), then more cards.
+    // The page ends a screen under the ask (no footer while locked) and cuts the cards off at the bottom edge, so
+    // scrolling stops with the ask in view and the cards looking like they go on (Emilie's call, Dec 20, 2026).
     const vaultAsk = document.getElementById('vaultAsk');
     function columns() { return getComputedStyle(vaultGrid).gridTemplateColumns.split(' ').filter(Boolean).length || 1; }
     // End the page a set distance under the ask, so when scrolling stops the ask is still on screen
     // with blurred cards below it (and the list looks like it goes on).
     function capPreview() {
-      const below = Math.max(240, window.innerHeight - vaultAsk.offsetHeight - 200);
+      // The page ends where the cards are cut off, so at the bottom of the scroll the ask sits ~100px from the top
+      // and the cards run off the bottom of the screen
+      const below = Math.max(240, window.innerHeight - vaultAsk.offsetHeight - 100);
       const end = vaultAsk.offsetTop - vaultGrid.offsetTop + vaultAsk.offsetHeight + below;
       vaultGrid.style.maxHeight = end + 'px';
+      // Cards entirely below the cut can't be seen, so keyboard and screen readers skip them too
+      vaultGrid.querySelectorAll('.res-card.is-peek').forEach(c => {
+        const gone = c.offsetTop - vaultGrid.offsetTop >= end;
+        c.inert = gone; if (gone) c.setAttribute('aria-hidden', 'true'); else c.removeAttribute('aria-hidden');
+      });
     }
     function clearPreview() {
       vaultGrid.style.maxHeight = '';
       vaultCards.forEach(c => {
         c.classList.remove('is-peek', 'is-deep', 'is-fade', 'is-cut');
-        if (c.dataset.previewInert) { c.inert = false; c.removeAttribute('aria-hidden'); delete c.dataset.previewInert; }
+        c.inert = false; c.removeAttribute('aria-hidden');
         c.querySelectorAll('[data-preview-hidden]').forEach(d => { d.removeAttribute('aria-hidden'); delete d.dataset.previewHidden; });
       });
     }
@@ -780,12 +787,9 @@
       const cols = columns();
       const regular = Array.from(vaultGrid.querySelectorAll('.res-card:not(.res-feature)'));
       regular.forEach((c, i) => {
-        if (i < cols) {
+        if (i < cols * 4) {
           c.classList.add('is-peek');
           const d = c.querySelector('.res-card-desc'); if (d) { d.setAttribute('aria-hidden', 'true'); d.dataset.previewHidden = '1'; }
-        } else if (i < cols * 3) {
-          c.classList.add('is-deep');
-          c.inert = true; c.setAttribute('aria-hidden', 'true'); c.dataset.previewInert = '1';
         } else c.classList.add('is-cut');
       });
       const lastPeek = regular[Math.min(cols, regular.length) - 1];
