@@ -180,6 +180,7 @@
     /* ranked panels */
     .bs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-s); margin-top: var(--space-s); }
     .bs-list { padding: var(--space-m); display: flex; flex-direction: column; min-width: 0; scroll-margin-top: var(--space-m); }
+    .bs-titled { display: flex; align-items: center; gap: 2px; min-width: 0; }
     .bs-list-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-s); margin-bottom: var(--space-s); min-height: 32px; }
     .bs-tabs { display: flex; gap: 4px; }
     .bs-tab { font: inherit; font-size: var(--fs-small); font-weight: 500; color: var(--dark); background: none; border: 0; border-radius: var(--radius-sm); padding: 6px 10px; cursor: pointer; }
@@ -310,17 +311,8 @@
       <section class="bs-panel bs-funnel" id="bsFunnel" aria-labelledby="bsFunnelH"></section>
       <div class="bs-grid" id="bsGrid"></div>
       <details class="bs-details bs-defs">
-        <summary>what these numbers mean</summary>
+        <summary>about the pickers</summary>
         <dl>
-          <dt>visits</dt><dd>One browser tab on your site. A new visit starts after 30 minutes away, so one person can make several. It isn't a count of people.</dd>
-          <dt>page views</dt><dd>Every page opened, including the same page twice.</dd>
-          <dt>Vault visits</dt><dd>Visits that opened at least one Vault page: resources, UX portfolios, Claude skills or a skill page.</dd>
-          <dt>resource clicks</dt><dd>Clicks on a Vault card, a Claude skill card or a UX portfolio.</dd>
-          <dt>vault funnel</dt><dd>Visits to a locked Vault page, then each step after: saw the ask (the pink banner mostly on screen for a second, or the popup opening), started typing (tapped or typed in the email field), submitted an email that passed the format check, and got in (a new reader sent the confirm email, or an existing reader let straight in). A visit only counts at a step if it reached every step before it. No email or typed text is ever recorded.</dd>
-          <dt>new subscribers (from Kit)</dt><dd>People who joined your list in this period and have confirmed, from every sign-up place. Confirming often happens later or on another device, so this sits beside the funnel, not inside it.</dd>
-          <dt>likely hiring</dt><dd>A visit that opened 2 or more case studies, or the resume.</dd>
-          <dt>sources</dt><dd>Where each visit came from. A tagged link (dandydesign.ca/go/…) wins; otherwise the site the visitor clicked from. LinkedIn's apps often hide that, so untagged LinkedIn clicks can land in "direct or unknown".</dd>
-          <dt>avg time</dt><dd>Only while the tab is in front and someone scrolled, tapped or typed in the last 30 seconds.</dd>
           <dt>without bots</dt><dd>Leaves out browsers that say they're automated, like crawlers and test scripts. Visits with no scroll or tap still count, since some real people just read.</dd>
           <dt>periods</dt><dd>Whole days in Alberta Time, ending yesterday. Today shows separately as "today so far".</dd>
         </dl>
@@ -430,6 +422,16 @@
     ];
     var HIRING_NOTE = ['Visits that opened 2 or more case studies, or your resume.', 'A hint someone is checking your work, not proof.'];
     // ⓘ toggletip: a button that opens a short note (popover: Esc and a click outside close it).
+    // A heading with its ⓘ note beside it.
+    function titled(h2, name, note, owner) { return note ? el('div', { class: 'bs-titled' }, [h2, info(name, note, owner)]) : h2; }
+    var NOTES = {
+      bsResources: ['Clicks on a Vault card, a Claude skill card or a UX portfolio, most clicked first.'],
+      bsSources: ['Where each visit came from. A dandydesign.ca/go/ link wins; otherwise the site they clicked from.', 'LinkedIn\u2019s apps often hide where a click came from, so untagged LinkedIn visits can land in \u201cdirect or unknown\u201d.'],
+      bsPages: ['Views of each page.', 'Avg time counts only while the tab is in front and someone scrolled, tapped or typed in the last 30 seconds.'],
+      bsWhere: ['Country comes from the visitor\u2019s internet connection, so a VPN can show the wrong one.', 'Device comes from the browser: desktop, phone or tablet.'],
+      bsClicks: ['Links clicked on your site, and where each one went.'],
+      bsFunnel: ['Visits to a locked Vault page, then each step after. A visit counts at a step only if it reached every step before it.', 'Saw the ask: the pink banner or the popup. Got in: a new reader got the confirm email, or an existing reader was let straight in.', 'No email or typed text is ever recorded.']
+    };
     function clearPops(owner) { document.querySelectorAll('.bs-pop[data-owner="' + owner + '"]').forEach(function (n) { n.remove(); }); }
     function withId(n, id) { n.id = id; return n; }
     var noteCount = 0;
@@ -638,7 +640,7 @@
     function list(id, title, empty, items, opts) {
       opts = opts || {};
       var panel = el('section', { class: 'bs-panel bs-list', id: id, 'aria-labelledby': id + 'H' });
-      var head = el('div', { class: 'bs-list-head' }, [el('h2', { class: 'bs-h2', id: id + 'H', text: title })]);
+      var head = el('div', { class: 'bs-list-head' }, [titled(el('h2', { class: 'bs-h2', id: id + 'H', text: title }), title, NOTES[id], 'grid')]);
       if (opts.tabs) head.appendChild(opts.tabs);
       panel.appendChild(head);
       if (!items.length) { panel.appendChild(el('p', { class: 'bs-empty', text: empty })); return panel; }
@@ -677,7 +679,7 @@
     }
 
     function renderGrid(d) {
-      var grid = $('bsGrid'); grid.textContent = '';
+      var grid = $('bsGrid'); grid.textContent = ''; clearPops('grid');
       grid.appendChild(list('bsResources', 'top resources', 'No resource clicks in this period yet.',
         d.resources.map(function (r) { var x = resourceName(r.key); return { name: x.name, sub: x.kind ? '(' + x.kind + ')' : '', n: r.n }; }),
         { cols: ['resource', 'clicks'] }));
@@ -704,7 +706,7 @@
 
       // likely hiring visits: a list of visits, not a ranking
       var h = el('section', { class: 'bs-panel bs-list', id: 'bsHiring', 'aria-labelledby': 'bsHiringH' }, [
-        el('div', { class: 'bs-list-head' }, [el('h2', { class: 'bs-h2', id: 'bsHiringH', text: 'likely hiring visits' })])]);
+        el('div', { class: 'bs-list-head' }, [titled(el('h2', { class: 'bs-h2', id: 'bsHiringH', text: 'likely hiring visits' }), 'likely hiring visits', HIRING_NOTE, 'grid')])]);
       if (!d.hiring.length) h.appendChild(el('p', { class: 'bs-empty', text: 'None in this period. A visit counts when it opens 2+ case studies or your resume.' }));
       d.hiring.slice(0, state.open.bsHiring ? 50 : 5).forEach(function (v) {
         var did = v.caseStudies.map(pageName).join(', ');
@@ -737,6 +739,8 @@
       var c = d.check;
       if (d.env === 'production' && c && !c.ok) box.appendChild(banner('alert', ICON_WARN, 'Tracking needs a look.', 'The daily check (' + when(c.at) + ') found: ' + c.problems.join('; ') + '. Some visits may be missing until it\u2019s fixed.'));
       else if (d.env === 'production' && c && Date.now() - Date.parse(c.at) > 36 * 3600000) box.appendChild(banner('alert', ICON_WARN, 'Tracking check stopped.', 'It hasn\u2019t run since ' + when(c.at) + ', so it can\u2019t confirm visits are being counted.'));
+      // a labelled landmark only while it holds a banner, so screen readers can jump to it
+      if (box.children.length) { box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'notices'); } else { box.removeAttribute('role'); box.removeAttribute('aria-label'); }
 
       // the period picker shows its dates
       var last = new Date(new Date(d.today + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
@@ -836,7 +840,7 @@
     }
     function renderFunnel(d) {
       var box = $('bsFunnel'); box.textContent = ''; clearPops('funnel');
-      box.appendChild(el('div', { class: 'bs-chart-head' }, [el('h2', { class: 'bs-h2', id: 'bsFunnelH', text: 'vault funnel' }),
+      box.appendChild(el('div', { class: 'bs-chart-head' }, [titled(el('h2', { class: 'bs-h2', id: 'bsFunnelH', text: 'vault funnel' }), 'the vault funnel', NOTES.bsFunnel, 'funnel'),
         el('span', { class: 'bs-today', text: 'visits that reached each step, after every step before it' })]));
       var f = d.funnel;
       if (!f) { box.appendChild(el('p', { class: 'bs-empty', text: 'The funnel couldn\u2019t load just now. The rest of the page is fine.' })); return; }
@@ -851,7 +855,7 @@
       var ol = el('ol', { class: 'bs-fun' });
       steps.forEach(function (st) {
         var keptPct = top ? st.n / top * 100 : 0, lostN = st.before == null ? 0 : st.before - st.n, lostPct = top ? lostN / top * 100 : 0;
-        var said = st.name + ': ' + fmt(st.n) + ' visitors' + (st.before == null ? '' : ', ' + pct(st.n, st.before) + ' of the step before, ' + fmt(lostN) + ' left') + (st.sub ? ' (' + st.sub + ')' : '') + '.';
+        var said = st.name + ': ' + fmt(st.n) + (st.n === 1 ? ' visit' : ' visits') + (st.before == null ? '' : ', ' + pct(st.n, st.before) + ' of the step before, ' + fmt(lostN) + ' left') + (st.sub ? ' (' + st.sub + ')' : '') + '.';
         var track = el('div', { class: 'bs-fun-track', 'aria-hidden': 'true' }, [
           lostN ? el('div', { class: 'bs-fun-lost', style: 'height:' + lostPct + '%;--size:' + lostPct + '%', title: fmt(lostN) + ' left at this step' }, [lostPct >= 12 ? el('span', { text: '\u2212' + fmt(lostN) }) : null]) : null,
           st.n ? el('div', { class: 'bs-fun-kept' + (keptPct < 15 ? ' tiny' : ''), style: 'height:' + keptPct + '%;--size:' + keptPct + '%' },
