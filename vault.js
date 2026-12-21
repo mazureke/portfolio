@@ -434,14 +434,14 @@
 
   // An email typed into a form on the page (Resources' Vault preview): run the same Kit check as the popup,
   // and show its result (check your inbox, or welcome back) in the popup.
-  function submitEmail(email, next) {
+  function submitEmail(email, next, opts) {
     if (unlocked) return;
     build();
-    setKind(null);
+    setKind(opts);
     root.querySelector('#vpEmail').value = email;
     showStep('form');
     viaBanner = true;
-    open(next);
+    open(next, opts);
     onSubmit({ preventDefault: function () {} });
   }
 

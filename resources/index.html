@@ -312,72 +312,40 @@
     .nl-card .nl-date { font-size: var(--fs-small); line-height: 1.4; color: var(--text-3); margin-bottom: var(--space-xs); }
     .nl-card .res-card-name { text-wrap: balance; }
     .nl-card .nl-meta { display: flex; align-items: center; gap: 6px; margin-top: var(--space-s); font-size: var(--fs-small); line-height: 1.4; color: var(--text-3); }
-    /* ── Featured newest letter (preview: three layouts, ?featured=a|b|c, to pick one) ──
-       a: one wide card across the row, text left, the letter picture right (GitBook, Assembly)
-       b: the newest letter across two columns with its picture on top, the next three as a list beside it (Mural, Slack)
-       c: the newest letter across two columns, a signup card beside it (Codecademy, Hashnode) */
-    .nl-feature-media { position: relative; overflow: hidden; background: var(--off-white); border-radius: var(--radius-sm); }
+    /* ── Featured newest letter (Emilie's pick, Dec 21, 2026: layout c): the newest letter across two columns with the
+       letter picture on top, and a "get the next one." signup card beside it (like Codecademy and Hashnode on Mobbin).
+       Unlocked browsers don't see the signup, so the next letter takes its place. Everything is a plain card while searching. */
+    .nl-feature-media, .nl-feature-tag, .nl-cta { display: none; }
+    .nl-card--feature { grid-column: span 2; }
+    .nl-card--feature .nl-feature-media { display: block; position: relative; overflow: hidden; order: -2; height: 240px; margin-bottom: var(--space-m); background: var(--off-white); border-radius: var(--radius-sm); }
     .nl-feature-media .vp-sheet--front { transform: translateX(-50%) rotate(-2deg) scale(0.74); }
     .nl-feature-media .vp-sheet--l { transform: translateX(-50%) translateX(-170px) translateY(26px) rotate(-8deg) scale(0.62); }
     .nl-feature-media .vp-sheet--r { transform: translateX(-50%) translateX(170px) translateY(26px) rotate(7deg) scale(0.62); }
+    .nl-card--feature .nl-feature-tag { display: inline-block; order: -1; align-self: flex-start; margin-bottom: var(--space-s); }
     .nl-card--feature .res-card-name { font-size: var(--fs-h2); letter-spacing: -0.02em; line-height: 1.2; }
     .nl-card--feature .res-card-desc { font-size: var(--fs-body); line-height: 1.6; color: var(--text-2); flex: 0 1 auto; }
-    .nl-feature-tag { align-self: flex-start; justify-self: start; margin-bottom: var(--space-s); }
-    .nl-cta { margin-top: var(--space-m); align-self: flex-start; }
+    .nl-card--feature .nl-cta { display: block; margin-top: var(--space-m); align-self: flex-start; }
     .nl-card--feature:hover .nl-cta { text-decoration: underline; }
-    .nl-feature-media, .nl-feature-tag, .nl-cta, .nl-also, .nl-signup { display: none; }
-    body[data-nl-feature] .nl-card--feature .nl-feature-media,
-    body[data-nl-feature] .nl-card--feature .nl-feature-tag,
-    body[data-nl-feature] .nl-card--feature .nl-cta { display: block; }
-    body[data-nl-feature] .nl-card--feature .nl-feature-tag { display: inline-block; }
-    /* a */
-    body[data-nl-feature="a"] .nl-card--feature { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto auto; column-gap: var(--space-xl); align-content: start; }
-    body[data-nl-feature="a"] .nl-card--feature > :not(.nl-feature-media):not(.res-card-arrow) { grid-column: 1; }
-    body[data-nl-feature="a"] .nl-card--feature .nl-feature-media { grid-column: 2; grid-row: 1 / -1; min-height: 280px; }
-    /* b and c: the newest letter takes two columns, its picture on top */
-    body[data-nl-feature="b"] .nl-card--feature, body[data-nl-feature="c"] .nl-card--feature { grid-column: span 2; }
-    body[data-nl-feature="b"] .nl-card--feature .nl-feature-media, body[data-nl-feature="c"] .nl-card--feature .nl-feature-media { height: 240px; margin-bottom: var(--space-m); order: -1; }
-    body[data-nl-feature="b"] .nl-card--feature .nl-feature-tag, body[data-nl-feature="c"] .nl-card--feature .nl-feature-tag { order: -1; }
-    body[data-nl-feature="b"] .nl-also, body[data-nl-feature="c"] .nl-signup { display: flex; }
-    body[data-nl-feature="b"] .nl-in-also { display: none; }
-    /* b: the next three letters as a list in one card */
-    .nl-also { flex-direction: column; padding: var(--space-l); background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-card); }
-    .nl-also h3 { font-size: var(--fs-h4); font-weight: 800; margin-bottom: var(--space-xs); }
-    .nl-row { position: relative; display: block; padding: var(--space-s) 0; border-top: 1px solid var(--line); cursor: pointer; }
-    .nl-also h3 + .nl-row { border-top: 0; }
-    .nl-row .nl-date { font-size: var(--fs-small); color: var(--text-3); margin-bottom: 4px; }
-    .nl-row .nl-link { font-size: var(--fs-h4); font-weight: 800; line-height: 1.35; color: var(--dark); text-decoration: none; text-underline-offset: 4px; }
-    .nl-row:hover .nl-link { text-decoration: underline; }
-    .nl-row .nl-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
-    .nl-row .nl-meta { margin-top: 4px; }
-    /* c: signup beside the newest letter */
-    .nl-signup { flex-direction: column; justify-content: center; padding: var(--space-l); background: var(--pink-tint); border: 1px solid var(--pink); border-radius: var(--radius-card); }
+    .nl-signup { display: flex; flex-direction: column; justify-content: center; padding: var(--space-l); background: var(--pink-tint); border: 1px solid var(--pink); border-radius: var(--radius-card); }
+    body:not(.vault-locked) .nl-signup { display: none; }
+    body:not(.vault-locked) .nl-card--feature { grid-column: 1 / -1; } /* no signup beside it: the newest letter takes the whole row */
     .nl-signup h3 { font-size: var(--fs-h3); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: var(--space-xs); }
-    .nl-signup > p { font-size: var(--fs-small); line-height: 1.65; color: var(--text-2); margin-bottom: var(--space-m); }
+    .nl-signup > p { font-size: var(--fs-small); line-height: 1.65; color: var(--text-2); margin-bottom: var(--space-m); text-wrap: pretty; }
     .nl-signup form { display: flex; flex-direction: column; gap: var(--space-xs); }
     .nl-signup .vp-btn { width: 100%; }
     .nl-signup .vault-ask-fine { margin-top: var(--space-xs); }
-    /* While searching, every letter is an ordinary card again */
-    body.nl-searching .nl-also, body.nl-searching .nl-signup { display: none !important; }
-    body.nl-searching .nl-in-also { display: flex !important; }
-    body.nl-searching .nl-card--feature { grid-column: auto !important; display: flex !important; }
-    body.nl-searching .nl-card--feature .nl-feature-media, body.nl-searching .nl-card--feature .nl-feature-tag, body.nl-searching .nl-card--feature .nl-cta { display: none !important; }
-    body.nl-searching .nl-card--feature .res-card-name { font-size: var(--fs-h4); }
-    body.nl-searching .nl-card--feature .res-card-desc { font-size: var(--fs-small); color: var(--muted); }
-    @media (max-width: 1279px) {
-      body[data-nl-feature="b"] .nl-card--feature, body[data-nl-feature="c"] .nl-card--feature,
-      body[data-nl-feature="b"] .nl-also, body[data-nl-feature="c"] .nl-signup { grid-column: 1 / -1; }
-    }
-    @media (max-width: 900px) {
-      body[data-nl-feature="a"] .nl-card--feature { display: flex; }
-      body[data-nl-feature="a"] .nl-card--feature .nl-feature-media { order: -2; height: 220px; min-height: 0; margin-bottom: var(--space-m); }
-      body[data-nl-feature="a"] .nl-card--feature .nl-feature-tag { order: -1; }
-    }
+    .nl-signup .vp-error::before { content: "! "; font-weight: 700; color: var(--coral); }
+    body.nl-searching .nl-signup { display: none !important; }
+    body.nl-searching .nl-card--feature { grid-column: auto; }
+    body.nl-searching .nl-card--feature .nl-feature-media, body.nl-searching .nl-card--feature .nl-feature-tag, body.nl-searching .nl-card--feature .nl-cta { display: none; }
+    body.nl-searching .nl-card--feature .res-card-name { font-size: var(--fs-h4); letter-spacing: -0.02em; line-height: normal; }
+    body.nl-searching .nl-card--feature .res-card-desc { font-size: var(--fs-small); line-height: 1.65; color: var(--muted); flex: 1; }
+    @media (max-width: 1279px) { .nl-card--feature, .nl-signup { grid-column: 1 / -1; } } /* two columns or one: each gets a full row */
     @media (max-width: 639px) {
       .nl-card--feature .res-card-name { font-size: var(--fs-h3); }
-      .nl-feature-media { height: 180px !important; }
+      .nl-card--feature .nl-feature-media { height: 180px; }
       .nl-feature-media .vp-sheet--front { transform: translateX(-50%) rotate(-2deg) scale(0.6); }
-      .nl-also, .nl-signup { padding: var(--space-m); }
+      .nl-signup { padding: var(--space-m); }
     }
 
     /* Locked browsers see a quiet lock by the read time (Emilie, Dec 21, 2026); unlocked browsers don't */
@@ -712,6 +680,17 @@
             <p class="res-card-desc">A confession, a 404, and the free resources I promised you</p>
             <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">4 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
           </article>
+          <div class="nl-signup" id="nlSignup">
+            <h3>get the next one.</h3>
+            <p>A letter once a month, around what I’m learning as a senior designer. Every past letter opens up too.</p>
+            <form id="nlSignupForm" novalidate>
+              <label class="vp-label" for="nlSignupEmail">your email</label>
+              <input class="vp-input" id="nlSignupEmail" name="email" type="email" autocomplete="email" aria-describedby="nlSignupError nlSignupFine" required>
+              <p class="vp-error" id="nlSignupError" role="alert" hidden></p>
+              <button class="vp-btn" type="submit" data-analytics="newsletters-signup">subscribe</button>
+              <p class="vault-ask-fine" id="nlSignupFine">Already a reader? Same email works. Unsubscribe any time. <a href="/privacy">Privacy</a></p>
+            </form>
+          </div>
           <article class="res-card nl-card" data-slug="i-m-going-to-config-except-i-m-not" data-date="2026-06-10">
             <em class="res-card-arrow" aria-hidden="true">→</em>
             <p class="nl-date"><time datetime="2026-06-10">Jun 10, 2026</time></p>
@@ -1022,9 +1001,6 @@
   </footer>
 
   <div class="pv-bar" id="pvBar" role="region" aria-label="Preview controls" hidden>
-    <div class="pv-group" role="group" aria-label="Featured layout"><span>featured</span>
-      <button type="button" data-feature="a">a</button><button type="button" data-feature="b">b</button><button type="button" data-feature="c">c</button>
-    </div>
     <div class="pv-group" role="group" aria-label="See it as"><span>see as</span>
       <button type="button" data-as="new">new visitor</button><button type="button" data-as="subscriber">subscriber</button>
     </div>
@@ -1384,14 +1360,10 @@
     nlSearch.addEventListener('keydown', e => { if (e.key === 'Escape' && nlSearch.value) { e.stopPropagation(); clearSearch(); } });
     nlClear.addEventListener('click', clearSearch);
 
-    // ── Featured newest letter: the first card gets the picture, a tag and a "read the letter" cue; layout b lists the
-    //    next three beside it, layout c a signup card. Preview picks a layout with ?featured=a|b|c. ──
+    // ── Featured newest letter: the first card gets the letter picture, a tag and a "read the letter" cue,
+    //    with the signup card beside it (layout c, her pick). ──
     (function featured() {
-      const onPreview = /(^|[.-])staging[.-]|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
-      const pick = new URLSearchParams(location.search).get('featured');
-      const layout = onPreview ? (['a', 'b', 'c'].includes(pick) ? pick : 'a') : null;
-      if (!layout || !nlCards.length) return;
-      document.body.dataset.nlFeature = layout;
+      if (!nlCards.length) return;
       const top = nlCards[0];
       top.classList.add('nl-card--feature');
       const media = document.createElement('div'); media.className = 'nl-feature-media'; media.setAttribute('aria-hidden', 'true');
@@ -1399,35 +1371,20 @@
       const tag = document.createElement('span'); tag.className = 'res-gate nl-feature-tag'; tag.textContent = 'Newest letter';
       const cta = document.createElement('span'); cta.className = 'text-link nl-cta'; cta.setAttribute('aria-hidden', 'true'); cta.textContent = 'read the letter →';
       top.prepend(tag); top.prepend(media); top.append(cta);
-      if (layout === 'b') {
-        const box = document.createElement('div'); box.className = 'nl-also';
-        box.innerHTML = '<h3>also new</h3>';
-        nlCards.slice(1, 4).forEach(c => {
-          c.classList.add('nl-in-also');
-          const row = document.createElement('div'); row.className = 'nl-row nl-card';
-          row.innerHTML = c.querySelector('.nl-date').outerHTML + '<h4 style="margin:0"></h4>' + c.querySelector('.nl-meta').outerHTML;
-          row.querySelector('h4').append(c.querySelector('.nl-link').cloneNode(true));
-          box.append(row);
-        });
-        top.after(box);
-      }
-      if (layout === 'c') {
-        const box = document.createElement('div'); box.className = 'nl-signup';
-        box.innerHTML = '<h3>get the next one.</h3><p>A letter once a month, around what I’m learning as a senior designer. Every past letter opens up too.</p>' +
-          '<form novalidate><label class="vp-label" for="nlSignupEmail">your email</label><input class="vp-input" id="nlSignupEmail" type="email" autocomplete="email" aria-describedby="nlSignupError" required>' +
-          '<p class="vp-error" id="nlSignupError" role="alert" hidden></p><button class="vp-btn" type="submit">subscribe</button>' +
-          '<p class="vault-ask-fine">Unsubscribe any time. <a href="/privacy">Privacy</a></p></form>';
-        box.querySelector('form').addEventListener('submit', e => {
-          e.preventDefault();
-          const input = box.querySelector('input'), err = box.querySelector('.vp-error'), email = input.value.trim();
-          if (!window.Vault.validEmail(email)) { err.textContent = 'Please enter a valid email address.'; err.hidden = false; input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
-          err.hidden = true; input.setAttribute('aria-invalid', 'false');
-          window.Vault.submitEmail(email);
-        });
-        top.after(box);
-      }
-      // Clicks on the list rows (b) work like card clicks: the popup on a locked browser
-      document.querySelectorAll('.nl-row').forEach(r => r.addEventListener('click', e => { if (e.target.closest('a')) return; r.querySelector('.nl-link').click(); }));
+    })();
+    // Signup beside the newest letter: the same Kit check as the popup, which shows the result
+    (function signup() {
+      const form = document.getElementById('nlSignupForm'); if (!form) return;
+      const input = document.getElementById('nlSignupEmail'), err = document.getElementById('nlSignupError');
+      const setErr = m => { err.textContent = m; err.hidden = !m; input.setAttribute('aria-invalid', m ? 'true' : 'false'); };
+      input.addEventListener('input', () => setErr(''));
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const email = input.value.trim();
+        if (!window.Vault.validEmail(email)) { setErr('Please enter a valid email address.'); input.focus(); return; }
+        setErr('');
+        window.Vault.submitEmail(email, null, { kind: 'newsletter', title: nlCards[0].querySelector('.nl-link').textContent.trim(), date: nlCards[0].querySelector('.nl-date').textContent.trim() });
+      });
     })();
 
     // ── Preview only (staging and local): the "see as" switch. Removed before live. ──
@@ -1438,11 +1395,6 @@
       const bar = document.getElementById('pvBar');
       bar.hidden = false;
       const go = (k, v) => { const p = new URLSearchParams(location.search); p.delete('key'); if (v === null) p.delete(k); else p.set(k, v); p.set('area', state.area); location.search = p.toString(); };
-      const feat = document.body.dataset.nlFeature;
-      bar.querySelectorAll('[data-feature]').forEach(b => {
-        b.setAttribute('aria-pressed', String(b.dataset.feature === feat));
-        b.addEventListener('click', () => go('featured', b.dataset.feature));
-      });
       const as = params.get('as') === 'subscriber' ? 'subscriber' : 'new';
       bar.querySelectorAll('[data-as]').forEach(a => {
         a.setAttribute('aria-pressed', String(a.dataset.as === as));
