@@ -229,14 +229,21 @@
     }
     body.vault-preview .res-toolbar { position: static; } /* its filters are hidden while locked, so it mustn't sit over the ask when scrolled */
     body.vault-preview .vault-ask > * { min-width: 0; }
-    /* As scrolling reaches the stop, the cards above the ask fade out too, so the ask is the one thing in focus.
-       A fixed veil over the content column: its clear edge follows the ask's top (transform), its strength
-       follows how close the scroll is to the stop (opacity). */
+    /* As scrolling reaches the stop, the whole page softly blurs except the ask, so the ask is the one thing in focus
+       (HoneyBook-style backdrop blur). A fixed layer over the page, menu included: its strength follows how close the
+       scroll is to the stop (opacity, so scrolling back up clears it); a hole in its mask follows the ask (set by JS).
+       It lives on <body> so its blur sees the whole page. Clicks pass through. */
     .vault-focus { display: none; }
     body.vault-preview .vault-focus {
-      display: block; position: fixed; top: 0; height: 100vh; pointer-events: none; z-index: 2; opacity: 0;
-      background: linear-gradient(to bottom, var(--bg) 0%, var(--bg) 55%, rgba(248, 246, 241, 0) 100%);
-      will-change: transform, opacity;
+      display: block; position: fixed; inset: 0; pointer-events: none; z-index: 150; opacity: 0;
+      background: rgba(248, 246, 241, 0.35);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000); mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
+      -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+      -webkit-mask-size: 100% 100%, var(--hole-w, 0px) var(--hole-h, 0px); mask-size: 100% 100%, var(--hole-w, 0px) var(--hole-h, 0px);
+      -webkit-mask-position: 0 0, var(--hole-x, 0px) var(--hole-y, 0px); mask-position: 0 0, var(--hole-x, 0px) var(--hole-y, 0px);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+      will-change: opacity;
     }
     body.vault-preview .footer { display: none; }
     body.vault-preview .res-body { padding-bottom: 0 !important; } /* the page ends where the cards are cut off */ /* so scrolling stops at the blurred cards under the ask; the menu stays at the top, Privacy is in the ask */
@@ -841,18 +848,19 @@
     // Focus on the ask near the end of the scroll (see .vault-focus)
     const vaultFocus = document.getElementById('vaultFocus');
     let focusFrame = 0;
+    document.body.appendChild(vaultFocus); // out of the grid, so its blur covers the whole page
     function updateFocus() {
       focusFrame = 0;
       if (!document.body.classList.contains('vault-preview')) return;
-      const grid = vaultGrid.getBoundingClientRect();
       const ask = vaultAsk.getBoundingClientRect();
-      const left = Math.max(0, grid.left - 24);
-      vaultFocus.style.left = left + 'px';
-      vaultFocus.style.width = (Math.min(window.innerWidth, grid.right + 24) - left) + 'px';
-      vaultFocus.style.transform = 'translateY(' + Math.round(ask.top - 16 - window.innerHeight) + 'px)';
+      const st = vaultFocus.style;
+      st.setProperty('--hole-x', Math.round(ask.left) + 'px');
+      st.setProperty('--hole-y', Math.round(ask.top) + 'px');
+      st.setProperty('--hole-w', Math.round(ask.width) + 'px');
+      st.setProperty('--hole-h', Math.round(ask.height) + 'px');
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const ramp = Math.min(360, max);
-      vaultFocus.style.opacity = ramp > 0 ? Math.max(0, Math.min(1, (window.scrollY - (max - ramp)) / ramp)) : 0;
+      st.opacity = ramp > 0 ? Math.max(0, Math.min(1, (window.scrollY - (max - ramp)) / ramp)) : 0;
     }
     function queueFocus() { if (!focusFrame) focusFrame = requestAnimationFrame(updateFocus); }
     window.addEventListener('scroll', queueFocus, { passive: true });
