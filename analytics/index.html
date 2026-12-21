@@ -60,25 +60,42 @@
 
     /* the strip of numbers: the one loud thing; each number switches the chart */
     .bs-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); overflow: hidden; }
-    .bs-stat { position: relative; text-align: left; font: inherit; color: var(--dark); background: none; border: 0; border-left: 1px solid var(--line); padding: var(--space-m); cursor: pointer; display: flex; flex-direction: column; gap: 6px; text-decoration: none; min-width: 0; }
+    .bs-stat { position: relative; text-align: left; color: var(--dark); border-left: 1px solid var(--line); padding: var(--space-m); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .bs-stat:first-child { border-left: 0; }
     .bs-stat:hover { background: var(--off-white); }
     .bs-stat:active { background: var(--beige); }
-    .bs-stat:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; border-radius: var(--radius-card); }
-    .bs-stat[aria-pressed="true"] { background: var(--beige); cursor: default; }
-    .bs-stat[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--dark); }
+    .bs-stat:has(.bs-stat-pick:focus-visible) { outline: 2px solid var(--focus); outline-offset: -4px; border-radius: var(--radius-card); }
+    .bs-stat.on { background: var(--beige); }
+    .bs-stat--link:hover, .bs-stat--link:active { background: none; }
+    .bs-stat.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--dark); }
+    /* the whole tile picks the metric: the name's button stretches over it (the info button sits above) */
+    .bs-stat-pick { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: none; }
+    .bs-stat-pick::before { content: ""; position: absolute; inset: 0; }
+    .bs-stat.on .bs-stat-pick { cursor: default; }
+    .bs-stat-pick:focus-visible { outline: none; }
+    .bs-stat-head { display: flex; align-items: center; gap: 2px; min-height: 24px; }
+    /* ⓘ toggletip: icon button pattern, small; its note opens on click (top layer, so the strip can't clip it) */
+    .bs-info { position: relative; z-index: 1; flex: none; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-2); cursor: pointer; }
+    .bs-info::after { content: ""; position: absolute; inset: -10px; }
+    .bs-info:hover, .bs-info[aria-expanded="true"] { background: var(--off-white); color: var(--dark); }
+    .bs-info:active { transform: scale(0.95); }
+    .bs-info:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+    .bs-info svg { width: 16px; height: 16px; }
+    .bs-note { position: fixed; inset: auto; margin: 0; width: min(280px, calc(100vw - 32px)); background: var(--dark); color: var(--white); border: 0; border-radius: var(--radius-sm); padding: 12px 16px; font-size: var(--fs-small); line-height: 1.5; box-shadow: 0 4px 16px rgba(0,0,0,.18); }
+    .bs-note p { margin: 0; color: var(--white); font-size: var(--fs-small); line-height: 1.5; }
+    .bs-note p + p { margin-top: var(--space-xs); }
     .bs-stat-name { font-size: var(--fs-small); font-weight: 700; white-space: nowrap; }
+    .bs-stat-more { position: relative; z-index: 1; width: fit-content; color: var(--dark); }
     .bs-stat-value { font-size: var(--fs-h2); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-    .bs-stat-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); flex-wrap: wrap; }
     /* change tag: the brand tag recipe (tint + outline + dark text), with an arrow so it never relies on colour */
+    .bs-stat .bs-delta { align-self: flex-start; }
     .bs-delta { font-size: var(--fs-small); font-weight: 700; color: var(--dark); border: 1px solid; border-radius: var(--radius-pill); padding: 1px 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .bs-delta--up { background: var(--mint-tint); border-color: var(--mint); }
     .bs-delta--down { background: var(--coral-tint); border-color: var(--coral); }
     .bs-delta--flat { background: var(--off-white); border-color: var(--line); }
-    .bs-spark { display: block; width: 100%; height: 24px; overflow: visible; }
-    .bs-spark polyline { stroke: var(--periwinkle); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
     .bs-stat-more { font-size: var(--fs-small); font-weight: 700; text-underline-offset: 4px; }
-    a.bs-stat:hover .bs-stat-more { text-decoration: underline; }
+    .bs-stat-more:hover, .bs-stat-more:active { text-decoration: underline; }
+    .bs-stat-more:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
 
     /* chart */
     .bs-chart { margin-top: var(--space-s); padding: var(--space-m); position: relative; }
@@ -338,19 +355,6 @@
       var text = prev >= 20 ? Math.abs(Math.round(diff / prev * 100)) + '%' : (up ? '+' : '\u2212') + fmt(Math.abs(diff));
       return tag(up ? 'up' : 'down', arrow + text, (up ? 'Up ' : 'Down ') + text + ': ' + was);
     }
-    // A tiny trend line of the period, one point per day (or hour), drawn in the chart's colour.
-    function spark(buckets, key) {
-      var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
-      svg.setAttribute('class', 'bs-spark'); svg.setAttribute('viewBox', '0 0 100 24'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
-      if (!buckets || buckets.length < 2) return svg;
-      var vals = buckets.map(function (b) { return b[key] || 0; }), max = Math.max.apply(null, vals.concat([1]));
-      var pts = vals.map(function (v, i) { return (i / (vals.length - 1) * 100).toFixed(2) + ',' + (22 - v / max * 20).toFixed(2); }).join(' ');
-      var line = document.createElementNS(ns, 'polyline');
-      line.setAttribute('points', pts); line.setAttribute('fill', 'none'); line.setAttribute('vector-effect', 'non-scaling-stroke');
-      svg.appendChild(line);
-      return svg;
-    }
-
     var PAGE_NAMES = { '/': 'home', '/resources': 'resources', '/ux-portfolios': 'UX portfolios', '/claude-skills': 'Claude skills',
       '/case-study-to-presentation': 'case study skill', '/barstool': 'Barstool', '/proposify': 'Proposify', '/veerum': 'VEERUM',
       '/max-retail': 'Max Retail', '/about': 'about', '/links': 'links', '/subscribe': 'subscribe', '/thanks': 'thanks',
@@ -373,39 +377,68 @@
 
     // ---------- the strip ----------
     var METRICS = [
-      { key: 'visitors', name: 'visits', unit: 'visits' },
-      { key: 'views', name: 'page views', unit: 'page views' },
-      { key: 'vaultVisitors', name: 'Vault visits', unit: 'Vault visits' },
-      { key: 'resourceClicks', name: 'resource clicks', unit: 'resource clicks' }
+      { key: 'visitors', name: 'visits', unit: 'visits',
+        note: ['One trip to your site, from arriving to leaving. A visit can include many page views.', 'After 30 minutes away, a new visit starts, so one person can make several.'] },
+      { key: 'views', name: 'page views', unit: 'page views',
+        note: ['Every page opened. Someone who reads home, then resources, makes 1 visit and 2 page views.', 'Opening the same page again counts again.'] },
+      { key: 'vaultVisitors', name: 'Vault visits', unit: 'Vault visits',
+        note: ['Visits that opened at least one Vault page: resources, UX portfolios, Claude skills or a skill page.'] },
+      { key: 'resourceClicks', name: 'resource clicks', unit: 'resource clicks',
+        note: ['Clicks on a Vault card, a Claude skill or a UX portfolio. One visit can make several.'] }
     ];
+    var HIRING_NOTE = ['Visits that opened 2 or more case studies, or your resume.', 'A hint someone is checking your work, not proof.'];
+    // ⓘ toggletip: a button that opens a short note (popover: Esc and a click outside close it).
+    function withId(n, id) { n.id = id; return n; }
+    var noteCount = 0;
+    function info(name, lines) {
+      var id = 'bsNote' + (++noteCount);
+      var note = el('div', { class: 'bs-note', id: id, popover: 'auto', role: 'note' }, lines.map(function (t) { return el('p', { text: t }); }));
+      var b = el('button', { type: 'button', class: 'bs-info', 'aria-label': 'what ' + name + ' means', 'aria-expanded': 'false', 'aria-controls': id });
+      b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="4.9" r="1" fill="currentColor"/><path d="M8 7.2v4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+      b.addEventListener('click', function (e) { e.stopPropagation(); note.togglePopover(); });
+      note.addEventListener('toggle', function (e) {
+        var open = e.newState === 'open';
+        b.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (!open) return;
+        var r = b.getBoundingClientRect(), w = note.offsetWidth;
+        note.style.left = Math.max(16, Math.min(r.left - 8, window.innerWidth - w - 16)) + 'px';
+        note.style.top = (r.bottom + 8) + 'px';
+      });
+      window.addEventListener('scroll', function () { if (note.matches(':popover-open')) note.hidePopover(); }, { passive: true });
+      (document.querySelector('main') || document.body).appendChild(note);
+      return b;
+    }
     function pick(d, key) {
       state.metric = key; renderStrip(d); renderChart(d);
       $('bsStrip').querySelector('[data-metric="' + key + '"]').focus();
     }
     function renderStrip(d) {
       var strip = $('bsStrip'); strip.textContent = '';
+      document.querySelectorAll('.bs-note').forEach(function (n) { n.remove(); });
       METRICS.forEach(function (m, i) {
-        var on = state.metric === m.key;
-        var b = el('button', { type: 'button', class: 'bs-stat', 'aria-pressed': on ? 'true' : 'false', 'aria-controls': 'bsChart',
-          'data-metric': m.key }, [
-          el('span', { class: 'bs-stat-name', text: m.name }),
-          el('span', { class: 'bs-stat-row' }, [el('span', { class: 'bs-stat-value', text: fmt(d.current[m.key]) }), versus(d.current[m.key], d.previous[m.key], d.previousComplete)]),
-          spark(grouped(d).points, m.key)
+        var on = state.metric === m.key, valId = 'bsVal-' + m.key;
+        var pickBtn = el('button', { type: 'button', class: 'bs-stat-pick bs-stat-name', 'aria-pressed': on ? 'true' : 'false', 'aria-controls': 'bsChart',
+          'aria-describedby': valId + ' bsChg-' + m.key, 'data-metric': m.key, text: m.name });
+        var tile = el('div', { class: 'bs-stat' + (on ? ' on' : '') }, [
+          el('div', { class: 'bs-stat-head' }, [pickBtn, info(m.name, m.note)]),
+          el('span', { class: 'bs-stat-value', id: valId, text: fmt(d.current[m.key]) }),
+          withId(versus(d.current[m.key], d.previous[m.key], d.previousComplete), 'bsChg-' + m.key)
         ]);
-        b.addEventListener('click', function () { if (state.metric !== m.key) pick(d, m.key); });
-        b.addEventListener('keydown', function (e) {
+        pickBtn.addEventListener('click', function () { if (state.metric !== m.key) pick(d, m.key); });
+        pickBtn.addEventListener('keydown', function (e) {
           var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
           if (j === null) return;
           e.preventDefault();
           pick(d, METRICS[(j + METRICS.length) % METRICS.length].key);
         });
-        strip.appendChild(b);
+        strip.appendChild(tile);
       });
-      // Likely hiring: a few visits a week, so it jumps to its list instead of charting 0s and 1s.
-      strip.appendChild(el('a', { href: '#bsHiring', class: 'bs-stat' }, [
-        el('span', { class: 'bs-stat-name', text: 'likely hiring' }),
-        el('span', { class: 'bs-stat-row' }, [el('span', { class: 'bs-stat-value', text: fmt(d.current.hiring) }), versus(d.current.hiring, d.previous.hiring, d.previousComplete)]),
-        d.current.hiring ? el('span', { class: 'bs-stat-more', text: 'see the visits' }) : null
+      // Likely hiring: a few visits a week, so it links to its list instead of charting 0s and 1s.
+      strip.appendChild(el('div', { class: 'bs-stat bs-stat--link' }, [
+        el('div', { class: 'bs-stat-head' }, [el('span', { class: 'bs-stat-name', text: 'likely hiring' }), info('likely hiring', HIRING_NOTE)]),
+        el('span', { class: 'bs-stat-value', text: fmt(d.current.hiring) }),
+        versus(d.current.hiring, d.previous.hiring, d.previousComplete),
+        d.current.hiring ? el('a', { href: '#bsHiring', class: 'bs-stat-more', text: 'see the visits' }) : null
       ]));
     }
 
