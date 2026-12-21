@@ -453,6 +453,7 @@
     step: funnelStep, // Resources' own funnel steps: the locked view, the band seen, the band's field
     close: close,
     unlock: unlock,
-    toast: toast
+    toast: toast,
+    letters: lettersHtml // the letter-sheet picture, for the newsletters area's featured card
   };
 })();
