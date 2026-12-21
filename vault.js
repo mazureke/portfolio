@@ -262,8 +262,8 @@
     }
     var who = '<span class="vp-email">' + escapeHtml(email) + '</span>';
     root.querySelector('#vpInboxDesc').innerHTML = data.returning
-      ? 'Look for my confirm email from howdy@dandydesign.ca at ' + who + '. Its button opens the Vault on any device.'
-      : 'I sent a confirm email to ' + who + '. Its button opens the Vault on any device.';
+      ? 'Look for my confirm email from howdy@dandydesign.ca at ' + who + '. Its button opens the vault on any device.'
+      : 'I sent a confirm email to ' + who + '. Its button opens the vault on any device.';
     var mail = root.querySelector('.vp-open-mail');
     if (data.provider && data.provider.url) {
       mail.href = data.provider.url;
