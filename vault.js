@@ -51,7 +51,7 @@
         '<p class="vp-desc" id="vpDesc">Everything I’ve saved for you, from Claude skills to 50+ UX portfolios. Subscribe to my monthly letter to unlock it all. Already a reader? Use the email you subscribed with.</p>' +
         '<form class="vp-form" novalidate>' +
           '<label class="vp-label" for="vpEmail">your email</label>' +
-          '<input class="vp-input" id="vpEmail" name="email" type="email" autocomplete="email" placeholder="you@email.com" aria-describedby="vpError" required>' +
+          '<input class="vp-input" id="vpEmail" name="email" type="email" autocomplete="email" aria-describedby="vpError" required>' +
           '<div class="vp-trap" aria-hidden="true"><label for="vpWebsite">Leave this empty</label><input id="vpWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>' +
           '<p class="vp-error" id="vpError" role="alert" hidden></p>' +
           '<button class="vp-btn" type="submit"><span class="vp-btn-text">unlock the vault</span><span class="vp-spinner" aria-hidden="true"></span></button>' +

@@ -225,6 +225,7 @@
     /* ── Locked Vault preview: titles clear, descriptions blurred; one row, the ask, more cards cut off at the screen's bottom edge; the page ends there (Dec 2026, option B) ── */
     body.vault-preview #tab-vault .res-grid {
       overflow-y: clip; padding-top: var(--space-xs); margin-top: calc(-1 * var(--space-xs)); /* room for the hover lift and focus ring */
+      -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 160px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 160px), transparent); /* the cut-off row fades out: a hint there's more */
     }
     body.vault-preview .res-toolbar { position: static; } /* its filters are hidden while locked, so it mustn't sit over the ask when scrolled */
     body.vault-preview .vault-ask > * { min-width: 0; }
@@ -237,14 +238,20 @@
     }
     .vault-ask-title { font-size: var(--fs-h2); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 var(--space-xs); }
     .vault-ask-desc { font-size: var(--fs-body); line-height: 1.6; color: var(--text-2); margin: 0; text-wrap: pretty; }
-    .vault-ask-form { display: flex; flex-direction: column; gap: var(--space-xs); }
-    .vault-ask-labelrow { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-s); flex-wrap: wrap; }
-    .vault-ask-hint, .vault-ask-fine { font-size: var(--fs-small); line-height: 1.5; color: var(--text-3); margin: 0; }
+    .vault-ask-form { display: flex; flex-direction: column; gap: var(--space-xs); container-type: inline-size; }
+    .vault-ask-fine { font-size: var(--fs-small); line-height: 1.6; color: var(--text-3); margin: 0; }
     .vault-ask-fine a { color: var(--dark); text-underline-offset: 3px; }
     .vault-ask-fine a:hover, .vault-ask-fine a:active { text-decoration-thickness: 2px; }
     .vault-ask-field { display: flex; }
     .vault-ask-field .vp-input { flex: 1; min-width: 0; border-radius: var(--radius-sm) 0 0 var(--radius-sm); border-right: 0; }
     .vault-ask-field .vp-btn { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; white-space: nowrap; }
+    /* Too narrow for the field and button side by side: the button goes under the field, full width */
+    @container (max-width: 380px) {
+      .vault-ask-field { flex-direction: column; gap: var(--space-xs); }
+      .vault-ask-field .vp-input { flex: 0 0 auto; border-radius: var(--radius-sm); border-right: 1px solid var(--line); }
+      .vault-ask-field .vp-input:hover { border-color: var(--text-3); }
+      .vault-ask-field .vp-btn { border-radius: var(--radius-sm); width: 100%; }
+    }
     .vault-ask .vp-error::before { content: "! "; font-weight: 700; color: var(--coral); }
     body.vault-preview .res-card.is-peek .res-card-desc { filter: blur(5px); user-select: none; }
     body.vault-preview .res-card.is-deep { cursor: default; }
@@ -540,16 +547,13 @@
               <p class="vault-ask-desc">Claude skills, 50+ UX portfolios and more, free when you join my monthly letter.</p>
             </div>
             <form class="vault-ask-form" id="vaultAskForm" novalidate>
-              <div class="vault-ask-labelrow">
-                <label class="vp-label" for="vaultAskEmail">your email</label>
-                <span class="vault-ask-hint" id="vaultAskHint">Already a reader? Same email works.</span>
-              </div>
+              <label class="vp-label" for="vaultAskEmail">your email</label>
               <div class="vault-ask-field">
-                <input class="vp-input" id="vaultAskEmail" name="email" type="email" autocomplete="email" placeholder="you@email.com" aria-describedby="vaultAskHint vaultAskError" required>
+                <input class="vp-input" id="vaultAskEmail" name="email" type="email" autocomplete="email" aria-describedby="vaultAskError vaultAskHint" required>
                 <button class="vp-btn" type="submit" data-analytics="vault-ask-unlock">unlock the vault</button>
               </div>
               <p class="vp-error" id="vaultAskError" role="alert" hidden></p>
-              <p class="vault-ask-fine">Unsubscribe any time. <a href="/privacy">Privacy</a></p>
+              <p class="vault-ask-fine" id="vaultAskHint">Already a reader? Same email works.<br>Unsubscribe any time. <a href="/privacy">Privacy</a></p>
             </form>
           </div>
 
