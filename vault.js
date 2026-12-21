@@ -28,8 +28,12 @@
   function remember() { try { localStorage.setItem(FLAG, '1'); } catch (e) {} }
   function hasKey() { try { return new URLSearchParams(location.search).get('key') === TOKEN; } catch (e) { return false; } }
 
+  // Preview only (staging and local): ?as=new shows any page as a first-time visitor sees it, without
+  // forgetting this browser. Ignored on dandydesign.ca.
+  var previewNew = false;
+  try { previewNew = /(^|[.-])staging[.-]|^localhost$|^127\.0\.0\.1$/.test(location.hostname) && new URLSearchParams(location.search).get('as') === 'new'; } catch (e) {}
   var arrivedWithKey = hasKey() && !remembered();
-  var unlocked = remembered() || hasKey();
+  var unlocked = !previewNew && (remembered() || hasKey());
   if (hasKey()) remember();
   document.documentElement.classList.toggle('vault-locked', !unlocked);
 
@@ -40,6 +44,35 @@
       '<div class="vp-card"><span class="vp-tag vp-tag--made">Made by me</span><img class="vp-card-img" src="/ux-portfolios/portfolio-thumbs/airla-fan.png" alt=""><span class="vp-card-name">+50 UX portfolios for inspiration</span></div>' +
       '<div class="vp-card"><span class="vp-tag vp-tag--eye">Caught my eye</span><span class="vp-card-name">36 UX research templates</span><span class="vp-card-desc">Plans, guides and synthesis boards, ready to copy.</span></div>' +
     '</div>';
+
+  // Newsletters (Resources): the letter they clicked, as a sheet like the issue page, with two more behind it
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function lettersHtml(title, date) {
+    var lines = '<span class="vp-sheet-line" style="width:100%"></span><span class="vp-sheet-line" style="width:94%"></span><span class="vp-sheet-line" style="width:98%"></span><span class="vp-sheet-line" style="width:62%"></span>';
+    return '<div class="vp-letters" aria-hidden="true">' +
+      '<div class="vp-sheet vp-sheet--back vp-sheet--l">' + lines + '</div>' +
+      '<div class="vp-sheet vp-sheet--back vp-sheet--r">' + lines + '</div>' +
+      '<div class="vp-sheet vp-sheet--front">' +
+        '<div class="vp-sheet-head"><img src="/brand_assets/headshot-pink.jpg" alt="" width="40" height="40"><span class="vp-sheet-from"><strong>emilie mazurek</strong>ux resources with emilie</span><span class="vp-sheet-date">' + esc(date) + '</span></div>' +
+        '<p class="vp-sheet-title">' + esc(title) + '</p>' + lines + lines +
+      '</div>' +
+    '</div>';
+  }
+  var COPY = {
+    vault: {
+      title: 'the good stuff is in here.',
+      desc: 'Everything I’ve saved for you, from Claude skills to 50+ UX portfolios. Subscribe to my monthly letter to unlock it all. Already a reader? Use the email you subscribed with.',
+      btn: 'unlock the vault',
+      opens: 'the Vault'
+    },
+    newsletter: {
+      title: 'pop in your email to read it.',
+      desc: 'Every letter I’ve sent lives here for subscribers, this one included. Subscribe and I’ll send you a new one each month. Already a reader? Use the email you subscribed with.',
+      btn: 'read the letter',
+      opens: 'my letters'
+    }
+  };
+  var kind = 'vault';
 
   var HTML =
     '<div class="vp-backdrop" data-vp-close></div>' +
@@ -76,6 +109,7 @@
   // Each step counts once per page for each way in, so a visitor who taps the field three times is one start.
   var stepsSent = {};
   function funnelStep(label, target, every) {
+    if (kind === 'newsletter') return; // newsletter steps come with the build (backstage); not mixed into the Vault funnel
     var key = label + ':' + (target || '');
     if (!every && stepsSent[key]) return;
     stepsSent[key] = true;
@@ -86,7 +120,7 @@
 
   var root, lastFocus, pollTimer, pollUntil, pollToken, tsWidget, tsToken, tsWaiters = [];
   var pendingNext = null; // a Vault page a locked card click was heading to (our own pages only)
-  function safeNext(path) { return typeof path === 'string' && /^\/(claude-skills|case-study-to-presentation|ux-portfolios)(\/|\?|$)/.test(path) ? path : null; }
+  function safeNext(path) { return typeof path === 'string' && /^\/(claude-skills|case-study-to-presentation|ux-portfolios|newsletters\/[a-z0-9-]+)(\/|\?|$)/.test(path) ? path : null; }
   var tsState = 'not loaded'; // where Cloudflare's check is up to (used to skip waiting after an error)
 
   function build() {
@@ -112,11 +146,21 @@
       else if (el.dataset.vpInert) { el.inert = false; delete el.dataset.vpInert; }
     });
   }
-  function open(next) {
+  function setKind(opts) {
+    kind = opts && opts.kind === 'newsletter' ? 'newsletter' : 'vault';
+    var c = COPY[kind];
+    root.querySelector('#vpTitle').textContent = c.title;
+    root.querySelector('#vpDesc').textContent = c.desc;
+    root.querySelector('.vp-form .vp-btn-text').textContent = c.btn;
+    root.querySelector('.vp-card-wrap').classList.toggle('vp--newsletter', kind === 'newsletter');
+    root.querySelector('.vp-media').innerHTML = kind === 'newsletter' ? lettersHtml(opts.title || '', opts.date || '') : FAN;
+  }
+  function open(next, opts) {
     if (unlocked) return;
-    pendingNext = safeNext(next);
     build();
     if (!root.hidden) return;
+    pendingNext = safeNext(next);
+    setKind(opts);
     lastFocus = document.activeElement;
     if (!viaBanner) funnelStep('ask-seen', 'popup');
     answered = false;
@@ -243,7 +287,7 @@
     }).then(function (data) {
       busy(false);
       freshToken();
-      if (data.status === 'open') { answered = true; funnelStep('result', 'existing', true); unlock('welcome back 👋 the vault is open.'); return; }
+      if (data.status === 'open') { answered = true; funnelStep('result', 'existing', true); unlock(kind === 'newsletter' ? 'welcome back 👋 your letters are open.' : 'welcome back 👋 the vault is open.'); return; }
       if (data.status === 'inbox') { answered = true; funnelStep('result', 'new', true); showInbox(email, data); return; }
       if (data.status === 'invalid') { funnelStep('stop', 'format', true); setError('Please enter a valid email address.'); input.focus(); return; }
       if (data.status === 'slow') { funnelStep('stop', 'too-many', true); setError('Too many tries. Wait a few minutes, then try again.'); return; }
@@ -262,8 +306,8 @@
     }
     var who = '<span class="vp-email">' + escapeHtml(email) + '</span>';
     root.querySelector('#vpInboxDesc').innerHTML = data.returning
-      ? 'Look for my confirm email from howdy@dandydesign.ca at ' + who + '. Its button opens the Vault on any device.'
-      : 'I sent a confirm email to ' + who + '. Its button opens the Vault on any device.';
+      ? 'Look for my confirm email from howdy@dandydesign.ca at ' + who + '. Its button opens ' + COPY[kind].opens + ' on any device.'
+      : 'I sent a confirm email to ' + who + '. Its button opens ' + COPY[kind].opens + ' on any device.';
     var mail = root.querySelector('.vp-open-mail');
     if (data.provider && data.provider.url) {
       mail.href = data.provider.url;
@@ -306,7 +350,7 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ poll: pollToken })
     }).then(function (res) { return res.json(); }).then(function (data) {
-      if (data.status === 'open') { stopPolling(); pollToken = null; unlock('you’re in 🎉 the vault is open.'); return false; }
+      if (data.status === 'open') { stopPolling(); pollToken = null; unlock(kind === 'newsletter' ? 'you’re in 🎉 your letters are open.' : 'you’re in 🎉 the vault is open.'); return false; }
       if (byButton) {
         note.textContent = data.status === 'expired'
           ? 'This check timed out. Enter your email again and I’ll take another look.'
@@ -393,6 +437,7 @@
   function submitEmail(email, next) {
     if (unlocked) return;
     build();
+    setKind(null);
     root.querySelector('#vpEmail').value = email;
     showStep('form');
     viaBanner = true;
