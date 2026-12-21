@@ -36,24 +36,16 @@
 
     /* header chips: the period's status lives here, so the page opens on numbers (Dec 20, 2026) */
     .bs-brand { order: 1; margin-right: auto; } .bs-controls { order: 2; } .bs-signout { order: 3; }
-    .bs-statusrow { display: flex; align-items: center; gap: var(--space-xs); }
-    .bs-chips { display: contents; }
-    .bs-chip { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--dark); background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-pill); padding: 0 14px; min-height: 36px; box-sizing: border-box; white-space: nowrap; }
-    .bs-chip--flag { background: var(--off-white); }
-    .bs-status { cursor: pointer; }
-    .bs-status:hover { border-color: var(--dark); }
-    .bs-status:active { background: var(--off-white); }
-    .bs-status:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-    .bs-status[aria-expanded="true"] { border-color: var(--dark); }
-    .bs-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 1px #3a9b74; flex: none; }
-    .bs-status--warn { background: var(--coral-tint); border-color: var(--coral); }
-    .bs-status--warn .bs-dot { background: var(--coral); box-shadow: none; }
-    .bs-status--quiet .bs-dot { background: var(--line); box-shadow: none; }
-    .bs-status-wrap { position: relative; }
-    .bs-pop { position: absolute; top: calc(100% + 8px); left: 0; z-index: 20; width: 320px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: 0 12px 32px rgba(26,26,26,.14); padding: var(--space-s); font-size: var(--fs-small); color: var(--text-2); }
-    .bs-pop dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px var(--space-s); }
-    .bs-pop dt { color: var(--dark); font-weight: 700; }
-    .bs-pop dd { margin: 0; }
+    /* banners across the top (Atlassian banner pattern): only when something applies, never dismissible */
+    .bs-banner { font-size: var(--fs-small); color: var(--dark); border-bottom: 1px solid; }
+    .bs-banner .bs-wrap { display: flex; align-items: center; gap: var(--space-xs); min-height: 40px; padding-top: 8px; padding-bottom: 8px; }
+    .bs-banner strong { font-weight: 700; }
+    .bs-banner svg { flex: none; width: 16px; height: 16px; margin-top: 2px; align-self: flex-start; }
+    .bs-banner--test { background: var(--periwinkle-tint); border-color: var(--periwinkle); }
+    .bs-banner--alert { background: var(--coral-tint); border-color: var(--coral); }
+    .bs-foot { display: grid; gap: 4px; margin-top: var(--space-s); font-size: var(--fs-small); color: var(--text-2); }
+    .bs-foot p { margin: 0; }
+    .bs-foot strong { color: var(--dark); font-weight: 700; }
     .bs-skip-foot { margin-top: var(--space-s); }
 
     .bs { padding-top: var(--space-m); padding-bottom: var(--space-section); }
@@ -172,21 +164,13 @@
       .bs-grid { grid-template-columns: 1fr; }
       .bs-funnel-body, .bs-funnel-more { grid-template-columns: 1fr; }
     }
-    /* header below 1280: logo and sign out on top; then status on the left, the two pickers on the right
-       (one row from 900, two rows from 640); phones stack everything (below) */
-    @media (max-width: 1279px) {
+    /* header: one row from 900; below that, logo and sign out on top and the two pickers in equal columns;
+       phones stack the pickers full width (below) */
+    @media (max-width: 899px) {
       .bs-brand { flex: 1 1 auto; }
       .bs-signout { order: 2; min-height: 40px; }
-      .bs-controls { order: 3; flex: 1 1 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-xs); }
-      .bs-controls .bs-select, .bs-chip { min-height: 40px; }
-    }
-    @media (max-width: 899px) {
-      .bs-controls { grid-template-columns: 1fr 1fr; }
-      /* two equal columns, so the chips line up with the pickers under them */
-      .bs-statusrow { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xs); }
-      .bs-chip--flag, .bs-status { width: 100%; }
-      .bs-chips:empty + .bs-status-wrap { grid-column: 1 / -1; } /* live site: no flag chip, so the status fills the row */
-      .bs-controls .bs-select { width: 100%; }
+      .bs-controls { order: 3; flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xs); }
+      .bs-controls .bs-select { width: 100%; min-height: 40px; }
     }
     @media (max-width: 639px) {
       /* the strip stays one row and swipes sideways (her call) */
@@ -198,14 +182,9 @@
       /* phones: one column, every control full width and at least 44px tall (Apple's touch-target minimum);
          sign out sits on the logo row */
       .bs-controls { grid-template-columns: 1fr; }
-      .bs-statusrow { grid-template-columns: minmax(0, 1fr); }
-      .bs-signout { margin-left: auto; } /* on the narrowest phones it wraps under the logo, kept to the right */
-      .bs-status, .bs-controls .bs-select { width: 100%; }
-      .bs-controls .bs-select, .bs-chip { min-height: 44px; }
-      .bs-status { justify-content: flex-start; padding-left: var(--space-s); }
-      .bs-controls .bs-select { padding-left: var(--space-s); }
-      .bs-signout { min-height: 44px; }
-      .bs-pop { width: min(320px, calc(100vw - 48px)); }
+      .bs-signout { margin-left: auto; min-height: 44px; } /* on the narrowest phones it wraps under the logo, kept to the right */
+      .bs-controls .bs-select { min-height: 44px; padding-left: var(--space-s); }
+      .bs-banner .bs-wrap { align-items: flex-start; }
       .bs-logo img { width: 118px; }
       .bs-visit { grid-template-columns: 1fr; gap: 2px; }
       .bs-step, .bs-cols.bs-step-cols { grid-template-columns: minmax(0, 1fr) 40px 88px; gap: var(--space-xs); }
@@ -218,6 +197,7 @@
 <body>
   <a href="#main" class="skip-nav">Skip to main content</a>
 
+  <div id="bsBanners"></div>
   <header class="bs-top">
     <div class="bs-wrap bs-top-inner">
       <div class="bs-brand">
@@ -227,13 +207,6 @@
         <h1 class="bs-title" id="bsTitle" hidden>backstage</h1>
       </div>
       <div class="bs-controls" id="bsControls" hidden>
-        <div class="bs-statusrow">
-          <span class="bs-chips" id="bsChips"></span>
-          <div class="bs-status-wrap" id="bsStatusWrap">
-            <button type="button" class="bs-chip bs-status" id="bsStatus" aria-expanded="false" aria-controls="bsStatusPanel"></button>
-            <div class="bs-pop" id="bsStatusPanel" role="region" aria-label="Tracking status" hidden></div>
-          </div>
-        </div>
         <label class="bs-sr" for="bsPeriod">Period</label>
         <select class="bs-select" id="bsPeriod">
           <option value="1">yesterday</option>
@@ -280,7 +253,7 @@
           <dt>periods</dt><dd>Whole days in Alberta Time, ending yesterday. Today shows separately as "today so far".</dd>
         </dl>
       </details>
-      <p class="bs-skip bs-skip-foot" id="bsSkip"></p>
+      <div class="bs-foot" id="bsFoot"></div>
     </div>
 
     <div class="bs-panel bs-error" id="bsError" role="alert" hidden>
@@ -555,11 +528,21 @@
       grid.appendChild(h);
     }
 
+    var ICON_INFO = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4.5M8 4.6v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    var ICON_WARN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6.3v3.6M8 11.9v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    function banner(kind, icon, strong, rest) {
+      var inner = el('div', { class: 'bs-wrap' });
+      inner.innerHTML = icon;
+      inner.appendChild(el('p', { style: 'margin:0' }, [el('strong', { text: strong }), ' ' + rest]));
+      return el('div', kind === 'alert' ? { class: 'bs-banner bs-banner--alert', role: 'alert' } : { class: 'bs-banner bs-banner--test', role: 'note' }, [inner]);
+    }
     function renderMeta(d) {
-      // flags: only when the view isn't the usual one
-      var chips = $('bsChips'); chips.textContent = '';
-      if (d.env !== 'production') chips.appendChild(el('span', { class: 'bs-chip bs-chip--flag', text: 'staging test visits' }));
-      if (d.traffic !== 'people') chips.appendChild(el('span', { class: 'bs-chip bs-chip--flag', text: d.traffic === 'bots' ? 'bots only' : 'with bots' }));
+      // banners: test data on staging; an alert only when tracking needs a look
+      var box = $('bsBanners'); box.textContent = '';
+      if (d.env !== 'production') box.appendChild(banner('test', ICON_INFO, 'Test data only.', 'This staging copy counts test visits, not your real numbers.'));
+      var c = d.check;
+      if (d.env === 'production' && c && !c.ok) box.appendChild(banner('alert', ICON_WARN, 'Tracking needs a look.', 'The daily check (' + when(c.at) + ') found: ' + c.problems.join('; ') + '. Some visits may be missing until it\u2019s fixed.'));
+      else if (d.env === 'production' && c && Date.now() - Date.parse(c.at) > 36 * 3600000) box.appendChild(banner('alert', ICON_WARN, 'Tracking check stopped.', 'It hasn\u2019t run since ' + when(c.at) + ', so it can\u2019t confirm visits are being counted.'));
 
       // the period picker shows its dates
       var last = new Date(new Date(d.today + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
@@ -568,41 +551,18 @@
         o.textContent = o.dataset.name + (Number(o.value) === d.period ? ' (' + range + ')' : '');
       });
 
-      // tracking status chip: green when the daily check passed, coral when it failed or stopped running
-      var c = d.check, btn = $('bsStatus'), state = 'ok', label = 'tracking OK', checkLine;
-      if (d.env !== 'production') { state = 'quiet'; label = 'tracking check: live site only'; checkLine = 'Runs on the live site only.'; }
-      else if (!c) { state = 'quiet'; label = 'tracking check pending'; checkLine = 'Hasn\u2019t run yet. It runs every morning at 6:00 am.'; }
-      else if (Date.now() - Date.parse(c.at) > 36 * 3600000) { state = 'warn'; label = 'tracking check stopped'; checkLine = 'Hasn\u2019t run since ' + when(c.at) + '.'; }
-      else if (!c.ok) { state = 'warn'; label = 'tracking check failed'; checkLine = 'Failed ' + when(c.at) + ': ' + c.problems.join('; ') + '.'; }
-      else checkLine = 'Passed ' + when(c.at) + '.';
-      btn.className = 'bs-chip bs-status bs-status--' + state;
-      btn.textContent = '';
-      btn.appendChild(el('span', { class: 'bs-dot', 'aria-hidden': 'true' }));
-      btn.appendChild(document.createTextNode(label));
-      var pop = $('bsStatusPanel'); pop.textContent = '';
-      pop.appendChild(el('dl', null, [
-        el('dt', { text: 'daily check' }), el('dd', { text: checkLine }),
-        el('dt', { text: 'last visit' }), el('dd', { text: d.lastVisit ? ago(d.lastVisit) : 'none recorded yet' }),
-        el('dt', { text: 'counting since' }), el('dd', { text: d.firstDay ? day(d.firstDay) : 'no visits yet' }),
-        el('dt', { text: 'time zone' }), el('dd', { text: 'Alberta Time' })
-      ]));
-
-      // where her own visits are skipped: at the bottom of the page
-      var skip = $('bsSkip'); skip.textContent = '';
+      // the details, at the bottom of the page
+      var foot = $('bsFoot'); foot.textContent = '';
+      var checkText = d.env !== 'production' ? 'runs on the live site only' : !c ? 'hasn\u2019t run yet (every morning at 6:00 am)' : (c.ok ? 'passed ' : 'failed ') + when(c.at);
+      foot.appendChild(el('p', null, [el('strong', { text: 'Tracking: ' }), 'daily check ' + checkText + ' \u00b7 last visit ' + (d.lastVisit ? ago(d.lastVisit) : 'none yet') +
+        (d.firstDay ? ' \u00b7 counting since ' + day(d.firstDay) : '') + ' \u00b7 Alberta Time']));
       var named = (d.skipped || []).filter(function (b) { return b.browser; });
       var unnamed = (d.skipped || []).length - named.length;
       var list = named.map(function (b) { return b.current ? b.browser + ' (this one)' : b.browser + ', since ' + b.since; });
       if (unnamed) list.push(unnamed + (unnamed === 1 ? ' older sign-in' : ' older sign-ins') + ' not named yet (open backstage in that browser to name it)');
-      skip.appendChild(el('strong', { text: 'Not counting your visits on: ' }));
-      skip.appendChild(document.createTextNode(list.length ? list.join(' \u00b7 ') + '.' : 'no browsers yet.'));
+      foot.appendChild(el('p', null, [el('strong', { text: 'Not counting your visits on: ' }), list.length ? list.join(' \u00b7 ') + '.' : 'no browsers yet.']));
     }
 
-    // status chip opens and closes its details (click, Enter or Space; Escape or a click outside closes)
-    function setStatus(open) { $('bsStatus').setAttribute('aria-expanded', open ? 'true' : 'false'); $('bsStatusPanel').hidden = !open; }
-    $('bsStatus').addEventListener('click', function (e) { e.stopPropagation(); setStatus($('bsStatusPanel').hidden); });
-    $('bsStatusPanel').addEventListener('click', function (e) { e.stopPropagation(); });
-    document.addEventListener('click', function () { setStatus(false); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('bsStatusPanel').hidden) { setStatus(false); $('bsStatus').focus(); } });
     Array.prototype.forEach.call($('bsPeriod').options, function (o) { o.dataset.name = o.textContent; });
 
     // ---------- vault funnel ----------
