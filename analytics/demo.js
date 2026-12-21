@@ -90,6 +90,7 @@
           submitted: { banner: Math.round(submitted * 0.7), popup: Math.round(submitted * 0.3) }
         },
         stops: [{ reason: 'popup-close', n: n(5) }, { reason: 'format', n: n(2) }, { reason: 'bot-check', n: 1 }],
+        daily: period === 1 ? [] : buckets.map(function (b) { var r = Math.round(b.vaultVisitors * 0.8); return { key: b.key, reached: r, got: r ? Math.min(r, around(r * 0.22, 1)) : 0 }; }),
         confirmLink: Math.max(1, gotNew - 1), kitNew: gotNew + 2, kitError: false
       }
     };

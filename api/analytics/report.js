@@ -83,6 +83,16 @@ SELECT
   (count(*) FILTER (WHERE a AND cb))::int AS started_banner, (count(*) FILTER (WHERE a AND cp))::int AS started_popup,
   (count(*) FILTER (WHERE a AND db))::int AS submitted_banner, (count(*) FILTER (WHERE a AND dp))::int AS submitted_popup
 FROM f`;
+// The funnel's daily trend: per day a visit first reached the locked Vault, how many reached it and how many got in.
+const FUNNEL_DAILY = `${BASE},
+f AS (
+  SELECT session_id, min(day) FILTER (WHERE label = 'locked-view') AS first_day,
+    bool_or(label = 'ask-seen') AS b, bool_or(label = 'field-start') AS c, bool_or(label = 'submit') AS d,
+    bool_or(label = 'result' AND target IN ('new', 'existing')) AS r
+  FROM ev WHERE kind = 'vault' AND day >= $4::date AND day < $5::date GROUP BY session_id
+)
+SELECT first_day::text AS bucket, count(*)::int AS reached, (count(*) FILTER (WHERE b AND c AND d AND r))::int AS got
+FROM f WHERE first_day IS NOT NULL GROUP BY 1`;
 // Why people stopped: how many times each happened (not visitors).
 const STOPS = `${BASE}
   SELECT CASE WHEN label = 'popup-close' THEN 'popup-close' ELSE target END AS reason, count(*)::int AS n FROM ev
@@ -155,7 +165,10 @@ module.exports = async (req, res) => {
     // The Vault funnel fails on its own, never the whole report.
     let funnel = null;
     try {
-      const [fr, stops, link] = await Promise.all([q(FUNNEL, inPeriod), q(STOPS, inPeriod), q(CONFIRM_LINK, inPeriod)]);
+      const [fr, stops, link, daily] = await Promise.all([q(FUNNEL, inPeriod), q(STOPS, inPeriod), q(CONFIRM_LINK, inPeriod), q(FUNNEL_DAILY, inPeriod)]);
+      const byDay = Object.fromEntries(daily.map(x => [x.bucket, x]));
+      const days = [];
+      for (let d = start; d < today; d = addDays(d, 1)) days.push({ key: d, reached: (byDay[d] && byDay[d].reached) || 0, got: (byDay[d] && byDay[d].got) || 0 });
       let kit = null, kitError = false;
       try { kit = await kitNewSubscribers(q, start, today); } catch (e) { kitError = true; console.error('analytics kit count failed:', e.message); }
       const r = fr[0] || {};
@@ -167,7 +180,7 @@ module.exports = async (req, res) => {
           started: { banner: r.started_banner || 0, popup: r.started_popup || 0 },
           submitted: { banner: r.submitted_banner || 0, popup: r.submitted_popup || 0 }
         },
-        stops, confirmLink: (link[0] && link[0].n) || 0, kitNew: kit, kitError
+        stops, daily: days, confirmLink: (link[0] && link[0].n) || 0, kitNew: kit, kitError
       };
     } catch (e) { console.error('analytics funnel failed:', e.message); }
 
