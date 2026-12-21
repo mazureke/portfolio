@@ -594,6 +594,10 @@ a.resource-card:hover .resource-card-arrow { transform: translate(3px,-3px); opa
 
 /* ── Arrow text links ("← back to the vault", "Get the skill →") ──
    Demi + darkest text. Hover and press underline it, the same way the sort menu does. The weight never changes, so nothing shifts. */
+/* Search highlight (Emilie, Dec 21, 2026): the browser's own find-in-page yellow, not a brand colour,
+   so a match reads as highlighted text, the way Ctrl+F shows it. Mark / MarkText are the system colours for it. */
+mark.search-hit { background: Mark; color: MarkText; padding: 0; border-radius: 0; }
+
 .text-link { font-size: var(--fs-small); font-weight: 600; color: var(--dark); text-decoration: none; text-underline-offset: 4px; }
 a.text-link:hover, a.text-link:active, .res-card-cta:hover { text-decoration: underline; }
 a.text-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
