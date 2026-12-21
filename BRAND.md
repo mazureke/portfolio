@@ -113,6 +113,7 @@ Write it into the HTML text, not CSS, so names keep their capitals.
 - **Cards:** always white with a `--line` border.
   - Hover: border goes `--text-3` plus `translateY(-3px)`.
   - No drop shadows. Shadows only on floating layers (menus, modals).
+- **Overlays** behind the one thing in focus (the Vault popup, the locked Vault's email band): `--scrim` (near-black at 50%) plus a `--scrim-blur` 3px blur, always together, so every focus state looks the same (Emilie, Dec 20, 2026).
 - **Every clickable link is `--dark`** (menu, footer, section menus, "view →", arrow links). Never a grey link or CTA unless Emilie asks. Grey is for text you read, not text you click.
 - **Arrow text links** ("← back to the vault", "Get the skill →"): `.text-link`. Demi, `--dark`. Hover and press add an underline (4px offset), the same as the sort menu. The weight never changes. On a card, only the link itself underlines, not the whole card hover.
 - **Form fields:** never placeholder text inside a field (it reads as already filled in). A visible label goes above the field; hints, errors and small print go below it. A form's button always goes under its field, full width, never joined to the field (Emilie's rules, Dec 20, 2026).

@@ -99,6 +99,8 @@
   --accent:     var(--pink);   /* main accent: fills behind dark text only (6.9:1) — badges, highlights, tags, tints */
   --accent-strong: #C01669;  /* deep pink bonus: links and key words (5.9:1 on white, 5.5:1 on --bg); not a fill under dark text */
   --focus:      var(--dark);   /* focus rings and selected outlines: near-black, 2px */
+  --scrim:      rgba(26, 26, 26, 0.5); /* behind the one thing in focus (Vault popup, locked Vault ask) */
+  --scrim-blur: 3px;           /* paired with --scrim, always */
   /* Pill and tag tints: very light brand colour (15%) + 1px outline in the full colour, dark text (14–16:1) */
   --pink-tint:       #FDECF4;
   --mint-tint:       #ECF9F3;
@@ -602,7 +604,7 @@ a.text-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px
 html.vp-open { overflow: hidden; }
 .vp { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: var(--space-s); }
 .vp[hidden] { display: none; }
-.vp-backdrop { position: absolute; inset: 0; background: rgba(26, 26, 26, 0.5); animation: vpFade 0.2s ease; }
+.vp-backdrop { position: absolute; inset: 0; background: var(--scrim); -webkit-backdrop-filter: blur(var(--scrim-blur)); backdrop-filter: blur(var(--scrim-blur)); animation: vpFade 0.2s ease; }
 .vp-card-wrap {
   position: relative; width: 100%; max-width: 480px; max-height: calc(100dvh - 2 * var(--space-s)); overflow-y: auto; overscroll-behavior: contain;
   background: var(--white); border-radius: var(--radius-card); padding: var(--space-xl);

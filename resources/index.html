@@ -234,24 +234,19 @@
     }
     body.vault-preview .res-toolbar { position: static; } /* its filters are hidden while locked, so it mustn't sit over the ask when scrolled */
     body.vault-preview .vault-ask > * { min-width: 0; }
-    /* As scrolling reaches the stop, the whole page softly blurs except the ask, so the ask is the one thing in focus
+    /* As scrolling reaches the stop, the whole page dims and blurs except the ask (the popup's overlay: --scrim + --scrim-blur), so the ask is the one thing in focus
        (HoneyBook-style backdrop blur). A fixed layer over the page, menu included: its strength follows how close the
-       scroll is to the stop (opacity, so scrolling back up clears it); a hole in its mask follows the ask (set by JS).
+       scroll is to the stop (opacity, so scrolling back up clears it); the ask sits above it (z-index).
        It lives on <body> so its blur sees the whole page. Clicks pass through. */
     .vault-focus { display: none; }
     body.vault-preview .vault-focus {
       display: block; position: fixed; inset: 0; pointer-events: none; z-index: 150; opacity: 0;
-      background: rgba(248, 246, 241, 0.2);
-      -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
-      -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000); mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
-      -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-      -webkit-mask-size: 100% 100%, var(--hole-w, 0px) var(--hole-h, 0px); mask-size: 100% 100%, var(--hole-w, 0px) var(--hole-h, 0px);
-      -webkit-mask-position: 0 0, var(--hole-x, 0px) var(--hole-y, 0px); mask-position: 0 0, var(--hole-x, 0px) var(--hole-y, 0px);
-      -webkit-mask-composite: xor; mask-composite: exclude;
+      background: var(--scrim); -webkit-backdrop-filter: blur(var(--scrim-blur)); backdrop-filter: blur(var(--scrim-blur)); /* the same overlay as the popup's */
       will-change: opacity;
     }
+    html.vp-open .vault-focus { visibility: hidden; } /* the popup brings its own overlay */
     html:has(body.vault-preview) { overscroll-behavior-y: none; } /* no rubber-band past the stop, so the ask can't be pulled under the blur */
-    body.vault-preview .vault-ask { position: relative; z-index: 2; will-change: transform; }
+    body.vault-preview .vault-ask { position: relative; z-index: 160; will-change: transform; } /* above the overlay, so it's never blurred or dimmed */
     /* The pink panel is drawn in three pieces so it can widen as the ask locks in without stretching its corners:
        the end caps slide out (translate) and the middle stretches (scaleX). The text and field never change size. */
     .vault-ask-bg { display: none; }
@@ -887,12 +882,6 @@
       capR.style.transform = e ? 'translateX(' + e.toFixed(1) + 'px)' : '';
       // Once the blur is on, only the ask can be hovered or clicked
       document.body.classList.toggle('vault-focused', t > 0.3);
-      // The clear hole follows the ask, with room for its border and focus ring
-      const ask = vaultAsk.getBoundingClientRect(), pad = 12;
-      st.setProperty('--hole-x', Math.round(ask.left - e - pad) + 'px');
-      st.setProperty('--hole-y', Math.round(ask.top - pad) + 'px');
-      st.setProperty('--hole-w', Math.round(ask.width + 2 * e + pad * 2) + 'px');
-      st.setProperty('--hole-h', Math.round(ask.height + pad * 2) + 'px');
     }
     function queueFocus() { if (!focusFrame) focusFrame = requestAnimationFrame(updateFocus); }
     window.addEventListener('scroll', queueFocus, { passive: true });
