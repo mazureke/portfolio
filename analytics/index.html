@@ -34,6 +34,26 @@
     .bs-textbtn:hover, .bs-textbtn:active { text-decoration: underline; }
     .bs-textbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 
+    /* header chips: the period's status lives here, so the page opens on numbers (Dec 20, 2026) */
+    .bs-chips { display: contents; }
+    .bs-chip { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--dark); background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-pill); padding: 7px 14px; white-space: nowrap; }
+    .bs-chip--flag { background: var(--off-white); }
+    .bs-status { cursor: pointer; }
+    .bs-status:hover { border-color: var(--dark); }
+    .bs-status:active { background: var(--off-white); }
+    .bs-status:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .bs-status[aria-expanded="true"] { border-color: var(--dark); }
+    .bs-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 1px #3a9b74; flex: none; }
+    .bs-status--warn { background: var(--coral-tint); border-color: var(--coral); }
+    .bs-status--warn .bs-dot { background: var(--coral); box-shadow: none; }
+    .bs-status--quiet .bs-dot { background: var(--line); box-shadow: none; }
+    .bs-status-wrap { position: relative; }
+    .bs-pop { position: absolute; top: calc(100% + 8px); left: 0; z-index: 20; width: 320px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: 0 12px 32px rgba(26,26,26,.14); padding: var(--space-s); font-size: var(--fs-small); color: var(--text-2); }
+    .bs-pop dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px var(--space-s); }
+    .bs-pop dt { color: var(--dark); font-weight: 700; }
+    .bs-pop dd { margin: 0; }
+    .bs-skip-foot { margin-top: var(--space-s); }
+
     .bs { padding-top: var(--space-m); padding-bottom: var(--space-section); }
     .bs-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-s); font-size: var(--fs-small); color: var(--text-2); margin: 0 0 var(--space-s); min-height: 24px; }
     .bs-skip { font-size: var(--fs-small); color: var(--text-2); margin: calc(-1 * var(--space-xs)) 0 var(--space-s); }
@@ -155,7 +175,15 @@
       .bs-strip { grid-auto-columns: minmax(150px, 42%); overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
       .bs-stat { scroll-snap-align: start; padding: var(--space-s); }
       .bs-top-inner { padding-top: var(--space-s); padding-bottom: var(--space-s); }
-      .bs-controls { width: 100%; flex-wrap: nowrap; }
+      .bs-controls { width: 100%; flex-wrap: wrap; }
+      /* row 1: status and sign out; row 2: the two pickers with their full labels */
+      .bs-chips, .bs-status-wrap { order: 1; }
+      .bs-status-wrap { flex: 1 0 auto; }
+      #bsSignout { order: 2; }
+      .bs-controls .bs-select { order: 3; }
+      .bs-controls #bsPeriod { flex: 1 1 auto; }
+      .bs-controls #bsTraffic { flex: 0 0 auto; }
+      .bs-pop { width: min(320px, calc(100vw - 48px)); }
       .bs-select { flex: 1 1 0; min-width: 0; padding-left: 12px; padding-right: 32px; background-position: right 12px center; }
       .bs-logo img { width: 130px; }
       .bs-visit { grid-template-columns: 1fr; gap: 2px; }
@@ -178,6 +206,11 @@
         <h1 class="bs-title" id="bsTitle" hidden>backstage</h1>
       </div>
       <div class="bs-controls" id="bsControls" hidden>
+        <span class="bs-chips" id="bsChips"></span>
+        <div class="bs-status-wrap" id="bsStatusWrap">
+          <button type="button" class="bs-chip bs-status" id="bsStatus" aria-expanded="false" aria-controls="bsStatusPanel"></button>
+          <div class="bs-pop" id="bsStatusPanel" role="region" aria-label="Tracking status" hidden></div>
+        </div>
         <label class="bs-sr" for="bsPeriod">Period</label>
         <select class="bs-select" id="bsPeriod">
           <option value="1">yesterday</option>
@@ -204,9 +237,6 @@
     </section>
 
     <div id="bsApp" hidden>
-      <p class="bs-meta" id="bsMeta"></p>
-      <p class="bs-skip" id="bsHealth"></p>
-      <p class="bs-skip" id="bsSkip"></p>
       <div class="bs-panel bs-strip" id="bsStrip" role="group" aria-label="Numbers for this period. Pick one to chart it."></div>
       <section class="bs-panel bs-chart" id="bsChart" aria-labelledby="bsChartTitle"></section>
       <section class="bs-panel bs-funnel" id="bsFunnel" aria-labelledby="bsFunnelH"></section>
@@ -227,6 +257,7 @@
           <dt>periods</dt><dd>Whole days in Alberta Time, ending yesterday. Today shows separately as "today so far".</dd>
         </dl>
       </details>
+      <p class="bs-skip bs-skip-foot" id="bsSkip"></p>
     </div>
 
     <div class="bs-panel bs-error" id="bsError" role="alert" hidden>
@@ -502,35 +533,54 @@
     }
 
     function renderMeta(d) {
-      var meta = $('bsMeta'); meta.textContent = '';
-      if (d.env !== 'production') meta.appendChild(el('span', { class: 'bs-flag', text: 'staging test visits only' }));
-      if (d.traffic !== 'people') meta.appendChild(el('span', { class: 'bs-flag', text: d.traffic === 'bots' ? 'showing bots only' : 'including bots' }));
+      // flags: only when the view isn't the usual one
+      var chips = $('bsChips'); chips.textContent = '';
+      if (d.env !== 'production') chips.appendChild(el('span', { class: 'bs-chip bs-chip--flag', text: 'staging test visits' }));
+      if (d.traffic !== 'people') chips.appendChild(el('span', { class: 'bs-chip bs-chip--flag', text: d.traffic === 'bots' ? 'bots only' : 'with bots' }));
+
+      // the period picker shows its dates
       var last = new Date(new Date(d.today + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
-      var range = d.period === 1 ? day(d.start, { weekday: 'long' }) : day(d.start) + ' to ' + day(last);
-      meta.appendChild(el('span', { text: range + ', Alberta Time.' }));
-      if (d.firstDay) meta.appendChild(el('span', { text: 'Counting since ' + day(d.firstDay) + '.' }));
+      var range = d.period === 1 ? day(d.start) : day(d.start) + '\u2013' + (d.start.slice(5, 7) === last.slice(5, 7) ? new Date(last + 'T12:00:00Z').getUTCDate() : day(last));
+      Array.prototype.forEach.call($('bsPeriod').options, function (o) {
+        o.textContent = o.dataset.name + (Number(o.value) === d.period ? ' (' + range + ')' : '');
+      });
 
-      // Is tracking working? The daily self-check (api/analytics/check.js), and the last real visit, no alarm.
-      var health = $('bsHealth'); health.textContent = '';
-      var c = d.check, line = '';
-      if (d.env !== 'production') line = 'The daily tracking check runs on the live site only.';
-      else if (!c) line = 'Tracking check hasn\u2019t run yet. It runs every morning at 6:00 am.';
-      else if (Date.now() - Date.parse(c.at) > 36 * 3600000) health.appendChild(el('span', { class: 'bs-warn', text: '\u26a0 Tracking check hasn\u2019t run since ' + when(c.at) + '.' }));
-      else if (!c.ok) health.appendChild(el('span', { class: 'bs-warn', text: '\u26a0 Tracking check failed ' + when(c.at) + ': ' + c.problems.join('; ') + '.' }));
-      else line = 'Tracking check passed ' + when(c.at) + '.';
-      if (line) health.appendChild(document.createTextNode(line));
-      health.appendChild(document.createTextNode((health.childNodes.length ? ' ' : '') +
-        (d.lastVisit ? 'Last visit recorded ' + ago(d.lastVisit) + '.' : 'No visits recorded yet.')));
+      // tracking status chip: green when the daily check passed, coral when it failed or stopped running
+      var c = d.check, btn = $('bsStatus'), state = 'ok', label = 'tracking OK', checkLine;
+      if (d.env !== 'production') { state = 'quiet'; label = 'tracking check: live site only'; checkLine = 'Runs on the live site only.'; }
+      else if (!c) { state = 'quiet'; label = 'tracking check pending'; checkLine = 'Hasn\u2019t run yet. It runs every morning at 6:00 am.'; }
+      else if (Date.now() - Date.parse(c.at) > 36 * 3600000) { state = 'warn'; label = 'tracking check stopped'; checkLine = 'Hasn\u2019t run since ' + when(c.at) + '.'; }
+      else if (!c.ok) { state = 'warn'; label = 'tracking check failed'; checkLine = 'Failed ' + when(c.at) + ': ' + c.problems.join('; ') + '.'; }
+      else checkLine = 'Passed ' + when(c.at) + '.';
+      btn.className = 'bs-chip bs-status bs-status--' + state;
+      btn.textContent = '';
+      btn.appendChild(el('span', { class: 'bs-dot', 'aria-hidden': 'true' }));
+      btn.appendChild(document.createTextNode(label));
+      var pop = $('bsStatusPanel'); pop.textContent = '';
+      pop.appendChild(el('dl', null, [
+        el('dt', { text: 'daily check' }), el('dd', { text: checkLine }),
+        el('dt', { text: 'last visit' }), el('dd', { text: d.lastVisit ? ago(d.lastVisit) : 'none recorded yet' }),
+        el('dt', { text: 'counting since' }), el('dd', { text: d.firstDay ? day(d.firstDay) : 'no visits yet' }),
+        el('dt', { text: 'time zone' }), el('dd', { text: 'Alberta Time' })
+      ]));
 
-      // Where her own visits are skipped: every browser signed in here.
+      // where her own visits are skipped: at the bottom of the page
       var skip = $('bsSkip'); skip.textContent = '';
       var named = (d.skipped || []).filter(function (b) { return b.browser; });
       var unnamed = (d.skipped || []).length - named.length;
       var list = named.map(function (b) { return b.current ? b.browser + ' (this one)' : b.browser + ', since ' + b.since; });
       if (unnamed) list.push(unnamed + (unnamed === 1 ? ' older sign-in' : ' older sign-ins') + ' not named yet (open backstage in that browser to name it)');
       skip.appendChild(el('strong', { text: 'Not counting your visits on: ' }));
-      skip.appendChild(document.createTextNode(list.length ? list.join(' · ') + '.' : 'no browsers yet.'));
+      skip.appendChild(document.createTextNode(list.length ? list.join(' \u00b7 ') + '.' : 'no browsers yet.'));
     }
+
+    // status chip opens and closes its details (click, Enter or Space; Escape or a click outside closes)
+    function setStatus(open) { $('bsStatus').setAttribute('aria-expanded', open ? 'true' : 'false'); $('bsStatusPanel').hidden = !open; }
+    $('bsStatus').addEventListener('click', function (e) { e.stopPropagation(); setStatus($('bsStatusPanel').hidden); });
+    $('bsStatusPanel').addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', function () { setStatus(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('bsStatusPanel').hidden) { setStatus(false); $('bsStatus').focus(); } });
+    Array.prototype.forEach.call($('bsPeriod').options, function (o) { o.dataset.name = o.textContent; });
 
     // ---------- vault funnel ----------
     var STOP_NAMES = { 'popup-close': 'closed the popup', format: 'email format error', 'bot-check': 'bot check didn\u2019t pass', 'too-many': 'too many tries', error: 'sign-up error (Kit or network)' };
