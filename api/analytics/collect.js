@@ -1,6 +1,7 @@
 // POST /api/analytics/collect  — public, write-only. Sent by /track.js.
 //   { v: 1, sid, ref?, us?, uc?, it?, events: [{ id, kind: 'page', path, activeMs, scroll }
-//                                            | { id, kind: 'click', path, label, host? | to? }] }
+//                                            | { id, kind: 'click', path, label, host? | to? }
+//                                            | { id, kind: 'vault', path, label: step, target?: detail }] }
 //   204  accepted (or quietly dropped: Do Not Track / Global Privacy Control, no database yet)
 //   400  malformed batch      403  not from this site      405  not a POST      429  too many
 // Never returns analytics data.

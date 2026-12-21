@@ -72,6 +72,18 @@
       '<div class="vp-turnstile" aria-hidden="true"></div>' +
     '</div>';
 
+  /* ── Funnel steps for backstage (track.js sends them; nothing typed is ever sent) ── */
+  // Each step counts once per page for each way in, so a visitor who taps the field three times is one start.
+  var stepsSent = {};
+  function funnelStep(label, target, every) {
+    var key = label + ':' + (target || '');
+    if (!every && stepsSent[key]) return;
+    stepsSent[key] = true;
+    try { (window.emq = window.emq || []).push({ label: label, target: target || null }); } catch (e) {}
+  }
+  var viaBanner = false; // this submit came from the email band on Resources, not the popup's own field
+  var answered = false;  // the popup showed a result (inbox or open), so closing it isn't a drop-off
+
   var root, lastFocus, pollTimer, pollUntil, pollToken, tsWidget, tsToken, tsWaiters = [];
   var pendingNext = null; // a Vault page a locked card click was heading to (our own pages only)
   function safeNext(path) { return typeof path === 'string' && /^\/(claude-skills|case-study-to-presentation|ux-portfolios)(\/|\?|$)/.test(path) ? path : null; }
@@ -88,7 +100,8 @@
     root.querySelector('.vp-form').addEventListener('submit', onSubmit);
     root.querySelector('[data-vp-change]').addEventListener('click', function () { stopPolling(); showStep('form'); root.querySelector('#vpEmail').focus(); });
     root.querySelector('[data-vp-confirmed]').addEventListener('click', function () { checkNow(true); });
-    root.querySelector('#vpEmail').addEventListener('input', function () { setError(''); });
+    root.querySelector('#vpEmail').addEventListener('input', function () { setError(''); funnelStep('field-start', 'popup'); });
+    root.querySelector('#vpEmail').addEventListener('pointerdown', function () { funnelStep('field-start', 'popup'); });
   }
 
   /* ── Open / close ─────────────────────────────────────────── */
@@ -105,6 +118,8 @@
     build();
     if (!root.hidden) return;
     lastFocus = document.activeElement;
+    if (!viaBanner) funnelStep('ask-seen', 'popup');
+    answered = false;
     root.hidden = false;
     document.documentElement.classList.add('vp-open');
     setInert(true);
@@ -116,6 +131,8 @@
   }
   function close() {
     if (!root || root.hidden) return;
+    if (!answered && !unlocked) funnelStep('popup-close', viaBanner ? 'banner' : 'popup', true);
+    viaBanner = false;
     root.hidden = true;
     pendingNext = null;
     document.documentElement.classList.remove('vp-open');
@@ -211,10 +228,13 @@
     e.preventDefault();
     var input = root.querySelector('#vpEmail');
     var email = input.value.trim();
-    if (!EMAIL_RE.test(email)) { setError('Please enter a valid email address.'); input.focus(); return; }
+    var way = viaBanner ? 'banner' : 'popup';
+    if (!EMAIL_RE.test(email)) { funnelStep('stop', 'format', true); setError('Please enter a valid email address.'); input.focus(); return; }
+    funnelStep('submit', way, true);
     setError('');
     busy(true);
     getToken().then(function (token) {
+      if (!token) funnelStep('stop', 'bot-check', true); // sent anyway; the server is stricter without a pass
       return fetch('/api/vault-check', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -223,12 +243,13 @@
     }).then(function (data) {
       busy(false);
       freshToken();
-      if (data.status === 'open') { unlock('welcome back 👋 the vault is open.'); return; }
-      if (data.status === 'inbox') { showInbox(email, data); return; }
-      if (data.status === 'invalid') { setError('Please enter a valid email address.'); input.focus(); return; }
-      if (data.status === 'slow') { setError('Too many tries. Wait a few minutes, then try again.'); return; }
+      if (data.status === 'open') { answered = true; funnelStep('result', 'existing', true); unlock('welcome back 👋 the vault is open.'); return; }
+      if (data.status === 'inbox') { answered = true; funnelStep('result', 'new', true); showInbox(email, data); return; }
+      if (data.status === 'invalid') { funnelStep('stop', 'format', true); setError('Please enter a valid email address.'); input.focus(); return; }
+      if (data.status === 'slow') { funnelStep('stop', 'too-many', true); setError('Too many tries. Wait a few minutes, then try again.'); return; }
+      funnelStep('stop', 'error', true);
       setError(FALLBACK);
-    }).catch(function () { busy(false); freshToken(); setError(FALLBACK); });
+    }).catch(function () { busy(false); freshToken(); funnelStep('stop', 'error', true); setError(FALLBACK); });
   }
 
   /* ── Check your inbox ─────────────────────────────────────── */
@@ -361,6 +382,7 @@
 
   function init() {
     if (arrivedWithKey) toast('you\u2019re in 🎉 the vault is open.');
+    if (!unlocked && (document.querySelector('[data-vault-gate]') || document.body.hasAttribute('data-vault-autoopen'))) funnelStep('locked-view');
     gate();
     if (!unlocked && document.body.hasAttribute('data-vault-autoopen')) open();
   }
@@ -373,6 +395,7 @@
     build();
     root.querySelector('#vpEmail').value = email;
     showStep('form');
+    viaBanner = true;
     open(next);
     onSubmit({ preventDefault: function () {} });
   }
@@ -382,6 +405,7 @@
     open: open,
     submitEmail: submitEmail,
     validEmail: function (v) { return EMAIL_RE.test(v); },
+    step: funnelStep, // Resources' own funnel steps: the locked view, the band seen, the band's field
     close: close,
     unlock: unlock
   };

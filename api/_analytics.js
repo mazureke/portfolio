@@ -8,7 +8,8 @@
 // What is stored: a random tab-session ID, page events (path, cumulative active time, max scroll %),
 // named clicks (a label plus a hostname or same-site path), the first external referrer hostname,
 // allowlisted utm_source / utm_campaign, a coarse device group, Vercel's country/region/city headers,
-// and a bot signal. Never stored: IP addresses, user agents, query strings, emails or typed text.
+// a bot signal, and Vault funnel steps (a fixed step word plus a fixed detail word: banner or popup, new or existing,
+// or why it stopped). Never stored: IP addresses, user agents, query strings, emails or typed text.
 // Rows are kept for one year (Emilie's call, Dec 18, 2026), then pruned once a day.
 
 const RETENTION_DAYS = 365;
@@ -170,6 +171,9 @@ const ID_RE = /^[A-Za-z0-9_-]{16,64}$/;
 const LABEL_RE = /^[a-z0-9][a-z0-9:_.-]{0,79}$/;
 const HOST_RE = /^(?=.{1,253}$)[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 const TAG_RE = /^[a-z0-9_.-]{1,40}$/;
+// The Vault funnel (backstage's "vault funnel" panel): steps, and the one detail word each can carry.
+const VAULT_STEPS = new Set(['locked-view', 'ask-seen', 'field-start', 'submit', 'result', 'stop', 'popup-close']);
+const VAULT_DETAILS = new Set(['banner', 'popup', 'new', 'existing', 'format', 'bot-check', 'too-many', 'error']);
 
 function cleanPath(value) {
   if (typeof value !== 'string' || value[0] !== '/' || value.length > 200) return null;
@@ -232,6 +236,11 @@ function parseBatch(body) {
       if (e.host != null) { target = cleanHost(e.host); if (!target) return { error: 'host' }; }
       else if (e.to != null) { target = cleanPath(e.to); if (!target) return { error: 'to' }; }
       events.push({ id: e.id, kind: 'click', path, label, target, activeMs: 0, scroll: 0 });
+    } else if (e.kind === 'vault') {
+      // Vault funnel steps (Dec 20, 2026). Only these fixed words are accepted.
+      if (!VAULT_STEPS.has(e.label)) return { error: 'step' };
+      if (e.target != null && !VAULT_DETAILS.has(e.target)) return { error: 'step detail' };
+      events.push({ id: e.id, kind: 'vault', path, label: e.label, target: e.target || null, activeMs: 0, scroll: 0 });
     } else {
       return { error: 'kind' };
     }

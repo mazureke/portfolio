@@ -2,7 +2,8 @@
 // No cookies and no fingerprinting. A "visitor" is a tab session: a random ID kept in sessionStorage
 // that rotates after 30 minutes without real activity. Records page views (active time, max scroll),
 // named link clicks (a label plus a hostname or a same-site path), the first external referrer hostname
-// and allowlisted utm_source / utm_campaign. Never reads what people type.
+// and allowlisted utm_source / utm_campaign, plus Vault funnel steps (window.emq, from vault.js and Resources:
+// which step, which way in, which outcome). Never reads what people type.
 //
 // Turned off by: Do Not Track or Global Privacy Control, or visiting any page with ?analytics=off
 // (remembered in this browser; ?analytics=on turns it back on). Emilie uses that to skip her own visits.
@@ -272,6 +273,25 @@
     flush(); // now, in case the click leaves the page
   }
 
+  // ---------- Vault funnel steps ----------
+  // vault.js and Resources push { label, target } onto window.emq (a plain array until this script starts,
+  // so nothing is lost if a step happens first). Labels and targets are fixed words, never typed text.
+  function onStep(step) {
+    if (!step || typeof step.label !== 'string') return;
+    activity(false);
+    pageSnapshot(false);
+    var ev = { id: newId(), kind: 'vault', path: path, label: step.label };
+    if (typeof step.target === 'string') ev.target = step.target;
+    queue.push(ev);
+    if (queue.length > MAX_QUEUE) queue.splice(0, queue.length - MAX_QUEUE);
+    flush();
+  }
+  function drainSteps() {
+    var waiting = Array.isArray(window.emq) ? window.emq : [];
+    window.emq = { push: function (step) { onStep(step); return 0; } };
+    waiting.forEach(onStep);
+  }
+
   // ---------- lifecycle ----------
   function onVisibility() {
     if (document.visibilityState === 'hidden') {
@@ -290,6 +310,7 @@
     touchSession(clock()); // opening a page counts as activity for the session timeout
     pageSnapshot(true);
     flush();
+    drainSteps();
 
     document.addEventListener('click', onClick, true);
     document.addEventListener('keydown', function () { activity(true); }, { passive: true });

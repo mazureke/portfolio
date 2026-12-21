@@ -12,6 +12,7 @@ const VAULT_PATHS = ['/resources', '/ux-portfolios', '/claude-skills', '/case-st
 const CASE_STUDIES = ['/barstool', '/proposify', '/veerum', '/max-retail'];
 const PERIODS = [1, 7, 30, 365];
 
+
 function albertaDate() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 }
@@ -58,6 +59,68 @@ function pickSeries(r) {
   return { visitors: r.visitors || 0, views: r.views || 0, vaultVisitors: r.vault_visitors || 0, resourceClicks: r.resource_clicks || 0 };
 }
 
+// The Vault funnel (Dec 20, 2026). Each step counts visitors who also reached every step before it.
+// $4 start (inclusive), $5 end (exclusive).
+const FUNNEL = `${BASE},
+f AS (
+  SELECT session_id,
+    bool_or(label = 'locked-view') AS a, bool_or(label = 'ask-seen') AS b, bool_or(label = 'field-start') AS c,
+    bool_or(label = 'submit') AS d,
+    bool_or(label = 'result' AND target = 'new') AS rn, bool_or(label = 'result' AND target = 'existing') AS re,
+    bool_or(label = 'ask-seen' AND target = 'banner') AS sb, bool_or(label = 'ask-seen' AND target = 'popup') AS sp,
+    bool_or(label = 'field-start' AND target = 'banner') AS cb, bool_or(label = 'field-start' AND target = 'popup') AS cp,
+    bool_or(label = 'submit' AND target = 'banner') AS db, bool_or(label = 'submit' AND target = 'popup') AS dp
+  FROM ev WHERE kind = 'vault' AND day >= $4::date AND day < $5::date GROUP BY session_id
+)
+SELECT
+  (count(*) FILTER (WHERE a))::int AS reached,
+  (count(*) FILTER (WHERE a AND b))::int AS saw,
+  (count(*) FILTER (WHERE a AND b AND c))::int AS started,
+  (count(*) FILTER (WHERE a AND b AND c AND d))::int AS submitted,
+  (count(*) FILTER (WHERE a AND b AND c AND d AND rn))::int AS got_new,
+  (count(*) FILTER (WHERE a AND b AND c AND d AND re AND NOT rn))::int AS got_existing,
+  (count(*) FILTER (WHERE a AND sb))::int AS saw_banner, (count(*) FILTER (WHERE a AND sp))::int AS saw_popup,
+  (count(*) FILTER (WHERE a AND cb))::int AS started_banner, (count(*) FILTER (WHERE a AND cp))::int AS started_popup,
+  (count(*) FILTER (WHERE a AND db))::int AS submitted_banner, (count(*) FILTER (WHERE a AND dp))::int AS submitted_popup
+FROM f`;
+// Why people stopped: how many times each happened (not visitors).
+const STOPS = `${BASE}
+  SELECT CASE WHEN label = 'popup-close' THEN 'popup-close' ELSE target END AS reason, count(*)::int AS n FROM ev
+  WHERE kind = 'vault' AND label IN ('stop', 'popup-close') AND day >= $4::date AND day < $5::date
+  GROUP BY 1 ORDER BY 2 DESC`;
+// Visits that arrived through the newsletter confirm link (Kit's confirm redirect is go/newsletter-confirmed).
+const CONFIRM_LINK = `${BASE}
+  SELECT count(*)::int AS n FROM ss WHERE utm_campaign = 'newsletter-confirmed' AND day >= $4::date AND day < $5::date`;
+
+// New confirmed subscribers from Kit for a window: people who joined in it and are active (confirmed) now.
+// Every sign-up place counts (the Vault, the subscribe page, Kit's own forms). Cached for an hour.
+async function kitNewSubscribers(q, start, end) {
+  if (!process.env.KIT_API_KEY) return null;
+  const key = 'kit_new:' + start + ':' + end;
+  try {
+    const rows = await q(`SELECT value FROM analytics_meta WHERE key = $1`, [key]);
+    const hit = rows[0] && JSON.parse(rows[0].value);
+    if (hit && Date.now() - hit.at < 3600000) return hit.n;
+  } catch (e) {}
+  const t = await q(`SELECT (($1::date)::timestamp AT TIME ZONE '${TZ}') AS s, (($2::date)::timestamp AT TIME ZONE '${TZ}') AS e`, [start, end]);
+  const after = new Date(t[0].s).toISOString(), before = new Date(t[0].e).toISOString();
+  let n = 0, cursor = null;
+  for (let page = 0; page < 20; page++) {
+    const url = 'https://api.kit.com/v4/subscribers?status=active&slim=true&per_page=1000' +
+      '&created_after=' + encodeURIComponent(after) + '&created_before=' + encodeURIComponent(before) +
+      (cursor ? '&after=' + encodeURIComponent(cursor) : '');
+    const r = await fetch(url, { headers: { 'X-Kit-Api-Key': process.env.KIT_API_KEY, Accept: 'application/json' } });
+    if (!r.ok) throw new Error('kit ' + r.status);
+    const body = await r.json();
+    n += (body.subscribers || []).length;
+    if (!body.pagination || !body.pagination.has_next_page) break;
+    cursor = body.pagination.end_cursor;
+  }
+  await q(`INSERT INTO analytics_meta (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+    [key, JSON.stringify({ n, at: Date.now() })]);
+  return n;
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return a.send(res, 405); }
   const q = a.getRunner();
@@ -89,6 +152,25 @@ module.exports = async (req, res) => {
   const inPeriod = [...p, start, today];
 
   try {
+    // The Vault funnel fails on its own, never the whole report.
+    let funnel = null;
+    try {
+      const [fr, stops, link] = await Promise.all([q(FUNNEL, inPeriod), q(STOPS, inPeriod), q(CONFIRM_LINK, inPeriod)]);
+      let kit = null, kitError = false;
+      try { kit = await kitNewSubscribers(q, start, today); } catch (e) { kitError = true; console.error('analytics kit count failed:', e.message); }
+      const r = fr[0] || {};
+      funnel = {
+        steps: { reached: r.reached || 0, saw: r.saw || 0, started: r.started || 0, submitted: r.submitted || 0,
+          gotNew: r.got_new || 0, gotExisting: r.got_existing || 0 },
+        ways: {
+          saw: { banner: r.saw_banner || 0, popup: r.saw_popup || 0 },
+          started: { banner: r.started_banner || 0, popup: r.started_popup || 0 },
+          submitted: { banner: r.submitted_banner || 0, popup: r.submitted_popup || 0 }
+        },
+        stops, confirmLink: (link[0] && link[0].n) || 0, kitNew: kit, kitError
+      };
+    } catch (e) { console.error('analytics funnel failed:', e.message); }
+
     const [cur, prev, now, series, resources, sources, pages, clicks, hiring, countries, devices, coverage] = await Promise.all([
       q(TOTALS, [...p, start, today, VAULT_PATHS]),
       q(TOTALS, [...p, prevStart, start, VAULT_PATHS]),
@@ -173,7 +255,7 @@ module.exports = async (req, res) => {
       previous: totals(prev[0], count(prevStart, start)),
       todaySoFar: totals(now[0], count(today, tomorrow)),
       chart: { unit: period === 1 ? 'hour' : 'day', buckets },
-      resources, channels, sourceDetails, pages, clicks, countries, devices, skipped, check, lastVisit,
+      resources, channels, sourceDetails, pages, clicks, countries, devices, skipped, check, lastVisit, funnel,
       hiring: hiring.filter(h => h.day >= start && h.day < today).slice(0, 50).map(h => ({ at: h.at, source: fromLabel(h),
         country: h.country, city: h.city, caseStudies: h.case_studies || [], resume: h.resume === true }))
     });

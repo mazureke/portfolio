@@ -838,6 +838,7 @@
       });
     }
     function layoutPreview() {
+      if (window.Vault && window.Vault.step) window.Vault.step('locked-view'); // once per page (vault.js keeps count)
       clearPreview();
       const cols = columns();
       const regular = Array.from(vaultGrid.querySelectorAll('.res-card:not(.res-feature)'));
@@ -912,11 +913,24 @@
     const askInput = document.getElementById('vaultAskEmail');
     const askError = document.getElementById('vaultAskError');
     function askSetError(msg) { askError.textContent = msg; askError.hidden = !msg; askInput.setAttribute('aria-invalid', msg ? 'true' : 'false'); }
-    askInput.addEventListener('input', () => askSetError(''));
+    // Funnel steps for backstage (vault.js passes them to track.js; nothing typed is ever sent)
+    const vaultStep = (label, target, every) => { if (window.Vault && window.Vault.step) window.Vault.step(label, target, every); };
+    // Using the field means they've seen the band, even within its first second on screen
+    const askStarted = () => { vaultStep('ask-seen', 'banner'); vaultStep('field-start', 'banner'); };
+    askInput.addEventListener('input', () => { askSetError(''); askStarted(); });
+    askInput.addEventListener('pointerdown', askStarted);
+    // "Saw the ask": most of the band on screen for a second
+    let askSeenTimer = 0;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(entries => entries.forEach(en => {
+        clearTimeout(askSeenTimer);
+        if (en.isIntersecting && document.body.classList.contains('vault-preview')) askSeenTimer = setTimeout(() => vaultStep('ask-seen', 'banner'), 1000);
+      }), { threshold: 0.6 }).observe(vaultAsk);
+    }
     askForm.addEventListener('submit', e => {
       e.preventDefault();
       const email = askInput.value.trim();
-      if (!window.Vault.validEmail(email)) { askSetError('Please enter a valid email address.'); askInput.focus(); return; }
+      if (!window.Vault.validEmail(email)) { vaultStep('stop', 'format', true); askSetError('Please enter a valid email address.'); askInput.focus(); return; }
       askSetError('');
       window.Vault.submitEmail(email);
     });

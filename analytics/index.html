@@ -85,6 +85,24 @@
     .bs-table th, .bs-table td { text-align: left; padding: 6px 0; border-top: 1px solid var(--line); }
     .bs-table .num { text-align: right; font-variant-numeric: tabular-nums; }
 
+    /* vault funnel: steps as bars (each as wide as its share of step 1), with counts next to every percentage */
+    .bs-funnel { margin-top: var(--space-s); padding: var(--space-m); }
+    .bs-funnel-body { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: var(--space-l); margin-top: var(--space-s); }
+    .bs-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .bs-step { display: grid; grid-template-columns: minmax(0, 1fr) 72px 96px; gap: var(--space-s); align-items: center; font-size: var(--fs-small); color: var(--dark); }
+    .bs-step .bs-bar::before { background: var(--pink-tint); }
+    .bs-step.sub .bs-bar { padding-left: var(--space-m); }
+    .bs-step.sub .bs-bar::before { background: var(--off-white); }
+    .bs-step .pct { text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .bs-side { display: flex; flex-direction: column; gap: var(--space-s); }
+    .bs-kit { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--space-s); }
+    .bs-kit-n { font-size: var(--fs-h2); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .bs-kit p { margin: 4px 0 0; font-size: var(--fs-small); color: var(--text-2); }
+    .bs-kit strong { color: var(--dark); }
+    .bs-funnel-more { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-l); margin-top: var(--space-m); padding-top: var(--space-m); border-top: 1px solid var(--line); }
+    .bs-h3 { font-size: var(--fs-small); font-weight: 700; margin: 0 0 var(--space-xs); color: var(--dark); }
+    .bs-note { font-size: var(--fs-small); color: var(--text-2); margin: var(--space-s) 0 0; }
+
     /* ranked panels */
     .bs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-s); margin-top: var(--space-s); }
     .bs-list { padding: var(--space-m); display: flex; flex-direction: column; min-width: 0; scroll-margin-top: var(--space-m); }
@@ -128,6 +146,7 @@
 
     @media (max-width: 899px) {
       .bs-grid { grid-template-columns: 1fr; }
+      .bs-funnel-body, .bs-funnel-more { grid-template-columns: 1fr; }
     }
     @media (max-width: 639px) {
       /* the strip stays one row and swipes sideways (her call) */
@@ -138,6 +157,7 @@
       .bs-select { flex: 1 1 0; min-width: 0; padding-left: 12px; padding-right: 32px; background-position: right 12px center; }
       .bs-logo img { width: 130px; }
       .bs-visit { grid-template-columns: 1fr; gap: 2px; }
+      .bs-step { grid-template-columns: minmax(0, 1fr) 48px 80px; gap: var(--space-xs); }
     }
     @media (prefers-reduced-motion: reduce) { .bs-tip { transition: none; } .bs-btn:active { transform: none; } }
   </style>
@@ -185,6 +205,7 @@
       <p class="bs-skip" id="bsSkip"></p>
       <div class="bs-panel bs-strip" id="bsStrip" role="group" aria-label="Numbers for this period. Pick one to chart it."></div>
       <section class="bs-panel bs-chart" id="bsChart" aria-labelledby="bsChartTitle"></section>
+      <section class="bs-panel bs-funnel" id="bsFunnel" aria-labelledby="bsFunnelH"></section>
       <div class="bs-grid" id="bsGrid"></div>
       <details class="bs-details bs-defs">
         <summary>what these numbers mean</summary>
@@ -193,6 +214,8 @@
           <dt>page views</dt><dd>Every page opened, including the same page twice.</dd>
           <dt>Vault visits</dt><dd>Visits that opened at least one Vault page: resources, UX portfolios, Claude skills or a skill page.</dd>
           <dt>resource clicks</dt><dd>Clicks on a Vault card, a Claude skill card or a UX portfolio.</dd>
+          <dt>vault funnel</dt><dd>Visits to a locked Vault page, then each step after: saw the ask (the pink banner mostly on screen for a second, or the popup opening), started typing (tapped or typed in the email field), submitted an email that passed the format check, and got in (a new reader sent the confirm email, or an existing reader let straight in). A visit only counts at a step if it reached every step before it. No email or typed text is ever recorded.</dd>
+          <dt>new subscribers (from Kit)</dt><dd>People who joined your list in this period and have confirmed, from every sign-up place. Confirming often happens later or on another device, so this sits beside the funnel, not inside it.</dd>
           <dt>likely hiring</dt><dd>A visit that opened 2 or more case studies, or the resume.</dd>
           <dt>sources</dt><dd>Where each visit came from. A tagged link (dandydesign.ca/go/…) wins; otherwise the site the visitor clicked from. LinkedIn's apps often hide that, so untagged LinkedIn clicks can land in "direct or unknown".</dd>
           <dt>avg time</dt><dd>Only while the tab is in front and someone scrolled, tapped or typed in the last 30 seconds.</dd>
@@ -505,9 +528,74 @@
       skip.appendChild(document.createTextNode(list.length ? list.join(' · ') + '.' : 'no browsers yet.'));
     }
 
+    // ---------- vault funnel ----------
+    var STOP_NAMES = { 'popup-close': 'closed the popup', format: 'email format error', 'bot-check': 'bot check didn\u2019t pass', 'too-many': 'too many tries', error: 'sign-up error (Kit or network)' };
+    function pct(n, of) { return of ? Math.round(n / of * 100) + '%' : '\u2013'; }
+    function renderFunnel(d) {
+      var box = $('bsFunnel'); box.textContent = '';
+      box.appendChild(el('div', { class: 'bs-chart-head' }, [el('h2', { class: 'bs-h2', id: 'bsFunnelH', text: 'vault funnel' }),
+        el('span', { class: 'bs-today', text: 'visitors who reached each step, after every step before it' })]));
+      var f = d.funnel;
+      if (!f) { box.appendChild(el('p', { class: 'bs-empty', text: 'The funnel couldn\u2019t load just now. The rest of the page is fine.' })); return; }
+      var s = f.steps, top = s.reached;
+      var rows = [
+        ['reached the locked Vault', s.reached, null],
+        ['saw the ask', s.saw, s.reached],
+        ['started typing', s.started, s.saw],
+        ['submitted an email', s.submitted, s.started],
+        ['got in', s.gotNew + s.gotExisting, s.submitted]
+      ];
+      var ol = el('ol', { class: 'bs-steps' });
+      function row(name, n, prev, sub) {
+        ol.appendChild(el('li', { class: 'bs-step' + (sub ? ' sub' : '') }, [
+          el('div', { class: 'bs-bar', style: '--w:' + (top ? Math.max(2, n / top * 100) : 2) + '%' }, [el('span', { text: name })]),
+          el('span', { class: 'bs-n', text: fmt(n) }),
+          el('span', { class: 'pct', text: prev == null ? (top ? '100%' : '\u2013') : pct(n, prev) + ' of last' })
+        ]));
+      }
+      rows.forEach(function (r) { row(r[0], r[1], r[2]); });
+      row('new reader (confirm email sent)', s.gotNew, s.submitted, true);
+      row('existing reader (opened straight away)', s.gotExisting, s.submitted, true);
+      var left = el('div', null, [ol]);
+      if (!top) left.appendChild(el('p', { class: 'bs-note', text: 'No locked Vault visits in this period yet. It fills in as people arrive.' }));
+
+      var kitText = f.kitNew == null ? (f.kitError ? 'Kit didn\u2019t answer just now.' : 'Kit isn\u2019t connected here.') : null;
+      var side = el('div', { class: 'bs-side' }, [
+        el('div', { class: 'bs-kit' }, [
+          el('div', { class: 'bs-kit-n', text: f.kitNew == null ? '\u2013' : fmt(f.kitNew) }),
+          el('p', null, [el('strong', { text: 'new subscribers (from Kit)' })]),
+          el('p', { text: kitText || 'Joined in this period and confirmed. Counts every sign-up place, not only the Vault.' })
+        ]),
+        el('div', { class: 'bs-kit' }, [
+          el('div', { class: 'bs-kit-n', text: fmt(f.confirmLink) }),
+          el('p', null, [el('strong', { text: 'visits from the confirm link' })]),
+          el('p', { text: 'People who clicked the button in the confirm email (go/newsletter-confirmed).' })
+        ])
+      ]);
+      box.appendChild(el('div', { class: 'bs-funnel-body' }, [left, side]));
+
+      // which way in, and why people stopped
+      var w = f.ways;
+      var ways = el('div', null, [el('h3', { class: 'bs-h3', text: 'which way in' }),
+        el('table', { class: 'bs-table' }, [
+          el('thead', null, [el('tr', null, [el('th', { text: 'step' }), el('th', { class: 'num', text: 'banner' }), el('th', { class: 'num', text: 'popup' })])]),
+          el('tbody', null, [['saw the ask', w.saw], ['started typing', w.started], ['submitted', w.submitted]].map(function (r) {
+            return el('tr', null, [el('td', { text: r[0] }), el('td', { class: 'num', text: fmt(r[1].banner) }), el('td', { class: 'num', text: fmt(r[1].popup) })]);
+          }))
+        ])]);
+      var stops = el('div', null, [el('h3', { class: 'bs-h3', text: 'why people stopped' })]);
+      if (!f.stops.length) stops.appendChild(el('p', { class: 'bs-empty', text: 'Nothing yet in this period.' }));
+      else stops.appendChild(el('table', { class: 'bs-table' }, [
+        el('thead', null, [el('tr', null, [el('th', { text: 'what happened' }), el('th', { class: 'num', text: 'times' })])]),
+        el('tbody', null, f.stops.map(function (r) { return el('tr', null, [el('td', { text: STOP_NAMES[r.reason] || r.reason }), el('td', { class: 'num', text: fmt(r.n) })]); }))
+      ]));
+      box.appendChild(el('div', { class: 'bs-funnel-more' }, [ways, stops]));
+      box.appendChild(el('p', { class: 'bs-note', text: 'Low numbers swing a lot: read the counts, not just the percentages. Unlocked visitors and your own visits aren\u2019t counted.' }));
+    }
+
     function render() {
       var d = state.data; if (!d) return;
-      renderMeta(d); renderStrip(d); renderChart(d); renderGrid(d);
+      renderMeta(d); renderStrip(d); renderChart(d); renderFunnel(d); renderGrid(d);
     }
 
     // ---------- loading, errors, sign-in ----------
@@ -516,6 +604,7 @@
       for (var i = 0; i < 5; i++) strip.appendChild(el('div', { class: 'bs-stat', 'aria-hidden': 'true' }, [
         el('div', { class: 'bs-skel', style: 'height:14px;width:60%' }), el('div', { class: 'bs-skel', style: 'height:30px;width:40%' }), el('div', { class: 'bs-skel', style: 'height:14px;width:80%' })]));
       $('bsChart').textContent = ''; $('bsChart').appendChild(el('div', { class: 'bs-skel', style: 'height:240px', 'aria-hidden': 'true' }));
+      $('bsFunnel').textContent = ''; $('bsFunnel').appendChild(el('div', { class: 'bs-skel', style: 'height:220px', 'aria-hidden': 'true' }));
       $('bsGrid').textContent = '';
       for (var j = 0; j < 4; j++) $('bsGrid').appendChild(el('div', { class: 'bs-panel bs-list', 'aria-hidden': 'true' }, [el('div', { class: 'bs-skel', style: 'height:180px' })]));
     }
