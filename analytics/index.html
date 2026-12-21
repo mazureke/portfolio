@@ -214,7 +214,33 @@
     .bs-bar .sub { color: var(--text-2); }
     .bs-n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .bs-n.sub { color: var(--text-2); }
-    .bs-more { margin-top: var(--space-xs); align-self: flex-start; }
+    /* expand button (icon button pattern) beside a list's heading, only when it has more than 10 rows */
+    .bs-head-end { display: flex; align-items: center; gap: var(--space-xs); }
+    .bs-iconbtn { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-2); cursor: pointer; }
+    .bs-iconbtn:hover { background: var(--off-white); color: var(--dark); }
+    .bs-iconbtn:active { transform: scale(0.95); }
+    .bs-iconbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+    .bs-iconbtn svg { width: 20px; height: 20px; }
+    /* the full list: a side panel (a bottom sheet on phones), the shared scrim + blur behind it */
+    .bs-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(480px, 100vw); height: 100dvh; max-height: none; max-width: none; padding: 0; border: 0; background: var(--white); color: var(--dark); box-shadow: -8px 0 32px rgba(0,0,0,.12); }
+    .bs-drawer::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(var(--scrim-blur)); backdrop-filter: blur(var(--scrim-blur)); }
+    .bs-drawer[open] { display: flex; flex-direction: column; animation: bsIn 0.2s ease; }
+    @keyframes bsIn { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .bs-drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-s); padding: var(--space-m) var(--space-m) var(--space-s); }
+    .bs-drawer-head .bs-iconbtn { margin: -8px -8px 0 0; }
+    .bs-drawer-count { display: block; font-size: var(--fs-small); color: var(--text-2); margin-top: 2px; }
+    .bs-drawer-search { padding: 0 var(--space-m) var(--space-s); border-bottom: 1px solid var(--line); }
+    .bs-drawer-search label { display: block; font-size: var(--fs-small); font-weight: 700; margin-bottom: 6px; }
+    .bs-drawer-search input { width: 100%; height: 44px; box-sizing: border-box; padding: 0 12px; font: inherit; font-size: var(--fs-body); color: var(--dark); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+    .bs-drawer-search input:hover { border-color: var(--text-3); }
+    .bs-drawer-search input:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; border-color: var(--dark); }
+    .bs-drawer-body { flex: 1; overflow-y: auto; padding: var(--space-s) var(--space-m) var(--space-m); }
+    @media (max-width: 639px) {
+      .bs-drawer { inset: auto 0 0 0; width: 100vw; height: auto; max-height: 85dvh; border-radius: var(--radius-card) var(--radius-card) 0 0; box-shadow: 0 -8px 32px rgba(0,0,0,.12); }
+      @keyframes bsIn { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+      .bs-drawer-head, .bs-drawer-search, .bs-drawer-body { padding-left: var(--space-s); padding-right: var(--space-s); }
+    }
+    @media (prefers-reduced-motion: reduce) { .bs-drawer[open] { animation: none; } }
     .bs-empty { font-size: var(--fs-small); color: var(--text-2); margin: 0; padding: 7px 0; }
     .bs-visit { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: var(--space-s); font-size: var(--fs-small); padding: 8px 0; border-top: 1px solid var(--line); }
     .bs-list-head + .bs-visit { border-top: 0; }
@@ -344,7 +370,7 @@
     'use strict';
     var CLIENT_ID = '306880726640-lrgsgak35lir4jsuqb5395j44rft19cp.apps.googleusercontent.com';
     var $ = function (id) { return document.getElementById(id); };
-    var state = { period: '7', traffic: 'people', metric: 'visitors', data: null, open: {} };
+    var state = { period: '7', traffic: 'people', metric: 'visitors', data: null };
 
     // Your own visits are never counted once you've opened the dashboard in this browser.
     try { localStorage.setItem('em_analytics_off', '1'); } catch (e) {}
@@ -650,34 +676,75 @@
     }
 
     // ---------- ranked lists: bar behind the row, top 5, "show all" ----------
+    var SHOWN = 10; // rows a list shows before its expand button appears (her pick, Dec 21: Plausible's pattern)
+    function rowEl(it, max) {
+      var label = it.icon
+        ? el('span', { class: 'has-ico', title: it.full || it.name }, [it.icon.cloneNode(true), el('span', { class: 'bs-name' }, [it.name, it.sub ? el('span', { class: 'sub', text: ' ' + it.sub }) : null])])
+        : el('span', { title: it.full || it.name }, [it.name, it.sub ? el('span', { class: 'sub', text: ' ' + it.sub }) : null]);
+      return el('li', { class: 'bs-row' + (it.extra != null ? ' three' : '') }, [
+        el('div', { class: 'bs-bar', style: '--w:' + Math.max(2, it.n / max * 100) + '%' }, [label]),
+        it.extra != null ? el('span', { class: 'bs-n sub', text: it.extra }) : null,
+        el('span', { class: 'bs-n', text: fmt(it.n) })
+      ]);
+    }
+    var EXPAND_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5h4.5V8M8 16.5H3.5V12M16.5 3.5l-5.25 5.25M3.5 16.5l5.25-5.25"/></svg>';
+    var CLOSE_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>';
+    function expandBtn(title, count, open) {
+      var b = el('button', { type: 'button', class: 'bs-iconbtn', 'aria-haspopup': 'dialog', 'aria-label': 'see all ' + count + ' in ' + title, title: 'see all ' + count });
+      b.innerHTML = EXPAND_ICON;
+      b.addEventListener('click', function () { open(b); });
+      return b;
+    }
+    // One side panel for every list: the full list, a search field, Esc / × / a click outside to close.
+    var drawer = null;
+    function openDrawer(o, opener) {
+      if (!drawer) {
+        drawer = el('dialog', { class: 'bs-drawer', 'aria-labelledby': 'bsDrawerH' });
+        drawer.addEventListener('click', function (e) { if (e.target === drawer) drawer.close(); });
+        drawer.addEventListener('close', function () { var o2 = drawer._opener; if (o2 && document.contains(o2)) o2.focus(); });
+        ($('bsMain') || document.querySelector('main') || document.body).appendChild(drawer);
+      }
+      drawer._opener = opener; drawer.textContent = '';
+      var x = el('button', { type: 'button', class: 'bs-iconbtn', 'aria-label': 'close' }); x.innerHTML = CLOSE_ICON;
+      x.addEventListener('click', function () { drawer.close(); });
+      var count = el('span', { class: 'bs-drawer-count', 'aria-live': 'polite' });
+      var q = el('input', { type: 'text', id: 'bsDrawerQ', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'search' }); // text, not search: Esc closes the panel instead of only clearing the field
+      var body = el('div', { class: 'bs-drawer-body' });
+      function draw() {
+        var t = q.value.trim().toLowerCase();
+        var hits = o.items.filter(function (it) { return !t || o.text(it).toLowerCase().indexOf(t) !== -1; });
+        count.textContent = t ? hits.length + ' of ' + o.items.length + ' match' : o.items.length + (o.capped ? ' (top ' + o.items.length + ')' : '') + ' ' + o.unit;
+        body.textContent = '';
+        if (o.cols) body.appendChild(el('div', { class: 'bs-cols' + (o.cols.length === 3 ? ' three' : ''), 'aria-hidden': 'true' }, o.cols.map(function (c) { return el('span', { text: c }); })));
+        if (!hits.length) { body.appendChild(el('p', { class: 'bs-empty', text: 'No matches.' })); return; }
+        body.appendChild(o.wrap(hits.map(o.make)));
+      }
+      q.addEventListener('input', draw);
+      drawer.appendChild(el('div', { class: 'bs-drawer-head' }, [el('div', null, [el('h2', { class: 'bs-h2', id: 'bsDrawerH', text: o.title }), count]), x]));
+      drawer.appendChild(el('div', { class: 'bs-drawer-search' }, [el('label', { for: 'bsDrawerQ', text: 'search' }), q]));
+      drawer.appendChild(body);
+      draw();
+      drawer.showModal();
+      q.focus();
+    }
+
+    // ---------- ranked lists: bar behind the row, up to 10 rows, the rest in the side panel ----------
     function list(id, title, empty, items, opts) {
       opts = opts || {};
       var panel = el('section', { class: 'bs-panel bs-list', id: id, 'aria-labelledby': id + 'H' });
-      var head = el('div', { class: 'bs-list-head' }, [titled(el('h2', { class: 'bs-h2', id: id + 'H', text: title }), title, NOTES[id], 'grid')]);
-      if (opts.tabs) head.appendChild(opts.tabs);
+      var end = el('div', { class: 'bs-head-end' }, [opts.tabs || null]);
+      var head = el('div', { class: 'bs-list-head' }, [titled(el('h2', { class: 'bs-h2', id: id + 'H', text: title }), title, NOTES[id], 'grid'), end]);
       panel.appendChild(head);
       if (!items.length) { panel.appendChild(el('p', { class: 'bs-empty', text: empty })); return panel; }
-      if (opts.cols) panel.appendChild(el('div', { class: 'bs-cols' + (opts.cols.length === 3 ? ' three' : ''), 'aria-hidden': 'true' }, opts.cols.map(function (c) { return el('span', { text: c }); })));
       var max = Math.max.apply(null, items.map(function (it) { return it.n; }).concat([1]));
-      var open = state.open[id], shown = open ? items.slice(0, 50) : items.slice(0, 5);
-      var ul = el('ul', { class: 'bs-rows', role: 'list' });
-      shown.forEach(function (it) {
-        var label = it.icon
-          ? el('span', { class: 'has-ico', title: it.full || it.name }, [it.icon, el('span', { class: 'bs-name' }, [it.name, it.sub ? el('span', { class: 'sub', text: ' ' + it.sub }) : null])])
-          : el('span', { title: it.full || it.name }, [it.name, it.sub ? el('span', { class: 'sub', text: ' ' + it.sub }) : null]);
-        ul.appendChild(el('li', { class: 'bs-row' + (it.extra != null ? ' three' : '') }, [
-          el('div', { class: 'bs-bar', style: '--w:' + Math.max(2, it.n / max * 100) + '%' }, [label]),
-          it.extra != null ? el('span', { class: 'bs-n sub', text: it.extra }) : null,
-          el('span', { class: 'bs-n', text: fmt(it.n) })
-        ]));
-      });
-      panel.appendChild(ul);
-      if (items.length > 5) {
-        var more = el('button', { type: 'button', class: 'bs-textbtn bs-more', 'aria-expanded': open ? 'true' : 'false',
-          text: open ? 'show top 5' : 'show all ' + Math.min(items.length, 50) });
-        more.addEventListener('click', function () { state.open[id] = !open; renderGrid(state.data); var b = $(id).querySelector('.bs-more'); if (b) b.focus(); });
-        panel.appendChild(more);
-      }
+      if (items.length > SHOWN) end.appendChild(expandBtn(title, items.length, function (b) {
+        openDrawer({ title: title, items: items, unit: opts.unit || 'rows', capped: items.length >= 50, cols: opts.cols,
+          text: function (it) { return it.full || (it.name + ' ' + (it.sub || '')); },
+          make: function (it) { return rowEl(it, max); },
+          wrap: function (rows) { return el('ul', { class: 'bs-rows', role: 'list' }, rows); } }, b);
+      }));
+      if (opts.cols) panel.appendChild(el('div', { class: 'bs-cols' + (opts.cols.length === 3 ? ' three' : ''), 'aria-hidden': 'true' }, opts.cols.map(function (c) { return el('span', { text: c }); })));
+      panel.appendChild(el('ul', { class: 'bs-rows', role: 'list' }, items.slice(0, SHOWN).map(function (it) { return rowEl(it, max); })));
       return panel;
     }
 
@@ -695,44 +762,46 @@
       var grid = $('bsGrid'); grid.textContent = ''; clearPops('grid');
       grid.appendChild(list('bsResources', 'top resources', 'No resource clicks in this period yet.',
         d.resources.map(function (r) { var x = resourceName(r.key); return { name: x.name, sub: x.kind ? '(' + x.kind + ')' : '', n: r.n }; }),
-        { cols: ['resource', 'clicks'] }));
+        { cols: ['resource', 'clicks'], unit: 'resources' }));
       var srcTab = state.sourceTab || 'channels';
       grid.appendChild(list('bsSources', 'sources', 'No visits in this period yet.',
         srcTab === 'channels'
           ? d.channels.map(function (c) { return { name: c.name, n: c.n }; })
           : d.sourceDetails.map(function (s) { var i = s.name.indexOf(' \u00b7 '); return { name: s.name.slice(i + 3), sub: '(' + s.name.slice(0, i) + ')', n: s.n, full: s.name }; }),
-        { cols: [srcTab === 'channels' ? 'channel' : 'link or site', 'visits'],
+        { cols: [srcTab === 'channels' ? 'channel' : 'link or site', 'visits'], unit: srcTab === 'channels' ? 'channels' : 'links and sites',
           tabs: tabs('channels or links and sites', ['channels', 'links & sites'], srcTab, function (n) { state.sourceTab = n; renderGrid(state.data); $('bsSources').querySelector('[aria-selected="true"]').focus(); }) }));
       grid.appendChild(list('bsPages', 'pages', 'No page views in this period yet.',
         d.pages.map(function (p) { return { name: pageName(p.path), n: p.n, extra: clock(p.avg_ms), full: pageName(p.path) + ': ' + p.pct_end + '% reached the end, average scroll ' + p.avg_scroll + '%' }; }),
-        { cols: ['page', 'avg time', 'views'] }));
+        { cols: ['page', 'avg time', 'views'], unit: 'pages' }));
       var where = state.whereTab || 'countries';
       grid.appendChild(list('bsWhere', 'audience', 'No visits in this period yet.',
         where === 'countries'
           ? d.countries.map(function (c) { return { name: countryName(c.name), icon: icon('flag', c.name), n: c.n }; })
           : d.devices.map(function (c) { return { name: c.name, icon: icon('device', c.name), n: c.n }; }),
-        { cols: [where === 'countries' ? 'country' : 'device', 'visits'],
+        { cols: [where === 'countries' ? 'country' : 'device', 'visits'], unit: where,
           tabs: tabs('countries or devices', ['countries', 'devices'], where, function (n) { state.whereTab = n; renderGrid(state.data); $('bsWhere').querySelector('[aria-selected="true"]').focus(); }) }));
       grid.appendChild(list('bsClicks', 'clicks', 'No clicks in this period yet.',
         d.clicks.map(function (c) { var to = c.target ? (c.target[0] === '/' ? pageName(c.target) : c.target) : ''; return { name: clickName(c.label), sub: to ? 'to ' + to : '', n: c.n }; }),
-        { cols: ['link', 'clicks'] }));
+        { cols: ['link', 'clicks'], unit: 'links' }));
 
       // likely hiring visits: a list of visits, not a ranking
-      var h = el('section', { class: 'bs-panel bs-list', id: 'bsHiring', 'aria-labelledby': 'bsHiringH' }, [
-        el('div', { class: 'bs-list-head' }, [titled(el('h2', { class: 'bs-h2', id: 'bsHiringH', text: 'likely hiring visits' }), 'likely hiring visits', HIRING_NOTE, 'grid')])]);
-      if (!d.hiring.length) h.appendChild(el('p', { class: 'bs-empty', text: 'None in this period. A visit counts when it opens 2+ case studies or your resume.' }));
-      d.hiring.slice(0, state.open.bsHiring ? 50 : 5).forEach(function (v) {
+      function visitText(v) {
         var did = v.caseStudies.map(pageName).join(', ');
         if (v.resume) did = did ? did + ' and the resume' : 'the resume';
         var place = [v.city, v.country ? countryName(v.country) : null].filter(Boolean).join(', ');
-        h.appendChild(el('div', { class: 'bs-visit' }, [el('span', { class: 'when', text: v.at }),
-          el('span', { class: 'what' }, ['opened ' + did, el('span', { class: 'from', text: 'from ' + sourceName(v.source) + (place ? ', ' + place : '') })])]));
-      });
-      if (d.hiring.length > 5) {
-        var mb = el('button', { type: 'button', class: 'bs-textbtn bs-more', 'aria-expanded': state.open.bsHiring ? 'true' : 'false', text: state.open.bsHiring ? 'show 5' : 'show all ' + d.hiring.length });
-        mb.addEventListener('click', function () { state.open.bsHiring = !state.open.bsHiring; renderGrid(state.data); });
-        h.appendChild(mb);
+        return { when: v.at, what: 'opened ' + did, from: 'from ' + sourceName(v.source) + (place ? ', ' + place : '') };
       }
+      function visitEl(v) { var t = visitText(v); return el('div', { class: 'bs-visit' }, [el('span', { class: 'when', text: t.when }), el('span', { class: 'what' }, [t.what, el('span', { class: 'from', text: t.from })])]); }
+      var hEnd = el('div', { class: 'bs-head-end' });
+      var h = el('section', { class: 'bs-panel bs-list', id: 'bsHiring', 'aria-labelledby': 'bsHiringH' }, [
+        el('div', { class: 'bs-list-head' }, [titled(el('h2', { class: 'bs-h2', id: 'bsHiringH', text: 'likely hiring visits' }), 'likely hiring visits', HIRING_NOTE, 'grid'), hEnd])]);
+      if (!d.hiring.length) h.appendChild(el('p', { class: 'bs-empty', text: 'None in this period. A visit counts when it opens 2+ case studies or your resume.' }));
+      d.hiring.slice(0, SHOWN).forEach(function (v) { h.appendChild(visitEl(v)); });
+      if (d.hiring.length > SHOWN) hEnd.appendChild(expandBtn('likely hiring visits', d.hiring.length, function (b) {
+        openDrawer({ title: 'likely hiring visits', items: d.hiring, unit: 'visits', capped: false,
+          text: function (v) { var t = visitText(v); return t.when + ' ' + t.what + ' ' + t.from; },
+          make: visitEl, wrap: function (rows) { return el('div', null, rows); } }, b);
+      }));
       grid.appendChild(h);
     }
 
@@ -977,7 +1046,7 @@
         })
         .then(function (d) {
           if (!d || mine !== loading) return;
-          state.data = d; state.open = {};
+          state.data = d;
           signedIn(true); $('bsApp').hidden = false; $('bsApp').removeAttribute('aria-busy');
           render();
         })

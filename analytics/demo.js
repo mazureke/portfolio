@@ -65,7 +65,11 @@
       pages: [
         { path: '/', n: n(41), avg_ms: 38000, avg_scroll: 55, pct_end: 22 }, { path: '/resources', n: n(33), avg_ms: 71000, avg_scroll: 64, pct_end: 31 },
         { path: '/ux-portfolios', n: n(18), avg_ms: 124000, avg_scroll: 72, pct_end: 40 }, { path: '/about', n: n(11), avg_ms: 52000, avg_scroll: 80, pct_end: 55 },
-        { path: '/barstool', n: n(6), avg_ms: 96000, avg_scroll: 68, pct_end: 35 }, { path: '/claude-skills', n: n(5), avg_ms: 45000, avg_scroll: 60, pct_end: 28 }
+        { path: '/barstool', n: n(6), avg_ms: 96000, avg_scroll: 68, pct_end: 35 }, { path: '/claude-skills', n: n(5), avg_ms: 45000, avg_scroll: 60, pct_end: 28 },
+        { path: '/proposify', n: n(5), avg_ms: 88000, avg_scroll: 62, pct_end: 30 }, { path: '/links', n: n(4), avg_ms: 15000, avg_scroll: 50, pct_end: 45 },
+        { path: '/subscribe', n: n(4), avg_ms: 21000, avg_scroll: 70, pct_end: 60 }, { path: '/veerum', n: n(3), avg_ms: 102000, avg_scroll: 58, pct_end: 25 },
+        { path: '/max-retail', n: n(3), avg_ms: 79000, avg_scroll: 55, pct_end: 20 }, { path: '/case-study-to-presentation', n: n(2), avg_ms: 64000, avg_scroll: 66, pct_end: 33 },
+        { path: '/privacy', n: n(1), avg_ms: 30000, avg_scroll: 90, pct_end: 80 }, { path: '/community', n: n(1), avg_ms: 25000, avg_scroll: 40, pct_end: 15 }
       ],
       clicks: [
         { label: 'menu', target: '/resources', n: n(15) }, { label: 'vault-card:50-ux-portfolios-for-inspiration', target: '/ux-portfolios', n: n(11) },
