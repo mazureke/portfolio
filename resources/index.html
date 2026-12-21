@@ -229,6 +229,15 @@
     }
     body.vault-preview .res-toolbar { position: static; } /* its filters are hidden while locked, so it mustn't sit over the ask when scrolled */
     body.vault-preview .vault-ask > * { min-width: 0; }
+    /* As scrolling reaches the stop, the cards above the ask fade out too, so the ask is the one thing in focus.
+       A fixed veil over the content column: its clear edge follows the ask's top (transform), its strength
+       follows how close the scroll is to the stop (opacity). */
+    .vault-focus { display: none; }
+    body.vault-preview .vault-focus {
+      display: block; position: fixed; top: 0; height: 100vh; pointer-events: none; z-index: 2; opacity: 0;
+      background: linear-gradient(to bottom, var(--bg) 0%, var(--bg) 55%, rgba(248, 246, 241, 0) 100%);
+      will-change: transform, opacity;
+    }
     body.vault-preview .footer { display: none; }
     body.vault-preview .res-body { padding-bottom: 0 !important; } /* the page ends where the cards are cut off */ /* so scrolling stops at the blurred cards under the ask; the menu stays at the top, Privacy is in the ask */
     .vault-ask { display: none; }
@@ -534,6 +543,7 @@
       <div id="tab-vault" class="res-tab-panel" hidden>
         <h2 class="vault-sr-only">the vault</h2>
         <div class="res-grid">
+          <div class="vault-focus" id="vaultFocus" aria-hidden="true"></div>
           <div class="vault-ask" id="vaultAsk">
             <div>
               <h3 class="vault-ask-title">the good stuff is in here.</h3>
@@ -772,14 +782,18 @@
         const row = rows.find(r => r.top === top);
         if (row) row.bottom = Math.max(row.bottom, bottom); else rows.push({ top, bottom });
       });
-      const target = askBottom + Math.max(200, window.innerHeight - vaultAsk.offsetHeight - 100);
-      const fits = end => window.innerHeight - (end - askTop) >= 72; // the ask's top stays clear of the menu bar
-      let end = null;
-      for (let i = rows.length - 1; i >= 0; i--) {
-        const mid = Math.round(rows[i].top + (rows[i].bottom - rows[i].top) * 0.55);
-        if (rows[i].top < target && fits(mid)) { end = mid; break; }
-      }
-      if (end === null && rows.length) end = Math.round(rows[0].top + (rows[0].bottom - rows[0].top) * 0.45);
+      // Pick the row to cut through so that, when scrolling stops, the ask sits about a third of the way down:
+      // faded cards above it, the ask, then cards below it cut off mid-row.
+      const H = window.innerHeight, want = Math.max(140, H * 0.3);
+      let end = null, best = Infinity;
+      rows.forEach(r => {
+        const mid = Math.round(r.top + (r.bottom - r.top) * 0.55);
+        const askAt = H - (mid - askTop);                       // where the ask's top lands at the stop
+        if (askAt < 96 || askAt + vaultAsk.offsetHeight > H - 120) return; // clear of the menu; room for cards below
+        const d = Math.abs(askAt - want);
+        if (d < best) { best = d; end = mid; }
+      });
+      if (end === null && rows.length) end = Math.round(rows[0].top + (rows[0].bottom - rows[0].top) * 0.55);
       if (end !== null) vaultGrid.style.maxHeight = end + 'px';
       // Cards entirely below the cut can't be seen, so keyboard and screen readers skip them too
       vaultGrid.querySelectorAll('.res-card.is-peek').forEach(c => {
@@ -806,6 +820,7 @@
       const lastPeek = regular[Math.min(cols, regular.length) - 1];
       if (lastPeek) lastPeek.after(vaultAsk);
       capPreview();
+      queueFocus();
     }
     let lastCols = 0;
     window.addEventListener('resize', () => {
@@ -822,6 +837,27 @@
       const path = link && link.origin === location.origin ? link.pathname : null;
       window.Vault.open(path);
     }, true);
+
+    // Focus on the ask near the end of the scroll (see .vault-focus)
+    const vaultFocus = document.getElementById('vaultFocus');
+    let focusFrame = 0;
+    function updateFocus() {
+      focusFrame = 0;
+      if (!document.body.classList.contains('vault-preview')) return;
+      const grid = vaultGrid.getBoundingClientRect();
+      const ask = vaultAsk.getBoundingClientRect();
+      const left = Math.max(0, grid.left - 24);
+      vaultFocus.style.left = left + 'px';
+      vaultFocus.style.width = (Math.min(window.innerWidth, grid.right + 24) - left) + 'px';
+      vaultFocus.style.transform = 'translateY(' + Math.round(ask.top - 16 - window.innerHeight) + 'px)';
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ramp = Math.min(360, max);
+      vaultFocus.style.opacity = ramp > 0 ? Math.max(0, Math.min(1, (window.scrollY - (max - ramp)) / ramp)) : 0;
+    }
+    function queueFocus() { if (!focusFrame) focusFrame = requestAnimationFrame(updateFocus); }
+    window.addEventListener('scroll', queueFocus, { passive: true });
+    window.addEventListener('resize', queueFocus);
+
     // The ask's own form: check the email here, then hand it to the popup's Kit check, which shows the result
     const askForm = document.getElementById('vaultAskForm');
     const askInput = document.getElementById('vaultAskEmail');
