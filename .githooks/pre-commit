@@ -1,0 +1,10 @@
+#!/bin/sh
+# Every commit here is signed as Emilie, so the work shows on her GitHub profile (her call, Dec 21, 2026).
+# GitHub only credits commits whose author email is linked to her account (mazureke).
+ident=$(git var GIT_AUTHOR_IDENT)
+case "$ident" in
+  "Emilie Mazurek <howdy@dandydesign.ca>"*) exit 0 ;;
+esac
+echo "Stopped: this commit would be signed as \"${ident%%>*}>\", not Emilie." >&2
+echo "Run: git config user.name \"Emilie Mazurek\" && git config user.email \"howdy@dandydesign.ca\"" >&2
+exit 1
