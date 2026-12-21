@@ -225,7 +225,12 @@
     /* ── Locked Vault preview: titles clear, descriptions blurred; one row, the ask, more cards cut off at the screen's bottom edge; the page ends there (Dec 2026, option B) ── */
     body.vault-preview #tab-vault .res-grid {
       overflow-y: clip; padding-top: var(--space-xs); margin-top: calc(-1 * var(--space-xs)); /* room for the hover lift and focus ring */
-      -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 160px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 160px), transparent); /* the cut-off row fades out: a hint there's more */
+      position: relative;
+    }
+    /* the cut-off row fades out: a hint there's more (a layer, not a mask, so the ask can grow past the grid's edges) */
+    body.vault-preview #tab-vault .res-grid::after {
+      content: ''; position: absolute; left: -24px; right: -24px; bottom: 0; height: 160px; pointer-events: none; z-index: 1;
+      background: linear-gradient(to bottom, rgba(248, 246, 241, 0), var(--bg));
     }
     body.vault-preview .res-toolbar { position: static; } /* its filters are hidden while locked, so it mustn't sit over the ask when scrolled */
     body.vault-preview .vault-ask > * { min-width: 0; }
@@ -236,8 +241,8 @@
     .vault-focus { display: none; }
     body.vault-preview .vault-focus {
       display: block; position: fixed; inset: 0; pointer-events: none; z-index: 150; opacity: 0;
-      background: rgba(248, 246, 241, 0.35);
-      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      background: rgba(248, 246, 241, 0.2);
+      -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
       -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000); mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
       -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
       -webkit-mask-size: 100% 100%, var(--hole-w, 0px) var(--hole-h, 0px); mask-size: 100% 100%, var(--hole-w, 0px) var(--hole-h, 0px);
@@ -245,6 +250,10 @@
       -webkit-mask-composite: xor; mask-composite: exclude;
       will-change: opacity;
     }
+    html:has(body.vault-preview) { overscroll-behavior-y: none; } /* no rubber-band past the stop, so the ask can't be pulled under the blur */
+    body.vault-preview .vault-ask { position: relative; z-index: 2; transform-origin: 50% 50%; will-change: transform; }
+    body.vault-focused * { pointer-events: none; } /* blurred: only the ask (and the popup) respond */
+    body.vault-focused .vault-ask, body.vault-focused .vault-ask *, body.vault-focused .vp, body.vault-focused .vp *, body.vault-focused [class*=toast], body.vault-focused [class*=toast] * { pointer-events: auto; }
     body.vault-preview .footer { display: none; }
     body.vault-preview .res-body { padding-bottom: 0 !important; } /* the page ends where the cards are cut off */ /* so scrolling stops at the blurred cards under the ask; the menu stays at the top, Privacy is in the ask */
     .vault-ask { display: none; }
@@ -780,7 +789,7 @@
       // The page ends partway through a row of cards, so at the bottom of the scroll the ask is in view and
       // the last row is cut off mid-card: the list always looks like it goes on, at any screen size.
       vaultGrid.style.maxHeight = '';
-      const g = vaultGrid.offsetTop;
+      const g = 0; // the grid is position: relative, so cards and the ask measure from it
       const askTop = vaultAsk.offsetTop - g, askBottom = askTop + vaultAsk.offsetHeight;
       const cards = Array.from(vaultGrid.querySelectorAll('.res-card.is-peek')).filter(c => c.offsetTop - g > askBottom);
       const rows = [];
@@ -789,18 +798,17 @@
         const row = rows.find(r => r.top === top);
         if (row) row.bottom = Math.max(row.bottom, bottom); else rows.push({ top, bottom });
       });
-      // Pick the row to cut through so that, when scrolling stops, the ask sits about a third of the way down:
-      // faded cards above it, the ask, then cards below it cut off mid-row.
-      const H = window.innerHeight, want = Math.max(140, H * 0.3);
-      let end = null, best = Infinity;
+      // The page ends where the ask sits in the middle of the screen (Emilie, Dec 20 2026: it locks there, never higher).
+      // Then nudge the cut, as little as possible, so it goes through a row of cards (20–80% of a card shown).
+      const H = window.innerHeight;
+      let end = Math.round(askTop + vaultAsk.offsetHeight / 2 + H / 2), best = Infinity, pick = null;
       rows.forEach(r => {
-        const mid = Math.round(r.top + (r.bottom - r.top) * 0.55);
-        const askAt = H - (mid - askTop);                       // where the ask's top lands at the stop
-        if (askAt < 96 || askAt + vaultAsk.offsetHeight > H - 120) return; // clear of the menu; room for cards below
-        const d = Math.abs(askAt - want);
-        if (d < best) { best = d; end = mid; }
+        const lo = r.top + (r.bottom - r.top) * 0.2, hi = r.top + (r.bottom - r.top) * 0.8;
+        const at = Math.min(hi, Math.max(lo, end)), d = Math.abs(at - end);
+        if (d < best) { best = d; pick = Math.round(at); }
       });
-      if (end === null && rows.length) end = Math.round(rows[0].top + (rows[0].bottom - rows[0].top) * 0.55);
+      if (pick !== null) end = pick;
+      if (!rows.length) end = null;
       if (end !== null) vaultGrid.style.maxHeight = end + 'px';
       // Cards entirely below the cut can't be seen, so keyboard and screen readers skip them too
       vaultGrid.querySelectorAll('.res-card.is-peek').forEach(c => {
@@ -810,6 +818,7 @@
     }
     function clearPreview() {
       vaultGrid.style.maxHeight = '';
+      document.body.classList.remove('vault-focused'); vaultAsk.style.transform = '';
       vaultCards.forEach(c => {
         c.classList.remove('is-peek', 'is-deep', 'is-fade', 'is-cut');
         c.inert = false; c.removeAttribute('aria-hidden');
@@ -851,16 +860,23 @@
     document.body.appendChild(vaultFocus); // out of the grid, so its blur covers the whole page
     function updateFocus() {
       focusFrame = 0;
-      if (!document.body.classList.contains('vault-preview')) return;
-      const ask = vaultAsk.getBoundingClientRect();
+      if (!document.body.classList.contains('vault-preview')) { document.body.classList.remove('vault-focused'); vaultAsk.style.transform = ''; return; }
       const st = vaultFocus.style;
-      st.setProperty('--hole-x', Math.round(ask.left) + 'px');
-      st.setProperty('--hole-y', Math.round(ask.top) + 'px');
-      st.setProperty('--hole-w', Math.round(ask.width) + 'px');
-      st.setProperty('--hole-h', Math.round(ask.height) + 'px');
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const ramp = Math.min(360, max);
-      st.opacity = ramp > 0 ? Math.max(0, Math.min(1, (window.scrollY - (max - ramp)) / ramp)) : 0;
+      const t = ramp > 0 ? Math.max(0, Math.min(1, (window.scrollY - (max - ramp)) / ramp)) : 0;
+      st.opacity = t;
+      // The ask grows a little as it locks in, becoming the popup (never wider than the screen)
+      const grow = Math.min(1.06, (window.innerWidth - 16) / vaultAsk.offsetWidth);
+      vaultAsk.style.transform = grow > 1 ? 'scale(' + (1 + (grow - 1) * t).toFixed(4) + ')' : '';
+      // Once the blur is on, only the ask can be hovered or clicked
+      document.body.classList.toggle('vault-focused', t > 0.3);
+      // The clear hole follows the ask, with room for its border and focus ring
+      const ask = vaultAsk.getBoundingClientRect(), pad = 12;
+      st.setProperty('--hole-x', Math.round(ask.left - pad) + 'px');
+      st.setProperty('--hole-y', Math.round(ask.top - pad) + 'px');
+      st.setProperty('--hole-w', Math.round(ask.width + pad * 2) + 'px');
+      st.setProperty('--hole-h', Math.round(ask.height + pad * 2) + 'px');
     }
     function queueFocus() { if (!focusFrame) focusFrame = requestAnimationFrame(updateFocus); }
     window.addEventListener('scroll', queueFocus, { passive: true });
