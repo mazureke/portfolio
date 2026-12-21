@@ -28,12 +28,12 @@
   function remember() { try { localStorage.setItem(FLAG, '1'); } catch (e) {} }
   function hasKey() { try { return new URLSearchParams(location.search).get('key') === TOKEN; } catch (e) { return false; } }
 
-  // Preview only (staging and local): ?as=new shows any page as a first-time visitor sees it, without
-  // forgetting this browser. Ignored on dandydesign.ca.
-  var previewNew = false;
-  try { previewNew = /(^|[.-])staging[.-]|^localhost$|^127\.0\.0\.1$/.test(location.hostname) && new URLSearchParams(location.search).get('as') === 'new'; } catch (e) {}
+  // Preview only (staging and local): ?as=new shows any page as a first-time visitor sees it, ?as=subscriber as an
+  // unlocked browser sees it. Nothing is remembered or forgotten. Ignored on dandydesign.ca.
+  var previewAs = null;
+  try { if (/(^|[.-])staging[.-]|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) previewAs = new URLSearchParams(location.search).get('as'); } catch (e) {}
   var arrivedWithKey = hasKey() && !remembered();
-  var unlocked = !previewNew && (remembered() || hasKey());
+  var unlocked = previewAs === 'subscriber' || (previewAs !== 'new' && (remembered() || hasKey()));
   if (hasKey()) remember();
   document.documentElement.classList.toggle('vault-locked', !unlocked);
 
@@ -452,6 +452,7 @@
     validEmail: function (v) { return EMAIL_RE.test(v); },
     step: funnelStep, // Resources' own funnel steps: the locked view, the band seen, the band's field
     close: close,
-    unlock: unlock
+    unlock: unlock,
+    toast: toast
   };
 })();

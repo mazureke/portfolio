@@ -955,7 +955,7 @@
 
   <div class="pv-bar" id="pvBar" role="region" aria-label="Preview controls" hidden>
     <div class="pv-group" role="group" aria-label="See it as"><span>see as</span>
-      <button type="button" data-as="new">new visitor</button><button type="button" data-as="me">subscriber</button>
+      <button type="button" data-as="new">new visitor</button><button type="button" data-as="subscriber">subscriber</button>
     </div>
   </div>
   <script src="/nav.js"></script>
@@ -1320,11 +1320,18 @@
       const bar = document.getElementById('pvBar');
       bar.hidden = false;
       const go = (k, v) => { const p = new URLSearchParams(location.search); p.delete('key'); if (v === null) p.delete(k); else p.set(k, v); p.set('area', state.area); location.search = p.toString(); };
-      const asNew = params.get('as') === 'new';
+      const as = params.get('as') === 'subscriber' ? 'subscriber' : 'new';
       bar.querySelectorAll('[data-as]').forEach(a => {
-        a.setAttribute('aria-pressed', String((a.dataset.as === 'new') === asNew));
-        a.addEventListener('click', e => { e.preventDefault(); go('as', a.dataset.as === 'new' ? 'new' : null); });
+        a.setAttribute('aria-pressed', String(a.dataset.as === as));
+        a.addEventListener('click', () => go('as', a.dataset.as));
       });
+      // Issue pages come with the build step: on a preview, a subscriber's click says so instead of opening a missing page
+      document.getElementById('tab-newsletters').addEventListener('click', e => {
+        const card = e.target.closest('.nl-card');
+        if (!card || !isUnlocked()) return;
+        e.preventDefault(); e.stopPropagation();
+        window.Vault.toast('preview: this opens “' + card.querySelector('.nl-link').textContent.trim() + '” once issue pages are built.');
+      }, true);
     })();
 
     // ── On load: unlock via secret link or remembered flag, then read ?area=&cat= ──
