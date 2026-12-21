@@ -376,14 +376,13 @@
 
     /* Search results (Dec 21, 2026): matched words use the shared .search-hit (browser find yellow, styles.css);
        "mentions figma" is a neutral chip (white, card stroke) under the description; unlocked, a sentence from the letter */
-    .nl-why { display: inline-flex; align-items: center; gap: 6px; align-self: start; justify-self: start; max-width: 100%;
-      margin-top: var(--space-xs); padding: 4px 12px; font-size: var(--fs-small); line-height: 1.4; color: var(--dark);
-      background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-pill); white-space: nowrap; }
-    .nl-why > span { overflow: hidden; text-overflow: ellipsis; }
+    .nl-why { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-xs); }
     .nl-why[hidden] { display: none; }
-    .nl-why svg { flex-shrink: 0; color: var(--text-2); }
+    .nl-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; font-size: var(--fs-small); line-height: 1.4; color: var(--dark);
+      background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-pill); white-space: nowrap; }
+    .nl-chip svg { flex-shrink: 0; color: var(--text-2); }
     .nl-why.nl-snip { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-      padding: 0; border: 0; border-radius: 0; background: none; white-space: normal; font-size: var(--fs-small); line-height: 1.6; }
+      gap: 0; font-size: var(--fs-small); line-height: 1.6; color: var(--dark); }
     .nl-card:not(.nl-card--feature) .nl-why { grid-column: 2; grid-row: 3; }
     @media (max-width: 639px) { .nl-card:not(.nl-card--feature) .nl-why { grid-column: 1 / -1; grid-row: 4; } }
     /* Locked browsers see a quiet lock by the read time (Emilie, Dec 21, 2026); unlocked browsers don't */
@@ -394,6 +393,8 @@
     /* Search: filters the letters as you type (titles and descriptions). Visible label above, no placeholder, button-shaped box. */
     .nl-tools[hidden] { display: none; }
     .nl-tools { display: flex; align-items: center; justify-content: space-between; gap: var(--space-s); }
+    .nl-tools .pf-status { white-space: normal; text-wrap: pretty; }
+    .nl-card .nl-date { white-space: nowrap; }
     .nl-search { display: flex; flex-direction: column; gap: var(--space-xs); width: min(100%, 360px); }
     .nl-search input::placeholder { color: var(--text-3); opacity: 1; } /* the one placeholder on the site (Emilie, Dec 21, 2026): a search box needs no label above it */
     .nl-search-box { position: relative; }
@@ -1274,6 +1275,7 @@
       params.delete('key');
       params.set('area', state.area);
       params.delete('cat');
+      if (state.area !== 'newsletters') params.delete('q'); // the newsletters search only belongs to that area
       history.replaceState(null, '', location.pathname + '?' + params.toString());
     }
 
@@ -1468,10 +1470,12 @@
       if (ctrl) ctrl.abort();
       ctrl = new AbortController();
       const url = '/api/letters-search?q=' + encodeURIComponent(key) + (isUnlocked() ? '&full=1' : '');
+      const mine = ctrl, giveUp = setTimeout(() => mine.abort('timeout'), 6000); // a hung server falls back to titles
       fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' } })
+        .finally(() => clearTimeout(giveUp))
         .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then(data => { server = data; serverKey = key + (isUnlocked() ? '|u' : ''); serverFailed = ''; render(true); })
-        .catch(err => { if (err && err.name === 'AbortError') return; serverFailed = key; render(true); });
+        .catch(err => { if (err && err.name === 'AbortError' && mine.signal.reason !== 'timeout') return; serverFailed = key; render(true); });
     }
 
     function render(announce) {
@@ -1512,9 +1516,14 @@
           paint(why, b.snippet.text, b.snippet.marks);
           why.hidden = false;
         } else if (inside.length) {
-          if (!isUnlocked()) why.insertAdjacentHTML('afterbegin', lockSvg);
-          const span = document.createElement('span'); span.textContent = 'mentions ' + joinWords(inside.map(i => shown[i]));
-          why.append(span);
+          // One chip per word, so none gets cut off on a phone: [🔒 mentions usability] [interviews]
+          inside.forEach((i, n) => {
+            const chip = document.createElement('span'); chip.className = 'nl-chip';
+            if (n === 0 && !isUnlocked()) chip.insertAdjacentHTML('afterbegin', lockSvg);
+            if (n > 0) { const sep = document.createElement('span'); sep.className = 'vault-sr-only'; sep.textContent = ', '; chip.append(sep); } // read as "mentions usability, interviews"
+            chip.append((n === 0 ? 'mentions ' : '') + shown[i]);
+            why.append(chip);
+          });
           why.hidden = false;
         } else why.hidden = true;
         let score = 0;
@@ -1561,20 +1570,28 @@
       }, 1500);
     }
     // Keep the search in the address, so back and shared links keep it
-    function syncUrl() {
+    function syncSearchUrl() {
       const p = new URLSearchParams(location.search);
       const v = nlSearch.value.trim();
       if (v) p.set('q', v); else p.delete('q');
       const qs = p.toString();
       history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
     }
+    // While the letters are being searched, the results on screen stay put and the status says so (the server
+    // answers in about 0.15s, or about 0.8s the first time); then everything updates at once.
     function onInput() {
-      render(false);
       const words = LS.parse(nlSearch.value);
       clearTimeout(fetchTimer);
-      if (words.length) fetchTimer = setTimeout(() => fetchBody(words), 180);
-      else { if (ctrl) ctrl.abort(); render(true); }
-      syncUrl();
+      nlClear.hidden = !nlSearch.value;
+      if (words.length) {
+        const key = keyOf(words);
+        if (serverKey === key + (isUnlocked() ? '|u' : '') && server) render(true);
+        else {
+          if (nlStatus.textContent !== 'searching…') nlStatus.textContent = 'searching…'; // said once, not on every key
+          fetchTimer = setTimeout(() => fetchBody(words), 180);
+        }
+      } else { if (ctrl) ctrl.abort(); render(true); }
+      syncSearchUrl();
     }
     function searchLetters() { onInput(); } // called by setArea when the newsletters area opens
     function clearSearch() { nlSearch.value = ''; onInput(); nlSearch.focus(); }

@@ -51,7 +51,7 @@ Order of preference: pink, mint, periwinkle, purple, coral.
   - Caught my eye → purple
   - Needs email → neutral (`--off-white` fill, `--line` outline)
 - **Home case study pills** are neutral (white, grey outline).
-- **Search "mentions" chip** (newsletters search, Emilie, Dec 21, 2026): neutral like the home pills: white, a `--line` outline (the card stroke), `--dark` text, a lock for locked browsers.
+- **Search "mentions" chip** (newsletters search, Emilie, Dec 21, 2026): neutral like the home pills: white, a `--line` outline (the card stroke), `--dark` text, a lock for locked browsers. One chip per word ("mentions usability", then "interviews"), so nothing is cut off on a phone.
 - **Search highlights** (Emilie, Dec 21, 2026): matched words use the browser's own find-in-page yellow (`mark.search-hit` in `styles.css`: the `Mark` and `MarkText` system colours), not a brand colour, so they read as highlighted text, the way Ctrl+F shows it. The one place a non-brand colour is allowed.
 
 ### Focus
