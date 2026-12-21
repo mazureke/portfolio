@@ -171,7 +171,7 @@ module.exports = async (req, res) => {
       };
     } catch (e) { console.error('analytics funnel failed:', e.message); }
 
-    // One bar per day, or per hour when the period is yesterday. The same for the previous period, for the dashed line.
+    // One point per day, or per hour when the period is yesterday (backstage groups days into weeks or months).
     const SERIES = `${BASE}
          SELECT ${period === 1 ? 'hour AS bucket' : 'day::text AS bucket'},
            count(DISTINCT session_id)::int AS visitors,
@@ -179,13 +179,12 @@ module.exports = async (req, res) => {
            (count(DISTINCT session_id) FILTER (WHERE kind = 'page' AND path = ANY($6)))::int AS vault_visitors,
            (count(*) FILTER (WHERE kind = 'click' AND ${IS_RESOURCE}))::int AS resource_clicks
          FROM ev WHERE day >= $4::date AND day < $5::date GROUP BY 1 ORDER BY 1`;
-    const [cur, prev, now, series, prevSeries, resources, sources, pages, clicks, hiring, countries, devices, coverage] = await Promise.all([
+    const [cur, prev, now, series, resources, sources, pages, clicks, hiring, countries, devices, coverage] = await Promise.all([
       q(TOTALS, [...p, start, today, VAULT_PATHS]),
       q(TOTALS, [...p, prevStart, start, VAULT_PATHS]),
       q(TOTALS, [...p, today, tomorrow, VAULT_PATHS]),
       // One bar per day, or per hour when the period is yesterday.
       q(SERIES, [...inPeriod, VAULT_PATHS]),
-      q(SERIES, [...p, prevStart, start, VAULT_PATHS]),
       q(`${BASE}
          SELECT ${RESOURCE_KEY} AS key, count(*)::int AS n FROM ev
          WHERE kind = 'click' AND ${IS_RESOURCE} AND day >= $4::date AND day < $5::date
@@ -223,12 +222,10 @@ module.exports = async (req, res) => {
     ]);
 
     // Zero-filled chart buckets.
-    // Each bucket carries the matching bucket of the previous period (same position) as "prev".
     const buckets = [];
     const byKey = Object.fromEntries(series.map(r => [String(r.bucket), r]));
-    const prevByKey = Object.fromEntries(prevSeries.map(r => [String(r.bucket), r]));
-    if (period === 1) for (let h = 0; h < 24; h++) buckets.push({ key: String(h), ...pickSeries(byKey[String(h)]), prev: pickSeries(prevByKey[String(h)]) });
-    else for (let d = start, pd = prevStart; d < today; d = addDays(d, 1), pd = addDays(pd, 1)) buckets.push({ key: d, prevKey: pd, ...pickSeries(byKey[d]), prev: pickSeries(prevByKey[pd]) });
+    if (period === 1) for (let h = 0; h < 24; h++) buckets.push({ key: String(h), ...pickSeries(byKey[String(h)]) });
+    else for (let d = start; d < today; d = addDays(d, 1)) buckets.push({ key: d, ...pickSeries(byKey[d]) });
 
     const count = (from, to) => hiring.filter(h => h.day >= from && h.day < to).length;
     const totals = (r, hires) => ({ visitors: r.visitors, views: r.views, vaultVisitors: r.vault_visitors,

@@ -90,22 +90,16 @@
     .bs-chart .tick { font-size: 12px; fill: var(--text-2); }
     .bs-chart .area { fill: var(--periwinkle-tint); }
     .bs-chart .cur { fill: none; stroke: var(--periwinkle); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-    .bs-chart .prev { fill: none; stroke: var(--text-3); stroke-width: 1.5; stroke-dasharray: 5 4; stroke-linecap: round; }
+    .bs-chart .cur.part { stroke-dasharray: 4 4; }
     .bs-chart .pt { fill: var(--periwinkle); stroke: var(--white); stroke-width: 2; }
     .bs-chart .hit { fill: transparent; cursor: crosshair; }
     .bs-chart svg:focus { outline: none; }
     .bs-chart svg:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: var(--radius-sm); }
     .bs-chart .cross-line { stroke: var(--dark); stroke-width: 1; }
     .bs-chart .cross-cur { fill: var(--periwinkle); stroke: var(--white); stroke-width: 2; }
-    .bs-chart .cross-prev { fill: var(--white); stroke: var(--text-3); stroke-width: 2; }
-    .bs-legend { display: flex; gap: var(--space-s); font-size: var(--fs-small); color: var(--text-2); margin-left: auto; }
-    .bs-legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-    .bs-key { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--periwinkle); }
-    .bs-key--prev { border-top: 2px dashed var(--text-3); }
     .bs-tip { position: absolute; pointer-events: none; display: grid; gap: 2px; background: var(--dark); color: var(--white); font-size: var(--fs-small); line-height: 1.4; padding: 8px 12px; border-radius: var(--radius-sm); white-space: nowrap; transform: translate(-50%, -100%); opacity: 0; transition: opacity .12s; box-shadow: 0 4px 16px rgba(0,0,0,.18); }
     .bs-tip.on { opacity: 1; }
     .bs-tip strong { font-weight: 700; }
-    .bs-tip .dim { color: #c9c9c9; }
     .bs-details { margin-top: var(--space-s); }
     .bs-defs { margin-top: var(--space-l); }
     .bs-defs dl { margin: var(--space-s) 0 0; max-width: var(--measure-lead); font-size: var(--fs-small); color: var(--text-2); }
@@ -396,7 +390,7 @@
           'data-metric': m.key }, [
           el('span', { class: 'bs-stat-name', text: m.name }),
           el('span', { class: 'bs-stat-row' }, [el('span', { class: 'bs-stat-value', text: fmt(d.current[m.key]) }), versus(d.current[m.key], d.previous[m.key], d.previousComplete)]),
-          spark(d.chart.buckets, m.key)
+          spark(grouped(d).points, m.key)
         ]);
         b.addEventListener('click', function () { if (state.metric !== m.key) pick(d, m.key); });
         b.addEventListener('keydown', function (e) {
@@ -415,26 +409,57 @@
       ]));
     }
 
-    // ---------- the chart: this period as a line with a light fill, the period before as a dashed line ----------
-    var CUR_WORDS = { '1': 'yesterday', '7': 'last 7 days', '30': 'last 30 days', '365': 'last 12 months' };
+    // ---------- the chart: one smooth line with a light fill ----------
+    // Points are grouped to suit the period (the Plausible / Collibra pattern): hours for yesterday, days for a week,
+    // weeks for 30 days, months for a year, so a long period reads as a trend, not fuzz.
+    var UNIT = { '1': 'hour', '7': 'day', '30': 'week', '365': 'month' };
+    function grouped(d) {
+      var src = d.chart.buckets, unit = d.chart.unit === 'hour' ? 'hour' : UNIT[d.period] || 'day', keys = ['visitors', 'views', 'vaultVisitors', 'resourceClicks'];
+      if (unit === 'hour' || unit === 'day') return { unit: unit, points: src.map(function (b) { return Object.assign({ from: b.key, to: b.key, days: 1 }, b); }) };
+      var out = [], cur = null;
+      src.forEach(function (b, i) {
+        var k = unit === 'week' ? Math.floor((src.length - 1 - i) / 7) : b.key.slice(0, 7); // weeks count back from the newest day, so the latest week is whole
+        if (!cur || cur.k !== k) { cur = { k: k, from: b.key, to: b.key, days: 0 }; keys.forEach(function (x) { cur[x] = 0; }); out.push(cur); }
+        cur.to = b.key; cur.days++;
+        keys.forEach(function (x) { cur[x] += b[x] || 0; });
+      });
+      out.forEach(function (pt) { pt.partial = unit === 'month' ? pt.days < new Date(Date.UTC(+pt.from.slice(0, 4), +pt.from.slice(5, 7), 0)).getUTCDate() : pt.days < 7; });
+      return { unit: unit, points: out };
+    }
+    function pointLabel(pt, unit, short) {
+      if (unit === 'hour') return hourLabel(pt.from);
+      if (unit === 'day') return short ? new Date(pt.from + 'T12:00:00Z').toLocaleDateString('en-CA', { weekday: 'short', timeZone: 'UTC' }) : day(pt.from, { weekday: 'short' });
+      if (unit === 'month') return new Date(pt.from + 'T12:00:00Z').toLocaleDateString('en-CA', short ? (short === 'year' ? { month: 'short', year: 'numeric', timeZone: 'UTC' } : { month: 'short', timeZone: 'UTC' }) : { month: 'long', year: 'numeric', timeZone: 'UTC' }) + (short || !pt.partial ? '' : ' (' + pt.days + ' days so far)');
+      var same = pt.from.slice(5, 7) === pt.to.slice(5, 7);
+      return short ? day(pt.from) : day(pt.from) + '\u2013' + (same ? new Date(pt.to + 'T12:00:00Z').getUTCDate() : day(pt.to)) + (pt.partial ? ' (' + pt.days + ' days)' : '');
+    }
+    // A smooth line through the points that never overshoots them (monotone cubic), so a curve never shows a dip that isn't there.
+    function smoothSegments(xs, ys) {
+      var n = xs.length, segs = [];
+      if (n < 2) return segs;
+      var dx = [], m = [], t = [], i;
+      for (i = 0; i < n - 1; i++) { dx[i] = xs[i + 1] - xs[i]; m[i] = (ys[i + 1] - ys[i]) / dx[i]; }
+      t[0] = m[0]; t[n - 1] = m[n - 2];
+      for (i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : 3 * (dx[i - 1] + dx[i]) / ((2 * dx[i] + dx[i - 1]) / m[i - 1] + (dx[i] + 2 * dx[i - 1]) / m[i]);
+      for (i = 0; i < n - 1; i++) {
+        var h = dx[i] / 3;
+        segs.push('C' + (xs[i] + h).toFixed(1) + ',' + (ys[i] + t[i] * h).toFixed(1) + ' ' + (xs[i + 1] - h).toFixed(1) + ',' + (ys[i + 1] - t[i + 1] * h).toFixed(1) + ' ' + xs[i + 1].toFixed(1) + ',' + ys[i + 1].toFixed(1));
+      }
+      return segs;
+    }
+    function move(x, y) { return 'M' + x.toFixed(1) + ',' + y.toFixed(1); }
     function renderChart(d) {
       var m = METRICS.filter(function (x) { return x.key === state.metric; })[0];
       var box = $('bsChart'); box.textContent = '';
-      var buckets = d.chart.buckets, hourly = d.chart.unit === 'hour', n = buckets.length;
-      var compare = d.previousComplete && buckets.every(function (b) { return b.prev; });
-      var curName = CUR_WORDS[state.period], prevName = PERIOD_WORDS[state.period].replace(/^the /, '');
-      var title = m.name + (hourly ? ' by hour, ' + day(d.start, { weekday: 'short' }) : ' per day');
-      var legend = compare ? el('div', { class: 'bs-legend', 'aria-hidden': 'true' }, [
-        el('span', null, [el('i', { class: 'bs-key bs-key--cur' }), curName]),
-        el('span', null, [el('i', { class: 'bs-key bs-key--prev' }), prevName])]) : null;
+      var g = grouped(d), pts = g.points, unit = g.unit, n = pts.length;
+      var title = m.name + (unit === 'hour' ? ' by hour, ' + day(d.start, { weekday: 'short' }) : ' per ' + unit);
       box.appendChild(el('div', { class: 'bs-chart-head' }, [
-        el('h2', { class: 'bs-h2', id: 'bsChartTitle', text: title }), legend,
+        el('h2', { class: 'bs-h2', id: 'bsChartTitle', text: title }),
         el('span', { class: 'bs-today', text: 'today so far: ' + fmt(d.todaySoFar[m.key]) })
       ]));
-      var W = Math.max(280, Math.round(box.clientWidth - 2 * parseFloat(getComputedStyle(box).paddingLeft))), H = 220, padL = 40, padR = 8, padB = 24, padT = 10;
-      var vals = buckets.map(function (b) { return b[m.key] || 0; });
-      var prevs = compare ? buckets.map(function (b) { return b.prev[m.key] || 0; }) : [];
-      var max = Math.max.apply(null, vals.concat(prevs, [1]));
+      var W = Math.max(280, Math.round(box.clientWidth - 2 * parseFloat(getComputedStyle(box).paddingLeft))), H = 220, padL = 40, padR = 12, padB = 24, padT = 10;
+      var vals = pts.map(function (b) { return b[m.key] || 0; });
+      var max = Math.max.apply(null, vals.concat([1]));
       var mag = Math.pow(10, Math.floor(Math.log10(max))), top = Math.ceil(max / mag) * mag;
       if (top < 4) top = 4;
       var plotW = W - padL - padR, plotH = H - padB - padT;
@@ -443,51 +468,48 @@
       var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
       svg.setAttribute('role', 'img');
-      svg.setAttribute('aria-label', title + (compare ? ', with ' + prevName + ' for comparison' : '') + '. Use the arrow keys for each value, or open the table below.');
+      svg.setAttribute('aria-label', title + '. Use the arrow keys for each value, or open the table below.');
       function add(tag, at, parent) { var e = document.createElementNS(ns, tag); for (var k in at) e.setAttribute(k, at[k]); (parent || svg).appendChild(e); return e; }
       [0, top / 2, top].forEach(function (t) {
         add('line', { class: 'grid', x1: padL, x2: W - padR, y1: Y(t), y2: Y(t) });
         add('text', { class: 'tick', x: padL - 8, y: Y(t) + 4, 'text-anchor': 'end' }).textContent = fmt(Math.round(t));
       });
-      function label(b) { return hourly ? hourLabel(b.key) : new Date(b.key + 'T12:00:00Z').toLocaleDateString('en-CA', { weekday: 'short', timeZone: 'UTC' }); }
-      function longLabel(b) { return hourly ? hourLabel(b.key) : day(b.key, { weekday: 'short' }); }
-      // x labels: every day for a week, otherwise about 6 evenly spaced
-      var step = n <= 8 ? (plotW < 420 ? 2 : 1) : Math.ceil(n / (plotW < 420 ? 4 : 6)); // fewer labels on narrow screens so they never touch
-      buckets.forEach(function (b, i) {
-        if (i % step && i !== n - 1) return;
-        if (i === n - 1 && i % step && (n - 1) % step < step / 2) return; // skip a last label that would crowd the one before
-        add('text', { class: 'tick', x: X(i), y: H - 4, 'text-anchor': i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle' }).textContent = n <= 8 ? label(b) : (hourly ? hourLabel(b.key) : day(b.key));
+      // x labels: about 7 on wide screens, 4 on narrow ones, never touching
+      var room = plotW < 420 ? 4 : 7, step = Math.max(1, Math.ceil(n / room));
+      pts.forEach(function (b, i) {
+        if (i % step) return;
+        if (i !== n - 1 && n - 1 - i < step && n > room) return; // leave room for the last label
+        add('text', { class: 'tick', x: X(i), y: H - 4, 'text-anchor': n === 1 ? 'middle' : i === 0 ? 'start' : 'middle' }).textContent = pointLabel(b, unit, unit === 'month' && (i === 0 || b.from.slice(5, 7) === '01') ? 'year' : true);
       });
-      var line = function (arr) { return arr.map(function (v, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1); }).join(''); };
-      add('path', { class: 'area', d: line(vals) + 'L' + X(n - 1).toFixed(1) + ',' + Y(0) + 'L' + X(0).toFixed(1) + ',' + Y(0) + 'Z' });
-      if (compare) add('path', { class: 'prev', d: line(prevs) });
-      add('path', { class: 'cur', d: line(vals) });
-      if (n <= 31) vals.forEach(function (v, i) { add('circle', { class: 'pt', cx: X(i), cy: Y(v), r: 3 }); });
-      // crosshair layer
+      if ((n - 1) % step) add('text', { class: 'tick', x: X(n - 1), y: H - 4, 'text-anchor': 'end' }).textContent = pointLabel(pts[n - 1], unit, true);
+      var xs = vals.map(function (v, i) { return X(i); }), ys = vals.map(Y), segs = smoothSegments(xs, ys);
+      add('path', { class: 'area', d: move(xs[0], ys[0]) + segs.join('') + 'L' + X(n - 1).toFixed(1) + ',' + Y(0) + 'L' + X(0).toFixed(1) + ',' + Y(0) + 'Z' });
+      // a segment that reaches a partial week or month is dashed (Plausible's mark for an incomplete interval)
+      segs.forEach(function (sg, i) {
+        add('path', { class: 'cur' + (pts[i].partial || pts[i + 1].partial ? ' part' : ''), d: move(xs[i], ys[i]) + sg });
+      });
+      if (n === 1) add('circle', { class: 'pt', cx: xs[0], cy: ys[0], r: 3 });
+      if (n <= 14) vals.forEach(function (v, i) { add('circle', { class: 'pt', cx: X(i), cy: Y(v), r: 3 }); });
+      // crosshair
       var cross = add('g', { class: 'cross', visibility: 'hidden' });
       var cl = add('line', { class: 'cross-line', y1: padT, y2: padT + plotH }, cross);
-      var cp = compare ? add('circle', { class: 'cross-prev', r: 4 }, cross) : null;
       var cc = add('circle', { class: 'cross-cur', r: 5 }, cross);
       var tip = el('div', { class: 'bs-tip', 'aria-hidden': 'true' });
       var live = el('p', { class: 'bs-sr', 'aria-live': 'polite' });
       var at = n - 1;
       function show(i) {
         at = Math.max(0, Math.min(n - 1, i));
-        var b = buckets[at], x = X(at);
-        cl.setAttribute('x1', x); cl.setAttribute('x2', x);
-        cc.setAttribute('cx', x); cc.setAttribute('cy', Y(vals[at]));
-        if (cp) { cp.setAttribute('cx', x); cp.setAttribute('cy', Y(prevs[at])); }
+        var x = X(at);
+        cl.setAttribute('x1', x); cl.setAttribute('x2', x); cc.setAttribute('cx', x); cc.setAttribute('cy', Y(vals[at]));
         cross.setAttribute('visibility', 'visible');
         tip.textContent = '';
-        tip.appendChild(el('strong', { text: longLabel(b) }));
-        tip.appendChild(el('span', { text: curName + ': ' + fmt(vals[at]) }));
-        if (compare) tip.appendChild(el('span', { class: 'dim', text: prevName + ' (' + (hourly ? 'same hour' : day(b.prevKey)) + '): ' + fmt(prevs[at]) }));
+        tip.appendChild(el('strong', { text: pointLabel(pts[at], unit) }));
+        tip.appendChild(el('span', { text: fmt(vals[at]) + ' ' + m.unit }));
         var sb = svg.getBoundingClientRect(), bb = box.getBoundingClientRect();
-        var px = sb.left - bb.left + x / W * sb.width;
-        tip.style.left = Math.max(80, Math.min(bb.width - 80, px)) + 'px';
-        tip.style.top = (sb.top - bb.top + Y(Math.max(vals[at], compare ? prevs[at] : 0)) / H * sb.height - 12) + 'px';
+        tip.style.left = Math.max(80, Math.min(bb.width - 80, sb.left - bb.left + x / W * sb.width)) + 'px';
+        tip.style.top = (sb.top - bb.top + Y(vals[at]) / H * sb.height - 12) + 'px';
         tip.classList.add('on');
-        live.textContent = longLabel(b) + ': ' + fmt(vals[at]) + ' ' + m.unit + (compare ? ', ' + prevName + ' ' + fmt(prevs[at]) : '');
+        live.textContent = pointLabel(pts[at], unit) + ': ' + fmt(vals[at]) + ' ' + m.unit;
       }
       function hide() { cross.setAttribute('visibility', 'hidden'); tip.classList.remove('on'); }
       var hit = add('rect', { class: 'hit', x: padL, y: padT, width: plotW, height: plotH });
@@ -503,14 +525,10 @@
         e.preventDefault(); show(at + k);
       });
       box.appendChild(svg); box.appendChild(tip); box.appendChild(live);
-      var rows = buckets.slice().reverse().map(function (b) {
-        return el('tr', null, [el('td', { text: longLabel(b) }), el('td', { class: 'num', text: fmt(b[m.key]) }),
-          compare ? el('td', { class: 'num', text: fmt(b.prev[m.key]) }) : null]);
-      });
+      var rows = pts.slice().reverse().map(function (b) { return el('tr', null, [el('td', { text: pointLabel(b, unit) }), el('td', { class: 'num', text: fmt(b[m.key]) })]); });
       box.appendChild(el('details', { class: 'bs-details' }, [el('summary', { text: 'show as a table' }),
         el('table', { class: 'bs-table' }, [el('caption', { class: 'bs-sr', text: title }),
-          el('thead', null, [el('tr', null, [el('th', { scope: 'col', text: hourly ? 'hour' : 'day' }), el('th', { scope: 'col', class: 'num', text: curName }),
-            compare ? el('th', { scope: 'col', class: 'num', text: prevName }) : null])]),
+          el('thead', null, [el('tr', null, [el('th', { scope: 'col', text: unit }), el('th', { scope: 'col', class: 'num', text: m.unit })])]),
           el('tbody', null, rows)])]));
     }
 
