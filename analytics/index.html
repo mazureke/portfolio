@@ -525,18 +525,18 @@
     </section>
 
     <div id="bsApp" hidden>
-      <!-- one tab per job (her pick, Dec 21, 2026, after Ghost and Substack): overview · traffic · content · vault · newsletter -->
+      <!-- one tab per job (her pick, Dec 21, 2026, after Ghost and Substack): overview · content · traffic · vault · newsletter (content before traffic, her call Dec 21) -->
       <div class="bs-jobs" id="bsJobs" role="tablist" aria-label="sections"></div>
       <div class="bs-job" role="tabpanel" id="bsJob-overview" aria-labelledby="bsJobTab-overview" tabindex="-1">
         <div class="bs-panel bs-strip" id="bsStrip" role="group" aria-label="Numbers for this period. Visits and resource clicks switch the chart."></div>
         <section class="bs-panel bs-chart" id="bsChart" aria-labelledby="bsChartTitle"></section>
       </div>
-      <div class="bs-job" role="tabpanel" id="bsJob-traffic" aria-labelledby="bsJobTab-traffic" tabindex="-1" hidden>
-        <div class="bs-grid" id="bsTrafficGrid"></div>
-      </div>
       <div class="bs-job" role="tabpanel" id="bsJob-content" aria-labelledby="bsJobTab-content" tabindex="-1" hidden>
         <div class="bs-panel bs-strip" id="bsContentStrip" role="group" aria-label="Numbers for this period"></div>
         <div class="bs-grid" id="bsContentGrid"></div>
+      </div>
+      <div class="bs-job" role="tabpanel" id="bsJob-traffic" aria-labelledby="bsJobTab-traffic" tabindex="-1" hidden>
+        <div class="bs-grid" id="bsTrafficGrid"></div>
       </div>
       <div class="bs-job" role="tabpanel" id="bsJob-vault" aria-labelledby="bsJobTab-vault" tabindex="-1" hidden>
         <div class="bs-panel bs-strip" id="bsVaultStrip" role="group" aria-label="Numbers for this period"></div>
@@ -573,7 +573,7 @@
     var CLIENT_ID = '306880726640-lrgsgak35lir4jsuqb5395j44rft19cp.apps.googleusercontent.com';
     var $ = function (id) { return document.getElementById(id); };
     var state = { period: '7', from: null, to: null, traffic: 'people', metric: 'visitors', data: null, news: null, tab: 'overview', cardTabs: {}, letters: {} };
-    var JOBS = ['overview', 'traffic', 'content', 'vault', 'newsletter'];
+    var JOBS = ['overview', 'content', 'traffic', 'vault', 'newsletter'];
     // The period menu: presets in groups (her pick, Dec 21, 2026), then a custom range.
     var PRESETS = [['today', 'today'], ['yesterday', 'yesterday'], null, ['7', 'last 7 days'], ['30', 'last 30 days'], null,
       ['mtd', 'month to date'], ['lastmonth', 'last month'], ['ytd', 'year to date'], null, ['365', 'last 12 months'], ['all', 'all time'], null, ['custom', 'custom range\u2026']];
