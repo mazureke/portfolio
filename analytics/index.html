@@ -300,16 +300,6 @@
     .bs-split-key li { display: grid; grid-template-columns: 12px 20px minmax(0, 1fr) 64px 56px; gap: var(--space-xs); align-items: center; font-size: var(--fs-small); padding: 4px 0; }
     .bs-swatch { width: 12px; height: 12px; border-radius: 3px; }
     @media (max-width: 639px) { .bs-split-key li { grid-template-columns: 12px 20px minmax(0, 1fr) 52px 40px; } }
-    #bsHiring { grid-column: 1 / -1; }
-    .bs-htable td, .bs-htable th { vertical-align: top; padding-right: var(--space-s); }
-    .bs-htable td.when { white-space: nowrap; color: var(--text-2); }
-    @media (max-width: 639px) { /* phones: each visit is a small block (when on top), the column names hidden but still read */
-      .bs-htable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-      .bs-htable tr { display: grid; grid-template-columns: 1fr; padding: 8px 0; border-top: 1px solid var(--line); }
-      .bs-htable td { display: block; border: 0; padding: 0; }
-      .bs-htable td:nth-child(2) { font-weight: 700; }
-      .bs-htable td:nth-child(n+3) { color: var(--text-2); }
-    } /* seven cards: the visit log spans the full width at the bottom */
     .bs-bar .sub { color: var(--text-2); }
     .bs-n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .bs-n.sub { color: var(--text-2); }
@@ -418,8 +408,6 @@
     .bs-job:focus { outline: none; }
     .bs-job > * + * { margin-top: var(--space-s); }
     .bs-job > .bs-chart, .bs-job > .bs-grid { margin-top: var(--space-s); }
-    .bs-stack { display: grid; gap: var(--space-s); }
-    .bs-stack:empty { display: none; }
     /* a card's own tabs sit under its title (cards have no subtitles or ⓘ, her pick, Dec 21) */
     .bs-list-head .bs-tabs { flex-wrap: wrap; }
     .bs-tabbody { min-width: 0; }
@@ -542,7 +530,6 @@
       <div class="bs-job" role="tabpanel" id="bsJob-overview" aria-labelledby="bsJobTab-overview" tabindex="-1">
         <div class="bs-panel bs-strip" id="bsStrip" role="group" aria-label="Numbers for this period. Visits and resource clicks switch the chart."></div>
         <section class="bs-panel bs-chart" id="bsChart" aria-labelledby="bsChartTitle"></section>
-        <div class="bs-stack" id="bsOverviewMore"></div>
       </div>
       <div class="bs-job" role="tabpanel" id="bsJob-traffic" aria-labelledby="bsJobTab-traffic" tabindex="-1" hidden>
         <div class="bs-grid" id="bsTrafficGrid"></div>
@@ -567,7 +554,6 @@
           <dt>sources</dt><dd>Where each visit came from. A dandydesign.ca/go/ link wins; otherwise the site they clicked from. LinkedIn's apps often hide where a click came from, so untagged LinkedIn visits can land in "direct or unknown".</dd>
           <dt>avg time</dt><dd>Counts only while the tab is in front and someone scrolled, tapped or typed in the last 30 seconds.</dd>
           <dt>countries and devices</dt><dd>Country comes from the visitor's internet connection, so a VPN can show the wrong one. Device comes from the browser.</dd>
-          <dt>likely hiring</dt><dd>Visits that opened 2 or more case studies, or your resume. A hint someone is checking your work, not proof.</dd>
           <dt>newsletter</dt><dd>From Kit. Kit's days follow your Kit account's time zone. A letter's site visits count visits from its links that Kit tagged with the letter's subject.</dd>
         </dl>
       </details>
@@ -1082,35 +1068,6 @@
       grid.appendChild(resourcesCard(d));
     }
 
-    // ---------- overview: likely hiring, the latest 3 (the rest in the side panel) ----------
-    function renderHiring(d) {
-      var box = $('bsOverviewMore'); box.textContent = '';
-      function visitText(v) {
-        var did = v.caseStudies.map(pageName).join(', ');
-        if (v.resume) did = did ? did + ' and the resume' : 'the resume';
-        var place = [v.city, v.country ? countryName(v.country) : null].filter(Boolean).join(', ');
-        return { when: v.at, what: did, from: sourceName(v.source), where: place || 'unknown' };
-      }
-      function visitEl(v) { var t = visitText(v); return el('tr', null, [el('td', { class: 'when', text: t.when }), el('td', { text: t.what }), el('td', { text: t.from }), el('td', { text: t.where })]); }
-      function visitTable(rows) {
-        return el('table', { class: 'bs-table bs-htable' }, [
-          el('caption', { class: 'bs-sr', text: 'likely hiring visits' }),
-          el('thead', null, [el('tr', null, ['when', 'opened', 'from', 'where'].map(function (c) { return el('th', { scope: 'col', text: c }); }))]),
-          el('tbody', null, rows)]);
-      }
-      var hEnd = el('div', { class: 'bs-head-end' });
-      var h = el('section', { class: 'bs-panel bs-list', id: 'bsHiring', 'aria-labelledby': 'bsHiringH' }, [
-        el('div', { class: 'bs-list-head' }, [el('h2', { class: 'bs-h2', id: 'bsHiringH', text: 'likely hiring' + (d.hiring.length ? ' \u00b7 ' + d.hiring.length : '') }), hEnd])]);
-      if (!d.hiring.length) h.appendChild(el('p', { class: 'bs-empty', text: 'None in this period. A visit counts when it opens 2 or more case studies or your resume.' }));
-      else h.appendChild(visitTable(d.hiring.slice(0, 3).map(visitEl)));
-      if (d.hiring.length > 3) hEnd.appendChild(expandBtn('likely hiring', d.hiring.length, function (b) {
-        openDrawer({ title: 'likely hiring', items: d.hiring, unit: 'visits', capped: false,
-          text: function (v) { var t = visitText(v); return [t.when, t.what, t.from, t.where].join(' '); },
-          make: visitEl, wrap: visitTable }, b);
-      }));
-      box.appendChild(h);
-    }
-
     var ICON_INFO = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4.5M8 4.6v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
     var ICON_WARN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6.3v3.6M8 11.9v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
     function banner(kind, icon, strong, rest) {
@@ -1602,7 +1559,7 @@
     function renderJob() {
       var d = state.data; if (!d) return;
       clearPops('strip'); clearPops('content'); clearPops('vault'); clearPops('news');
-      if (state.tab === 'overview') { renderOverviewStrip(d); renderChart(d); renderHiring(d); }
+      if (state.tab === 'overview') { renderOverviewStrip(d); renderChart(d); }
       else if (state.tab === 'traffic') renderTraffic(d);
       else if (state.tab === 'content') renderContent(d);
       else if (state.tab === 'vault') { renderVault(d); drawVaultTrend(); }
@@ -1622,7 +1579,6 @@
       for (var i = 0; i < 4; i++) strip.appendChild(el('div', { class: 'bs-stat', 'aria-hidden': 'true' }, [
         el('div', { class: 'bs-skel', style: 'height:14px;width:60%' }), el('div', { class: 'bs-skel', style: 'height:30px;width:40%' }), el('div', { class: 'bs-skel', style: 'height:14px;width:80%' })]));
       $('bsChart').textContent = ''; $('bsChart').appendChild(el('div', { class: 'bs-skel', style: 'height:240px', 'aria-hidden': 'true' }));
-      $('bsOverviewMore').textContent = '';
     }
 
     function signedIn(yes) {
