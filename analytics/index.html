@@ -776,7 +776,7 @@
       grid.appendChild(list('bsSources', 'sources', 'No visits in this period yet.',
         srcTab === 'channels'
           ? d.channels.map(function (c) { return { name: c.name, n: c.n }; })
-          : d.sourceDetails.map(function (s) { var i = s.name.indexOf(' \u00b7 '); return { name: s.name.slice(i + 3), sub: '(' + s.name.slice(0, i) + ')', n: s.n, full: s.name }; }),
+          : d.sourceDetails.map(function (s) { var i = s.name.indexOf(' \u00b7 '); return { name: s.name.slice(i + 3), sub: '(' + s.name.slice(0, i) + ')', n: s.n, full: s.name + (s.code ? ' \u00b7 ' + s.code : '') }; }),
         { cols: [srcTab === 'channels' ? 'channel' : 'link or site', 'visits', 'share'], share: true, unit: srcTab === 'channels' ? 'channels' : 'links and sites',
           tabs: tabs('channels or links and sites', ['channels', 'links & sites'], srcTab, function (n) { state.sourceTab = n; renderGrid(state.data); $('bsSources').querySelector('[aria-selected="true"]').focus(); }) }));
       grid.appendChild(list('bsPages', 'pages', 'No page views in this period yet.',

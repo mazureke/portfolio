@@ -289,13 +289,18 @@ function channelOf(utmSource, ref) {
   return 'other sites';
 }
 // The finer label inside a channel: the /go link's name, or the site.
-const GO_NAMES = new Set(Object.keys(require('./_go-links.json')).filter(k => k !== '_about'));
+const GO_LINKS = require('./_go-links.json');
+const GO_NAMES = new Set(Object.keys(GO_LINKS).filter(k => k !== '_about'));
+// The short link's own name ("go/<name>"), shown on hover beside its label; '' for anything else.
+function sourceCode(utmSource, utmCampaign) { return utmSource && utmCampaign && GO_NAMES.has(utmCampaign) ? 'go/' + utmCampaign : ''; }
 function sourceDetail(utmSource, utmCampaign, ref) {
   if (utmSource) {
-    // A /go link: "go/<name>" (the source is added only when the name doesn't already say it).
-    if (utmCampaign && GO_NAMES.has(utmCampaign)) return 'go/' + utmCampaign +
-      (/^(linkedin|li)$/.test(utmSource) || utmCampaign.indexOf(utmSource) === 0 ? '' : ', ' + utmSource);
-    // Any other tagged link, e.g. Kit's automatic email tags: "kit · <campaign>".
+    // A /go link: its plain-English label (where it's pasted, her ask Dec 21, 2026), else "go/<name>".
+    if (utmCampaign && GO_NAMES.has(utmCampaign)) return GO_LINKS[utmCampaign].label || ('go/' + utmCampaign +
+      (/^(linkedin|li)$/.test(utmSource) || utmCampaign.indexOf(utmSource) === 0 ? '' : ', ' + utmSource));
+    // Kit's automatic email tags: "Kit email: <the email's name>" (dashes read as spaces).
+    if (/^(kit|convertkit)$/i.test(utmSource) && utmCampaign) return 'Kit email: ' + utmCampaign.replace(/[-_]+/g, ' ');
+    // Any other tagged link: "<source> · <campaign>".
     return utmSource + (utmCampaign ? ' · ' + utmCampaign : '');
   }
   if (!ref) return 'no referrer';
@@ -407,6 +412,6 @@ module.exports = {
   RETENTION_DAYS, MAX_BODY_BYTES,
   getRunner, setQueryRunner, ensureSchema, maybePrune,
   sameOrigin, optedOut, clientIp, tooMany,
-  parseBatch, cleanPath, cleanHost, context, botSignal, deviceGroup, browserLabel, checkKey, readCheck, channelOf, sourceDetail,
+  parseBatch, cleanPath, cleanHost, context, botSignal, deviceGroup, browserLabel, checkKey, readCheck, channelOf, sourceDetail, sourceCode,
   record, send
 };

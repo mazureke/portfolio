@@ -248,17 +248,18 @@ module.exports = async (req, res) => {
     const firstDay = coverage[0] && coverage[0].first_day;
 
     // Sources: channels (LinkedIn, search…) with their parts, and the finer list (each /go link or site).
-    const chan = new Map(), detail = new Map();
+    const chan = new Map(), detail = new Map(), codes = new Map();
     for (const r of sources) {
       const c = a.channelOf(r.utm_source, r.referrer_host);
       const dname = c + ' \u00b7 ' + a.sourceDetail(r.utm_source, r.utm_campaign, r.referrer_host);
       const ch = chan.get(c) || { name: c, n: 0, parts: new Map() };
       ch.n += r.n; ch.parts.set(dname, (ch.parts.get(dname) || 0) + r.n); chan.set(c, ch);
       detail.set(dname, (detail.get(dname) || 0) + r.n);
+      const code = a.sourceCode(r.utm_source, r.utm_campaign); if (code) codes.set(dname, code);
     }
     const byN = (x, y) => y.n - x.n || (x.name < y.name ? -1 : 1);
     const channels = [...chan.values()].map(ch => ({ name: ch.name, n: ch.n, parts: ch.parts.size })).sort(byN);
-    const sourceDetails = [...detail].map(([name, n]) => ({ name, n })).sort(byN).slice(0, 50);
+    const sourceDetails = [...detail].map(([name, n]) => ({ name, n, code: codes.get(name) || undefined })).sort(byN).slice(0, 50);
     const fromLabel = h => {
       const c = a.channelOf(h.utm_source, h.referrer_host), d = a.sourceDetail(h.utm_source, h.utm_campaign, h.referrer_host);
       return c === 'direct or unknown' ? c : c + ' (' + d + ')';
