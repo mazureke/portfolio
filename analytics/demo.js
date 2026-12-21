@@ -1,0 +1,97 @@
+/* Sample data for reviewing backstage's layout on staging only (/analytics?demo=1).
+   Made-up numbers shaped like api/analytics/report.js's answer. The live backstage never loads this file:
+   analytics/index.html ignores ?demo on dandydesign.ca hosts. */
+(function () {
+  var TZ_TODAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Edmonton', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  function addDays(ymd, n) { var d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  // Repeatable "random" numbers, so the sample looks the same on every reload.
+  var seed = 42;
+  function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  function around(base, spread) { return Math.max(0, Math.round(base + (rand() - 0.5) * 2 * spread)); }
+  function day(i, scale) {
+    var weekday = new Date(addDays(TZ_TODAY, i) + 'T12:00:00Z').getUTCDay(), quiet = weekday === 0 || weekday === 6 ? 0.6 : 1;
+    var v = around(11 * quiet * scale, 4);
+    return { visitors: v, views: around(v * 2.1, 3), vaultVisitors: around(v * 0.5, 2), resourceClicks: around(v * 0.3, 2) };
+  }
+  function sum(list, k) { return list.reduce(function (a, b) { return a + b[k]; }, 0); }
+
+  window.bsDemo = function (period, traffic) {
+    seed = 42 + Number(period);
+    period = Number(period);
+    var today = TZ_TODAY, start = addDays(today, -period), prevStart = addDays(today, -2 * period);
+    var buckets = [];
+    if (period === 1) {
+      for (var h = 0; h < 24; h++) {
+        var f = h < 6 ? 0.1 : h < 9 ? 0.6 : h < 18 ? 1.3 : 0.7;
+        var c = { visitors: around(2 * f, 1), views: 0, vaultVisitors: 0, resourceClicks: 0 };
+        c.views = around(c.visitors * 2, 1); c.vaultVisitors = around(c.visitors * 0.5, 1); c.resourceClicks = around(c.visitors * 0.3, 1);
+        var p = { visitors: around(1.8 * f, 1), views: 0, vaultVisitors: 0, resourceClicks: 0 };
+        p.views = around(p.visitors * 2, 1); p.vaultVisitors = around(p.visitors * 0.5, 1); p.resourceClicks = around(p.visitors * 0.3, 1);
+        buckets.push(Object.assign({ key: String(h), prev: p }, c));
+      }
+    } else {
+      for (var i = 0; i < period; i++) {
+        var growth = 0.8 + 0.4 * i / period;
+        buckets.push(Object.assign({ key: addDays(start, i), prevKey: addDays(prevStart, i), prev: day(i - period, 0.85) }, day(i, growth)));
+      }
+    }
+    var keys = ['visitors', 'views', 'vaultVisitors', 'resourceClicks'];
+    var cur = {}, prev = {};
+    keys.forEach(function (k) { cur[k] = sum(buckets, k); prev[k] = sum(buckets.map(function (b) { return b.prev; }), k); });
+    var scale = Math.max(1, period / 7);
+    cur.hiring = Math.round(2 * scale); prev.hiring = Math.round(1 * scale);
+    var reached = Math.round(cur.vaultVisitors * 0.8), saw = Math.round(reached * 0.74), started = Math.round(saw * 0.39),
+      submitted = Math.round(started * 0.78), gotNew = Math.round(submitted * 0.67), gotExisting = Math.round(submitted * 0.22);
+    var n = function (x) { return Math.max(1, Math.round(x * scale)); };
+    return {
+      env: 'preview', traffic: traffic || 'people', period: period, today: today, start: start, prevStart: prevStart,
+      timezone: 'Alberta Time', firstDay: addDays(today, -800), previousComplete: true,
+      current: cur, previous: prev, todaySoFar: { visitors: 6, views: 13, vaultVisitors: 3, resourceClicks: 2, hiring: 0 },
+      chart: { unit: period === 1 ? 'hour' : 'day', buckets: buckets },
+      resources: [
+        { key: 'portfolio:/ux-portfolios', n: n(14) }, { key: 'vault-card:50-ux-portfolios-for-inspiration', n: n(11) },
+        { key: 'skill-card:ux-case-study-to-presentation', n: n(9) }, { key: 'vault-card:ux-storytelling-guide', n: n(6) },
+        { key: 'vault-card:figma-resume-to-readable-pdf', n: n(4) }, { key: 'vault-card:typewolf', n: n(2) }
+      ],
+      channels: [
+        { name: 'LinkedIn', n: n(38), parts: 4 }, { name: 'direct or unknown', n: n(17), parts: 1 }, { name: 'search', n: n(7), parts: 2 },
+        { name: 'newsletter and email', n: n(5), parts: 2 }, { name: 'other sites', n: n(3), parts: 2 }
+      ],
+      sourceDetails: [
+        { name: 'LinkedIn \u00b7 go/linkedin-featured', n: n(16) }, { name: 'LinkedIn \u00b7 go/linkedin-post', n: n(12) },
+        { name: 'direct or unknown \u00b7 no referrer', n: n(17) }, { name: 'LinkedIn \u00b7 Android app', n: n(6) },
+        { name: 'search \u00b7 google.com', n: n(6) }, { name: 'newsletter and email \u00b7 kit \u00b7 still-want-these', n: n(4) }
+      ],
+      pages: [
+        { path: '/', n: n(41), avg_ms: 38000, avg_scroll: 55, pct_end: 22 }, { path: '/resources', n: n(33), avg_ms: 71000, avg_scroll: 64, pct_end: 31 },
+        { path: '/ux-portfolios', n: n(18), avg_ms: 124000, avg_scroll: 72, pct_end: 40 }, { path: '/about', n: n(11), avg_ms: 52000, avg_scroll: 80, pct_end: 55 },
+        { path: '/barstool', n: n(6), avg_ms: 96000, avg_scroll: 68, pct_end: 35 }, { path: '/claude-skills', n: n(5), avg_ms: 45000, avg_scroll: 60, pct_end: 28 }
+      ],
+      clicks: [
+        { label: 'menu', target: '/resources', n: n(15) }, { label: 'vault-card:50-ux-portfolios-for-inspiration', target: '/ux-portfolios', n: n(11) },
+        { label: 'footer', target: '/about', n: n(5) }, { label: 'link', target: 'linkedin.com', n: n(4) }
+      ],
+      countries: [
+        { name: 'CA', n: n(24) }, { name: 'US', n: n(21) }, { name: 'IN', n: n(7) }, { name: 'GB', n: n(5) },
+        { name: 'DE', n: n(3) }, { name: 'BR', n: n(2) }, { name: 'unknown', n: n(1) }
+      ],
+      devices: [{ name: 'desktop', n: n(44) }, { name: 'mobile', n: n(23) }, { name: 'tablet', n: n(2) }],
+      skipped: [{ browser: 'Chrome \u00b7 Mac', current: true, since: 'Dec 18' }],
+      check: null, lastVisit: new Date(Date.now() - 40 * 60000).toISOString(),
+      hiring: [
+        { at: 'Dec 18, 2:14 pm', source: 'LinkedIn (go/linkedin-featured)', country: 'CA', city: 'Toronto', caseStudies: ['/barstool', '/proposify'], resume: true },
+        { at: 'Dec 16, 10:02 am', source: 'search (google.com)', country: 'US', city: 'Seattle', caseStudies: ['/veerum', '/max-retail'], resume: false }
+      ],
+      funnel: {
+        steps: { reached: reached, saw: saw, started: started, submitted: submitted, gotNew: gotNew, gotExisting: gotExisting },
+        ways: {
+          saw: { banner: Math.round(saw * 0.7), popup: Math.round(saw * 0.4) },
+          started: { banner: Math.round(started * 0.7), popup: Math.round(started * 0.35) },
+          submitted: { banner: Math.round(submitted * 0.7), popup: Math.round(submitted * 0.3) }
+        },
+        stops: [{ reason: 'popup-close', n: n(5) }, { reason: 'format', n: n(2) }, { reason: 'bot-check', n: 1 }],
+        confirmLink: Math.max(1, gotNew - 1), kitNew: gotNew + 2, kitError: false
+      }
+    };
+  };
+})();
