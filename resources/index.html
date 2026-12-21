@@ -312,12 +312,41 @@
     .nl-card .nl-date { font-size: var(--fs-small); line-height: 1.4; color: var(--text-3); margin-bottom: var(--space-xs); }
     .nl-card .res-card-name { text-wrap: balance; }
     .nl-card .nl-meta { display: flex; align-items: center; gap: 6px; margin-top: var(--space-s); font-size: var(--fs-small); line-height: 1.4; color: var(--text-3); }
-    .nl-card .nl-gate { align-self: flex-start; margin-bottom: var(--space-s); }
-    /* "Subscribe to read" hint before the click: none / a quiet lock by the read time / the "Needs email" tag (decided in the preview) */
-    .nl-gate, .nl-lock, .nl-sr-lock { display: none; }
-    body.vault-locked.nl-hint-lock .nl-lock { display: block; flex-shrink: 0; color: var(--text-3); }
-    body.vault-locked.nl-hint-tag .nl-gate { display: inline-block; }
-    body.vault-locked.nl-hint-lock .nl-sr-lock, body.vault-locked.nl-hint-tag .nl-sr-lock { display: inline; }
+    /* Locked browsers see a quiet lock by the read time (Emilie, Dec 21, 2026); unlocked browsers don't */
+    .nl-lock, .nl-sr-lock { display: none; }
+    body.vault-locked .nl-lock { display: block; flex-shrink: 0; color: var(--text-3); }
+    body.vault-locked .nl-sr-lock { display: inline; }
+
+    /* Search: filters the letters as you type (titles and descriptions). Visible label above, no placeholder, button-shaped box. */
+    .nl-tools[hidden] { display: none; }
+    .nl-tools { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-s); }
+    .nl-search { display: flex; flex-direction: column; gap: var(--space-xs); width: min(100%, 360px); }
+    .nl-search label { font-size: var(--fs-small); font-weight: 700; line-height: 1.4; color: var(--dark); }
+    .nl-search-box { position: relative; }
+    .nl-search-box > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-3); pointer-events: none; }
+    .nl-search input {
+      width: 100%; height: 44px; box-sizing: border-box; padding: 0 44px 0 40px; font: inherit; font-size: var(--fs-small); color: var(--dark);
+      background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-sm); -webkit-appearance: none; appearance: none;
+    }
+    .nl-search input::-webkit-search-cancel-button { display: none; }
+    .nl-search input:hover { border-color: var(--text-3); }
+    .nl-search input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--dark); }
+    .nl-clear { position: absolute; right: 2px; top: 2px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); color: var(--text-3); }
+    .nl-clear[hidden] { display: none; }
+    .nl-clear svg { width: 16px; height: 16px; }
+    .nl-clear:hover { background: var(--off-white); color: var(--dark); }
+    .nl-clear:active { transform: scale(0.95); }
+    .nl-clear:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+    .nl-tools .pf-status { padding-bottom: 12px; }
+    .nl-empty { padding: var(--space-xl) 0; font-size: var(--fs-body); line-height: 1.6; color: var(--text-2); }
+    .nl-empty[hidden] { display: none; }
+    .nl-empty button { font: inherit; font-weight: 700; color: var(--dark); text-decoration: underline; text-underline-offset: 4px; padding: 0; }
+    .nl-empty button:hover, .nl-empty button:active { text-decoration-thickness: 2px; }
+    @media (max-width: 639px) {
+      .nl-tools { flex-direction: column; align-items: stretch; gap: var(--space-xs); }
+      .nl-search { width: 100%; }
+      .nl-tools .pf-status { padding-bottom: 0; }
+    }
 
     /* Preview only (staging and local): switch the card hint and who you're seeing it as. Removed before live. */
     .pv-bar { position: fixed; left: 50%; bottom: var(--space-s); transform: translateX(-50%); z-index: 900; display: flex; align-items: center; gap: var(--space-s); padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-s); background: var(--dark); color: var(--white); border-radius: var(--radius-card); box-shadow: 0 8px 24px rgba(26,26,26,.24); font-size: var(--fs-small); max-width: calc(100vw - 2 * var(--space-s)); flex-wrap: wrap; }
@@ -441,6 +470,17 @@
                   </div>
                 </div>
               </div>
+            </div>
+            <div class="nl-tools" id="nlTools" hidden>
+              <div class="nl-search" role="search">
+                <label for="nlSearch">search the letters</label>
+                <div class="nl-search-box">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  <input id="nlSearch" type="search" autocomplete="off" spellcheck="false" aria-controls="nlGrid" aria-describedby="nlStatus">
+                  <button type="button" class="nl-clear" id="nlClear" aria-label="Clear search" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4 4 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+                </div>
+              </div>
+              <p class="pf-status" id="nlStatus" aria-live="polite">showing 20 letters</p>
             </div>
           </div>
 
@@ -596,10 +636,9 @@
       <!-- NEWSLETTERS (public cards; reading one needs an email) -->
       <div id="tab-newsletters" class="res-tab-panel" hidden>
         <h2 class="vault-sr-only">newsletters</h2>
-        <div class="res-grid nl-grid">
+        <div class="res-grid nl-grid" id="nlGrid">
           <article class="res-card nl-card" data-slug="christmas-is-coming-early" data-date="2026-12-16">
             <em class="res-card-arrow" aria-hidden="true">→</em>
-            <span class="res-gate nl-gate">Needs email</span>
             <p class="nl-date"><time datetime="2026-12-16">Dec 16, 2026</time></p>
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/christmas-is-coming-early">christmas is coming early</a></h3>
             <p class="res-card-desc">A confession, a 404, and the free resources I promised you</p>
@@ -607,7 +646,6 @@
           </article>
           <article class="res-card nl-card" data-slug="i-m-going-to-config-except-i-m-not" data-date="2026-06-10">
             <em class="res-card-arrow" aria-hidden="true">→</em>
-            <span class="res-gate nl-gate">Needs email</span>
             <p class="nl-date"><time datetime="2026-06-10">Jun 10, 2026</time></p>
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/i-m-going-to-config-except-i-m-not">I&#x27;m going to Config... except I&#x27;m not</a></h3>
             <p class="res-card-desc">A story about asking for what you want, getting more than you expected, and still having it fall apart.</p>
@@ -615,7 +653,6 @@
           </article>
           <article class="res-card nl-card" data-slug="the-design-process-is-dead" data-date="2026-03-30">
             <em class="res-card-arrow" aria-hidden="true">→</em>
-            <span class="res-gate nl-gate">Needs email</span>
             <p class="nl-date"><time datetime="2026-03-30">Mar 30, 2026</time></p>
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/the-design-process-is-dead">the design process is dead (and I think I&#x27;m okay with it?)</a></h3>
             <p class="res-card-desc">I&#x27;m going to start sharing the tools that have changed my workflow. Not the hyped ones — the ones I reach for every single day.</p>
@@ -623,7 +660,6 @@
           </article>
           <article class="res-card nl-card" data-slug="if-accessible-design-gave-a-participation-trophy" data-date="2025-04-08">
             <em class="res-card-arrow" aria-hidden="true">→</em>
-            <span class="res-gate nl-gate">Needs email</span>
             <p class="nl-date"><time datetime="2025-04-08">Apr 8, 2025</time></p>
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/if-accessible-design-gave-a-participation-trophy">if accessible design gave a participation trophy</a></h3>
             <p class="res-card-desc">Hip-hip hooray..?</p>
@@ -631,7 +667,6 @@
           </article>
           <article class="res-card nl-card" data-slug="the-slack-message-that-made-my-stomach-drop" data-date="2025-03-25">
             <em class="res-card-arrow" aria-hidden="true">→</em>
-            <span class="res-gate nl-gate">Needs email</span>
             <p class="nl-date"><time datetime="2025-03-25">Mar 25, 2025</time></p>
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/the-slack-message-that-made-my-stomach-drop">the Slack message that made my stomach drop</a></h3>
             <p class="res-card-desc">The simple (but critical) mistake I made and how you can avoid it.</p>
@@ -639,7 +674,6 @@
           </article>
           <article class="res-card nl-card" data-slug="the-not-so-glamorous-life-of-a-digital-nomad" data-date="2025-02-12">
             <em class="res-card-arrow" aria-hidden="true">→</em>
-            <span class="res-gate nl-gate">Needs email</span>
             <p class="nl-date"><time datetime="2025-02-12">Feb 12, 2025</time></p>
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/the-not-so-glamorous-life-of-a-digital-nomad">the not-so glamorous life of a digital nomad</a></h3>
             <p class="res-card-desc">As much as I love designing (and I do love my job), there&#x27;s something I love even more–to travel.</p>
@@ -647,7 +681,6 @@
           </article>
           <article class="res-card nl-card" data-slug="i-can-t-believe-i-m-still-struggling-with-this" data-date="2025-01-30">
             <em class="res-card-arrow" aria-hidden="true">→</em>
-            <span class="res-gate nl-gate">Needs email</span>
             <p class="nl-date"><time datetime="2025-01-30">Jan 30, 2025</time></p>
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/i-can-t-believe-i-m-still-struggling-with-this">I can&#x27;t believe I&#x27;m still struggling with this.</a></h3>
             <p class="res-card-desc">If my impostor syndrome could just chill out a bit that&#x27;d be 👌🏻</p>
@@ -655,7 +688,6 @@
           </article>
           <article class="res-card nl-card" data-slug="struggles-of-a-senior-designer" data-date="2024-11-13">
             <em class="res-card-arrow" aria-hidden="true">→</em>
-            <span class="res-gate nl-gate">Needs email</span>
             <p class="nl-date"><time datetime="2024-11-13">Nov 13, 2024</time></p>
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/struggles-of-a-senior-designer">struggles of a senior designer</a></h3>
             <p class="res-card-desc">My most memorable advice I received as a designer</p>
@@ -663,7 +695,6 @@
           </article>
           <article class="res-card nl-card" data-slug="it-s-time-for-a-change" data-date="2024-10-29">
             <em class="res-card-arrow" aria-hidden="true">→</em>
-            <span class="res-gate nl-gate">Needs email</span>
             <p class="nl-date"><time datetime="2024-10-29">Oct 29, 2024</time></p>
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/it-s-time-for-a-change">it&#x27;s time for a change</a></h3>
             <p class="res-card-desc">Are you along for the ride?</p>
@@ -671,7 +702,6 @@
           </article>
           <article class="res-card nl-card" data-slug="i-make-how-much" data-date="2024-09-04">
             <em class="res-card-arrow" aria-hidden="true">→</em>
-            <span class="res-gate nl-gate">Needs email</span>
             <p class="nl-date"><time datetime="2024-09-04">Sep 4, 2024</time></p>
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/i-make-how-much">I make how much??</a></h3>
             <p class="res-card-desc">Get paid what you deserve</p>
@@ -679,7 +709,6 @@
           </article>
           <article class="res-card nl-card" data-slug="are-the-robots-finally-coming-for-our-jobs" data-date="2024-07-02">
             <em class="res-card-arrow" aria-hidden="true">→</em>
-            <span class="res-gate nl-gate">Needs email</span>
             <p class="nl-date"><time datetime="2024-07-02">Jul 2, 2024</time></p>
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/are-the-robots-finally-coming-for-our-jobs">are the robots finally coming for our jobs? 🤖</a></h3>
             <p class="res-card-desc">An honest reflection on Figma AI</p>
@@ -687,7 +716,6 @@
           </article>
           <article class="res-card nl-card" data-slug="hindsight-is-20-20" data-date="2024-06-19">
             <em class="res-card-arrow" aria-hidden="true">→</em>
-            <span class="res-gate nl-gate">Needs email</span>
             <p class="nl-date"><time datetime="2024-06-19">Jun 19, 2024</time></p>
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/hindsight-is-20-20">hindsight is 20/20</a></h3>
             <p class="res-card-desc">Exploring the three main topics I wish my bootcamp would have taught me,</p>
@@ -695,7 +723,6 @@
           </article>
           <article class="res-card nl-card" data-slug="roast-my-portfolio" data-date="2024-06-04">
             <em class="res-card-arrow" aria-hidden="true">→</em>
-            <span class="res-gate nl-gate">Needs email</span>
             <p class="nl-date"><time datetime="2024-06-04">Jun 4, 2024</time></p>
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/roast-my-portfolio">roast my portfolio 🔥</a></h3>
             <p class="res-card-desc">Top three things to include in your case study</p>
@@ -703,7 +730,6 @@
           </article>
           <article class="res-card nl-card" data-slug="the-other-side-of-hiring" data-date="2024-05-22">
             <em class="res-card-arrow" aria-hidden="true">→</em>
-            <span class="res-gate nl-gate">Needs email</span>
             <p class="nl-date"><time datetime="2024-05-22">May 22, 2024</time></p>
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/the-other-side-of-hiring">🪙 the other side of hiring</a></h3>
             <p class="res-card-desc">Revealing common mistakes you might not realize you&#x27;re making.</p>
@@ -711,7 +737,6 @@
           </article>
           <article class="res-card nl-card" data-slug="the-dark-side-of-linkedin" data-date="2024-05-09">
             <em class="res-card-arrow" aria-hidden="true">→</em>
-            <span class="res-gate nl-gate">Needs email</span>
             <p class="nl-date"><time datetime="2024-05-09">May 9, 2024</time></p>
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/the-dark-side-of-linkedin">the dark side of LinkedIn 🌚</a></h3>
             <p class="res-card-desc">The less talked about negatives when it comes to posting on LinkedIn</p>
@@ -719,7 +744,6 @@
           </article>
           <article class="res-card nl-card" data-slug="the-reverse-uno" data-date="2024-04-23">
             <em class="res-card-arrow" aria-hidden="true">→</em>
-            <span class="res-gate nl-gate">Needs email</span>
             <p class="nl-date"><time datetime="2024-04-23">Apr 23, 2024</time></p>
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/the-reverse-uno">the reverse uno 🔄</a></h3>
             <p class="res-card-desc">Get recruiters coming to you.</p>
@@ -727,7 +751,6 @@
           </article>
           <article class="res-card nl-card" data-slug="fyi-i-do-other-things-besides-design-and-you-should-too" data-date="2024-04-02">
             <em class="res-card-arrow" aria-hidden="true">→</em>
-            <span class="res-gate nl-gate">Needs email</span>
             <p class="nl-date"><time datetime="2024-04-02">Apr 2, 2024</time></p>
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/fyi-i-do-other-things-besides-design-and-you-should-too">FYI: I do other things besides design and you should too</a></h3>
             <p class="res-card-desc">Recently I was a guest on Guy Segal&#x27;s new podcast Design Downtime.</p>
@@ -735,7 +758,6 @@
           </article>
           <article class="res-card nl-card" data-slug="critiquing-my-first-case-study" data-date="2024-02-27">
             <em class="res-card-arrow" aria-hidden="true">→</em>
-            <span class="res-gate nl-gate">Needs email</span>
             <p class="nl-date"><time datetime="2024-02-27">Feb 27, 2024</time></p>
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/critiquing-my-first-case-study">critiquing my first case study 🫣</a></h3>
             <p class="res-card-desc">This week I&#x27;m putting myself on blast.</p>
@@ -743,7 +765,6 @@
           </article>
           <article class="res-card nl-card" data-slug="my-top-ten-most-asked-questions" data-date="2024-02-13">
             <em class="res-card-arrow" aria-hidden="true">→</em>
-            <span class="res-gate nl-gate">Needs email</span>
             <p class="nl-date"><time datetime="2024-02-13">Feb 13, 2024</time></p>
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/my-top-ten-most-asked-questions">📝 my top ten most-asked questions</a></h3>
             <p class="res-card-desc">Answering the questions every aspiring designer wants to know.</p>
@@ -751,13 +772,13 @@
           </article>
           <article class="res-card nl-card" data-slug="let-s-cut-to-the-chase" data-date="2024-01-29">
             <em class="res-card-arrow" aria-hidden="true">→</em>
-            <span class="res-gate nl-gate">Needs email</span>
             <p class="nl-date"><time datetime="2024-01-29">Jan 29, 2024</time></p>
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/let-s-cut-to-the-chase">let&#x27;s cut to the chase ✂️</a></h3>
             <p class="res-card-desc">I&#x27;ve been working hard behind the scenes</p>
             <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">2 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
           </article>
         </div>
+        <p class="nl-empty" id="nlEmpty" hidden></p>
       </div>
 
       <!-- THE VAULT (gated) -->
@@ -933,9 +954,6 @@
   </footer>
 
   <div class="pv-bar" id="pvBar" role="region" aria-label="Preview controls" hidden>
-    <div class="pv-group" role="group" aria-label="Card hint"><span>card hint</span>
-      <button type="button" data-hint="none">none</button><button type="button" data-hint="lock">lock</button><button type="button" data-hint="tag">tag</button>
-    </div>
     <div class="pv-group" role="group" aria-label="See it as"><span>see as</span>
       <button type="button" data-as="new">new visitor</button><button type="button" data-as="me">subscriber</button>
     </div>
@@ -1183,9 +1201,11 @@
       areaSelect.value = area;
       resPanels.forEach(p => { p.hidden = p.id !== 'tab-' + area; });
       filtersEl.hidden = area !== 'vault'; // shown while locked too: any control there opens the popup (see below)
+      document.getElementById('nlTools').hidden = area !== 'newsletters';
       if (area !== 'vault' || preview) boxes.forEach(b => { b.checked = false; });
       applyFilters();
       if (preview) layoutPreview(); else clearPreview();
+      if (area === 'newsletters') searchLetters(); // keep what's typed in the search after switching areas
       if (!opts || opts.sync !== false) syncUrl();
       return true;
     }
@@ -1268,20 +1288,38 @@
       });
     }, true);
 
-    // ── Preview only (staging and local): card hint and "see as" switches. Removed before live. ──
+    // ── Search the letters: every word typed must appear in the title or description (case, accents and emoji ignored) ──
+    const nlSearch = document.getElementById('nlSearch'), nlClear = document.getElementById('nlClear');
+    const nlStatus = document.getElementById('nlStatus'), nlEmpty = document.getElementById('nlEmpty');
+    const nlCards = Array.from(document.querySelectorAll('#tab-newsletters .nl-card'));
+    const fold = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    nlCards.forEach(c => { c.dataset.find = fold(c.querySelector('.nl-link').textContent + ' ' + c.querySelector('.res-card-desc').textContent); });
+    function searchLetters() {
+      const words = fold(nlSearch.value).split(' ').filter(Boolean);
+      let shown = 0;
+      nlCards.forEach(c => { const ok = words.every(w => c.dataset.find.includes(w)); c.hidden = !ok; if (ok) shown++; });
+      nlClear.hidden = !nlSearch.value;
+      nlStatus.textContent = shown === nlCards.length ? 'showing ' + shown + ' letters' : 'showing ' + shown + ' of ' + nlCards.length;
+      nlEmpty.hidden = shown > 0;
+      if (!shown) {
+        nlEmpty.textContent = 'No letters match “' + nlSearch.value.trim() + '”. Try another word, or ';
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = 'clear the search'; b.addEventListener('click', clearSearch);
+        nlEmpty.append(b, '.');
+      }
+    }
+    function clearSearch() { nlSearch.value = ''; searchLetters(); nlSearch.focus(); }
+    nlSearch.addEventListener('input', searchLetters);
+    nlSearch.addEventListener('keydown', e => { if (e.key === 'Escape' && nlSearch.value) { e.stopPropagation(); clearSearch(); } });
+    nlClear.addEventListener('click', clearSearch);
+
+    // ── Preview only (staging and local): the "see as" switch. Removed before live. ──
     (function previewBar() {
       const onPreview = /(^|[.-])staging[.-]|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
       const params = new URLSearchParams(location.search);
-      const hint = ['none', 'lock', 'tag'].includes(params.get('hint')) ? params.get('hint') : 'none';
-      document.body.classList.add('nl-hint-' + (onPreview ? hint : 'none'));
       if (!onPreview) return;
       const bar = document.getElementById('pvBar');
       bar.hidden = false;
       const go = (k, v) => { const p = new URLSearchParams(location.search); p.delete('key'); if (v === null) p.delete(k); else p.set(k, v); p.set('area', state.area); location.search = p.toString(); };
-      bar.querySelectorAll('[data-hint]').forEach(b => {
-        b.setAttribute('aria-pressed', String(b.dataset.hint === hint));
-        b.addEventListener('click', () => go('hint', b.dataset.hint));
-      });
       const asNew = params.get('as') === 'new';
       bar.querySelectorAll('[data-as]').forEach(a => {
         a.setAttribute('aria-pressed', String((a.dataset.as === 'new') === asNew));
