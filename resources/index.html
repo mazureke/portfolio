@@ -348,35 +348,27 @@
       .nl-signup { padding: var(--space-m); }
     }
 
-    /* ── The other letters (preview: ?cards=now|sheet|list to pick one) ──
-       now: today's text cards. sheet: a small letter picture on top of each card (date in its letterhead).
-       list: rows grouped under year headings, like Substack's archive. */
-    .nl-mini, .nl-year { display: none; }
-    body[data-nl-cards="sheet"] .nl-card:not(.nl-card--feature) .nl-mini { display: block; position: relative; overflow: hidden; order: -2; height: 120px; margin: calc(-1 * var(--space-l)) calc(-1 * var(--space-l)) var(--space-m); background: var(--off-white); border-radius: var(--radius-card) var(--radius-card) 0 0; }
-    body[data-nl-cards="sheet"] .nl-mini .vp-sheet { top: 28px; }
-    body[data-nl-cards="sheet"] .nl-mini .vp-sheet--front { transform: translateX(-50%) rotate(-2deg) scale(0.56); }
-    body[data-nl-cards="sheet"] .nl-mini .vp-sheet--back { display: none; }
-    body[data-nl-cards="sheet"] .nl-mini .vp-sheet-title { display: none; }
-    body[data-nl-cards="list"] .nl-year { display: block; grid-column: 1 / -1; font-size: var(--fs-h4); font-weight: 800; color: var(--dark); margin: var(--space-m) 0 0; padding-bottom: var(--space-xs); border-bottom: 1.5px solid var(--dark); }
-    body[data-nl-cards="list"] .nl-year[hidden] { display: none; }
-    body[data-nl-cards="list"] .nl-card:not(.nl-card--feature) {
-      grid-column: 1 / -1; display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: var(--space-m); row-gap: 4px; align-items: baseline;
-      padding: var(--space-s) 0; margin-top: calc(-1 * var(--space-s)); background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+    /* ── The other letters (her pick, Dec 21, 2026): grouped under year headings, each one a full-width card row
+       (date | title and description | read time), a hybrid of Substack's archive and the site's cards. ── */
+    .nl-year { grid-column: 1 / -1; font-size: var(--fs-h4); font-weight: 800; line-height: 1.4; color: var(--dark); margin-top: var(--space-m); }
+    .nl-year[hidden] { display: none; }
+    .nl-card:not(.nl-card--feature) {
+      grid-column: 1 / -1; display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; column-gap: var(--space-m); row-gap: 4px; align-items: baseline;
+      padding: var(--space-m) calc(var(--space-l) + var(--space-m)) var(--space-m) var(--space-l);
+      margin-top: calc(var(--space-xs) - var(--space-s)); /* rows sit 8px apart, closer than the 16px grid gap */
     }
-    body[data-nl-cards="list"] .nl-card:not(.nl-card--feature):hover { transform: none; }
-    body[data-nl-cards="list"] .nl-card:not(.nl-card--feature):hover .nl-link { text-decoration: underline; text-underline-offset: 4px; }
-    body[data-nl-cards="list"] .nl-card:not(.nl-card--feature) .res-card-arrow { display: none; }
-    body[data-nl-cards="list"] .nl-card:not(.nl-card--feature) .nl-date { grid-column: 1; grid-row: 1; margin: 0; }
-    body[data-nl-cards="list"] .nl-card:not(.nl-card--feature) .res-card-name { grid-column: 2; grid-row: 1; margin: 0; }
-    body[data-nl-cards="list"] .nl-card:not(.nl-card--feature) .res-card-desc { grid-column: 2; grid-row: 2; }
-    body[data-nl-cards="list"] .nl-card:not(.nl-card--feature) .nl-meta { grid-column: 3; grid-row: 1; margin: 0; white-space: nowrap; }
-    body[data-nl-cards="list"] .nl-year + .nl-card { margin-top: 0; }
+    .nl-year + .nl-card { margin-top: 0; }
+    .nl-card:not(.nl-card--feature) .nl-date { grid-column: 1; grid-row: 1; margin: 0; }
+    .nl-card:not(.nl-card--feature) .res-card-name { grid-column: 2; grid-row: 1; margin: 0; }
+    .nl-card:not(.nl-card--feature) .res-card-desc { grid-column: 2; grid-row: 2; }
+    .nl-card:not(.nl-card--feature) .nl-meta { grid-column: 3; grid-row: 1; margin: 0; white-space: nowrap; align-items: baseline; } /* the row lines up on the text, not the lock icon */
+    .nl-card:not(.nl-card--feature) .res-card-arrow { top: var(--space-m); right: var(--space-m); }
     @media (max-width: 639px) {
-      body[data-nl-cards="list"] .nl-card:not(.nl-card--feature) { grid-template-columns: minmax(0, 1fr) auto; }
-      body[data-nl-cards="list"] .nl-card:not(.nl-card--feature) .nl-date { grid-column: 1; grid-row: 1; }
-      body[data-nl-cards="list"] .nl-card:not(.nl-card--feature) .nl-meta { grid-column: 2; grid-row: 1; }
-      body[data-nl-cards="list"] .nl-card:not(.nl-card--feature) .res-card-name { grid-column: 1 / -1; grid-row: 2; }
-      body[data-nl-cards="list"] .nl-card:not(.nl-card--feature) .res-card-desc { grid-column: 1 / -1; grid-row: 3; }
+      .nl-card:not(.nl-card--feature) { grid-template-columns: minmax(0, 1fr) auto; padding: var(--space-m); }
+      .nl-card:not(.nl-card--feature) .nl-date { grid-column: 1; grid-row: 1; }
+      .nl-card:not(.nl-card--feature) .nl-meta { grid-column: 2; grid-row: 1; padding-right: var(--space-m); }
+      .nl-card:not(.nl-card--feature) .res-card-name { grid-column: 1 / -1; grid-row: 2; margin-top: 4px; }
+      .nl-card:not(.nl-card--feature) .res-card-desc { grid-column: 1 / -1; grid-row: 3; }
     }
 
     /* Locked browsers see a quiet lock by the read time (Emilie, Dec 21, 2026); unlocked browsers don't */
@@ -1032,9 +1024,6 @@
   </footer>
 
   <div class="pv-bar" id="pvBar" role="region" aria-label="Preview controls" hidden>
-    <div class="pv-group" role="group" aria-label="Card style"><span>cards</span>
-      <button type="button" data-cards="now">now</button><button type="button" data-cards="sheet">sheet</button><button type="button" data-cards="list">list</button>
-    </div>
     <div class="pv-group" role="group" aria-label="See it as"><span>see as</span>
       <button type="button" data-as="new">new visitor</button><button type="button" data-as="subscriber">subscriber</button>
     </div>
@@ -1380,8 +1369,22 @@
       let shown = 0;
       nlCards.forEach(c => { const ok = words.every(w => c.dataset.find.includes(w)); c.hidden = !ok; if (ok) shown++; });
       nlClear.hidden = !nlSearch.value;
-      document.body.classList.toggle('nl-searching', words.length > 0);
-      nlYears.forEach(h => { let n = h.nextElementSibling, any = false; while (n && !n.classList.contains('nl-year')) { if (n.classList.contains('nl-card') && !n.hidden) any = true; n = n.nextElementSibling; } h.hidden = !any; });
+      const searching = words.length > 0;
+      document.body.classList.toggle('nl-searching', searching);
+      if (nlCards[0]) nlCards[0].classList.toggle('nl-card--feature', !searching); // while searching, the newest letter is a plain row
+      // Each year's heading shows once, above that year's first visible letter
+      const shownYears = new Set(nlCards.filter(c => !c.hidden).map(c => c.dataset.date.slice(0, 4)));
+      const used = new Set();
+      nlYears.forEach(h => {
+        const y = h.textContent;
+        const isFeature = h.classList.contains('nl-year--feature');
+        let show;
+        if (!searching) show = !isFeature;
+        else if (isFeature) show = !nlCards[0].hidden;
+        else show = shownYears.has(y) && !used.has(y) && (() => { let n = h.nextElementSibling; while (n && !n.classList.contains('nl-year')) { if (n.classList.contains('nl-card') && !n.hidden) return true; n = n.nextElementSibling; } return false; })();
+        if (show) used.add(y);
+        h.hidden = !show;
+      });
       nlStatus.textContent = shown === nlCards.length ? 'showing ' + shown + ' letters' : 'showing ' + shown + ' of ' + nlCards.length;
       nlEmpty.hidden = shown > 0;
       if (!shown) {
@@ -1407,26 +1410,17 @@
       const cta = document.createElement('span'); cta.className = 'text-link nl-cta'; cta.setAttribute('aria-hidden', 'true'); cta.textContent = 'read the letter →';
       top.prepend(tag); top.prepend(media); top.append(cta);
     })();
-    // Card style for the other letters (preview picks with ?cards=)
+    // Year headings above the other letters (newest first)
     const nlYears = [];
-    (function cardStyle() {
-      const onPreview = /(^|[.-])staging[.-]|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
-      const pick = new URLSearchParams(location.search).get('cards');
-      const style = onPreview && ['sheet', 'list'].includes(pick) ? pick : 'now';
-      if (style === 'now') return;
-      document.body.dataset.nlCards = style;
-      if (style === 'sheet') nlCards.slice(1).forEach(c => {
-        const m = document.createElement('div'); m.className = 'nl-mini'; m.setAttribute('aria-hidden', 'true');
-        m.innerHTML = window.Vault.letters('', c.querySelector('.nl-date').textContent.trim());
-        c.prepend(m);
+    (function years() {
+      let year = '';
+      // The newest letter's year gets a heading too; it only shows while searching, when that letter is a plain row
+      const fy = nlCards[0] && nlCards[0].dataset.date.slice(0, 4);
+      if (fy) { const h = document.createElement('h3'); h.className = 'nl-year nl-year--feature'; h.textContent = fy; h.hidden = true; nlCards[0].before(h); nlYears.push(h); }
+      nlCards.slice(1).forEach(c => {
+        const y = c.dataset.date.slice(0, 4);
+        if (y !== year) { year = y; const h = document.createElement('h3'); h.className = 'nl-year'; h.textContent = y; c.before(h); nlYears.push(h); }
       });
-      if (style === 'list') {
-        let year = '';
-        nlCards.slice(1).forEach(c => {
-          const y = c.dataset.date.slice(0, 4);
-          if (y !== year) { year = y; const h = document.createElement('h3'); h.className = 'nl-year'; h.textContent = y; c.before(h); nlYears.push(h); }
-        });
-      }
     })();
 
     // Signup beside the newest letter: the same Kit check as the popup, which shows the result
@@ -1452,11 +1446,6 @@
       const bar = document.getElementById('pvBar');
       bar.hidden = false;
       const go = (k, v) => { const p = new URLSearchParams(location.search); p.delete('key'); if (v === null) p.delete(k); else p.set(k, v); p.set('area', state.area); location.search = p.toString(); };
-      const cardStyle = document.body.dataset.nlCards || 'now';
-      bar.querySelectorAll('[data-cards]').forEach(b => {
-        b.setAttribute('aria-pressed', String(b.dataset.cards === cardStyle));
-        b.addEventListener('click', () => go('cards', b.dataset.cards));
-      });
       const as = params.get('as') === 'subscriber' ? 'subscriber' : 'new';
       bar.querySelectorAll('[data-as]').forEach(a => {
         a.setAttribute('aria-pressed', String(a.dataset.as === as));
