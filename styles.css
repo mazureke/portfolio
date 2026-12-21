@@ -762,7 +762,9 @@ html.vault-locked [data-vault-swap] { display: none; }
 }
 
 /* Privacy link in the Vault popup's fine print */
-.vp-fine a { color: var(--dark); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+/* Small-print links (Privacy) match the grey helper text, underlined so they still read as links (Emilie, Dec 21, 2026) */
+.vp-fine a { color: inherit; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+.vp-fine a:hover, .vp-fine a:active { text-decoration-thickness: 2px; }
 .vp-fine a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 
 /* "not counted": only in Emilie's own browsers (the em_skip cookie, see track.js), so she can see her
