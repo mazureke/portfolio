@@ -37,6 +37,7 @@
     /* header chips: the period's status lives here, so the page opens on numbers (Dec 20, 2026) */
     .bs-brand { order: 1; margin-right: auto; } .bs-controls { order: 2; } .bs-signout { order: 3; }
     /* banners across the top (Atlassian banner pattern): only when something applies, never dismissible */
+    #bsBanners { position: sticky; top: 0; z-index: 30; } /* stays in view while scrolling, so test data or a tracking problem is never out of sight */
     .bs-banner { font-size: var(--fs-small); color: var(--dark); border-bottom: 1px solid; }
     .bs-banner .bs-wrap { display: flex; align-items: center; gap: var(--space-xs); min-height: 40px; padding-top: 8px; padding-bottom: 8px; }
     .bs-banner strong { font-weight: 700; }
