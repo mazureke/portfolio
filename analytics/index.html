@@ -381,7 +381,12 @@
       .bs-stat { padding: var(--space-s); display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 6px; align-content: start; }
       .bs-stat:nth-child(odd) { border-left: 0; }
       .bs-stat:nth-child(n+3) { border-top: 1px solid var(--line); }
-      .bs-stat-name { white-space: normal; }
+      .bs-stat-name, .bs-stat .bs-stat-more { white-space: normal; }
+      .bs-stat .bs-stat-head { display: block; } /* the ⓘ follows the last word when a name wraps */
+      .bs-stat .bs-stat-pick { display: inline; }
+      /* room for the icon is part of the last word, so the two wrap together */
+      .bs-stat .bs-stat-head > .bs-stat-name { padding-right: 26px; }
+      .bs-stat .bs-info { display: inline-grid; vertical-align: -6px; margin-left: -24px; }
       .bs-stat .bs-delta { justify-self: start; }
       .bs-top-inner { padding-top: var(--space-s); padding-bottom: var(--space-s); column-gap: var(--space-xs); }
       .bs-brand { gap: 12px; }
