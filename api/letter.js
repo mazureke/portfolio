@@ -92,9 +92,20 @@ const CSS = `
     .nl-unlock .vp-btn { width: 100%; padding-inline: var(--space-s); white-space: nowrap; }
     .nl-unlock .vp-error::before { content: "! "; font-weight: 700; color: var(--coral); }
     /* A browser that unlocked the vault before is let in quietly (vault.js); meanwhile the card says so */
-    .nl-opening-msg { display: none; font-size: var(--fs-body); color: var(--text-2); }
-    body.nl-opening .nl-unlock > :not(.nl-opening-msg) { display: none; }
-    body.nl-opening .nl-opening-msg { display: block; }
+    /* A browser that unlocked the vault before is let in quietly (vault.js). Meanwhile the card becomes placeholder
+       lines shaped like the rest of the letter (a skeleton screen, her pick Dec 22, 2026: "keep it simple"), from the
+       first paint, so the email ask never flashes. Then the full letter fades in. */
+    .nl-skel { display: none; }
+    .nl-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    html.nl-opening .nl-unlock { background: none; border: 0; padding: 0; margin-top: var(--space-s); }
+    html.nl-opening .nl-unlock > :not(.nl-skel) { display: none; }
+    html.nl-opening .nl-skel { display: block; }
+    .nl-skel span[aria-hidden] { display: block; height: 14px; margin: 0 0 14px; border-radius: var(--radius-sm); background: var(--beige); animation: nlPulse 1.1s ease-in-out infinite; }
+    .nl-skel span:nth-child(3) { animation-delay: .15s; } .nl-skel span:nth-child(4) { animation-delay: .3s; } .nl-skel span:nth-child(5) { animation-delay: .45s; }
+    @keyframes nlPulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+    html.nl-reveal .nl-body { animation: nlIn .3s ease-out both; }
+    @keyframes nlIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .nl-skel span[aria-hidden], html.nl-reveal .nl-body { animation: none; } }
     .nl-fine { font-size: var(--fs-small); line-height: 1.6; color: var(--text-3); margin: var(--space-xs) 0 0; text-wrap: pretty; }
     .nl-fine a { color: inherit; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
     .nl-fine a:hover, .nl-fine a:active { text-decoration-thickness: 2px; }
@@ -124,7 +135,7 @@ const CSS = `
     }
     @media (prefers-reduced-motion: reduce) { .nl-card, .nl-card-arrow, .nl-body a.nl-btn { transition: none; } }`;
 
-function page({ title, desc, path, body, status, robots, extraHead }) {
+function page({ title, desc, path, body, status, robots, extraHead, open }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -141,6 +152,12 @@ function page({ title, desc, path, body, status, robots, extraHead }) {
   <meta property="og:image" content="${SITE}/brand_assets/Social%20sharing.jpg">
   <meta name="twitter:card" content="summary_large_image">
   ${extraHead || ''}
+  <script>/* before first paint (see vault.js): placeholder for browsers that unlocked the vault, fade-in after unlocking */
+  (function(){try{var d=document.documentElement,q=location.search;
+  if(sessionStorage.getItem('em_letter_reveal')){sessionStorage.removeItem('em_letter_reveal');d.classList.add('nl-reveal');}
+  if(${open ? 'true' : 'false'})return;
+  var note=localStorage.getItem('em_vault_unlocked')==='1'||/[?&]key=/.test(q);
+  if(note&&!/[?&]as=new/.test(q)&&sessionStorage.getItem('em_letter_pass_tried')!=='1'){d.classList.add('nl-opening');setTimeout(function(){d.classList.remove('nl-opening');},9000);}}catch(e){}})();</script>
   <link rel="icon" href="/brand_assets/Rainbow Favicon Bold.svg">
   <link rel="stylesheet" href="/styles.css">
   <style>${CSS}</style>
@@ -221,7 +238,7 @@ module.exports = async (req, res) => {
         <p class="nl-read">${minutes(letter.text)} min read</p>`;
   const unlock = open ? '' : `
         <section class="nl-unlock" id="nlUnlock" aria-labelledby="unlockTitle">
-          <p class="nl-opening-msg" role="status">opening your letter…</p>
+          <div class="nl-skel" role="status"><span class="nl-sr">opening your letter…</span><span aria-hidden="true" style="width:92%"></span><span aria-hidden="true" style="width:100%"></span><span aria-hidden="true" style="width:84%"></span><span aria-hidden="true" style="width:58%"></span></div>
           <h2 id="unlockTitle">pop in your email to read it.</h2>
           <p>Unlock every past letter and get new ones as I send them.</p>
           <form id="nlUnlockForm" novalidate>
@@ -240,5 +257,5 @@ module.exports = async (req, res) => {
   // data-letter tells vault.js this is a letter page: the popup opens with this letter, and unlocking reloads it
   const status = ` data-letter="${slug}" data-letter-title="${esc(title)}" data-letter-date="${esc(short(date))}" data-letter-open="${open ? '1' : '0'}"`;
   res.statusCode = 200;
-  return res.end(page({ title: title + ' — newsletters — Emilie Mazurek', desc, path, body, status }));
+  return res.end(page({ title: title + ' — newsletters — Emilie Mazurek', desc, path, body, status, open }));
 };

@@ -406,7 +406,7 @@
     // The server sent this browser its reader pass with the answer, so a letter page reloads to show the whole
     // letter, and a card click goes to its letter. The note shows after the page loads.
     if (letterPage || (goTo && /^\/newsletters\//.test(goTo))) {
-      try { sessionStorage.setItem('em_letter_toast', message || ''); } catch (e) {}
+      try { sessionStorage.setItem('em_letter_toast', message || ''); sessionStorage.setItem('em_letter_reveal', '1'); } catch (e) {}
       if (goTo && goTo !== location.pathname) { try { localStorage.removeItem('em_vault_next'); } catch (e) {} location.href = goTo; }
       else location.reload();
       return;
@@ -463,14 +463,14 @@
       var tried = false; try { tried = sessionStorage.getItem('em_letter_pass_tried') === '1'; } catch (e) {}
       if (!unlocked && hadVaultNote && !tried) {
         try { sessionStorage.setItem('em_letter_pass_tried', '1'); } catch (e) {}
-        document.body.classList.add('nl-opening');
-        var giveUp = function () { document.body.classList.remove('nl-opening'); };
+        document.documentElement.classList.add('nl-opening'); // usually already set before first paint (letter.js)
+        var giveUp = function () { document.documentElement.classList.remove('nl-opening'); };
         build(); loadTurnstile();
         // One try, at most 5 seconds: if Cloudflare isn't sure, the email card shows instead of a long wait
         ((/^error/.test(tsState)) ? Promise.resolve(null) : waitForToken(5000)).then(function (t) {
           if (!t) return giveUp();
           return fetch('/api/letter-pass', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: t }) })
-            .then(function (r) { if (!r.ok) return giveUp(); try { sessionStorage.setItem('em_letter_toast', 'welcome back 👋 your letters are open.'); } catch (e) {} location.reload(); });
+            .then(function (r) { if (!r.ok) return giveUp(); try { sessionStorage.setItem('em_letter_toast', 'welcome back 👋 your letters are open.'); sessionStorage.setItem('em_letter_reveal', '1'); } catch (e) {} location.reload(); });
         }).catch(giveUp);
       }
       // The unlock card holds its own field (her pick, Dec 22, 2026): the same Kit check as the popup, which then shows

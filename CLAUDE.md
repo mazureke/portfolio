@@ -66,3 +66,4 @@ All design rules live in BRAND.md, which is loaded here:
 - **States:** every interactive element has hover, focus-visible and active states.
 - **WCAG 2.0 AA minimum:** contrast, semantic HTML, a skip link, visible focus, one `<h1>` per page.
 - **Build only what's asked:** no extra sections, no "coming soon" pages.
+- **Established components first** (Emilie, Dec 22, 2026): for anything more complicated in animation, illustration and the like, look for an established free component or pattern (a design-system pattern, an MIT library, a free Lottie) before building one from scratch, unless that wouldn't make sense. Check its licence allows commercial use (Typed.js and TypeIt don't, free), keep the files in `vendor/`, and show her the options moving before she decides.
