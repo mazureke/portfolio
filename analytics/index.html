@@ -425,7 +425,6 @@
     .bs-gl-subject { margin: 0 0 var(--space-s); display: grid; gap: 2px; font-size: var(--fs-small); color: var(--text-2); }
     .bs-gl-subject strong { color: var(--dark); font-size: var(--fs-body); line-height: 1.4; }
     .bs-gl-strip { margin-bottom: 0; }
-    .bs-gl-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-s); }
     .bs-gl-num { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .bs-gl-num .sub { font-size: var(--fs-small); color: var(--text-2); }
     .bs-gl-cap { margin: var(--space-s) 0 var(--space-xs); font-size: var(--fs-small); color: var(--text-2); }
@@ -1151,7 +1150,8 @@
       return card;
     }
 
-    // Subscribers at a glance (her pick, Dec 22): the list size, new this period, and new per day as small bars,
+    // Subscribers at a glance (her pick, Dec 22): the list size, and new per day as small bars (new this
+    // period is in the top row, so it isn't repeated here),
     // like Kit's chart in small. The newsletter tab has the full chart and the letters.
     function letterGlance() {
       var n = state.news, sd = n && n.subscribers, go = el('button', { type: 'button', class: 'bs-textbtn bs-see', text: 'see newsletter \u2192' });
@@ -1159,8 +1159,8 @@
       var card = el('section', { class: 'bs-panel bs-list', id: 'bsGlLetter', 'aria-labelledby': 'bsGlLetterH' }, [
         el('div', { class: 'bs-list-head' }, [el('h2', { class: 'bs-h2', id: 'bsGlLetterH', text: 'subscribers' }), el('div', { class: 'bs-head-end' }, [go])])]);
       if (!sd) { card.appendChild(newsNote(n)); return card; }
-      function big(name, v, sub) { return el('div', { class: 'bs-gl-num' }, [el('span', { class: 'bs-stat-name', text: name }), el('span', { class: 'bs-stat-value', text: v }), sub ? el('span', { class: 'sub', text: sub }) : null]); }
-      card.appendChild(el('div', { class: 'bs-gl-two' }, [big('on your list', fmt(sd.total)), big('new this period', fmt(sd.newInPeriod), fmt(sd.unsubscribed) + ' unsubscribed')]));
+      card.appendChild(el('div', { class: 'bs-gl-num' }, [el('span', { class: 'bs-stat-name', text: 'on your list' }), el('span', { class: 'bs-stat-value', text: fmt(sd.total) }),
+        el('span', { class: 'sub', text: fmt(sd.unsubscribed) + ' unsubscribed this period' })]));
       var pts = sd.buckets, max = Math.max.apply(null, pts.map(function (p) { return p.new; }).concat([1]));
       var unitWord = sd.unit === 'day' ? 'per day' : sd.unit === 'week' ? 'per week' : 'per month';
       var bars = el('div', { class: 'bs-gl-bars', role: 'img', 'aria-label': 'New subscribers ' + unitWord + ': ' + pts.map(function (p) { return pointLabel({ from: p.from, to: p.to, days: 1 }, sd.unit) + ' ' + p.new; }).join(', ') });
