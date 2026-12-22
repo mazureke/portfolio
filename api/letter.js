@@ -83,29 +83,43 @@ const CSS = `
     /* Locked: the opening, a fade, then the unlock card */
     .nl-body.is-teaser { position: relative; }
     .nl-body.is-teaser::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 96px; background: linear-gradient(to bottom, rgba(255,255,255,0), var(--white)); pointer-events: none; }
-    /* The unlock card: the newsletters signup card's pink stacked form (her pick, Dec 22, 2026), the same parts as
-       the vault popup: title, line, "your email", field, full-width button, grey small print. */
-    .nl-unlock { margin-top: var(--space-l); padding: var(--space-l); background: var(--pink-tint); border: 1px solid var(--pink); border-radius: var(--radius-card); }
+    /* Locked, like the vault page (her call, Dec 22, 2026): the letter carries on as placeholder lines, and as you scroll
+       the page dims and blurs around the unlock card until it sits in the middle of the screen, where the page ends. No
+       footer and no "more newsletters" until they're in. Scrolling back up clears it. */
+    .nl-sheet { position: relative; }
+    body[data-letter-open="0"] .footer, body[data-letter-open="0"] .nl-more { display: none; }
+    body[data-letter-open="0"] .nl { padding-bottom: 0; }
+    body[data-letter-open="0"] .nl-sheet { padding-bottom: 0; border-bottom: 0; border-radius: var(--radius-card) var(--radius-card) 0 0; }
+    .nl-lock { position: relative; padding-top: 96px; height: max(calc(96px + var(--card-h, 340px) + var(--space-xl)), calc(96px + var(--card-h, 340px) / 2 + 50vh)); }
+    .nl-skel { position: absolute; inset: 0; overflow: hidden; padding-top: var(--space-s); }
+    .nl-skel i { display: block; height: 12px; margin-bottom: 18px; border-radius: var(--radius-sm); background: var(--beige); }
+    .nl-skel i:nth-child(5n) { margin-bottom: 34px; }
+    .nl-scrim { position: fixed; inset: 0; z-index: 200; background: var(--scrim); -webkit-backdrop-filter: blur(var(--scrim-blur)); backdrop-filter: blur(var(--scrim-blur)); opacity: 0; pointer-events: none; }
+    html.vp-open .nl-scrim { visibility: hidden; } /* the popup brings its own */
+    body.nl-focused * { pointer-events: none; }
+    body.nl-focused .nl-unlock, body.nl-focused .nl-unlock *, body.nl-focused .vp, body.nl-focused .vp *, body.nl-focused [class*=toast], body.nl-focused [class*=toast] *, body.nl-focused .pv-bar, body.nl-focused .pv-bar * { pointer-events: auto; }
+    /* The card: the newsletters signup card's pink stacked form (her pick, Dec 22), the vault popup's parts in order */
+    .nl-unlock { position: relative; z-index: 201; padding: var(--space-l); background: var(--pink-tint); border: 1px solid var(--pink); border-radius: var(--radius-card); }
     .nl-unlock h2 { font-size: var(--fs-h3); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: var(--space-xs); text-wrap: balance; }
     .nl-unlock > p { font-size: var(--fs-small); line-height: 1.65; color: var(--text-2); margin-bottom: var(--space-m); text-wrap: pretty; }
     .nl-unlock form { display: flex; flex-direction: column; gap: var(--space-xs); }
     .nl-unlock .vp-btn { width: 100%; padding-inline: var(--space-s); white-space: nowrap; }
     .nl-unlock .vp-error::before { content: "! "; font-weight: 700; color: var(--coral); }
-    /* A browser that unlocked the vault before is let in quietly (vault.js); meanwhile the card says so */
-    /* A browser that unlocked the vault before is let in quietly (vault.js). Meanwhile the card becomes placeholder
-       lines shaped like the rest of the letter (a skeleton screen, her pick Dec 22, 2026: "keep it simple"), from the
-       first paint, so the email ask never flashes. Then the full letter fades in. */
-    .nl-skel { display: none; }
-    .nl-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    html.nl-opening .nl-unlock { background: none; border: 0; padding: 0; margin-top: var(--space-s); }
-    html.nl-opening .nl-unlock > :not(.nl-skel) { display: none; }
-    html.nl-opening .nl-skel { display: block; }
-    .nl-skel span[aria-hidden] { display: block; height: 14px; margin: 0 0 14px; border-radius: var(--radius-sm); background: var(--beige); animation: nlPulse 1.1s ease-in-out infinite; }
-    .nl-skel span:nth-child(3) { animation-delay: .15s; } .nl-skel span:nth-child(4) { animation-delay: .3s; } .nl-skel span:nth-child(5) { animation-delay: .45s; }
+    /* Opening: a browser that unlocked the vault before is let in quietly (vault.js). The card never shows; the same
+       placeholder lines pulse, then the rest of the letter fades in where they were. No reload, no scroll change. */
+    .nl-status { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    html:not(.nl-opening) .nl-status { display: none; }
+    html.nl-opening .nl-unlock, html.nl-opening .nl-scrim { display: none; }
+    html.nl-opening .nl-skel i { animation: nlPulse 1.1s ease-in-out infinite; }
+    html.nl-opening .nl-skel i:nth-child(3n+2) { animation-delay: .15s; } html.nl-opening .nl-skel i:nth-child(3n) { animation-delay: .3s; }
     @keyframes nlPulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+    .nl-lock.is-leaving { position: absolute; left: 64px; right: 64px; pointer-events: none; opacity: 0; transition: opacity .3s ease; }
+    .nl-scrim.is-leaving { opacity: 0 !important; transition: opacity .3s ease; }
+    .nl-in { animation: nlIn .45s ease-out both; }
+    .nl-in:focus { outline: none; }
     html.nl-reveal .nl-body { animation: nlIn .3s ease-out both; }
-    @keyframes nlIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-    @media (prefers-reduced-motion: reduce) { .nl-skel span[aria-hidden], html.nl-reveal .nl-body { animation: none; } }
+    @keyframes nlIn { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { html.nl-opening .nl-skel i, .nl-in, html.nl-reveal .nl-body { animation: none; } .nl-lock.is-leaving, .nl-scrim.is-leaving { transition: none; } }
     .nl-fine { font-size: var(--fs-small); line-height: 1.6; color: var(--text-3); margin: var(--space-xs) 0 0; text-wrap: pretty; }
     .nl-fine a { color: inherit; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
     .nl-fine a:hover, .nl-fine a:active { text-decoration-thickness: 2px; }
@@ -131,6 +145,7 @@ const CSS = `
       .nl-sheet { padding: var(--space-m) 20px var(--space-xl); }
       .nl-letterhead { flex-wrap: wrap; }
       .nl-unlock { padding: var(--space-m); }
+      .nl-lock.is-leaving { left: 20px; right: 20px; }
       .nl-more { padding: 0 12px; }
     }
     @media (prefers-reduced-motion: reduce) { .nl-card, .nl-card-arrow, .nl-body a.nl-btn { transition: none; } }`;
@@ -145,8 +160,15 @@ function previewBar(path, as, open) {
     .pv-bar a:focus-visible { outline: 2px solid var(--white); outline-offset: -4px; }
     .pv-bar a[aria-current] { background: var(--white); color: var(--dark); }
   </style>
-  <nav class="pv-bar" aria-label="Preview only: letter version">${link(path + '?as=new', 'locked', as === 'new' || (!as && !open))}${link(path + '?as=opening', 'opening', as === 'opening')}${link(path, 'unlocked', open)}</nav>${as === 'opening' ? `
-  <script>setTimeout(function(){try{sessionStorage.setItem('em_letter_toast','welcome back 👋 your letters are open.');sessionStorage.setItem('em_letter_reveal','1');}catch(e){}location.replace('${path}');},2200);</script>` : ''}`;
+  <nav class="pv-bar" aria-label="Preview only: letter version">${link(path + '?as=new', 'locked', as === 'new' || (!as && !open))}${link(path + '?as=opening', 'opening', as === 'opening')}${link(path, 'unlocked', open)}</nav>
+  <script>(function(){
+    function play(){document.documentElement.classList.add('nl-opening');document.body.classList.remove('nl-focused');
+      setTimeout(function(){window.Vault.openLetter('welcome back 👋 your letters are open.');},2000);}
+    document.addEventListener('letter:opened',function(e){var n=e.detail.querySelector('.pv-bar');if(n)document.querySelector('.pv-bar').replaceWith(document.importNode(n,true));});
+    document.addEventListener('click',function(e){var a=e.target.closest('.pv-bar a');
+      if(a&&/as=opening/.test(a.search)&&document.body.dataset.letterOpen==='0'){e.preventDefault();play();}});
+    if(${as === 'opening'})addEventListener('load',play);
+  })();</script>`;
 }
 
 function page({ title, desc, path, body, status, robots, extraHead, open, as, bar }) {
@@ -256,9 +278,12 @@ module.exports = async (req, res) => {
         <h1 class="nl-title">${esc(title)}</h1>
         <p class="nl-lead">${esc(desc)}</p>
         <p class="nl-read">${minutes(letter.text)} min read</p>`;
+  const widths = [92, 100, 96, 88, 54, 100, 94, 90, 98, 62];
   const unlock = open ? '' : `
+        <div class="nl-lock" id="nlLock">
+        <div class="nl-skel" aria-hidden="true">${Array.from({ length: 40 }, (_, i) => `<i style="width:${widths[i % 10]}%"></i>`).join('')}</div>
+        <p class="nl-status" role="status">opening your letter…</p>
         <section class="nl-unlock" id="nlUnlock" aria-labelledby="unlockTitle">
-          <div class="nl-skel" role="status"><span class="nl-sr">opening your letter…</span><span aria-hidden="true" style="width:92%"></span><span aria-hidden="true" style="width:100%"></span><span aria-hidden="true" style="width:84%"></span><span aria-hidden="true" style="width:58%"></span></div>
           <h2 id="unlockTitle">pop in your email to read it.</h2>
           <p>Unlock every past letter and get new ones as I send them.</p>
           <form id="nlUnlockForm" novalidate>
@@ -268,13 +293,14 @@ module.exports = async (req, res) => {
             <button class="vp-btn" type="submit" data-analytics="newsletter-unlock:${slug}">unlock this letter</button>
             <p class="nl-fine" id="nlUnlockFine">Already subscribed? Use the same email.<br>Unsubscribe any time. <a href="/privacy">Privacy</a></p>
           </form>
-        </section>`;
+        </section>
+        </div>`;
   const body = `<article class="nl-sheet">
         ${head}
         <div class="nl-body${open ? '' : ' is-teaser'}">${LB.render(shown)}</div>${unlock}
       </article>
-      ${moreCards(letters, slug)}`;
-  // data-letter tells vault.js this is a letter page: the popup opens with this letter, and unlocking reloads it
+      ${moreCards(letters, slug)}${open ? '' : '\n      <div class="nl-scrim" id="nlScrim" aria-hidden="true"></div>'}`;
+  // data-letter tells vault.js this is a letter page: the popup opens with this letter, and unlocking adds the rest of the letter
   const status = ` data-letter="${slug}" data-letter-title="${esc(title)}" data-letter-date="${esc(short(date))}" data-letter-open="${open ? '1' : '0'}"`;
   res.statusCode = 200;
   return res.end(page({ title: title + ' — newsletters — Emilie Mazurek', desc, path, body, status, open, as, bar: preview ? previewBar(path, as, open) : '' }));
