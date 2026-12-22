@@ -436,9 +436,12 @@
     .bs-dn { margin-top: var(--space-s); }
     .bs-dn-svg { display: block; overflow: visible; }
     .bs-dn-svg text { font-family: inherit; font-size: var(--fs-small); fill: var(--text-2); }
-    .bs-dn-svg .dn-name { font-weight: 700; fill: var(--dark); }
-    .bs-dn-svg .dn-pct { font-size: var(--fs-h4); font-weight: 700; fill: var(--dark); }
-    .bs-dn-svg .lead { fill: none; stroke: var(--text-3); stroke-width: 1; }
+    .bs-dn-svg .dn-name { fill: var(--dark); }
+    .bs-dn-svg .dn-pct { font-weight: 700; fill: var(--dark); }
+    .bs-dn-svg .dn-mid { fill: var(--dark); opacity: 0; transition: opacity .15s ease; }
+    .bs-dn-svg .dn-mid .dn-count { font-weight: 700; }
+    .bs-dn-svg.is-hl .dn-mid { opacity: 1; }
+    .bs-dn-svg .lead { fill: none; stroke: #8A8A8A; stroke-width: 1; }
     .bs-dn-svg .seg, .bs-dn-svg .lab { transition: opacity .15s ease; }
     .bs-dn-svg.is-hl .seg:not(.on), .bs-dn-svg.is-hl .lab:not(.on) { opacity: .25; }
     .bs-gl-strip .sub.up { color: #1E7A55; font-weight: 700; }
@@ -1102,9 +1105,10 @@
       drawDonuts();
     }
     // A donut for parts of a whole (her pick, Dec 22): the top 3 plus "other", so the slices add up to all visits.
-    // Each slice has a leader line to its label, name first (her pick of 3, Dec 22): the name in Demi, the share
-    // bigger in Demi, the visit count in grey, so what and how much read before the detail. Every number is always on
-    // screen; hover only fades the other slices. Where the card is too narrow for labels on both sides (phones), the
+    // Each slice has a leader line to its label: the name in Book, the share in Demi, both at 14px like the lists
+    // beside it, so the card title is the only 17px bold text (her note, Dec 22: a 17px share fought the title).
+    // The visit count shows in the middle on hover, and is always in the traffic tab and the screen reader label.
+    // Hover also fades the other slices. Where the card is too narrow for labels on both sides (phones), the
     // labels stack beside the donut with a colour square instead of a line. Colours pass the dataviz checks (3:1 on
     // white, colour-blind safe), with a white gap between slices.
     var DONUT = ['#6347E8', '#1E7A55', '#6B77C8'], DONUT_OTHER = '#D9D9D9';
@@ -1146,7 +1150,7 @@
         var maxChars = wide ? 18 : Math.max(10, Math.floor((W - cx - ro - 40) / 8));
         var a = -Math.PI / 2, L = parts.map(function (x, i) {
           var sweep = x.n / total * Math.PI * 2, mid = a + sweep / 2, o = { i: i, a0: a, a1: a + sweep, mid: mid, lines: wrapWords(x.name, maxChars) };
-          o.h = o.lines.length * 16 + 22; o.right = Math.cos(mid) >= -1e-9; o.y = Math.sin(mid) * (ro + 6); a += sweep; return o;
+          o.h = o.lines.length * 17 + 15; o.right = Math.cos(mid) >= -1e-9; o.y = Math.sin(mid) * (ro + 6); a += sweep; return o;
         });
         var top, bottom;
         if (wide) {
@@ -1183,10 +1187,11 @@
             mk('rect', { x: tx - 18, y: ly - 5, width: 10, height: 10, rx: 3, fill: x.color }, lab);
           }
           var yb = ly + 5;
-          m.lines.forEach(function (t, k) { mk('text', { x: tx, y: yb + k * 16, 'text-anchor': anchor, class: 'dn-name' }, lab, t); });
-          var sh = mk('text', { x: tx, y: yb + m.lines.length * 16 + 4, 'text-anchor': anchor, class: 'dn-sub' }, lab);
-          mk('tspan', { class: 'dn-pct' }, sh, pct(x.n, total)); mk('tspan', {}, sh, '\u2002' + fmt(x.n) + ' visits');
+          m.lines.forEach(function (t, k) { mk('text', { x: tx, y: yb + k * 17, 'text-anchor': anchor, class: 'dn-name' }, lab, t); });
+          mk('text', { x: tx, y: yb + m.lines.length * 17 + 1, 'text-anchor': anchor, class: 'dn-pct' }, lab, pct(x.n, total));
         });
+        // the visit count shows in the middle of the donut for the slice being pointed at
+        var mid = mk('g', { class: 'dn-mid' }, g), count = mk('text', { x: cx, y: cy - 1, 'text-anchor': 'middle', class: 'dn-count' }, mid), unit = mk('text', { x: cx, y: cy + 15, 'text-anchor': 'middle' }, mid);
         // labels that would run past the card's edge: use the stacked layout
         if (wide) {
           var texts = svg.querySelectorAll('text');
@@ -1196,6 +1201,7 @@
         function hl(e) {
           var on = e && e.target.closest ? e.target.closest('[data-i]') : null, i = on ? on.getAttribute('data-i') : null;
           svg.classList.toggle('is-hl', i != null);
+          if (i != null) { count.textContent = fmt(parts[i].n); unit.textContent = parts[i].n === 1 ? 'visit' : 'visits'; }
           Array.prototype.forEach.call(svg.querySelectorAll('[data-i]'), function (n) { n.classList.toggle('on', n.getAttribute('data-i') === i); });
         }
         svg.addEventListener('pointerover', hl); svg.addEventListener('pointerleave', function () { hl(null); });
