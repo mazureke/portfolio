@@ -433,17 +433,19 @@
     .bs-gl-bars i { flex: 1; background: var(--purple); border-radius: 3px 3px 0 0; min-width: 2px; }
     .bs-gl-bars i.part { background: var(--purple-tint); outline: 1px dashed var(--purple); outline-offset: -1px; }
     .bs-gl-axis { display: flex; justify-content: space-between; margin-top: 4px; font-size: var(--fs-small); color: var(--text-2); }
-    .bs-dn { margin-top: var(--space-s); }
-    .bs-dn-svg { display: block; overflow: visible; }
-    .bs-dn-svg text { font-family: inherit; font-size: var(--fs-small); fill: var(--text-2); }
-    .bs-dn-svg .dn-name { fill: var(--dark); }
-    .bs-dn-svg .dn-pct { font-weight: 700; fill: var(--dark); }
-    .bs-dn-svg .dn-mid { fill: var(--dark); opacity: 0; transition: opacity .15s ease; }
-    .bs-dn-svg .dn-mid .dn-count { font-weight: 700; }
-    .bs-dn-svg.is-hl .dn-mid { opacity: 1; }
-    .bs-dn-svg .lead { fill: none; stroke: #8A8A8A; stroke-width: 1; }
-    .bs-dn-svg .seg, .bs-dn-svg .lab { transition: opacity .15s ease; }
-    .bs-dn-svg.is-hl .seg:not(.on), .bs-dn-svg.is-hl .lab:not(.on) { opacity: .25; }
+    .bs-dn { display: flex; align-items: center; gap: var(--space-xl); margin-top: var(--space-s); }
+    .bs-dn-ring { position: relative; flex: none; width: 144px; height: 144px; }
+    .bs-dn-ring svg { display: block; width: 100%; height: 100%; }
+    .bs-dn-mid { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; font-size: var(--fs-small); line-height: 1.3; color: var(--text-2); pointer-events: none; }
+    .bs-dn-mid b { font-weight: 700; color: var(--dark); }
+    .bs-dn-key { list-style: none; margin: 0; padding: 0; min-width: 0; font-size: var(--fs-small); line-height: 1.4; }
+    .bs-dn-key li { display: grid; grid-template-columns: 10px 36px minmax(0, 1fr); column-gap: 10px; align-items: baseline; padding: 6px 0; }
+    .bs-dn-key i { width: 10px; height: 10px; border-radius: 3px; }
+    .bs-dn-key b { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .bs-dn-key span { overflow-wrap: anywhere; }
+    .bs-dn [data-i] { transition: opacity .15s ease; }
+    .bs-dn.is-hl [data-i]:not(.on) { opacity: .25; }
+    @media (max-width: 479px) { .bs-dn { gap: var(--space-m); } .bs-dn-ring { width: 104px; height: 104px; } }
     .bs-gl-strip .sub.up { color: #1E7A55; font-weight: 700; }
     @media (max-width: 639px) { .bs-see { min-height: 44px; } }
 
@@ -1102,15 +1104,12 @@
         d.resources.map(function (r) { var x = resourceName(r.key); return { name: x.name, sub: x.kind ? '(' + x.kind + ')' : '', n: r.n }; }),
         { limit: GLANCE, more: { text: 'see content', go: seeAll('content', 'bsResources', 'resources') } }));
       grid.appendChild(letterGlance());
-      drawDonuts();
     }
-    // A donut for parts of a whole (her pick, Dec 22): the top 3 plus "other", so the slices add up to all visits.
-    // Each slice has a leader line to its label: the name in Book, the share in Demi, both at 14px like the lists
-    // beside it, so the card title is the only 17px bold text (her note, Dec 22: a 17px share fought the title).
-    // The visit count shows in the middle on hover, and is always in the traffic tab and the screen reader label.
-    // Hover also fades the other slices. Where the card is too narrow for labels on both sides (phones), the
-    // labels stack beside the donut with a colour square instead of a line. Colours pass the dataviz checks (3:1 on
-    // white, colour-blind safe), with a white gap between slices.
+    // A donut with a key to its right, for parts of a whole (her call, Dec 22, after trying labels around the ring:
+    // the eye had to circle the donut, and "other" was read first). The top 3 in order, then "other", so the slices
+    // add up to all visits. In the key the share comes before the name, so a number is never far from its name
+    // however long the name is. The middle shows all visits; pointing at a slice or its row swaps in that source's
+    // visits and fades the rest. Colours pass the dataviz checks (3:1 on white, colour-blind safe).
     var DONUT = ['#6347E8', '#1E7A55', '#6B77C8'], DONUT_OTHER = '#D9D9D9';
     function donutCard(id, title, empty, items, more) {
       var go = el('button', { type: 'button', class: 'bs-textbtn bs-see', text: more.text + ' \u2192' });
@@ -1122,91 +1121,34 @@
       var parts = items.slice(0, GLANCE).map(function (it, i) { return { name: it.name, sub: it.sub, n: it.n, color: DONUT[i] }; });
       var rest = total - parts.reduce(function (t, x) { return t + x.n; }, 0);
       if (rest > 0) parts.push({ name: 'other', sub: '', n: rest, color: DONUT_OTHER });
-      var wrap = el('div', { class: 'bs-dn' });
-      wrap._parts = parts; wrap._total = total;
+      var ns = 'http://www.w3.org/2000/svg', C = 100, R = 15.915, gap = parts.length > 1 ? 0.9 : 0, at = 0;
+      function mk(tag, attrs, parent) { var e = document.createElementNS(ns, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+      var svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 38 38'); svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', parts.map(function (x) { return x.name + (x.sub ? ' ' + x.sub : '') + ': ' + pct(x.n, total) + ', ' + visits(x.n); }).join('; '));
+      parts.forEach(function (x, i) {
+        var len = x.n / total * C, on = Math.max(0.3, len - gap);
+        mk('circle', { cx: 19, cy: 19, r: R, fill: 'none', stroke: x.color, 'stroke-width': 5, 'data-i': i, 'pointer-events': 'stroke',
+          'stroke-dasharray': on + ' ' + (C - on), 'stroke-dashoffset': 25 - at }, svg); // from 12 o'clock, clockwise
+        at += len;
+      });
+      var num = el('b'), unit = el('span');
+      var key = el('ul', { class: 'bs-dn-key', 'aria-hidden': 'true' }, parts.map(function (x, i) {
+        return el('li', { 'data-i': i }, [el('i', { style: 'background:' + x.color }), el('b', { text: pct(x.n, total) }), el('span', { text: x.name })]);
+      }));
+      var wrap = el('div', { class: 'bs-dn' }, [el('div', { class: 'bs-dn-ring' }, [svg, el('div', { class: 'bs-dn-mid', 'aria-hidden': 'true' }, [num, unit])]), key]);
+      function visits(n) { return fmt(n) + (n === 1 ? ' visit' : ' visits'); }
+      function show(i) {
+        var n = i == null ? total : parts[i].n;
+        num.textContent = fmt(n); unit.textContent = n === 1 ? 'visit' : 'visits';
+        wrap.classList.toggle('is-hl', i != null);
+        Array.prototype.forEach.call(wrap.querySelectorAll('[data-i]'), function (e) { e.classList.toggle('on', e.getAttribute('data-i') === String(i)); });
+      }
+      wrap.addEventListener('pointerover', function (e) { var t = e.target.closest('[data-i]'); show(t ? t.getAttribute('data-i') : null); });
+      wrap.addEventListener('pointerleave', function () { show(null); });
+      show(null);
       card.appendChild(wrap);
       return card;
-    }
-    function drawDonuts() { Array.prototype.forEach.call(document.querySelectorAll('.bs-dn'), drawDonut); }
-    function wrapWords(s, max) {
-      if (s.length <= max) return [s];
-      var w = s.split(' '), a = '';
-      while (w.length && (a + ' ' + w[0]).trim().length <= max) a = (a + ' ' + w.shift()).trim();
-      if (!a) a = w.shift();
-      return w.length ? [a, w.join(' ')] : [a];
-    }
-    function drawDonut(wrap) {
-      var parts = wrap._parts, total = wrap._total, W = Math.floor(wrap.clientWidth);
-      if (!parts || !W) return;
-      if (!draw(W >= 460)) draw(false);
-      function draw(wide) {
-        wrap.textContent = '';
-        var ns = 'http://www.w3.org/2000/svg';
-        function mk(tag, at, parent, text) { var e = document.createElementNS(ns, tag); for (var k in at) e.setAttribute(k, at[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
-        var svg = mk('svg', { width: W, role: 'img', class: 'bs-dn-svg', 'aria-label': parts.map(function (x) {
-          return x.name + (x.sub ? ' ' + x.sub : '') + ': ' + pct(x.n, total) + ', ' + fmt(x.n) + ' visits'; }).join('; ') }, wrap);
-        var r = wide ? 50 : 36, sw = wide ? 16 : 13, ro = r + sw / 2, cx = wide ? W / 2 : ro + 2, gap = parts.length > 1 ? 0.035 : 0;
-        // where each label goes, and how tall it is: name lines (16px apart), then the share line
-        var maxChars = wide ? 18 : Math.max(10, Math.floor((W - cx - ro - 40) / 8));
-        var a = -Math.PI / 2, L = parts.map(function (x, i) {
-          var sweep = x.n / total * Math.PI * 2, mid = a + sweep / 2, o = { i: i, a0: a, a1: a + sweep, mid: mid, lines: wrapWords(x.name, maxChars) };
-          o.h = o.lines.length * 17 + 15; o.right = Math.cos(mid) >= -1e-9; o.y = Math.sin(mid) * (ro + 6); a += sweep; return o;
-        });
-        var top, bottom;
-        if (wide) {
-          [true, false].forEach(function (side) {
-            var S = L.filter(function (m) { return m.right === side; }).sort(function (p, q) { return p.y - q.y; });
-            for (var k = 1; k < S.length; k++) if (S[k].y - S[k - 1].y < S[k - 1].h + 8) S[k].y = S[k - 1].y + S[k - 1].h + 8;
-          });
-          top = Math.min(-ro, Math.min.apply(null, L.map(function (m) { return m.y - 10; })));
-          bottom = Math.max(ro, Math.max.apply(null, L.map(function (m) { return m.y + m.h - 6; })));
-        } else {
-          var stack = L.reduce(function (t, m) { return t + m.h + 10; }, -10), y0 = -stack / 2 + 8;
-          L.forEach(function (m) { m.y = y0; y0 += m.h + 10; });
-          top = Math.min(-ro, -stack / 2); bottom = Math.max(ro, stack / 2);
-        }
-        var cy = 2 - top, H = Math.ceil(bottom - top + 4);
-        svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-        var g = mk('g', { 'aria-hidden': 'true' }, svg);
-        parts.forEach(function (x, i) {
-          var m = L[i], a0 = m.a0 + gap / 2, a1 = m.a1 - gap / 2;
-          if (parts.length === 1) { mk('circle', { cx: cx, cy: cy, r: r, fill: 'none', stroke: x.color, 'stroke-width': sw, 'data-i': i, class: 'seg' }, g); return; }
-          var x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0), x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
-          mk('path', { d: 'M' + x0 + ' ' + y0 + ' A' + r + ' ' + r + ' 0 ' + (a1 - a0 > Math.PI ? 1 : 0) + ' 1 ' + x1 + ' ' + y1,
-            fill: 'none', stroke: x.color, 'stroke-width': sw, 'data-i': i, class: 'seg' }, g);
-        });
-        L.forEach(function (m) {
-          var x = parts[m.i], lab = mk('g', { 'data-i': m.i, class: 'lab' }, g), ly = cy + m.y, tx, anchor;
-          if (wide) {
-            var sx = cx + (ro + 3) * Math.cos(m.mid), sy = cy + (ro + 3) * Math.sin(m.mid), ex = cx + (ro + 12) * Math.cos(m.mid);
-            var lx = m.right ? cx + ro + 28 : cx - ro - 28;
-            mk('path', { class: 'lead', d: 'M' + sx + ' ' + sy + ' L' + ex + ' ' + ly + ' L' + lx + ' ' + ly }, lab);
-            tx = m.right ? lx + 6 : lx - 6; anchor = m.right ? 'start' : 'end';
-          } else {
-            tx = cx + ro + 34; anchor = 'start';
-            mk('rect', { x: tx - 18, y: ly - 5, width: 10, height: 10, rx: 3, fill: x.color }, lab);
-          }
-          var yb = ly + 5;
-          m.lines.forEach(function (t, k) { mk('text', { x: tx, y: yb + k * 17, 'text-anchor': anchor, class: 'dn-name' }, lab, t); });
-          mk('text', { x: tx, y: yb + m.lines.length * 17 + 1, 'text-anchor': anchor, class: 'dn-pct' }, lab, pct(x.n, total));
-        });
-        // the visit count shows in the middle of the donut for the slice being pointed at
-        var mid = mk('g', { class: 'dn-mid' }, g), count = mk('text', { x: cx, y: cy - 1, 'text-anchor': 'middle', class: 'dn-count' }, mid), unit = mk('text', { x: cx, y: cy + 15, 'text-anchor': 'middle' }, mid);
-        // labels that would run past the card's edge: use the stacked layout
-        if (wide) {
-          var texts = svg.querySelectorAll('text');
-          for (var t = 0; t < texts.length; t++) { var b = texts[t].getBBox(); if (b.x < 0 || b.x + b.width > W) return false; }
-        }
-        // hover a slice or its label: the others fade (numbers stay on screen either way)
-        function hl(e) {
-          var on = e && e.target.closest ? e.target.closest('[data-i]') : null, i = on ? on.getAttribute('data-i') : null;
-          svg.classList.toggle('is-hl', i != null);
-          if (i != null) { count.textContent = fmt(parts[i].n); unit.textContent = parts[i].n === 1 ? 'visit' : 'visits'; }
-          Array.prototype.forEach.call(svg.querySelectorAll('[data-i]'), function (n) { n.classList.toggle('on', n.getAttribute('data-i') === i); });
-        }
-        svg.addEventListener('pointerover', hl); svg.addEventListener('pointerleave', function () { hl(null); });
-        return true;
-      }
     }
 
     // Subscribers at a glance (her pick, Dec 22): the list size, new this period, and new per day as small bars,
@@ -1861,8 +1803,7 @@
     }
 
     var resizeTimer;
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (state.tab === 'overview') drawDonuts(); });
-    window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (state.data) { periodLabel(state.data); if (state.tab === 'overview') { renderChart(state.data); drawDonuts(); } else if (state.tab === 'vault') drawVaultTrend(); else if (state.tab === 'newsletter') renderNewsletter(); } }, 150); });
+    window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (state.data) { periodLabel(state.data); if (state.tab === 'overview') renderChart(state.data); else if (state.tab === 'vault') drawVaultTrend(); else if (state.tab === 'newsletter') renderNewsletter(); } }, 150); });
     $('bsTraffic').addEventListener('change', function (e) { state.traffic = e.target.value; remember(); load(); });
     $('bsRetry').addEventListener('click', load);
     $('bsSignout').addEventListener('click', function () {
