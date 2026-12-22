@@ -89,7 +89,8 @@
       sourceDetails: fit([
         { name: 'direct or unknown \u00b7 no referrer', n: n(17) }, { name: 'LinkedIn \u00b7 featured: free resources', code: 'go/linkedin-featured-newsletter', n: n(16) },
         { name: 'LinkedIn \u00b7 contact: portfolio', code: 'go/linkedin-contact-portfolio', n: n(12) }, { name: 'LinkedIn \u00b7 Android app', n: n(6) },
-        { name: 'search \u00b7 google.com', n: n(6) }, { name: 'newsletter and email \u00b7 Kit email: still want these', n: n(4) }
+        { name: 'search \u00b7 google.com', n: n(6) }, { name: 'newsletter and email \u00b7 Kit email: still want these', n: n(4) },
+        { name: 'search \u00b7 bing.com', n: n(3) }, { name: 'other sites \u00b7 uxdesign.cc', n: n(3) }
       ], cur.visitors),
       pages: fit([
         { path: '/', n: n(41), avg_ms: 38000, avg_scroll: 55, pct_end: 22 }, { path: '/resources', n: n(33), avg_ms: 71000, avg_scroll: 64, pct_end: 31 },

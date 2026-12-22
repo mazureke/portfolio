@@ -37,7 +37,9 @@ Order of preference: pink, mint, periwinkle, purple, coral.
 - **Pink is the one main accent** (`--accent`). Use it only as a fill behind dark text: no pink text, and no white text on pink.
 - **Deep pink `--accent-strong` #C01669** is for links and key words only, not outlines or fills.
 - **Coral means warnings and danger.** It's the last choice for anything else.
-- **Charts:** use `--pink-chart` #ED5FA4 and `--mint-chart` #36A476, darkened just enough to pass 3:1 on white. Purple, periwinkle and coral pass as they are. Backstage gives each subject one colour: visits purple, resources pink, pages periwinkle, subscribers mint. In a chart, coral can be a plain colour (Emilie, Dec 22, 2026), but never beside pink: they're too alike.
+- **Charts:** use `--pink-chart` #ED5FA4 and `--mint-chart` #36A476 (darkened just enough to pass 3:1 on white) and `--periwinkle-chart` #7C88D6 (a step lighter, so it stands apart from purple). Purple and coral pass as they are.
+  - **Several categories in one chart:** always in this order: pink, green, purple, blue, red, then grey for "other" (Emilie, Dec 22, 2026). In a chart, red is a plain colour, but never put it beside pink: they're too alike.
+  - **One subject per card** (backstage): visits purple, resources pink, pages periwinkle, subscribers mint.
 - **Pen ink `--ink-pen` #284283** (navy) is for handwritten titles and hand-drawn arrows.
 - **No brand colour as small text on `--bg`**, except purple and deep pink. Pink, mint, periwinkle and coral all fail contrast.
 
