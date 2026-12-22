@@ -7,6 +7,7 @@
 //                                                       (8 per 10 min, or 3 per hour without a Cloudflare pass)
 
 const v = require('./_vault');
+const P = require('./_pass');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return v.send(res, 405, { status: 'method' });
@@ -33,7 +34,8 @@ module.exports = async (req, res) => {
     state = null; // Kit didn't answer: fall through to "check your inbox"
   }
 
-  if (state === 'active') return v.send(res, 200, { status: 'open' });
+  // Confirmed: open, and hand this browser the reader pass for the letters (the real lock, Dec 22)
+  if (state === 'active') { P.give(res); return v.send(res, 200, { status: 'open' }); }
 
   try {
     // New or previously unsubscribed people sign up through the form (Kit sends the confirm email).

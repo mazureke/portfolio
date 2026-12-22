@@ -35,6 +35,13 @@
   var arrivedWithKey = hasKey() && !remembered();
   var unlocked = previewAs === 'subscriber' || (previewAs !== 'new' && (remembered() || hasKey()));
   if (hasKey()) remember();
+  // A letter page (/newsletters/<slug>, Dec 22, 2026) has the real lock: the server decides from the reader pass
+  // (api/_pass.js) and says so in data-letter-open. The browser note and ?key= can't open it.
+  var letterPage = document.body && document.body.getAttribute('data-letter');
+  if (letterPage) {
+    unlocked = document.body.getAttribute('data-letter-open') === '1';
+    if (unlocked) remember(); // so Resources treats this browser as unlocked too
+  }
   document.documentElement.classList.toggle('vault-locked', !unlocked);
 
   /* ── Markup ───────────────────────────────────────────────── */
@@ -394,6 +401,14 @@
     if (cta) cta.remove();
     lastFocus = null;
     if (root && !root.hidden) close();
+    // The server sent this browser its reader pass with the answer, so a letter page reloads to show the whole
+    // letter, and a card click goes to its letter. The note shows after the page loads.
+    if (letterPage || (goTo && /^\/newsletters\//.test(goTo))) {
+      try { sessionStorage.setItem('em_letter_toast', message || ''); } catch (e) {}
+      if (goTo && goTo !== location.pathname) { try { localStorage.removeItem('em_vault_next'); } catch (e) {} location.href = goTo; }
+      else location.reload();
+      return;
+    }
     if (message) toast(message);
     document.dispatchEvent(new CustomEvent('vault:unlocked'));
     // A card click started this: take them straight to the page they wanted (this browser is remembered now)
@@ -438,6 +453,14 @@
   }
 
   function init() {
+    try { var lt = sessionStorage.getItem('em_letter_toast'); if (lt !== null) { sessionStorage.removeItem('em_letter_toast'); if (lt && unlocked) toast(lt); } } catch (e) {}
+    if (letterPage) {
+      var btn = document.getElementById('nlUnlock');
+      if (btn && !unlocked) btn.addEventListener('click', function () {
+        open(location.pathname, { kind: 'newsletter', title: document.body.getAttribute('data-letter-title') || '', date: document.body.getAttribute('data-letter-date') || '' });
+      });
+      return; // letter pages have no Vault gate and never open the popup by themselves
+    }
     if (arrivedWithKey) toast('you\u2019re in 🎉 the vault is open.');
     if (!unlocked && (document.querySelector('[data-vault-gate]') || document.body.hasAttribute('data-vault-autoopen'))) funnelStep('locked-view');
     gate();

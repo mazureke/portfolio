@@ -11,7 +11,8 @@ const a = require('../_analytics');
 // Every public page with the counter. Add new pages here too (CLAUDE.md: track.js goes on every public page).
 const PAGES = ['/', '/about/', '/community/', '/resources/', '/ux-portfolios/', '/claude-skills/',
   '/case-study-to-presentation/', '/barstool/', '/proposify/', '/veerum/', '/max-retail/', '/links/',
-  '/subscribe/', '/thanks/', '/privacy/'];
+  '/subscribe/', '/thanks/', '/privacy/',
+  '/newsletters/the-reverse-uno/']; // one letter page stands in for all of them (api/letter.js draws them all)
 
 function baseUrl(req) {
   if (process.env.VERCEL_ENV === 'production') return 'https://dandydesign.ca';

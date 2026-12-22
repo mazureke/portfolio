@@ -7,6 +7,7 @@
 //   401 { status: 'expired' } pass missing, wrong or older than 10 minutes
 
 const v = require('./_vault');
+const P = require('./_pass');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return v.send(res, 405, { status: 'method' });
@@ -16,7 +17,8 @@ module.exports = async (req, res) => {
 
   try {
     const state = await v.kitState(email);
-    return v.send(res, 200, { status: state === 'active' ? 'open' : 'inbox' });
+    if (state === 'active') { P.give(res); return v.send(res, 200, { status: 'open' }); } // the reader pass, see _pass.js
+    return v.send(res, 200, { status: 'inbox' });
   } catch (e) {
     return v.send(res, 200, { status: 'wait' });
   }

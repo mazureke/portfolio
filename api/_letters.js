@@ -6,28 +6,31 @@
 // "Thanks for subscribing" (13989117) is the old welcome email and stays out (her call, Dec 21).
 
 const LS = require('../letter-search.js');
+const LB = require('./_letterbody');
+const LE = require('./_letter-edits');
 
+// [slug, Kit broadcast id, title as the card shows it, the card's description, sent date]: all public, already on the cards
 const LETTERS = [
-  ['christmas-is-coming-early', 27677252],
-  ['i-m-going-to-config-except-i-m-not', 23775456],
-  ['the-design-process-is-dead', 23474852],
-  ['if-accessible-design-gave-a-participation-trophy', 18999082],
-  ['the-slack-message-that-made-my-stomach-drop', 18806296],
-  ['the-not-so-glamorous-life-of-a-digital-nomad', 18310832],
-  ['i-can-t-believe-i-m-still-struggling-with-this', 18150318],
-  ['struggles-of-a-senior-designer', 17241335],
-  ['it-s-time-for-a-change', 17034428],
-  ['i-make-how-much', 16408921],
-  ['are-the-robots-finally-coming-for-our-jobs', 15753041],
-  ['hindsight-is-20-20', 15608153],
-  ['roast-my-portfolio', 15453138],
-  ['the-other-side-of-hiring', 15323736],
-  ['the-dark-side-of-linkedin', 15107584],
-  ['the-reverse-uno', 15035531],
-  ['fyi-i-do-other-things-besides-design-and-you-should-too', 14820743],
-  ['critiquing-my-first-case-study', 14403100],
-  ['my-top-ten-most-asked-questions', 14291868],
-  ['let-s-cut-to-the-chase', 14139380]
+  ["christmas-is-coming-early", 27677252, "christmas is coming early", "A confession, a 404, and the free resources I promised you", "2026-12-16"],
+  ["i-m-going-to-config-except-i-m-not", 23775456, "I'm going to Config... except I'm not", "A story about asking for what you want, getting more than you expected, and still having it fall apart.", "2026-06-10"],
+  ["the-design-process-is-dead", 23474852, "the design process is dead (and I think I'm okay with it?)", "I'm going to start sharing the tools that have changed my workflow. Not the hyped ones — the ones I reach for every single day.", "2026-03-30"],
+  ["if-accessible-design-gave-a-participation-trophy", 18999082, "if accessible design gave a participation trophy", "Hip-hip hooray..?", "2025-04-08"],
+  ["the-slack-message-that-made-my-stomach-drop", 18806296, "the Slack message that made my stomach drop", "The simple (but critical) mistake I made and how you can avoid it.", "2025-03-25"],
+  ["the-not-so-glamorous-life-of-a-digital-nomad", 18310832, "the not-so glamorous life of a digital nomad", "As much as I love designing (and I do love my job), there's something I love even more–to travel.", "2025-02-12"],
+  ["i-can-t-believe-i-m-still-struggling-with-this", 18150318, "I can't believe I'm still struggling with this.", "If my impostor syndrome could just chill out a bit that'd be 👌🏻", "2025-01-30"],
+  ["struggles-of-a-senior-designer", 17241335, "struggles of a senior designer", "My most memorable advice I received as a designer", "2024-11-13"],
+  ["it-s-time-for-a-change", 17034428, "it's time for a change", "Are you along for the ride?", "2024-10-29"],
+  ["i-make-how-much", 16408921, "I make how much??", "Get paid what you deserve", "2024-09-04"],
+  ["are-the-robots-finally-coming-for-our-jobs", 15753041, "are the robots finally coming for our jobs? 🤖", "An honest reflection on Figma AI", "2024-07-02"],
+  ["hindsight-is-20-20", 15608153, "hindsight is 20/20", "Exploring the three main topics I wish my bootcamp would have taught me,", "2024-06-19"],
+  ["roast-my-portfolio", 15453138, "roast my portfolio 🔥", "Top three things to include in your case study", "2024-06-04"],
+  ["the-other-side-of-hiring", 15323736, "🪙 the other side of hiring", "Revealing common mistakes you might not realize you're making.", "2024-05-22"],
+  ["the-dark-side-of-linkedin", 15107584, "the dark side of LinkedIn 🌚", "The less talked about negatives when it comes to posting on LinkedIn", "2024-05-09"],
+  ["the-reverse-uno", 15035531, "the reverse uno 🔄", "Get recruiters coming to you.", "2024-04-23"],
+  ["fyi-i-do-other-things-besides-design-and-you-should-too", 14820743, "FYI: I do other things besides design and you should too", "Recently I was a guest on Guy Segal's new podcast Design Downtime.", "2024-04-02"],
+  ["critiquing-my-first-case-study", 14403100, "critiquing my first case study 🫣", "This week I'm putting myself on blast.", "2024-02-27"],
+  ["my-top-ten-most-asked-questions", 14291868, "📝 my top ten most-asked questions", "Answering the questions every aspiring designer wants to know.", "2024-02-13"],
+  ["let-s-cut-to-the-chase", 14139380, "let's cut to the chase ✂️", "I've been working hard behind the scenes", "2024-01-29"]
 ];
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“',
@@ -67,14 +70,26 @@ let source = async function fromKit() {
 };
 function setSource(fn) { source = fn; cache = null; } // tests only
 
+// Each letter with Emilie's step 3 cuts and fixes applied (api/_letter-edits.js). Letters she left off the
+// site (edits._off) aren't loaded at all. Without the edits, nothing loads: better no letters than letters
+// with sponsor blocks and old offers back in.
 async function load() {
   if (cache && Date.now() - cache.at < TTL) return cache.letters;
+  const ed = LE.edits();
+  if (!ed) throw new Error('letter edits unavailable');
+  const off = new Set(ed._off || []);
   const raw = await source();
-  const letters = raw.map(r => { const text = clean(r.html); return { slug: r.slug, text, toks: LS.tokens(text) }; });
+  const letters = raw.filter(r => !off.has(r.slug)).map(r => {
+    const meta = LETTERS.find(l => l[0] === r.slug);
+    const { blocks } = LB.edit(LB.blocks(r.html), ed[r.slug] || {});
+    const text = LB.plain(blocks);
+    return { slug: r.slug, title: meta[2], desc: meta[3], date: meta[4], blocks, text, toks: LS.tokens(text) };
+  });
   if (!letters.some(l => l.toks.length)) throw new Error('no letter text');
   cache = { at: Date.now(), letters };
   return letters;
 }
+async function letter(slug) { return (await load()).find(l => l.slug === slug) || null; }
 
 // ── Snippet: starts at the sentence that holds the first match (or "…" and 8 words before it, if the sentence
 //    runs longer than 12 words before it), about 30 words, "…" where it's cut. Marks every match inside. ──
@@ -133,4 +148,4 @@ function search(letters, q, opts) {
   return { words, typos, shown, letters: found };
 }
 
-module.exports = { LETTERS, clean, load, search, snippet, setSource };
+module.exports = { LETTERS, clean, load, letter, search, snippet, setSource };

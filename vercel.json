@@ -26,6 +26,8 @@
       "dest": "/404"
     },
     { "src": "/go/([A-Za-z0-9-]+)/?", "dest": "/api/go?name=$1" },
+    { "src": "/newsletters/?", "status": 307, "headers": { "Location": "/resources/?area=newsletters" } },
+    { "src": "/newsletters/([a-z0-9-]+)/?", "dest": "/api/letter?slug=$1" },
     { "src": "/ux-portfolios-for-inspiration/?", "status": 307, "headers": { "Location": "/ux-portfolios?key=vault-7h2k9p" } },
     { "src": "/subscription-confirmed/?", "status": 307, "headers": { "Location": "/resources?key=vault-7h2k9p" } },
     { "src": "/ux-resources/?", "status": 307, "headers": { "Location": "/resources" } },

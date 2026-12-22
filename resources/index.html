@@ -556,7 +556,7 @@
                   <button type="button" class="nl-clear" id="nlClear" aria-label="Clear search" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4 4 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
                 </div>
               </div>
-              <p class="pf-status" id="nlStatus" aria-live="polite">showing 20 letters</p>
+              <p class="pf-status" id="nlStatus" aria-live="polite">showing 19 letters</p>
             </div>
           </div>
 
@@ -856,13 +856,6 @@
             <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/my-top-ten-most-asked-questions" data-analytics="newsletter:my-top-ten-most-asked-questions">📝 my top ten most-asked questions</a></h3>
             <p class="res-card-desc">Answering the questions every aspiring designer wants to know.</p>
             <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">5 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
-          </article>
-          <article class="res-card nl-card" data-slug="let-s-cut-to-the-chase" data-date="2024-01-29">
-            <em class="res-card-arrow" aria-hidden="true">→</em>
-            <p class="nl-date"><time datetime="2024-01-29">Jan 29, 2024</time></p>
-            <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/let-s-cut-to-the-chase" data-analytics="newsletter:let-s-cut-to-the-chase">let&#x27;s cut to the chase ✂️</a></h3>
-            <p class="res-card-desc">I&#x27;ve been working hard behind the scenes</p>
-            <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">2 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
           </article>
         </div>
         <p class="nl-empty" id="nlEmpty" hidden></p>
@@ -1393,14 +1386,14 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus(true); });
 
     // ── Newsletters: a locked browser gets the popup with a picture of the letter they clicked ──
-    // Unlocking stays on this page for now (issue pages come with the build step); then a click opens the letter.
     document.getElementById('tab-newsletters').addEventListener('click', e => {
       const card = e.target.closest('.nl-card');
       if (!card || isUnlocked() || !window.Vault) return;
       e.preventDefault(); e.stopPropagation();
       // A click on the card's body goes through its title link, so analytics counts it as newsletter:<slug>
       if (!e.target.closest('a')) { card.querySelector('.nl-link').click(); return; }
-      window.Vault.open(null, {
+      // Unlocking takes them straight to the letter they clicked (Dec 22: the letter pages exist now)
+      window.Vault.open('/newsletters/' + card.dataset.slug, {
         kind: 'newsletter',
         title: card.querySelector('.nl-link').textContent.trim(),
         date: card.querySelector('.nl-date').textContent.trim()
