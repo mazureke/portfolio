@@ -13,7 +13,7 @@ const L = require('./_letters');
 const LB = require('./_letterbody');
 const P = require('./_pass');
 
-const SITE = 'https://www.dandydesign.ca';
+const SITE = 'https://dandydesign.ca'; // the site's main address, as in sitemap.xml and the other pages' canonical links
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function nice(d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); }
 function short(d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); }

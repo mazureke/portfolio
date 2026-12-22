@@ -425,17 +425,6 @@
       .nl-clear { width: 40px; height: 40px; }
     }
 
-    /* Preview only (staging and local): switch the card hint and who you're seeing it as. Removed before live. */
-    .pv-bar { position: fixed; left: 50%; bottom: var(--space-s); transform: translateX(-50%); z-index: 900; display: flex; align-items: center; gap: var(--space-s); padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-s); background: var(--dark); color: var(--white); border-radius: var(--radius-card); box-shadow: 0 8px 24px rgba(26,26,26,.24); font-size: var(--fs-small); max-width: calc(100vw - 2 * var(--space-s)); flex-wrap: wrap; }
-    .pv-bar[hidden] { display: none; }
-    .pv-group { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
-    .pv-group > span { margin-right: 4px; }
-    .pv-bar button, .pv-bar a { font: inherit; font-weight: 700; color: var(--white); background: transparent; border: 0; padding: 8px 10px; border-radius: var(--radius-sm); cursor: pointer; text-decoration: none; min-height: 36px; }
-    .pv-bar button:hover, .pv-bar a:hover { background: rgba(255,255,255,.12); }
-    .pv-bar button:active, .pv-bar a:active { background: rgba(255,255,255,.2); }
-    .pv-bar button:focus-visible, .pv-bar a:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
-    .pv-bar [aria-pressed="true"] { background: var(--white); color: var(--dark); }
-    @media (max-width: 639px) { .pv-bar { left: var(--space-xs); right: var(--space-xs); transform: none; max-width: none; gap: 4px; padding: 4px 4px 4px 12px; } .pv-group > span { display: none; } .pv-bar button, .pv-bar a { padding: 8px; } }
 
     .vault-sr-only {
       position: absolute;
@@ -1034,11 +1023,6 @@
     </div>
   </footer>
 
-  <div class="pv-bar" id="pvBar" role="region" aria-label="Preview controls" hidden>
-    <div class="pv-group" role="group" aria-label="See it as"><span>see as</span>
-      <button type="button" data-as="new">new visitor</button><button type="button" data-as="subscriber">subscriber</button>
-    </div>
-  </div>
   <script src="/nav.js"></script>
   <script src="/letter-search.js"></script>
   <script>
@@ -1622,27 +1606,6 @@
     nlClear.addEventListener('click', clearSearch);
     (function fromUrl() { const q = new URLSearchParams(location.search).get('q'); if (q) nlSearch.value = q.slice(0, 100); })();
 
-    // ── Preview only (staging and local): the "see as" switch. Removed before live. ──
-    (function previewBar() {
-      const onPreview = /(^|[.-])staging[.-]|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
-      const params = new URLSearchParams(location.search);
-      if (!onPreview) return;
-      const bar = document.getElementById('pvBar');
-      bar.hidden = false;
-      const go = (k, v) => { const p = new URLSearchParams(location.search); p.delete('key'); if (v === null) p.delete(k); else p.set(k, v); p.set('area', state.area); location.search = p.toString(); };
-      const as = params.get('as') === 'subscriber' ? 'subscriber' : 'new';
-      bar.querySelectorAll('[data-as]').forEach(a => {
-        a.setAttribute('aria-pressed', String(a.dataset.as === as));
-        a.addEventListener('click', () => go('as', a.dataset.as));
-      });
-      // Issue pages come with the build step: on a preview, a subscriber's click says so instead of opening a missing page
-      document.getElementById('tab-newsletters').addEventListener('click', e => {
-        const card = e.target.closest('.nl-card');
-        if (!card || !isUnlocked()) return;
-        e.preventDefault(); e.stopPropagation();
-        window.Vault.toast('preview: this opens “' + card.querySelector('.nl-link').textContent.trim() + '” once issue pages are built.');
-      }, true);
-    })();
 
     // ── On load: unlock via secret link or remembered flag, then read ?area=&cat= ──
     (function init() {

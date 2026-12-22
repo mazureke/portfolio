@@ -1330,12 +1330,12 @@
       } else if (t.cur === 'ways in') {
         var w = f.ways;
         body.appendChild(el('table', { class: 'bs-table' }, [
-          el('caption', { class: 'bs-sr', text: 'the pink banner on resources, or the popup on other vault pages' }),
-          el('thead', null, [el('tr', null, [el('th', { scope: 'col', text: 'step' }), el('th', { scope: 'col', class: 'num', text: 'banner' }), el('th', { scope: 'col', class: 'num', text: 'popup' })])]),
+          el('caption', { class: 'bs-sr', text: 'the pink banner on resources, the popup on other vault pages, or the newsletter popup and signup card' }),
+          el('thead', null, [el('tr', null, [el('th', { scope: 'col', text: 'step' }), el('th', { scope: 'col', class: 'num', text: 'banner' }), el('th', { scope: 'col', class: 'num', text: 'popup' }), el('th', { scope: 'col', class: 'num', text: 'newsletters' })])]),
           el('tbody', null, [['saw the ask', w.saw], ['started typing', w.started], ['submitted', w.submitted]].map(function (r) {
-            return el('tr', null, [el('td', { text: r[0] }), el('td', { class: 'num', text: fmt(r[1].banner) }), el('td', { class: 'num', text: fmt(r[1].popup) })]);
+            return el('tr', null, [el('td', { text: r[0] }), el('td', { class: 'num', text: fmt(r[1].banner) }), el('td', { class: 'num', text: fmt(r[1].popup) }), el('td', { class: 'num', text: fmt(r[1].newsletters || 0) })]);
           }))]));
-        body.appendChild(el('p', { class: 'bs-note', text: 'Banner: the pink band on resources. Popup: the ask on the other vault pages.' }));
+        body.appendChild(el('p', { class: 'bs-note', text: 'Banner: the pink band on resources. Popup: the ask on the other vault pages. Newsletters: the popup on a letter or newsletter card, and the signup card. Newsletters visits don\u2019t pass the locked vault, so they aren\u2019t in the steps.' }));
       } else {
         body.appendChild(!f.stops.length ? el('p', { class: 'bs-empty', text: 'Nothing yet in this period.' }) :
           el('table', { class: 'bs-table' }, [

@@ -112,9 +112,9 @@
       funnel: {
         steps: { reached: reached, saw: saw, started: started, submitted: submitted, gotNew: gotNew, gotExisting: gotExisting },
         ways: {
-          saw: { banner: Math.round(saw * 0.7), popup: Math.round(saw * 0.4) },
-          started: { banner: Math.round(started * 0.7), popup: Math.round(started * 0.35) },
-          submitted: { banner: Math.round(submitted * 0.7), popup: Math.round(submitted * 0.3) }
+          saw: { banner: Math.round(saw * 0.7), popup: Math.round(saw * 0.4), newsletters: Math.round(saw * 0.5) },
+          started: { banner: Math.round(started * 0.7), popup: Math.round(started * 0.35), newsletters: Math.round(started * 0.45) },
+          submitted: { banner: Math.round(submitted * 0.7), popup: Math.round(submitted * 0.3), newsletters: Math.round(submitted * 0.4) }
         },
         stops: [{ reason: 'popup-close', n: n(5) }, { reason: 'format', n: n(2) }, { reason: 'bot-check', n: 1 }],
         daily: span === 1 ? [] : buckets.map(function (b) { var r = Math.round(b.vaultVisitors * 0.8); return { key: b.key, reached: r, got: r ? Math.min(r, around(r * 0.22, 1)) : 0, partial: b.partial }; }),
