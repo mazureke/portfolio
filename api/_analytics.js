@@ -279,13 +279,13 @@ function deviceGroup(ua) {
 const CHANNEL_RULES = [
   ['LinkedIn', /(^|\.)linkedin\.com$|^lnkd\.in$|^com\.linkedin\.android$/],
   ['AI assistants', /^(chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com)$/],
-  ['newsletter and email', /(^|\.)kit\.com$|(^|\.)convertkit\.com$|^mail\.google\.com$|^outlook\.(live|office|office365)\.com$|^mail\.yahoo\.com$|^com\.google\.android\.gm$/],
+  ['email', /(^|\.)kit\.com$|(^|\.)convertkit\.com$|^mail\.google\.com$|^outlook\.(live|office|office365)\.com$|^mail\.yahoo\.com$|^com\.google\.android\.gm$/],
   ['search', /(^|\.)google\.[a-z.]+$|(^|\.)bing\.com$|^duckduckgo\.com$|^search\.yahoo\.com$|(^|\.)ecosia\.org$|^search\.brave\.com$|(^|\.)yandex\.[a-z]+$|^com\.google\.android\.googlequicksearchbox$/]
 ];
 function channelOf(utmSource, ref) {
   if (utmSource) {
     if (/^(linkedin|li)$/.test(utmSource)) return 'LinkedIn';
-    if (/newsletter|kit|email/.test(utmSource)) return 'newsletter and email';
+    if (/newsletter|kit|email/.test(utmSource)) return 'email';
     if (utmSource === 'resume') return 'resume';
     // Her own profiles on other sites (short links in api/_go-links.json): grouped with the sites they're on.
     if (/^(gumroad|passionfroot|adplist|lottiefiles)$/.test(utmSource)) return 'other sites';
@@ -317,8 +317,8 @@ function sourceDetail(utmSource, utmCampaign, ref) {
     // A /go link: its plain-English label (where it's pasted, her ask Dec 21, 2026), else "go/<name>".
     if (utmCampaign && GO_NAMES.has(utmCampaign)) return GO_LINKS[utmCampaign].label || ('go/' + utmCampaign +
       (/^(linkedin|li)$/.test(utmSource) || utmCampaign.indexOf(utmSource) === 0 ? '' : ', ' + utmSource));
-    // Kit's automatic email tags: "Kit email: <the email's name>" (dashes read as spaces).
-    if (/^(kit|convertkit)$/i.test(utmSource) && utmCampaign) return 'Kit email: ' + utmCampaign.replace(/[-_]+/g, ' ');
+    // Kit's automatic email tags: "letter: <the email's name>" (dashes read as spaces; report.js swaps in the real subject).
+    if (/^(kit|convertkit)$/i.test(utmSource) && utmCampaign) return 'letter: ' + utmCampaign.replace(/[-_]+/g, ' ');
     // Any other tagged link: "<source> · <campaign>".
     return utmSource + (utmCampaign ? ' · ' + utmCampaign : '');
   }

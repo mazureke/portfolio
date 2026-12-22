@@ -305,11 +305,27 @@ module.exports = async (req, res) => {
     const totals = (r, hires) => ({ visitors: r.visitors, views: r.views, vaultVisitors: r.vault_visitors,
       resourceClicks: r.resource_clicks, hiring: hires });
 
+    // Kit tags its links with the email's subject. Use the real subject, and say so when that email hasn't gone out: a visit
+    // from it is a test copy (Emilie, Dec 22, 2026: a test of a January email looked like a real send).
+    const letters = new Map();
+    if (process.env.KIT_API_KEY && sources.some(r => /^(kit|convertkit)$/i.test(r.utm_source || ''))) {
+      const { kitGet } = require('./newsletter');
+      await Promise.all(['completed', 'scheduled', 'draft'].map(st => kitGet(q, '/broadcasts/stats?status=' + st + '&per_page=25', true)
+        .then(b => (b.broadcasts || []).forEach(x => {
+          const tag = a.cleanTag(x.subject), sent = !/^(draft|scheduled)$/.test((x.stats && x.stats.status) || st);
+          if (tag && (sent || !letters.has(tag))) letters.set(tag, { subject: x.subject, sent });
+        })).catch(e => console.error('analytics letter names failed:', e.message))));
+    }
+    const detailName = r => {
+      const l = /^(kit|convertkit)$/i.test(r.utm_source || '') && letters.get(r.utm_campaign);
+      return l ? (l.sent ? 'letter: ' : 'test, not sent yet: ') + l.subject : a.sourceDetail(r.utm_source, r.utm_campaign, r.referrer_host);
+    };
+
     // Sources: channels (LinkedIn, search…) with their parts, and the finer list (each /go link or site).
     const chan = new Map(), detail = new Map(), codes = new Map();
     for (const r of sources) {
       const c = a.channelOf(r.utm_source, r.referrer_host);
-      const dname = c + ' \u00b7 ' + a.sourceDetail(r.utm_source, r.utm_campaign, r.referrer_host);
+      const dname = c + ' \u00b7 ' + detailName(r);
       const ch = chan.get(c) || { name: c, n: 0, parts: new Map() };
       ch.n += r.n; ch.parts.set(dname, (ch.parts.get(dname) || 0) + r.n); chan.set(c, ch);
       detail.set(dname, (detail.get(dname) || 0) + r.n);

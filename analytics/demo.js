@@ -74,7 +74,7 @@
     var details = fit([
         { name: 'unknown \u00b7 unknown', n: n(17) }, { name: 'LinkedIn \u00b7 featured: free resources', code: 'go/linkedin-featured-newsletter', n: n(16) },
         { name: 'LinkedIn \u00b7 contact: portfolio', code: 'go/linkedin-contact-portfolio', n: n(12) }, { name: 'LinkedIn \u00b7 other LinkedIn links', n: n(6) },
-        { name: 'search \u00b7 Google search', n: n(6) }, { name: 'newsletter and email \u00b7 Kit email: still want these', n: n(4) },
+        { name: 'search \u00b7 Google search', n: n(6) }, { name: 'email \u00b7 letter: Sample letter about portfolios', n: n(4) },
         { name: 'search \u00b7 Bing search', n: n(3) }, { name: 'other sites \u00b7 uxdesign.cc', n: n(3) }
       ], cur.visitors);
     // each group is the sum of the links inside it
@@ -136,7 +136,7 @@
     var days = Math.round((new Date(end + 'T12:00:00Z') - new Date(start + 'T12:00:00Z')) / 864e5) + 1, label = null;
     if (days === 1) { start = addDays(end, -6); days = 7; label = 'the 7 days to ' + end; }
     var unit = days <= 31 ? 'day' : days <= 92 ? 'week' : 'month', raw = [];
-    for (var d = start; d <= end; d = addDays(d, 1)) raw.push({ day: d, new: around(2, 2), gone: rand() < 0.2 ? 1 : 0 });
+    for (var d = start; d <= end; d = addDays(d, 1)) raw.push({ day: d, new: around(2, 2), gone: d.slice(8) === '16' ? 44 : rand() < 0.4 ? around(3, 2) : 0 }); // a letter goes out on the 16th
     var total = 3765, groups = [];
     raw.forEach(function (r, i) {
       var k = unit === 'day' ? r.day : unit === 'week' ? Math.floor((raw.length - 1 - i) / 7) : r.day.slice(0, 7);
@@ -148,12 +148,12 @@
     var inPeriod = raw.filter(function (r) { return r.day >= w.start; });
     return {
       connected: true, period: period, start: w.start, lastDay: end, today: today,
-      subscribers: { total: total, newInPeriod: sum(inPeriod, 'new'), unsubscribed: sum(inPeriod, 'gone'), newToday: raw[raw.length - 1].new, unit: unit, label: label,
+      subscribers: { total: total, newInPeriod: sum(inPeriod, 'new'), unsubscribed: sum(inPeriod, 'gone'), unit: unit, label: label,
         buckets: groups.map(function (g) { return { from: g.from, to: g.to, new: g.new, gone: g.gone, total: g.total, partial: g.to === today || undefined }; }) },
       letters: [
         ['Sample letter about portfolios', 0, 33.8, 4.5, 1.0], ['A sample letter with a much longer subject line, to see how it wraps', 1, 28.3, 3.3, 0.7],
         ['Sample: the design process', 2, 21.3, 3.5, 0.9], ['Sample: case study tips', 3, 26.1, 2.2, 0.5], ['Sample: tools I use', 4, 29.4, 3.9, 0.4], ['Sample: interview decks', 5, 24.8, 2.9, 0.6]
-      ].map(function (x, i) { var dt = new Date(); dt.setUTCMonth(dt.getUTCMonth() - x[1]); dt.setUTCDate(16); return { id: 1000 + i, subject: x[0], sentAt: dt.toISOString(), recipients: 3824 - x[1] * 20, openRate: x[2], clickRate: x[3], unsubRate: x[4] }; }),
+      ].map(function (x, i) { var dt = new Date(); dt.setUTCMonth(dt.getUTCMonth() - x[1]); dt.setUTCDate(16); return { id: 1000 + i, subject: x[0], sentAt: dt.toISOString(), recipients: 3824 - x[1] * 20, openRate: x[2], clickRate: x[3], left: Math.round((3824 - x[1] * 20) * x[4] / 100), unsubRate: x[4] }; }),
       usual: { openRate: 27.3, clickRate: 3.4, unsubRate: 0.7, of: 6 }
     };
   };

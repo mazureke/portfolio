@@ -302,7 +302,8 @@
     .bs-kids { list-style: none; margin: 0; padding: 0 0 0 var(--space-s); border-left: 1px solid var(--line); font-size: var(--fs-small); }
     .bs-kids:focus { outline: none; }
     .bs-kids li { display: grid; grid-template-columns: minmax(0, 1fr) 64px 56px; gap: var(--space-s); padding: 4px 0; }
-    .bs-kids .k-name { overflow-wrap: anywhere; color: var(--text-2); }
+    .bs-kids .k-name { overflow-wrap: anywhere; }
+    .bs-kids, .bs-kids .bs-n { color: var(--text-2); }
     .bs-kids-li { padding-bottom: var(--space-xs); }
     .bs-list.bs-sub { margin-top: var(--space-m); padding: var(--space-s) 0 0; border-top: 1px solid var(--line); }
     .bs-sub .bs-list-head { margin-bottom: 0; }
@@ -430,11 +431,19 @@
     .bs-gl-strip { margin-bottom: 0; }
     .bs-gl-num { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .bs-gl-num .sub { font-size: var(--fs-small); color: var(--text-2); }
-    .bs-gl-cap { margin: var(--space-s) 0 var(--space-xs); font-size: var(--fs-small); color: var(--text-2); }
-    .bs-gl-bars { display: flex; align-items: flex-end; gap: 3px; height: 72px; border-bottom: 1px solid var(--line); }
-    .bs-gl-bars i { flex: 1; background: var(--c); border-radius: 3px 3px 0 0; min-width: 2px; }
-    .bs-gl-bars i.ctx { background: #BDBDBD; }
+    .bs-gl-cap, .bs-nchart-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px var(--space-s); margin: var(--space-s) 0 var(--space-xs); font-size: var(--fs-small); color: var(--text-2); }
+    .bs-jkey { display: flex; gap: var(--space-s); }
+    .bs-jkey span { display: inline-flex; align-items: center; gap: 6px; }
+    .bs-jkey i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+    .bs-jkey i.down { background: var(--coral); }
+    .bs-gl-bars { position: relative; display: flex; gap: 3px; height: 88px; }
+    .bs-gl-bars > div { position: relative; flex: 1; min-width: 2px; }
+    .bs-gl-bars i { position: absolute; left: 0; right: 0; background: var(--c); border-radius: 3px 3px 0 0; }
+    .bs-gl-bars i.down { background: var(--coral); border-radius: 0 0 3px 3px; }
     .bs-gl-bars i.part { background: var(--c-tint); outline: 1px dashed var(--c); outline-offset: -1px; }
+    .bs-gl-bars i.down.part { background: var(--coral-tint); outline-color: var(--coral); }
+    .bs-gl-bars i.ctx { background: #BDBDBD; }
+    .bs-gl-bars .zero { position: absolute; left: 0; right: 0; height: 1px; background: var(--text-3); }
     .bs-gl-axis { display: flex; justify-content: space-between; margin-top: 4px; font-size: var(--fs-small); color: var(--text-2); }
     .bs-dn { display: flex; align-items: center; justify-content: center; gap: var(--space-xl); margin-top: var(--space-s); }
     .bs-dn-ring { position: relative; flex: none; width: 144px; height: 144px; }
@@ -453,7 +462,7 @@
     @media (max-width: 639px) { .bs-see { min-height: 44px; } }
 
     /* newsletter: Kit's subscriber card (a totals strip, a chart that switches between new and total) */
-    .bs-nstrip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--radius-sm); margin-bottom: var(--space-m); }
+    .bs-nstrip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--radius-sm); margin-bottom: var(--space-m); }
     .bs-nstrip > div { padding: 12px var(--space-s); border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .bs-nstrip > div:first-child { border-left: 0; }
     .bs-nstrip .bs-stat-value { font-size: var(--fs-h4); }
@@ -464,7 +473,11 @@
     .bs-nchart .tick { font-size: 12px; fill: var(--text-2); }
     .bs-nchart .bar { fill: var(--c); }
     .bs-nchart .bar.part { fill: var(--c-tint); stroke: var(--c); stroke-width: 1; stroke-dasharray: 3 3; }
-    .bs-nchart .bar.on { fill: var(--dark); }
+    .bs-nchart .bar.down { fill: var(--coral); }
+    .bs-nchart .bar.down.part { fill: var(--coral-tint); stroke: var(--coral); }
+    .bs-nchart .grid.zero { stroke: var(--text-3); }
+    .bs-nchart .pair { transition: opacity .15s ease; }
+    .bs-nchart .dim .pair:not(.on) { opacity: .3; }
     .bs-nchart .cur { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
     .bs-nchart .pt { fill: var(--c); stroke: var(--white); stroke-width: 2; }
     .bs-nchart .hit { fill: transparent; cursor: crosshair; }
@@ -472,10 +485,9 @@
     .bs-nchart svg:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: var(--radius-sm); }
     .bs-nchart .cross-line { stroke: var(--dark); stroke-width: 1; }
     .bs-nchart .cross-cur { fill: var(--c); stroke: var(--white); stroke-width: 2; }
-    .bs-nchart-title { font-size: var(--fs-small); color: var(--text-2); margin: 0 0 var(--space-xs); }
     .bs-seg2 { display: flex; gap: 4px; }
     .bs-seg2 .bs-tab[aria-pressed="true"] { background: var(--beige); font-weight: 700; box-shadow: none; cursor: default; }
-    @media (max-width: 639px) { .bs-nstrip { grid-template-columns: minmax(0, 1fr); } .bs-nstrip > div { border-left: 0; border-top: 1px solid var(--line); } .bs-nstrip > div:first-child { border-top: 0; } }
+    @media (max-width: 639px) { .bs-nstrip { grid-template-columns: 1fr 1fr; } .bs-nstrip > div:nth-child(odd) { border-left: 0; } .bs-nstrip > div:nth-child(n+3) { border-top: 1px solid var(--line); } }
 
     /* letters: a plain data table (her pick, Dec 21): one line per letter, numbers right-aligned under their
        headings, % in the heading, the difference from her usual beside each rate, a letter's links in its row */
@@ -488,9 +500,7 @@
     .bs-lt tbody tr { border-top: 1px solid var(--line); }
     .bs-lt tbody tr:first-child, .bs-lt tr.bs-lt-detail { border-top: 0; }
     .bs-lt th[scope="row"] { white-space: normal; font-weight: 700; width: 100%; min-width: 12em; }
-    .bs-lt .vs { padding-left: var(--space-xs); text-align: left; color: var(--text-2); width: 3.5em; }
-    .bs-lt .vs.up { color: #1E7A55; font-weight: 700; } /* mint's dark step: 5.6:1 on white */
-    .bs-lt .m { display: none; }
+    .bs-lt .lab { display: none; }
     .bs-lt-open { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: var(--space-xs); align-items: start; width: 100%; background: none; border: 0; padding: 0; margin: 0; font: inherit; font-weight: 700; color: var(--dark); text-align: left; cursor: pointer; line-height: 1.4; }
     .bs-lt-open .t { overflow-wrap: anywhere; }
     .bs-lt-open .when { grid-column: 2; display: block; font-weight: 400; color: var(--text-2); }
@@ -498,10 +508,8 @@
     .bs-lt-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 2px; }
     .bs-lt-chev { display: grid; place-items: center; width: 20px; height: 20px; color: var(--text-2); transition: transform .15s; }
     .bs-lt-open[aria-expanded="true"] .bs-lt-chev { transform: rotate(90deg); }
-    .bs-lt-usual th[scope="row"] { font-weight: 400; padding-left: 28px; }
-    .bs-lt-usual td, .bs-lt-usual th { color: var(--text-2); }
-    .bs-lt-usual .when { display: block; }
     .bs-lt .bs-lt-detail td { text-align: left; white-space: normal; padding: 0 0 var(--space-s) 28px; }
+    .bs-lt-sum { margin: 0 0 var(--space-s); color: var(--text-2); }
     .bs-lt-links { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px var(--space-l); max-width: 460px; }
     .bs-lt-links .h { color: var(--text-2); }
     .bs-lt-links .n { text-align: right; }
@@ -510,14 +518,16 @@
     .bs-lt-visits { margin: var(--space-xs) 0 0; color: var(--text-2); }
     .bs-lt-visits strong { color: var(--dark); }
     @media (max-width: 639px) {
-      .bs-lt .wide, .bs-lt .vs { display: none; }
-      .bs-lt th, .bs-lt td { padding-left: 12px; }
-      .bs-lt th[scope="row"] { min-width: 8em; }
-      .bs-lt .m { display: block; font-size: var(--fs-small); line-height: 1.3; color: var(--text-2); }
-      .bs-lt .m.up { color: #1E7A55; font-weight: 700; }
-      .bs-lt .bs-lt-detail td { padding-left: 28px; }
+      .bs-lt, .bs-lt tbody { display: block; }
+      .bs-lt thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .bs-lt tbody tr { display: flex; flex-wrap: wrap; gap: 4px var(--space-s); padding: var(--space-s) 0 var(--space-s) 28px; }
+      .bs-lt tbody tr[hidden] { display: none; }
+      .bs-lt th[scope="row"] { flex: 1 0 100%; min-width: 0; margin-left: -28px; }
+      .bs-lt tbody th, .bs-lt tbody td { padding: 0; }
+      .bs-lt .lab { display: inline; color: var(--text-2); }
+      .bs-lt tbody tr.bs-lt-detail { padding-top: 0; }
+      .bs-lt .bs-lt-detail td { padding: 0; flex: 1 0 100%; }
     }
-    @media (max-width: 359px) { .bs-lt th, .bs-lt td { padding-left: 8px; } .bs-lt th[scope="row"] { min-width: 6.5em; } }
     @media (prefers-reduced-motion: reduce) { .bs-tip { transition: none; } .bs-btn:active { transform: none; } .bs-lt-chev { transition: none; } }
   </style>
 </head>
@@ -1057,17 +1067,19 @@
       });
     }
 
+    // Only the groups carry a share, so the shares add up to 100% and the links read as what's inside (her ask, Dec 22). One
+    // link on its own is just named: its number would repeat the group's.
     // ---------- traffic: sources (each group with its links under it) and audience (devices, then countries). Nothing sits
     // behind a tab: there's room for all of it (her call, Dec 22) ----------
     var KIDS = 6;
     function sourcesCard(d) {
-      var groups = sourceGroups(d), total = groups.reduce(function (t, g) { return t + g.n; }, 0);
+      var groups = sourceGroups(d);
       var card = list('bsSources', 'sources', 'No visits in this period yet.', groups, { cols: ['came from', 'visits', 'share'], share: true, limit: 50, all: true });
       Array.prototype.forEach.call(card.querySelectorAll('.bs-rows > li'), function (li, i) {
         var g = groups[i]; li.classList.add('bs-group');
         if (!g.kids.length) return;
         var ul = el('ul', { class: 'bs-kids', role: 'list', 'aria-label': 'from ' + g.name });
-        function add(k) { ul.appendChild(el('li', k.full ? { title: k.full } : null, [el('span', { class: 'k-name', text: k.name }), el('span', { class: 'bs-n', text: fmt(k.n) }), el('span', { class: 'bs-n sub', text: pct(k.n, total) })])); }
+        function add(k) { ul.appendChild(el('li', k.full ? { title: k.full } : null, [el('span', { class: 'k-name', text: k.name }), g.kids.length > 1 ? el('span', { class: 'bs-n', text: fmt(k.n) }) : null])); }
         g.kids.slice(0, KIDS).forEach(add);
         li.after(el('li', { class: 'bs-kids-li' }, [ul]));
         if (g.kids.length > KIDS) {
@@ -1163,6 +1175,10 @@
       return wrap;
     }
 
+    function joinKey() {
+      return el('span', { class: 'bs-jkey', 'aria-hidden': 'true' }, [el('span', null, [el('i', { class: 'up' }), 'joined']), el('span', null, [el('i', { class: 'down' }), 'unsubscribed'])]);
+    }
+
     // Subscribers at a glance (her pick, Dec 22): the list size, and new per day as small bars (new this
     // period is in the top row, so it isn't repeated here),
     // like Kit's chart in small. The newsletter tab has the full chart and the letters.
@@ -1177,13 +1193,21 @@
       var oneDay = n.start === n.lastDay, dayWord = n.start === n.today ? 'today' : 'on ' + day(n.start, { month: 'short', day: 'numeric' });
       function ctx(p) { return oneDay && p.to < n.start; }
       card.appendChild(el('div', { class: 'bs-gl-num' }, [el('span', { class: 'bs-stat-name', text: 'on your list' }), el('span', { class: 'bs-stat-value', text: fmt(sd.total) }),
-        el('span', { class: 'sub', text: fmt(sd.unsubscribed) + ' unsubscribed ' + (oneDay ? dayWord : 'this period') })]));
-      var pts = sd.buckets, max = Math.max.apply(null, pts.map(function (p) { return p.new; }).concat([1]));
+        el('span', { class: 'sub', text: fmt(sd.newInPeriod) + ' joined, ' + fmt(sd.unsubscribed) + ' unsubscribed ' + (oneDay ? dayWord : 'this period') })]));
+      // joined above the line, left below it, on one scale
+      var pts = sd.buckets, up = Math.max.apply(null, pts.map(function (p) { return p.new; })), down = Math.max.apply(null, pts.map(function (p) { return p.gone; })), span = Math.max(1, up + down), zero = down / span * 100;
       var unitWord = sd.unit === 'day' ? 'per day' : sd.unit === 'week' ? 'per week' : 'per month';
-      var bars = el('div', { class: 'bs-gl-bars', role: 'img', 'aria-label': 'New subscribers ' + unitWord + ': ' + pts.map(function (p) { return pointLabel({ from: p.from, to: p.to, days: 1 }, sd.unit) + ' ' + p.new; }).join(', ') });
-      pts.forEach(function (p) { bars.appendChild(el('i', { class: ctx(p) ? 'ctx' : p.partial && !oneDay ? 'part' : null, style: 'height:' + Math.max(p.new ? 4 : 1, p.new / max * 100) + '%', title: pointLabel({ from: p.from, to: p.to, days: 1 }, sd.unit) + ': ' + p.new + ' new' })); });
+      function label(p) { return pointLabel({ from: p.from, to: p.to, days: 1 }, sd.unit) + ': ' + fmt(p.new) + ' joined, ' + fmt(p.gone) + ' unsubscribed'; }
+      var bars = el('div', { class: 'bs-gl-bars', role: 'img', 'aria-label': 'Joined and unsubscribed ' + unitWord + '. ' + pts.map(label).join('; ') });
+      pts.forEach(function (p) {
+        var c = ctx(p) ? ' ctx' : p.partial && !oneDay ? ' part' : '', min = 'max(3px, ';
+        bars.appendChild(el('div', { title: label(p) }, [
+          p.new ? el('i', { class: 'up' + c, style: 'bottom:' + zero + '%;height:' + min + (p.new / span * 100) + '%)' }) : null,
+          p.gone ? el('i', { class: 'down' + c, style: 'top:' + (100 - zero) + '%;height:' + min + (p.gone / span * 100) + '%)' }) : null]));
+      });
+      bars.appendChild(el('span', { class: 'zero', style: 'bottom:' + zero + '%' }));
       var first = pts[0], last = pts[pts.length - 1];
-      card.appendChild(el('p', { class: 'bs-gl-cap', text: oneDay ? fmt(sd.newInPeriod) + ' new ' + dayWord + ', next to the 6 days before' : 'new ' + unitWord }));
+      card.appendChild(el('div', { class: 'bs-gl-cap' }, [el('span', { text: unitWord + (oneDay ? ', with the 6 days before' : '') }), joinKey()]));
       card.appendChild(bars);
       card.appendChild(el('div', { class: 'bs-gl-axis', 'aria-hidden': 'true' }, [el('span', { text: pointLabel({ from: first.from, to: first.to, days: 1 }, sd.unit) }), el('span', { text: pointLabel({ from: last.from, to: last.to, days: 1 }, sd.unit) })]));
       return card;
@@ -1509,7 +1533,7 @@
       var view = state.subsView === 'total' ? 'total' : 'new';
       var seg = el('div', { class: 'bs-seg2', role: 'group', 'aria-label': 'chart shows' });
       ['new', 'total'].forEach(function (v) {
-        var b = el('button', { type: 'button', class: 'bs-tab', 'aria-pressed': v === view ? 'true' : 'false', text: v });
+        var b = el('button', { type: 'button', class: 'bs-tab', 'aria-pressed': v === view ? 'true' : 'false', text: v === 'new' ? 'change' : 'total' });
         b.addEventListener('click', function () { if (v !== view) { state.subsView = v; renderNewsletter(); $('bsSubs').querySelector('.bs-tab[aria-pressed="true"]').focus(); } });
         seg.appendChild(b);
       });
@@ -1522,9 +1546,10 @@
             el('span', { class: 'bs-stat-value', text: value }), sub ? el('span', { class: 'sub', text: sub }) : null]);
         }
         subs.appendChild(el('div', { class: 'bs-nstrip' }, [
-          cell('on your list', fmt(sd.total), 'confirmed, right now', ['Everyone subscribed and confirmed today, from Kit.']),
-          cell('new', fmt(sd.newInPeriod), fmt(sd.unsubscribed) + ' unsubscribed', ['People who joined your list in this period, from every sign-up place.', 'Unsubscribed: people who left in the same period.']),
-          cell('new today', fmt(sd.newToday), 'so far', null)
+          cell('on your list', fmt(sd.total), null, ['Everyone subscribed and confirmed right now, from Kit.']),
+          cell('joined', fmt(sd.newInPeriod), null, ['People who joined your list in this period, from every sign-up place.']),
+          cell('unsubscribed', fmt(sd.unsubscribed), null, ['People who left your list in this period.']),
+          cell('change', signed(sd.newInPeriod - sd.unsubscribed), null, ['Joined minus unsubscribed: how much your list grew or shrank in this period.'])
         ]));
         var wrap = el('div', { class: 'bs-nchart' });
         subs.appendChild(wrap);
@@ -1536,32 +1561,42 @@
       if (!n.letters.length) { lt.appendChild(el('p', { class: 'bs-empty', text: 'No letters sent yet.' })); return; }
       lt.appendChild(lettersTable(n.letters, n.usual));
     }
-    // New subscribers as bars, or the total as a line, per day (or week or month), with hover and keys, and a table.
+    function signed(n) { return n > 0 ? '+' + fmt(n) : n < 0 ? '\u2212' + fmt(-n) : '0'; }
+    // Joined above zero and left below it (Kit's "net subscriber change" pattern; her ask, Dec 22), or the total as a line, per day (or week or month), with hover and keys, and a table.
     function drawSubsChart(wrap, sd, view) {
       var pts = sd.buckets, n = pts.length, unit = sd.unit, isNew = view === 'new';
       var vals = pts.map(function (p) { return isNew ? p.new : p.total; });
       var pt = function (p) { return { from: p.from, to: p.to, days: Math.round((new Date(p.to + 'T12:00:00Z') - new Date(p.from + 'T12:00:00Z')) / 864e5) + 1, partial: !!p.partial }; };
-      var title = (isNew ? 'new subscribers per ' : 'subscribers at the end of each ') + unit + (sd.label ? ', ' + sd.label.replace(/\d{4}-\d{2}-\d{2}$/, function (x) { return day(x); }) : '');
-      wrap.appendChild(el('p', { class: 'bs-nchart-title', text: title }));
-      var W = Math.max(260, Math.round(wrap.clientWidth || 600)), H = 180, padL = 48, padR = 8, padB = 24, padT = 10, plotW = W - padL - padR, plotH = H - padB - padT;
+      var title = (isNew ? 'joined and unsubscribed per ' : 'subscribers at the end of each ') + unit + (sd.label ? ', ' + sd.label.replace(/\d{4}-\d{2}-\d{2}$/, function (x) { return day(x); }) : '');
+      wrap.appendChild(el('div', { class: 'bs-nchart-title' }, [el('span', { text: title }), isNew ? joinKey() : null]));
+      var W = Math.max(260, Math.round(wrap.clientWidth || 600)), H = isNew ? 220 : 180, padL = 48, padR = 8, padB = 24, padT = 10, plotW = W - padL - padR, plotH = H - padB - padT;
       var lo = 0, hi;
-      if (isNew) { hi = Math.max(4, Math.ceil(Math.max.apply(null, vals.concat([1])) / 2) * 2); }
+      var ticks;
+      if (isNew) {
+        // round steps, always with a line at zero
+        var most = Math.max.apply(null, vals.concat([1])), least = Math.max.apply(null, pts.map(function (p) { return p.gone; })), step0 = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000, 2000, 5000].filter(function (x) { return Math.ceil(most / x) + Math.ceil(least / x) <= 5; })[0] || 10000;
+        hi = Math.ceil(most / step0) * step0; lo = -Math.ceil(least / step0) * step0; ticks = [];
+        for (var tk = lo; tk <= hi; tk += step0) ticks.push(tk);
+      }
       else { var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals); lo = Math.max(0, Math.floor((mn - 5) / 10) * 10); hi = Math.ceil((mx + 5) / 10) * 10; if (hi === lo) hi = lo + 10; }
       var slot = plotW / n, X = function (i) { return padL + slot * i + slot / 2; }, Y = function (v) { return padT + plotH * (1 - (v - lo) / (hi - lo)); };
       var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img');
       svg.setAttribute('aria-label', title + '. Use the arrow keys for each value, or open the table below.');
       function add(tag, at, parent) { var e = document.createElementNS(ns, tag); for (var k in at) e.setAttribute(k, at[k]); (parent || svg).appendChild(e); return e; }
-      [lo, (lo + hi) / 2, hi].forEach(function (t) {
-        add('line', { class: 'grid', x1: padL, x2: W - padR, y1: Y(t), y2: Y(t) });
-        add('text', { class: 'tick', x: padL - 8, y: Y(t) + 4, 'text-anchor': 'end' }).textContent = fmt(Math.round(t));
+      (ticks || [lo, (lo + hi) / 2, hi]).forEach(function (t) {
+        add('line', { class: 'grid' + (isNew && t === 0 && lo < 0 ? ' zero' : ''), x1: padL, x2: W - padR, y1: Y(t), y2: Y(t) });
+        add('text', { class: 'tick', x: padL - 8, y: Y(t) + 4, 'text-anchor': 'end' }).textContent = isNew ? (t < 0 ? '\u2212' : '') + fmt(Math.abs(t)) : fmt(Math.round(t));
       });
       var room = plotW < 420 ? 4 : 7, step = Math.max(1, Math.ceil(n / room));
       pts.forEach(function (p, i) { if ((n - 1 - i) % step) return; add('text', { class: 'tick', x: X(i), y: H - 4, 'text-anchor': 'middle' }).textContent = pointLabel(pt(p), unit, unit === 'month' && (i === 0 || p.from.slice(5, 7) === '01') ? 'year' : true); });
       var bars = [];
       if (isNew) pts.forEach(function (p, i) {
-        var h = Math.max(vals[i] ? 2 : 0, Y(lo) - Y(vals[i])), bw = Math.max(2, Math.min(28, slot * 0.6));
-        bars.push(add('rect', { class: 'bar' + (p.partial ? ' part' : ''), x: X(i) - bw / 2, y: Y(lo) - h, width: bw, height: h, rx: Math.min(4, bw / 2) }));
+        var bw = Math.max(2, Math.min(28, slot * 0.6)), hu = p.new ? Math.max(3, Y(0) - Y(p.new)) : 0, hd = p.gone ? Math.max(3, Y(-p.gone) - Y(0)) : 0, r = Math.min(3, bw / 2);
+        var g = add('g', { class: 'pair' });
+        if (hu) add('rect', { class: 'bar' + (p.partial ? ' part' : ''), x: X(i) - bw / 2, y: Y(0) - hu, width: bw, height: hu, rx: r }, g);
+        if (hd) add('rect', { class: 'bar down' + (p.partial ? ' part' : ''), x: X(i) - bw / 2, y: Y(0) + 1, width: bw, height: hd, rx: r }, g);
+        bars.push(g);
       });
       else {
         var xs = pts.map(function (p, i) { return X(i); }), ys = vals.map(Y);
@@ -1571,13 +1606,13 @@
       var cross = add('g', { class: 'cross', visibility: 'hidden' });
       var cl = add('line', { class: 'cross-line', y1: padT, y2: padT + plotH }, cross), cc = isNew ? null : add('circle', { class: 'cross-cur', r: 5 }, cross);
       var tip = el('div', { class: 'bs-tip', 'aria-hidden': 'true' }), live = el('p', { class: 'bs-sr', 'aria-live': 'polite' });
-      function words(i) { var p = pts[i]; return isNew ? fmt(p.new) + ' new' + (p.gone ? ', ' + fmt(p.gone) + ' unsubscribed' : '') : fmt(p.total) + ' subscribers'; }
+      function words(i) { var p = pts[i]; return isNew ? fmt(p.new) + ' joined, ' + fmt(p.gone) + ' unsubscribed (' + signed(p.new - p.gone) + ')' : fmt(p.total) + ' subscribers'; }
       var at = n - 1;
       function show(i) {
         at = Math.max(0, Math.min(n - 1, i));
         var x = X(at);
         cl.setAttribute('x1', x); cl.setAttribute('x2', x); if (cc) { cc.setAttribute('cx', x); cc.setAttribute('cy', Y(vals[at])); }
-        bars.forEach(function (b, j) { b.classList.toggle('on', j === at); });
+        svg.classList.toggle('dim', isNew); bars.forEach(function (b, j) { b.classList.toggle('on', j === at); });
         cross.setAttribute('visibility', isNew ? 'hidden' : 'visible');
         tip.textContent = ''; tip.appendChild(el('strong', { text: pointLabel(pt(pts[at]), unit) })); tip.appendChild(el('span', { text: words(at) }));
         var sb = svg.getBoundingClientRect(), bb = wrap.getBoundingClientRect();
@@ -1586,7 +1621,7 @@
         tip.classList.add('on');
         live.textContent = pointLabel(pt(pts[at]), unit) + ': ' + words(at);
       }
-      function hide() { cross.setAttribute('visibility', 'hidden'); bars.forEach(function (b) { b.classList.remove('on'); }); tip.classList.remove('on'); }
+      function hide() { cross.setAttribute('visibility', 'hidden'); svg.classList.remove('dim'); tip.classList.remove('on'); }
       var hit = add('rect', { class: 'hit', x: padL, y: padT, width: plotW, height: plotH });
       function nearest(e) { var sb = svg.getBoundingClientRect(); var x = (e.clientX - sb.left) / sb.width * W; return Math.floor((x - padL) / slot); }
       hit.addEventListener('pointermove', function (e) { show(nearest(e)); });
@@ -1599,15 +1634,8 @@
       wrap.appendChild(svg); wrap.appendChild(tip); wrap.appendChild(live);
       wrap.appendChild(el('details', { class: 'bs-details' }, [el('summary', { text: 'show as a table' }),
         el('table', { class: 'bs-table' }, [el('caption', { class: 'bs-sr', text: 'subscribers per ' + unit }),
-          el('thead', null, [el('tr', null, [el('th', { scope: 'col', text: unit }), el('th', { scope: 'col', class: 'num', text: 'new' }), el('th', { scope: 'col', class: 'num', text: 'unsubscribed' }), el('th', { scope: 'col', class: 'num', text: 'total' })])]),
+          el('thead', null, [el('tr', null, [el('th', { scope: 'col', text: unit }), el('th', { scope: 'col', class: 'num', text: 'joined' }), el('th', { scope: 'col', class: 'num', text: 'unsubscribed' }), el('th', { scope: 'col', class: 'num', text: 'total' })])]),
           el('tbody', null, pts.slice().reverse().map(function (p) { return el('tr', null, [el('td', { text: pointLabel(pt(p), unit) }), el('td', { class: 'num', text: fmt(p.new) }), el('td', { class: 'num', text: fmt(p.gone) }), el('td', { class: 'num', text: fmt(p.total) })]); }))])]));
-    }
-    // "+4", "−1.2" or "same" (within half a point): points away from her usual, next to each rate
-    function vsUsual(v, avg) {
-      if (avg == null) return { text: '', up: false };
-      var d = Math.round((v - avg) * 10) / 10;
-      if (Math.abs(d) < 0.5) return { text: 'same', up: false, said: 'about the same as usual' };
-      return { text: (d > 0 ? '+' : '\u2212') + Math.abs(d), up: d > 0, said: Math.abs(d) + (Math.abs(d) === 1 ? ' point ' : ' points ') + (d > 0 ? 'above' : 'below') + ' usual' };
     }
     function linkName(u) {
       try {
@@ -1617,36 +1645,30 @@
       } catch (e) { return u; }
     }
     function chev() { var c = el('span', { class: 'bs-lt-chev', 'aria-hidden': 'true' }); c.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'; return c; }
-    function one(v) { return v == null ? '\u2013' : Number(v).toFixed(1); }
-    // The latest 3 letters show; the rest open in place (her call, Dec 21: older letters were noise). "your usual" stays the last 12.
+    // "34%", and one decimal only where it matters ("4.6%")
+    function rate(v) { return v == null ? '\u2013' : (v >= 10 ? Math.round(v) : Number(v).toFixed(1).replace(/\.0$/, '')) + '%'; }
+    // One line per letter, like Kit's broadcasts list, with three plain columns (her ask, Dec 22: the table was too much text).
+    // How many it went to, her average and the links open with the row. The latest 3 show; the rest open in place.
     var LETTERS_SHOWN = 3;
+    function stat(v, name) { return el('td', null, [v, el('span', { class: 'lab', 'aria-hidden': 'true', text: ' ' + name })]); } // the label shows on phones, where the header row is hidden
     function lettersTable(all, usual) {
       var tbody = el('tbody'), letters = state.lettersAll ? all : all.slice(0, LETTERS_SHOWN);
-      function rate(v, avg) {
-        var c = vsUsual(v, avg);
-        return [el('td', null, [one(v), el('span', { class: 'm' + (c.up ? ' up' : ''), text: c.text })]),
-          el('td', { class: 'vs' + (c.up ? ' up' : ''), text: c.text, title: c.said || null })];
-      }
       letters.forEach(function (l, i) {
         var did = 'bsLt' + l.id;
         var open = el('button', { type: 'button', class: 'bs-lt-open', 'aria-expanded': state.letters[l.id] && state.letters[l.id].open ? 'true' : 'false', 'aria-controls': did }, [
           chev(), el('span', { class: 't', text: l.subject }), el('span', { class: 'when', text: sentDay(l.sentAt) })]);
-        var row = el('tr', null, [el('th', { scope: 'row' }, [open]), el('td', { class: 'wide', text: fmt(l.recipients) })]
-          .concat(rate(l.openRate, usual.openRate)).concat(rate(l.clickRate, usual.clickRate)).concat([el('td', { class: 'wide', text: one(l.unsubRate) })]));
-        var cell = el('td', { colspan: '8' }), detail = el('tr', { class: 'bs-lt-detail', id: did }, [cell]);
+        var row = el('tr', null, [el('th', { scope: 'row' }, [open]), stat(rate(l.openRate), 'opened'), stat(rate(l.clickRate), 'clicked'), stat(l.left == null ? '\u2013' : fmt(l.left), 'unsubscribed')]);
+        var cell = el('td', { colspan: '4' }), detail = el('tr', { class: 'bs-lt-detail', id: did }, [cell]);
         detail.hidden = open.getAttribute('aria-expanded') !== 'true';
-        if (!detail.hidden) letterDetail(l, cell);
+        if (!detail.hidden) letterDetail(l, cell, usual);
         open.addEventListener('click', function () {
           var on = open.getAttribute('aria-expanded') === 'true';
           open.setAttribute('aria-expanded', on ? 'false' : 'true'); detail.hidden = on;
           state.letters[l.id] = Object.assign(state.letters[l.id] || {}, { open: !on });
-          if (!on) letterDetail(l, cell);
+          if (!on) letterDetail(l, cell, usual);
         });
         tbody.appendChild(row); tbody.appendChild(detail);
       });
-      tbody.appendChild(el('tr', { class: 'bs-lt-usual' }, [el('th', { scope: 'row' }, ['your usual', el('span', { class: 'when', text: 'average of the last ' + usual.of })]), el('td', { class: 'wide' }),
-        el('td', { text: one(usual.openRate) }), el('td', { class: 'vs' }), el('td', { text: one(usual.clickRate) }), el('td', { class: 'vs' }), el('td', { class: 'wide', text: one(usual.unsubRate) })]));
-      var sr = function (t) { return el('span', { class: 'bs-sr', text: t }); };
       var more = null;
       if (all.length > LETTERS_SHOWN) {
         more = el('button', { type: 'button', class: 'bs-textbtn bs-lt-more', 'aria-expanded': state.lettersAll ? 'true' : 'false',
@@ -1658,21 +1680,19 @@
         });
       }
       var wrap = el('div', null, [el('div', { class: 'bs-lt-scroll' }, [el('table', { class: 'bs-lt' }, [
-        el('caption', { class: 'bs-sr', text: 'Your latest letters: open, click and unsubscribe rates, each with how far it is from your usual, in percentage points' }),
-        el('thead', null, [el('tr', null, [el('th', { scope: 'col', text: 'letter' }), el('th', { scope: 'col', class: 'wide', text: 'sent to' }),
-          el('th', { scope: 'col', text: 'opened %' }), el('th', { scope: 'col', class: 'vs' }, [sr('opened, '), 'vs usual']),
-          el('th', { scope: 'col', text: 'clicked %' }), el('th', { scope: 'col', class: 'vs' }, [sr('clicked, '), 'vs usual']),
-          el('th', { scope: 'col', class: 'wide', text: 'unsub %' })])]),
+        el('caption', { class: 'bs-sr', text: 'Your latest letters: how many people opened, clicked and unsubscribed' }),
+        el('thead', null, [el('tr', null, ['letter', 'opened', 'clicked', 'unsubscribed'].map(function (t) { return el('th', { scope: 'col', text: t }); }))]),
         tbody])]), more]);
       return wrap;
     }
     // a letter's links load when its row opens (one Kit call each, kept for the visit)
-    function letterDetail(l, cell) {
+    function letterDetail(l, cell, usual) {
       var st = state.letters[l.id] = state.letters[l.id] || {};
       function draw() {
         cell.textContent = '';
         if (!st.data) { cell.appendChild(el('p', { class: 'bs-empty', text: st.failed ? 'Kit didn\u2019t answer just now. Close and open it to try again.' : 'Loading\u2026' })); return; }
         var x = st.data;
+        cell.appendChild(el('p', { class: 'bs-lt-sum', text: 'Sent to ' + fmt(l.recipients) + ' people. Your average is ' + rate(usual.openRate) + ' opened and ' + rate(usual.clickRate) + ' clicked.' }));
         if (!x.links.length) cell.appendChild(el('p', { class: 'bs-empty', text: 'No link clicks on this letter.' }));
         else cell.appendChild(el('div', { class: 'bs-lt-links' }, [el('span', { class: 'h', text: 'top links' }), el('span', { class: 'h n', text: 'clicks' })]
           .concat([].concat.apply([], x.links.map(function (k) { return [el('span', { text: linkName(k.url) }), el('span', { class: 'n', text: fmt(k.clicks) })]; })))));
