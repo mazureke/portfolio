@@ -425,6 +425,14 @@
     .bs-gl-subject { margin: 0 0 var(--space-s); display: grid; gap: 2px; font-size: var(--fs-small); color: var(--text-2); }
     .bs-gl-subject strong { color: var(--dark); font-size: var(--fs-body); line-height: 1.4; }
     .bs-gl-strip { margin-bottom: 0; }
+    .bs-gl-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-s); }
+    .bs-gl-num { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .bs-gl-num .sub { font-size: var(--fs-small); color: var(--text-2); }
+    .bs-gl-cap { margin: var(--space-s) 0 var(--space-xs); font-size: var(--fs-small); color: var(--text-2); }
+    .bs-gl-bars { display: flex; align-items: flex-end; gap: 3px; height: 72px; border-bottom: 1px solid var(--line); }
+    .bs-gl-bars i { flex: 1; background: var(--purple); border-radius: 3px 3px 0 0; min-width: 2px; }
+    .bs-gl-bars i.part { background: var(--purple-tint); outline: 1px dashed var(--purple); outline-offset: -1px; }
+    .bs-gl-axis { display: flex; justify-content: space-between; margin-top: 4px; font-size: var(--fs-small); color: var(--text-2); }
     .bs-donut-wrap { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--space-m); align-items: center; }
     .bs-donut { width: 112px; height: 112px; display: block; }
     /* the key hugs its content, so each number sits right after its name (her note, Dec 22) */
@@ -1127,21 +1135,24 @@
       return card;
     }
 
-    // the latest letter, against her usual (the newsletter tab has the rest)
+    // Subscribers at a glance (her pick, Dec 22): the list size, new this period, and new per day as small bars,
+    // like Kit's chart in small. The newsletter tab has the full chart and the letters.
     function letterGlance() {
-      var n = state.news, go = el('button', { type: 'button', class: 'bs-textbtn bs-see', text: 'see newsletter \u2192' });
+      var n = state.news, sd = n && n.subscribers, go = el('button', { type: 'button', class: 'bs-textbtn bs-see', text: 'see newsletter \u2192' });
       go.addEventListener('click', seeAll('newsletter'));
       var card = el('section', { class: 'bs-panel bs-list', id: 'bsGlLetter', 'aria-labelledby': 'bsGlLetterH' }, [
-        el('div', { class: 'bs-list-head' }, [el('h2', { class: 'bs-h2', id: 'bsGlLetterH', text: 'latest letter' }), el('div', { class: 'bs-head-end' }, [go])])]);
-      var l = n && n.letters && n.letters[0];
-      if (!l) { card.appendChild(n && n.letters ? el('p', { class: 'bs-empty', text: 'No letters sent yet.' }) : newsNote(n)); return card; }
-      card.appendChild(el('p', { class: 'bs-gl-subject' }, [el('strong', { text: l.subject }), el('span', { text: 'sent ' + sentDay(l.sentAt) + ' to ' + fmt(l.recipients) + ' people' })]));
-      function stat(name, v, avg, lowIsGood) {
-        var c = vsUsual(v, avg); if (lowIsGood) c.up = false; // more unsubscribes isn't good news, so no green
-        return el('div', null, [el('span', { class: 'bs-stat-name', text: name }), el('span', { class: 'bs-stat-value', text: one(v) + '%' }),
-          el('span', { class: 'sub' + (c.up ? ' up' : ''), text: c.text === 'same' ? 'about your usual' : c.text ? c.text + ' pts vs your usual' : '' })]);
-      }
-      card.appendChild(el('div', { class: 'bs-nstrip bs-gl-strip' }, [stat('opened', l.openRate, n.usual.openRate), stat('clicked', l.clickRate, n.usual.clickRate), stat('unsubscribed', l.unsubRate, n.usual.unsubRate, true)]));
+        el('div', { class: 'bs-list-head' }, [el('h2', { class: 'bs-h2', id: 'bsGlLetterH', text: 'subscribers' }), el('div', { class: 'bs-head-end' }, [go])])]);
+      if (!sd) { card.appendChild(newsNote(n)); return card; }
+      function big(name, v, sub) { return el('div', { class: 'bs-gl-num' }, [el('span', { class: 'bs-stat-name', text: name }), el('span', { class: 'bs-stat-value', text: v }), sub ? el('span', { class: 'sub', text: sub }) : null]); }
+      card.appendChild(el('div', { class: 'bs-gl-two' }, [big('on your list', fmt(sd.total)), big('new this period', fmt(sd.newInPeriod), fmt(sd.unsubscribed) + ' unsubscribed')]));
+      var pts = sd.buckets, max = Math.max.apply(null, pts.map(function (p) { return p.new; }).concat([1]));
+      var unitWord = sd.unit === 'day' ? 'per day' : sd.unit === 'week' ? 'per week' : 'per month';
+      var bars = el('div', { class: 'bs-gl-bars', role: 'img', 'aria-label': 'New subscribers ' + unitWord + ': ' + pts.map(function (p) { return pointLabel({ from: p.from, to: p.to, days: 1 }, sd.unit) + ' ' + p.new; }).join(', ') });
+      pts.forEach(function (p) { bars.appendChild(el('i', { class: p.partial ? 'part' : null, style: 'height:' + Math.max(p.new ? 4 : 1, p.new / max * 100) + '%', title: pointLabel({ from: p.from, to: p.to, days: 1 }, sd.unit) + ': ' + p.new + ' new' })); });
+      var first = pts[0], last = pts[pts.length - 1];
+      card.appendChild(el('p', { class: 'bs-gl-cap', text: 'new ' + unitWord }));
+      card.appendChild(bars);
+      card.appendChild(el('div', { class: 'bs-gl-axis', 'aria-hidden': 'true' }, [el('span', { text: pointLabel({ from: first.from, to: first.to, days: 1 }, sd.unit) }), el('span', { text: pointLabel({ from: last.from, to: last.to, days: 1 }, sd.unit) })]));
       return card;
     }
 
