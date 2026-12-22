@@ -411,6 +411,11 @@
     /* a card's own tabs sit under its title (cards have no subtitles or ⓘ, her pick, Dec 21) */
     .bs-list-head .bs-tabs { flex-wrap: wrap; }
     .bs-tabbody { min-width: 0; }
+    /* overview: the number row is the top of the chart card (Plausible's layout, her pick Dec 22): pick a number, the chart under it changes */
+    #bsStrip { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: 0; }
+    .bs-job > #bsChart { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; padding-top: var(--space-s); }
+    #bsChart .bs-chart-head { margin-bottom: var(--space-xs); }
+    #bsChart #bsChartTitle { font-size: var(--fs-small); font-weight: 400; color: var(--text-2); }
     .bs-see { padding: 0; min-height: 24px; }
     .bs-gl-subject { margin: 0 0 var(--space-s); display: grid; gap: 2px; font-size: var(--fs-small); color: var(--text-2); }
     .bs-gl-subject strong { color: var(--dark); font-size: var(--fs-body); line-height: 1.4; }
@@ -802,7 +807,7 @@
         el('h2', { class: 'bs-h2', id: 'bsChartTitle', text: title }),
         el('span', { class: 'bs-today', text: d.live && d.asOf ? 'up to ' + hourLabel(d.asOf.slice(0, 2)).replace(/ (am|pm)$/, ':' + d.asOf.slice(3, 5) + ' $1') + ' today' : 'today so far: ' + fmt(d.todaySoFar[m.key]) })
       ]));
-      var W = Math.max(280, Math.round(box.clientWidth - 2 * parseFloat(getComputedStyle(box).paddingLeft))), H = 220, padL = 40, padR = 12, padB = 24, padT = 10;
+      var W = Math.max(280, Math.round(box.clientWidth - 2 * parseFloat(getComputedStyle(box).paddingLeft))), H = state.tab === 'overview' ? 150 : 220, padL = 40, padR = 12, padB = 24, padT = 10;
       var vals = pts.map(function (b) { return b[m.key] || 0; });
       var max = Math.max.apply(null, vals.concat([1]));
       var mag = Math.pow(10, Math.floor(Math.log10(max))), top = Math.ceil(max / mag) * mag;
@@ -1060,7 +1065,7 @@
 
     // ---------- overview: the top 5 of each job at a glance (Plausible and Ghost keep sources, pages and
     // top content on the one page); each card's "see all" opens the tab with the full card ----------
-    var GLANCE = 5;
+    var GLANCE = 3; // 3 lines each, so the first cards fit on a laptop's first screen (her pick, Dec 22)
     function seeAll(job, card, tab) { return function () { if (card) state.cardTabs[card] = tab; showJob(job, true); }; }
     function renderGlance(d) {
       var grid = $('bsGlance'); grid.textContent = '';
