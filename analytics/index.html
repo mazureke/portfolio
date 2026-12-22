@@ -278,8 +278,13 @@
     .bs-cols span + span { text-align: right; }
     .bs-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
     .bs-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-s); align-items: center; font-size: var(--fs-small); color: var(--dark); }
-    .bs-bar { position: relative; min-width: 0; padding: 7px 10px; border-radius: var(--radius-sm); }
-    .bs-bar::before { content: ""; position: absolute; inset: 0; width: var(--w, 0%); background: var(--mint-tint); border-radius: var(--radius-sm); }
+    /* a thin bar under each name (her pick, Dec 22: the pale tint behind names wasn't accessible). The bar is mint's dark
+       step, 5.6:1 on white (graphics need 3:1, WCAG 1.4.11), on a light track; its length is the count against the top row */
+    .bs-bar { position: relative; min-width: 0; padding: 6px 0 12px; }
+    .bs-row { align-items: start; } /* numbers line up with the name, not with the bar under it */
+    .bs-row > .bs-n, .bs-row > .bs-dest { padding-top: 6px; }
+    .bs-bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 4px; background: #EDEDED; border-radius: 2px; }
+    .bs-bar::before { content: ""; position: absolute; left: 0; bottom: 2px; height: 4px; width: var(--w, 0%); background: #1E7A55; border-radius: 2px; z-index: 1; }
     .bs-bar > span { position: relative; display: block; overflow-wrap: anywhere; } /* names wrap, never cut off: a hover title can't be read on touch (her call, Dec 21) */
     /* a flag or device icon before the name, in a fixed 20px slot so names line up */
     .bs-bar > span.has-ico { display: flex; align-items: flex-start; gap: var(--space-xs); }
@@ -420,6 +425,16 @@
     .bs-gl-subject { margin: 0 0 var(--space-s); display: grid; gap: 2px; font-size: var(--fs-small); color: var(--text-2); }
     .bs-gl-subject strong { color: var(--dark); font-size: var(--fs-body); line-height: 1.4; }
     .bs-gl-strip { margin-bottom: 0; }
+    .bs-donut-wrap { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--space-m); align-items: center; }
+    .bs-donut { width: 112px; height: 112px; display: block; }
+    /* the key hugs its content, so each number sits right after its name (her note, Dec 22) */
+    .bs-key { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 12px minmax(0, max-content) auto auto; column-gap: var(--space-s); row-gap: 8px; align-items: baseline; justify-content: start; font-size: var(--fs-small); }
+    .bs-key li { display: contents; }
+    .bs-key i { width: 12px; height: 12px; border-radius: 3px; align-self: center; }
+    .bs-key .k-name { overflow-wrap: anywhere; }
+    .bs-key .k-n { text-align: right; font-variant-numeric: tabular-nums; }
+    .bs-key .sub { color: var(--text-2); }
+    @media (max-width: 479px) { .bs-donut-wrap { grid-template-columns: minmax(0, 1fr); } .bs-donut { width: 96px; height: 96px; } }
     .bs-gl-strip .sub.up { color: #1E7A55; font-weight: 700; }
     @media (max-width: 639px) { .bs-see { min-height: 44px; } }
 
@@ -1069,8 +1084,8 @@
     function seeAll(job, card, tab) { return function () { if (card) state.cardTabs[card] = tab; showJob(job, true); }; }
     function renderGlance(d) {
       var grid = $('bsGlance'); grid.textContent = '';
-      grid.appendChild(list('bsGlSources', 'top sources', 'No visits in this period yet.', d.sourceDetails.map(sourceItem),
-        { cols: ['link or site', 'visits', 'share'], share: true, limit: GLANCE, more: { text: 'see traffic', go: seeAll('traffic', 'bsSources', 'links & sites') } }));
+      grid.appendChild(donutCard('bsGlSources', 'top sources', 'No visits in this period yet.', d.sourceDetails.map(sourceItem),
+        { text: 'see traffic', go: seeAll('traffic', 'bsSources', 'links & sites') }));
       grid.appendChild(list('bsGlPages', 'top pages', 'No page views in this period yet.',
         d.pages.map(function (p) { return { name: pageName(p.path), n: p.n, extra: clock(p.avg_ms), full: pageName(p.path) }; }),
         { cols: ['page', 'avg time', 'views'], limit: GLANCE, more: { text: 'see content', go: seeAll('content') } }));
@@ -1079,6 +1094,39 @@
         { limit: GLANCE, more: { text: 'see content', go: seeAll('content', 'bsResources', 'resources') } }));
       grid.appendChild(letterGlance());
     }
+    // A donut and a key, for parts of a whole (her pick, Dec 22): the top 3 plus "other", so the slices add up to all
+    // visits. Colours pass the dataviz checks (3:1 on white, colour-blind safe); 2px white gaps between slices; the key
+    // carries every number, close to its name.
+    var DONUT = ['#6347E8', '#1E7A55', '#6B77C8'], DONUT_OTHER = '#D9D9D9';
+    function donutCard(id, title, empty, items, more) {
+      var go = el('button', { type: 'button', class: 'bs-textbtn bs-see', text: more.text + ' \u2192' });
+      go.addEventListener('click', more.go);
+      var card = el('section', { class: 'bs-panel bs-list', id: id, 'aria-labelledby': id + 'H' }, [
+        el('div', { class: 'bs-list-head' }, [el('h2', { class: 'bs-h2', id: id + 'H', text: title }), el('div', { class: 'bs-head-end' }, [go])])]);
+      var total = items.reduce(function (t, it) { return t + it.n; }, 0);
+      if (!total) { card.appendChild(el('p', { class: 'bs-empty', text: empty })); return card; }
+      var parts = items.slice(0, GLANCE).map(function (it, i) { return { name: it.name, sub: it.sub, n: it.n, color: DONUT[i] }; });
+      var rest = total - parts.reduce(function (t, x) { return t + x.n; }, 0);
+      if (rest > 0) parts.push({ name: 'other', sub: '', n: rest, color: DONUT_OTHER });
+      var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), R = 15.915, C = 100, gap = parts.length > 1 ? 1.2 : 0, at = 0;
+      svg.setAttribute('viewBox', '0 0 42 42'); svg.setAttribute('class', 'bs-donut'); svg.setAttribute('aria-hidden', 'true');
+      parts.forEach(function (x) {
+        var len = x.n / total * C, c = document.createElementNS(ns, 'circle');
+        c.setAttribute('cx', 21); c.setAttribute('cy', 21); c.setAttribute('r', R); c.setAttribute('fill', 'none'); c.setAttribute('stroke', x.color); c.setAttribute('stroke-width', 7);
+        c.setAttribute('stroke-dasharray', Math.max(0.3, len - gap) + ' ' + (C - Math.max(0.3, len - gap)));
+        c.setAttribute('stroke-dashoffset', 25 - at); // starts at 12 o'clock, clockwise
+        svg.appendChild(c); at += len;
+      });
+      var key = el('ul', { class: 'bs-key', role: 'list' });
+      parts.forEach(function (x) {
+        key.appendChild(el('li', null, [el('i', { style: 'background:' + x.color, 'aria-hidden': 'true' }),
+          el('span', { class: 'k-name' }, [x.name, x.sub ? el('span', { class: 'sub', text: ' ' + x.sub }) : null]),
+          el('span', { class: 'k-n', text: fmt(x.n) }), el('span', { class: 'k-n sub', text: pct(x.n, total) })]));
+      });
+      card.appendChild(el('div', { class: 'bs-donut-wrap' }, [svg, key]));
+      return card;
+    }
+
     // the latest letter, against her usual (the newsletter tab has the rest)
     function letterGlance() {
       var n = state.news, go = el('button', { type: 'button', class: 'bs-textbtn bs-see', text: 'see newsletter \u2192' });
