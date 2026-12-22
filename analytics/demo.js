@@ -71,6 +71,15 @@
     var reached = Math.round(cur.vaultVisitors * 0.8), saw = Math.round(reached * 0.74), started = Math.round(saw * 0.39),
       submitted = Math.round(started * 0.78), gotNew = Math.round(submitted * 0.67), gotExisting = Math.round(submitted * 0.22);
     var n = function (x) { return x; };
+    var details = fit([
+        { name: 'unknown \u00b7 unknown', n: n(17) }, { name: 'LinkedIn \u00b7 featured: free resources', code: 'go/linkedin-featured-newsletter', n: n(16) },
+        { name: 'LinkedIn \u00b7 contact: portfolio', code: 'go/linkedin-contact-portfolio', n: n(12) }, { name: 'LinkedIn \u00b7 other LinkedIn links', n: n(6) },
+        { name: 'search \u00b7 Google search', n: n(6) }, { name: 'newsletter and email \u00b7 Kit email: still want these', n: n(4) },
+        { name: 'search \u00b7 Bing search', n: n(3) }, { name: 'other sites \u00b7 uxdesign.cc', n: n(3) }
+      ], cur.visitors);
+    // each group is the sum of the links inside it
+    var groups = {}; details.forEach(function (x) { var g = x.name.split(' \u00b7 ')[0]; groups[g] = (groups[g] || 0) + x.n; });
+    var channels = Object.keys(groups).map(function (g) { return { name: g, n: groups[g] }; }).sort(function (a, b) { return b.n - a.n; });
     return {
       env: 'preview', traffic: traffic || 'people', period: period, today: today, start: start, prevStart: prevStart, days: span,
       lastDay: w.end, live: live, asOf: live ? clock : null,
@@ -82,16 +91,7 @@
         { key: 'skill-card:ux-case-study-to-presentation', n: n(9) }, { key: 'vault-card:ux-storytelling-guide', n: n(6) },
         { key: 'vault-card:figma-resume-to-readable-pdf', n: n(4) }, { key: 'vault-card:typewolf', n: n(2) }
       ], cur.resourceClicks),
-      channels: fit([
-        { name: 'LinkedIn', n: n(38), parts: 4 }, { name: 'direct or unknown', n: n(17), parts: 1 }, { name: 'search', n: n(7), parts: 2 },
-        { name: 'newsletter and email', n: n(5), parts: 2 }, { name: 'other sites', n: n(3), parts: 2 }
-      ], cur.visitors),
-      sourceDetails: fit([
-        { name: 'direct or unknown \u00b7 no referrer', n: n(17) }, { name: 'LinkedIn \u00b7 featured: free resources', code: 'go/linkedin-featured-newsletter', n: n(16) },
-        { name: 'LinkedIn \u00b7 contact: portfolio', code: 'go/linkedin-contact-portfolio', n: n(12) }, { name: 'LinkedIn \u00b7 Android app', n: n(6) },
-        { name: 'search \u00b7 google.com', n: n(6) }, { name: 'newsletter and email \u00b7 Kit email: still want these', n: n(4) },
-        { name: 'search \u00b7 bing.com', n: n(3) }, { name: 'other sites \u00b7 uxdesign.cc', n: n(3) }
-      ], cur.visitors),
+      channels: channels, sourceDetails: details,
       pages: fit([
         { path: '/', n: n(41), avg_ms: 38000, avg_scroll: 55, pct_end: 22 }, { path: '/resources', n: n(33), avg_ms: 71000, avg_scroll: 64, pct_end: 31 },
         { path: '/ux-portfolios', n: n(18), avg_ms: 124000, avg_scroll: 72, pct_end: 40 }, { path: '/about', n: n(11), avg_ms: 52000, avg_scroll: 80, pct_end: 55 },

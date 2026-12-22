@@ -279,8 +279,8 @@ function deviceGroup(ua) {
 const CHANNEL_RULES = [
   ['LinkedIn', /(^|\.)linkedin\.com$|^lnkd\.in$|^com\.linkedin\.android$/],
   ['AI assistants', /^(chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com)$/],
-  ['newsletter and email', /(^|\.)kit\.com$|(^|\.)convertkit\.com$|^mail\.google\.com$|^outlook\.(live|office|office365)\.com$|^mail\.yahoo\.com$/],
-  ['search', /(^|\.)google\.[a-z.]+$|(^|\.)bing\.com$|^duckduckgo\.com$|^search\.yahoo\.com$|(^|\.)ecosia\.org$|^search\.brave\.com$|(^|\.)yandex\.[a-z]+$/]
+  ['newsletter and email', /(^|\.)kit\.com$|(^|\.)convertkit\.com$|^mail\.google\.com$|^outlook\.(live|office|office365)\.com$|^mail\.yahoo\.com$|^com\.google\.android\.gm$/],
+  ['search', /(^|\.)google\.[a-z.]+$|(^|\.)bing\.com$|^duckduckgo\.com$|^search\.yahoo\.com$|(^|\.)ecosia\.org$|^search\.brave\.com$|(^|\.)yandex\.[a-z]+$|^com\.google\.android\.googlequicksearchbox$/]
 ];
 function channelOf(utmSource, ref) {
   if (utmSource) {
@@ -291,7 +291,7 @@ function channelOf(utmSource, ref) {
     if (/^(gumroad|passionfroot|adplist|lottiefiles)$/.test(utmSource)) return 'other sites';
     return 'other tagged links';
   }
-  if (!ref) return 'direct or unknown';
+  if (!ref) return 'unknown';
   for (const [name, re] of CHANNEL_RULES) if (re.test(ref)) return name;
   return 'other sites';
 }
@@ -300,6 +300,18 @@ const GO_LINKS = require('./_go-links.json');
 const GO_NAMES = new Set(Object.keys(GO_LINKS).filter(k => k !== '_about'));
 // The short link's own name ("go/<name>"), shown on hover beside its label; '' for anything else.
 function sourceCode(utmSource, utmCampaign) { return utmSource && utmCampaign && GO_NAMES.has(utmCampaign) ? 'go/' + utmCampaign : ''; }
+// Plain names for the places people click from (her ask, Dec 22, 2026: "plain, simple, and easy to understand").
+// Any site not listed shows its own address.
+const SITE_NAMES = [
+  // the app, the website and lnkd.in are all just LinkedIn (hers, Dec 22: "who cares if it was the Android app")
+  ['other LinkedIn links', /(^|\.)linkedin\.com$|^lnkd\.in$|^com\.linkedin\.android$/],
+  ['Google search', /^(www\.)?google\.[a-z.]+$|^com\.google\.android\.googlequicksearchbox$/], ['Bing search', /(^|\.)bing\.com$/],
+  ['DuckDuckGo search', /^duckduckgo\.com$/], ['Yahoo search', /^search\.yahoo\.com$/], ['Ecosia search', /(^|\.)ecosia\.org$/],
+  ['Brave search', /^search\.brave\.com$/], ['Yandex search', /(^|\.)yandex\.[a-z]+$/],
+  ['ChatGPT', /^(chatgpt\.com|chat\.openai\.com)$/], ['Perplexity', /^perplexity\.ai$/], ['Claude', /^claude\.ai$/],
+  ['Gemini', /^gemini\.google\.com$/], ['Copilot', /^copilot\.microsoft\.com$/],
+  ['Gmail', /^mail\.google\.com$|^com\.google\.android\.gm$/], ['Outlook', /^outlook\.(live|office|office365)\.com$/], ['Yahoo Mail', /^mail\.yahoo\.com$/]
+];
 function sourceDetail(utmSource, utmCampaign, ref) {
   if (utmSource) {
     // A /go link: its plain-English label (where it's pasted, her ask Dec 21, 2026), else "go/<name>".
@@ -310,10 +322,9 @@ function sourceDetail(utmSource, utmCampaign, ref) {
     // Any other tagged link: "<source> · <campaign>".
     return utmSource + (utmCampaign ? ' · ' + utmCampaign : '');
   }
-  if (!ref) return 'no referrer';
-  if (ref === 'com.linkedin.android') return 'Android app';
-  if (ref === 'lnkd.in') return 'lnkd.in short link';
-  return ref;
+  if (!ref) return 'unknown';
+  for (const [name, re] of SITE_NAMES) if (re.test(ref)) return name;
+  return ref.replace(/^www\./, '');
 }
 
 // The daily self-check's saved result (api/analytics/check.js writes it, backstage reads it).

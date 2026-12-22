@@ -297,20 +297,17 @@
     .bs-bar > span.has-ico > .bs-name { min-width: 0; }
     .bs-ico { flex: none; width: 20px; height: 20px; display: grid; place-items: center; font-size: 16px; line-height: 1; color: var(--text-2); }
     .bs-ico svg { width: 18px; height: 18px; }
-    /* devices: one split bar (2px gaps between parts), then a key with the counts */
-    .bs-split { display: flex; gap: 2px; height: 48px; margin-top: var(--space-xs); }
-    .bs-seg { min-width: 4px; display: flex; align-items: center; justify-content: center; font-size: var(--fs-small); font-weight: 700; color: var(--dark); font-variant-numeric: tabular-nums; }
-    .bs-seg:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
-    .bs-seg:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
-    .bs-seg:only-child { border-radius: var(--radius-sm); }
-    .bs-seg--desktop { background: var(--pink-chart); }
-    .bs-seg--mobile { background: var(--mint-chart); }
-    .bs-seg--tablet { background: var(--purple-tint); box-shadow: inset 0 0 0 1px var(--purple); }
-    .bs-seg--unknown { background: var(--off-white); box-shadow: inset 0 0 0 1px var(--line); }
-    .bs-split-key { list-style: none; margin: var(--space-s) 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-    .bs-split-key li { display: grid; grid-template-columns: 12px 20px minmax(0, 1fr) 64px 56px; gap: var(--space-xs); align-items: center; font-size: var(--fs-small); padding: 4px 0; }
-    .bs-swatch { width: 12px; height: 12px; border-radius: 3px; }
-    @media (max-width: 639px) { .bs-split-key li { grid-template-columns: 12px 20px minmax(0, 1fr) 52px 40px; } }
+    /* the links inside each source, indented under it: the group in Demi with the bar, its links plain, no bars */
+    .bs-group .bs-bar > span { font-weight: 700; }
+    .bs-kids { list-style: none; margin: 0; padding: 0 0 0 var(--space-s); border-left: 1px solid var(--line); font-size: var(--fs-small); }
+    .bs-kids:focus { outline: none; }
+    .bs-kids li { display: grid; grid-template-columns: minmax(0, 1fr) 64px 56px; gap: var(--space-s); padding: 4px 0; }
+    .bs-kids .k-name { overflow-wrap: anywhere; color: var(--text-2); }
+    .bs-kids-li { padding-bottom: var(--space-xs); }
+    .bs-list.bs-sub { margin-top: var(--space-m); padding: var(--space-s) 0 0; border-top: 1px solid var(--line); }
+    .bs-sub .bs-list-head { margin-bottom: 0; }
+    .bs-sub .bs-h3 { margin: 0; }
+    @media (max-width: 639px) { .bs-kids li { grid-template-columns: minmax(0, 1fr) 52px 40px; gap: var(--space-xs); } }
     .bs-bar .sub { color: var(--text-2); }
     .bs-n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .bs-n.sub { color: var(--text-2); }
@@ -596,7 +593,7 @@
         <dl>
           <dt>without bots</dt><dd>Leaves out browsers that say they're automated, like crawlers and test scripts. Visits with no scroll or tap still count, since some real people just read.</dd>
           <dt>periods</dt><dd>Alberta Time. A period that ends today runs up to now (today's point is dashed until the day ends) and is compared with the period before it up to the same time of day: month to date with last month up to the same date, year to date with last year. Yesterday, last month and custom ranges that end before today are whole days. All time starts when counting began and has nothing to compare with. Visits are kept a year, so a custom range goes back a year at most.</dd>
-          <dt>sources</dt><dd>Where each visit came from. A dandydesign.ca/go/ link wins; otherwise the site they clicked from. LinkedIn's apps often hide where a click came from, so untagged LinkedIn visits can land in "direct or unknown".</dd>
+          <dt>sources</dt><dd>Where each visit came from. A dandydesign.ca/go/ link wins; otherwise the site they clicked from. "Unknown" means the browser didn't say: they typed your address, used a bookmark, or clicked in an app that hides it. LinkedIn's app often does, so some LinkedIn visits land there.</dd>
           <dt>avg time</dt><dd>Counts only while the tab is in front and someone scrolled, tapped or typed in the last 30 seconds.</dd>
           <dt>countries and devices</dt><dd>Country comes from the visitor's internet connection, so a VPN can show the wrong one. Device comes from the browser.</dd>
           <dt>newsletter</dt><dd>From Kit. Kit's days follow your Kit account's time zone. A letter's site visits count visits from its links that Kit tagged with the letter's subject.</dd>
@@ -703,7 +700,7 @@
         'next-case-study': 'next case study', download: 'download', email: 'email link', link: 'link in a page' };
       return named[label] || label.replace(/[-:]/g, ' ');
     }
-    function sourceName(s) { return !s || s === 'direct' ? 'direct or unknown' : s; }
+    function sourceName(s) { return !s || s === 'direct' ? 'unknown' : s; }
 
     // ---------- the strip ----------
     var METRICS = [
@@ -1008,7 +1005,7 @@
       opts = opts || {};
       var panel = el('section', { class: 'bs-panel bs-list', id: id, 'aria-labelledby': id + 'H' });
       var end = el('div', { class: 'bs-head-end' }, [opts.tabs || null]);
-      var head = el('div', { class: 'bs-list-head' }, [el('h2', { class: 'bs-h2', id: id + 'H', text: title }), end]);
+      var head = el('div', { class: 'bs-list-head' }, [el(opts.h || 'h2', { class: opts.h ? 'bs-h3' : 'bs-h2', id: id + 'H', text: title }), end]);
       panel.appendChild(head);
       if (!items.length) { panel.appendChild(el('p', { class: 'bs-empty', text: empty })); return panel; }
       var max = Math.max.apply(null, items.map(function (it) { return it.n; }).concat([1]));
@@ -1017,7 +1014,7 @@
         var go = el('button', { type: 'button', class: 'bs-textbtn bs-see', text: opts.more.text + ' \u2192' });
         go.addEventListener('click', opts.more.go);
         end.appendChild(go);
-      } else if (items.length > SHOWN) end.appendChild(expandBtn(title, items.length, function (b) {
+      } else if (items.length > SHOWN && !opts.all) end.appendChild(expandBtn(title, items.length, function (b) {
         openDrawer({ title: title, items: items, unit: opts.unit || 'rows', capped: items.length >= 50, cols: opts.cols, dest: opts.dest,
           text: function (it) { return it.full || (it.name + ' ' + (it.sub || '')); },
           make: function (it) { return rowEl(it, max); },
@@ -1038,28 +1035,6 @@
       return wrap;
     }
 
-    // Devices: one whole split into a few parts, read at a glance, so a tall segmented bar (dataviz skill:
-    // not a pie; lengths on one line compare better than angles), its share printed where it fits, and a key.
-    var DEVICE_ORDER = ['desktop', 'mobile', 'tablet'];
-    function deviceCard(devs, id, title, tabsEl) {
-      var panel = el('section', { class: 'bs-panel bs-list', id: id, 'aria-labelledby': id + 'H' }, [
-        el('div', { class: 'bs-list-head' }, [el('h2', { class: 'bs-h2', id: id + 'H', text: title }), el('div', { class: 'bs-head-end' }, [tabsEl])])]);
-      var total = devs.reduce(function (t, x) { return t + x.n; }, 0);
-      if (!total) { panel.appendChild(el('p', { class: 'bs-empty', text: 'No visits in this period yet.' })); return panel; }
-      // fixed order and colour per device (colour follows the device, never its rank)
-      var parts = devs.slice().sort(function (x, y) { var i = DEVICE_ORDER.indexOf(x.name), j = DEVICE_ORDER.indexOf(y.name); return (i < 0 ? 9 : i) - (j < 0 ? 9 : j); });
-      var bar = el('div', { class: 'bs-split', 'aria-hidden': 'true' });
-      var key = el('ul', { class: 'bs-split-key', role: 'list' });
-      parts.forEach(function (x) {
-        var share = x.n / total * 100, kind = DEVICE_ORDER.indexOf(x.name) >= 0 ? x.name : 'unknown';
-        bar.appendChild(el('div', { class: 'bs-seg bs-seg--' + kind, style: 'flex-grow:' + x.n }, [share >= 12 ? el('span', { text: pct(x.n, total) }) : null]));
-        key.appendChild(el('li', null, [el('i', { class: 'bs-swatch bs-seg--' + kind, 'aria-hidden': 'true' }), icon('device', x.name),
-          el('span', { class: 'bs-split-name', text: x.name }), el('span', { class: 'bs-n', text: fmt(x.n) }), el('span', { class: 'bs-n sub', text: pct(x.n, total) })]));
-      });
-      panel.appendChild(bar);
-      panel.appendChild(key);
-      return panel;
-    }
     // A card's tabs: the choice is kept while you move around, and a change redraws only that card.
     function cardTabs(id, label, names, redraw) {
       var cur = names.indexOf(state.cardTabs[id]) > -1 ? state.cardTabs[id] : names[0];
@@ -1069,27 +1044,52 @@
         fresh.querySelector('.bs-tab[aria-selected="true"]').focus();
       }) };
     }
-    var LINKEDIN = 'LinkedIn \u00b7 ';
-    function sourceItem(s) { var i = s.name.indexOf(' \u00b7 '); return { name: s.name.slice(i + 3), sub: '(' + s.name.slice(0, i) + ')', n: s.n, full: s.name + (s.code ? ' \u00b7 ' + s.code : '') }; }
-
-    // ---------- traffic: sources (channels · links & sites · LinkedIn posts) and audience (countries · devices) ----------
-    function sourcesCard(d) {
-      var t = cardTabs('bsSources', 'sources by', ['channels', 'links & sites', 'LinkedIn posts'], function () { return sourcesCard(state.data); });
-      var items, first, empty = 'No visits in this period yet.';
-      if (t.cur === 'channels') { items = d.channels.map(function (c) { return { name: c.name, n: c.n }; }); first = 'channel'; }
-      else if (t.cur === 'links & sites') { items = d.sourceDetails.map(sourceItem); first = 'link or site'; }
-      else {
-        items = d.sourceDetails.filter(function (s) { return s.name.indexOf(LINKEDIN) === 0; }).map(function (s) { var x = sourceItem(s); x.sub = ''; return x; });
-        first = 'link'; empty = 'No visits from LinkedIn links in this period yet. A post shows here once it uses its own dandydesign.ca/go/ link.';
-      }
-      return list('bsSources', 'sources', empty, items, { cols: [first, 'visits', 'share'], share: true, unit: 'rows', tabs: t.el });
+    // Where visits came from: each group (LinkedIn, Google search…) with the links or sites inside it. A search, AI or
+    // other-site group holding one site goes by that site's name ("Google search").
+    function sourceGroups(d) {
+      return d.channels.map(function (c) {
+        var pre = c.name + ' \u00b7 ', kids = d.sourceDetails.filter(function (s) { return s.name.indexOf(pre) === 0; }).map(function (s) {
+          return { name: s.name.slice(pre.length), n: s.n, full: s.code || null }; });
+        var name = c.name === 'search' ? 'search engines' : c.name;
+        if (kids.length === 1 && /^(search|AI assistants|other sites|other tagged links)$/.test(c.name)) name = kids[0].name;
+        if (kids.length === 1 && (kids[0].name === name || kids[0].name === 'other LinkedIn links')) kids = [];
+        return { name: name, n: c.n, kids: kids };
+      });
     }
+
+    // ---------- traffic: sources (each group with its links under it) and audience (devices, then countries). Nothing sits
+    // behind a tab: there's room for all of it (her call, Dec 22) ----------
+    var KIDS = 6;
+    function sourcesCard(d) {
+      var groups = sourceGroups(d), total = groups.reduce(function (t, g) { return t + g.n; }, 0);
+      var card = list('bsSources', 'sources', 'No visits in this period yet.', groups, { cols: ['came from', 'visits', 'share'], share: true, limit: 50, all: true });
+      Array.prototype.forEach.call(card.querySelectorAll('.bs-rows > li'), function (li, i) {
+        var g = groups[i]; li.classList.add('bs-group');
+        if (!g.kids.length) return;
+        var ul = el('ul', { class: 'bs-kids', role: 'list', 'aria-label': 'from ' + g.name });
+        function add(k) { ul.appendChild(el('li', k.full ? { title: k.full } : null, [el('span', { class: 'k-name', text: k.name }), el('span', { class: 'bs-n', text: fmt(k.n) }), el('span', { class: 'bs-n sub', text: pct(k.n, total) })])); }
+        g.kids.slice(0, KIDS).forEach(add);
+        li.after(el('li', { class: 'bs-kids-li' }, [ul]));
+        if (g.kids.length > KIDS) {
+          var b = el('button', { type: 'button', class: 'bs-textbtn', text: 'show ' + (g.kids.length - KIDS) + ' more' });
+          b.addEventListener('click', function () { b.remove(); g.kids.slice(KIDS).forEach(add); ul.setAttribute('tabindex', '-1'); ul.focus(); });
+          ul.after(b);
+        }
+      });
+      return card;
+    }
+    var DEVICES = { desktop: 'computer', mobile: 'phone', tablet: 'tablet' };
     function audienceCard(d) {
-      var t = cardTabs('bsAudience', 'audience by', ['countries', 'devices'], function () { return audienceCard(state.data); });
-      if (t.cur === 'devices') return deviceCard(d.devices, 'bsAudience', 'audience', t.el);
-      return list('bsAudience', 'audience', 'No visits in this period yet.',
-        d.countries.map(function (c) { return { name: countryName(c.name), icon: icon('flag', c.name), n: c.n }; }),
-        { cols: ['country', 'visits', 'share'], share: true, unit: 'countries', tabs: t.el });
+      var card = el('section', { class: 'bs-panel bs-list', id: 'bsAudience', 'aria-labelledby': 'bsAudienceH' }, [
+        el('div', { class: 'bs-list-head' }, [el('h2', { class: 'bs-h2', id: 'bsAudienceH', text: 'audience' })])]);
+      if (!d.devices.length) { card.appendChild(el('p', { class: 'bs-empty', text: 'No visits in this period yet.' })); return card; }
+      card.appendChild(el('h3', { class: 'bs-h3', text: 'devices' }));
+      card.appendChild(donut(d.devices.map(function (x) { return { name: DEVICES[x.name] || x.name, n: x.n }; })));
+      var c = list('bsCountries', 'countries', '', d.countries.map(function (c) { return { name: countryName(c.name), icon: icon('flag', c.name), n: c.n }; }),
+        { cols: ['country', 'visits', 'share'], share: true, unit: 'countries', h: 'h3' });
+      c.classList.remove('bs-panel'); c.classList.add('bs-sub');
+      card.appendChild(c);
+      return card;
     }
     function renderTraffic(d) {
       var grid = $('bsTrafficGrid'); grid.textContent = '';
@@ -1098,18 +1098,17 @@
 
     // ---------- overview: the top 5 of each job at a glance (Plausible and Ghost keep sources, pages and
     // top content on the one page); each card's "see all" opens the tab with the full card ----------
-    var GLANCE = 3; // 3 lines each, so the first cards fit on a laptop's first screen (her pick, Dec 22)
     function seeAll(job, card, tab) { return function () { if (card) state.cardTabs[card] = tab; showJob(job, true); }; }
     function renderGlance(d) {
       var grid = $('bsGlance'); grid.textContent = '';
-      grid.appendChild(donutCard('bsGlSources', 'top sources', 'No visits in this period yet.', d.sourceDetails.map(sourceItem),
-        { text: 'see traffic', go: seeAll('traffic', 'bsSources', 'links & sites') }));
+      grid.appendChild(donutCard('bsGlSources', 'top sources', 'No visits in this period yet.', sourceGroups(d),
+        { text: 'see traffic', go: seeAll('traffic') }));
       grid.appendChild(list('bsGlPages', 'top pages', 'No page views in this period yet.',
         d.pages.map(function (p) { return { name: pageName(p.path), n: p.n, extra: clock(p.avg_ms), full: pageName(p.path) }; }),
-        { cols: ['page', 'avg time', 'views'], limit: GLANCE, more: { text: 'see content', go: seeAll('content') } }));
+        { cols: ['page', 'avg time', 'views'], limit: 4, more: { text: 'see content', go: seeAll('content') } }));
       grid.appendChild(list('bsGlResources', 'top resources', 'No resource clicks in this period yet.',
         d.resources.map(function (r) { var x = resourceName(r.key); return { name: x.name, sub: x.kind ? '(' + x.kind + ')' : '', n: r.n }; }),
-        { limit: GLANCE, more: { text: 'see content', go: seeAll('content', 'bsResources', 'resources') } }));
+        { limit: 5, more: { text: 'see content', go: seeAll('content', 'bsResources', 'resources') } }));
       grid.appendChild(letterGlance());
     }
     // A donut with a key to its right, for parts of a whole (her call, Dec 22, after trying labels around the ring:
@@ -1125,8 +1124,11 @@
       go.addEventListener('click', more.go);
       var card = el('section', { class: 'bs-panel bs-list', id: id, 'aria-labelledby': id + 'H' }, [
         el('div', { class: 'bs-list-head' }, [el('h2', { class: 'bs-h2', id: id + 'H', text: title }), el('div', { class: 'bs-head-end' }, [go])])]);
+      card.appendChild(items.length ? donut(items) : el('p', { class: 'bs-empty', text: empty }));
+      return card;
+    }
+    function donut(items) {
       var total = items.reduce(function (t, it) { return t + it.n; }, 0);
-      if (!total) { card.appendChild(el('p', { class: 'bs-empty', text: empty })); return card; }
       var parts = items.slice(0, DONUT.length).map(function (it, i) { return { name: it.name, sub: it.sub, n: it.n, color: DONUT[i] }; });
       var rest = total - parts.reduce(function (t, x) { return t + x.n; }, 0);
       // one source left over is named, never called "other"
@@ -1158,8 +1160,7 @@
       wrap.addEventListener('pointerover', function (e) { var t = e.target.closest('[data-i]'); show(t ? t.getAttribute('data-i') : null); });
       wrap.addEventListener('pointerleave', function () { show(null); });
       show(null);
-      card.appendChild(wrap);
-      return card;
+      return wrap;
     }
 
     // Subscribers at a glance (her pick, Dec 22): the list size, and new per day as small bars (new this

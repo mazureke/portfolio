@@ -320,7 +320,7 @@ module.exports = async (req, res) => {
     const sourceDetails = [...detail].map(([name, n]) => ({ name, n, code: codes.get(name) || undefined })).sort(byN).slice(0, 50);
     const fromLabel = h => {
       const c = a.channelOf(h.utm_source, h.referrer_host), d = a.sourceDetail(h.utm_source, h.utm_campaign, h.referrer_host);
-      return c === 'direct or unknown' ? c : c + ' (' + d + ')';
+      return c === 'unknown' ? c : c + ' (' + d + ')';
     };
 
     return a.send(res, 200, {
