@@ -411,6 +411,12 @@
     /* a card's own tabs sit under its title (cards have no subtitles or ⓘ, her pick, Dec 21) */
     .bs-list-head .bs-tabs { flex-wrap: wrap; }
     .bs-tabbody { min-width: 0; }
+    .bs-see { padding: 0; min-height: 24px; }
+    .bs-gl-subject { margin: 0 0 var(--space-s); display: grid; gap: 2px; font-size: var(--fs-small); color: var(--text-2); }
+    .bs-gl-subject strong { color: var(--dark); font-size: var(--fs-body); line-height: 1.4; }
+    .bs-gl-strip { margin-bottom: 0; }
+    .bs-gl-strip .sub.up { color: #1E7A55; font-weight: 700; }
+    @media (max-width: 639px) { .bs-see { min-height: 44px; } }
 
     /* newsletter: Kit's subscriber card (a totals strip, a chart that switches between new and total) */
     .bs-nstrip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--radius-sm); margin-bottom: var(--space-m); }
@@ -531,6 +537,7 @@
       <div class="bs-job" role="tabpanel" id="bsJob-overview" aria-labelledby="bsJobTab-overview" tabindex="-1">
         <div class="bs-panel bs-strip" id="bsStrip" role="group" aria-label="Numbers for this period. Visits and resource clicks switch the chart."></div>
         <section class="bs-panel bs-chart" id="bsChart" aria-labelledby="bsChartTitle"></section>
+        <div class="bs-grid" id="bsGlance"></div>
       </div>
       <div class="bs-job" role="tabpanel" id="bsJob-content" aria-labelledby="bsJobTab-content" tabindex="-1" hidden>
         <div class="bs-panel bs-strip" id="bsContentStrip" role="group" aria-label="Numbers for this period"></div>
@@ -557,8 +564,8 @@
           <dt>countries and devices</dt><dd>Country comes from the visitor's internet connection, so a VPN can show the wrong one. Device comes from the browser.</dd>
           <dt>newsletter</dt><dd>From Kit. Kit's days follow your Kit account's time zone. A letter's site visits count visits from its links that Kit tagged with the letter's subject.</dd>
         </dl>
+        <div class="bs-foot" id="bsFoot"></div>
       </details>
-      <div class="bs-foot" id="bsFoot"></div>
     </div>
 
     <div class="bs-panel bs-error" id="bsError" role="alert" hidden>
@@ -968,14 +975,18 @@
       if (!items.length) { panel.appendChild(el('p', { class: 'bs-empty', text: empty })); return panel; }
       var max = Math.max.apply(null, items.map(function (it) { return it.n; }).concat([1]));
       if (opts.share) { var total = items.reduce(function (t, it) { return t + it.n; }, 0); items = items.map(function (it) { return Object.assign({}, it, { share: pct(it.n, total) }); }); }
-      if (items.length > SHOWN) end.appendChild(expandBtn(title, items.length, function (b) {
+      if (opts.more) {
+        var go = el('button', { type: 'button', class: 'bs-textbtn bs-see', text: opts.more.text + ' \u2192' });
+        go.addEventListener('click', opts.more.go);
+        end.appendChild(go);
+      } else if (items.length > SHOWN) end.appendChild(expandBtn(title, items.length, function (b) {
         openDrawer({ title: title, items: items, unit: opts.unit || 'rows', capped: items.length >= 50, cols: opts.cols, dest: opts.dest,
           text: function (it) { return it.full || (it.name + ' ' + (it.sub || '')); },
           make: function (it) { return rowEl(it, max); },
           wrap: function (rows) { return el('ul', { class: 'bs-rows', role: 'list' }, rows); } }, b);
       }));
       if (opts.cols) panel.appendChild(el('div', { class: 'bs-cols' + (opts.dest ? ' dest' : opts.cols.length === 3 ? ' three' : ''), 'aria-hidden': 'true' }, opts.cols.map(function (c) { return el('span', { text: c }); })));
-      panel.appendChild(el('ul', { class: 'bs-rows', role: 'list' }, items.slice(0, SHOWN).map(function (it) { return rowEl(it, max); })));
+      panel.appendChild(el('ul', { class: 'bs-rows', role: 'list' }, items.slice(0, opts.limit || SHOWN).map(function (it) { return rowEl(it, max); })));
       return panel;
     }
 
@@ -1045,6 +1056,40 @@
     function renderTraffic(d) {
       var grid = $('bsTrafficGrid'); grid.textContent = '';
       grid.appendChild(sourcesCard(d)); grid.appendChild(audienceCard(d));
+    }
+
+    // ---------- overview: the top 5 of each job at a glance (Plausible and Ghost keep sources, pages and
+    // top content on the one page); each card's "see all" opens the tab with the full card ----------
+    var GLANCE = 5;
+    function seeAll(job, card, tab) { return function () { if (card) state.cardTabs[card] = tab; showJob(job, true); }; }
+    function renderGlance(d) {
+      var grid = $('bsGlance'); grid.textContent = '';
+      grid.appendChild(list('bsGlSources', 'top sources', 'No visits in this period yet.', d.sourceDetails.map(sourceItem),
+        { cols: ['link or site', 'visits', 'share'], share: true, limit: GLANCE, more: { text: 'see traffic', go: seeAll('traffic', 'bsSources', 'links & sites') } }));
+      grid.appendChild(list('bsGlPages', 'top pages', 'No page views in this period yet.',
+        d.pages.map(function (p) { return { name: pageName(p.path), n: p.n, extra: clock(p.avg_ms), full: pageName(p.path) }; }),
+        { cols: ['page', 'avg time', 'views'], limit: GLANCE, more: { text: 'see content', go: seeAll('content') } }));
+      grid.appendChild(list('bsGlResources', 'top resources', 'No resource clicks in this period yet.',
+        d.resources.map(function (r) { var x = resourceName(r.key); return { name: x.name, sub: x.kind ? '(' + x.kind + ')' : '', n: r.n }; }),
+        { limit: GLANCE, more: { text: 'see content', go: seeAll('content', 'bsResources', 'resources') } }));
+      grid.appendChild(letterGlance());
+    }
+    // the latest letter, against her usual (the newsletter tab has the rest)
+    function letterGlance() {
+      var n = state.news, go = el('button', { type: 'button', class: 'bs-textbtn bs-see', text: 'see newsletter \u2192' });
+      go.addEventListener('click', seeAll('newsletter'));
+      var card = el('section', { class: 'bs-panel bs-list', id: 'bsGlLetter', 'aria-labelledby': 'bsGlLetterH' }, [
+        el('div', { class: 'bs-list-head' }, [el('h2', { class: 'bs-h2', id: 'bsGlLetterH', text: 'latest letter' }), el('div', { class: 'bs-head-end' }, [go])])]);
+      var l = n && n.letters && n.letters[0];
+      if (!l) { card.appendChild(n && n.letters ? el('p', { class: 'bs-empty', text: 'No letters sent yet.' }) : newsNote(n)); return card; }
+      card.appendChild(el('p', { class: 'bs-gl-subject' }, [el('strong', { text: l.subject }), el('span', { text: 'sent ' + sentDay(l.sentAt) + ' to ' + fmt(l.recipients) + ' people' })]));
+      function stat(name, v, avg, lowIsGood) {
+        var c = vsUsual(v, avg); if (lowIsGood) c.up = false; // more unsubscribes isn't good news, so no green
+        return el('div', null, [el('span', { class: 'bs-stat-name', text: name }), el('span', { class: 'bs-stat-value', text: one(v) + '%' }),
+          el('span', { class: 'sub' + (c.up ? ' up' : ''), text: c.text === 'same' ? 'about your usual' : c.text ? c.text + ' pts vs your usual' : '' })]);
+      }
+      card.appendChild(el('div', { class: 'bs-nstrip bs-gl-strip' }, [stat('opened', l.openRate, n.usual.openRate), stat('clicked', l.clickRate, n.usual.clickRate), stat('unsubscribed', l.unsubRate, n.usual.unsubRate, true)]));
+      return card;
     }
 
     // ---------- content: page views, then pages, then resources (resources · clicks) ----------
@@ -1573,7 +1618,7 @@
     function renderJob() {
       var d = state.data; if (!d) return;
       clearPops('strip'); clearPops('content'); clearPops('vault'); clearPops('news');
-      if (state.tab === 'overview') { renderOverviewStrip(d); renderChart(d); }
+      if (state.tab === 'overview') { renderOverviewStrip(d); renderChart(d); renderGlance(d); }
       else if (state.tab === 'traffic') renderTraffic(d);
       else if (state.tab === 'content') renderContent(d);
       else if (state.tab === 'vault') { renderVault(d); drawVaultTrend(); }
@@ -1626,7 +1671,7 @@
         if (mine !== loading) return;
         state.news = n;
         if (!state.data) return;
-        if (state.tab === 'overview') renderOverviewStrip(state.data);
+        if (state.tab === 'overview') { renderOverviewStrip(state.data); var g = $('bsGlLetter'); if (g) g.replaceWith(letterGlance()); }
         else if (state.tab === 'newsletter') renderNewsletter();
       });
     }
