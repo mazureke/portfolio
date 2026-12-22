@@ -60,32 +60,38 @@
     var keys = ['visitors', 'views', 'vaultVisitors', 'resourceClicks'];
     var cur = {}, prev = {};
     keys.forEach(function (k) { cur[k] = sum(buckets, k); prev[k] = sum(buckets.map(function (b) { return b.prev; }), k); });
-    var scale = Math.max(1, span / 7);
+    var scale = span / 7;
     cur.hiring = Math.round(2 * scale); prev.hiring = Math.round(1 * scale);
+    // every list adds up to its number in the top row, whatever the period (rows that come out at 0 drop off)
+    function fit(list, total) {
+      var all = sum(list, 'n'), at = 0, done = 0;
+      list.forEach(function (x) { at += x.n; var to = Math.round(at / all * total); x.n = to - done; done = to; });
+      return list.filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.n - a.n; });
+    }
     var reached = Math.round(cur.vaultVisitors * 0.8), saw = Math.round(reached * 0.74), started = Math.round(saw * 0.39),
       submitted = Math.round(started * 0.78), gotNew = Math.round(submitted * 0.67), gotExisting = Math.round(submitted * 0.22);
-    var n = function (x) { return Math.max(1, Math.round(x * scale)); };
+    var n = function (x) { return x; };
     return {
       env: 'preview', traffic: traffic || 'people', period: period, today: today, start: start, prevStart: prevStart, days: span,
       lastDay: w.end, live: live, asOf: live ? clock : null,
       timezone: 'Alberta Time', firstDay: addDays(today, -60), previousComplete: period !== 'all',
       current: cur, previous: prev, todaySoFar: { visitors: 6, views: 13, vaultVisitors: 3, resourceClicks: 2, hiring: 0 },
       chart: { unit: span === 1 ? 'hour' : 'day', buckets: buckets },
-      resources: [
+      resources: fit([
         { key: 'portfolio:/ux-portfolios', n: n(14) }, { key: 'vault-card:50-ux-portfolios-for-inspiration', n: n(11) },
         { key: 'skill-card:ux-case-study-to-presentation', n: n(9) }, { key: 'vault-card:ux-storytelling-guide', n: n(6) },
         { key: 'vault-card:figma-resume-to-readable-pdf', n: n(4) }, { key: 'vault-card:typewolf', n: n(2) }
-      ],
-      channels: [
+      ], cur.resourceClicks),
+      channels: fit([
         { name: 'LinkedIn', n: n(38), parts: 4 }, { name: 'direct or unknown', n: n(17), parts: 1 }, { name: 'search', n: n(7), parts: 2 },
         { name: 'newsletter and email', n: n(5), parts: 2 }, { name: 'other sites', n: n(3), parts: 2 }
-      ],
-      sourceDetails: [
+      ], cur.visitors),
+      sourceDetails: fit([
         { name: 'direct or unknown \u00b7 no referrer', n: n(17) }, { name: 'LinkedIn \u00b7 featured: free resources', code: 'go/linkedin-featured-newsletter', n: n(16) },
         { name: 'LinkedIn \u00b7 contact: portfolio', code: 'go/linkedin-contact-portfolio', n: n(12) }, { name: 'LinkedIn \u00b7 Android app', n: n(6) },
         { name: 'search \u00b7 google.com', n: n(6) }, { name: 'newsletter and email \u00b7 Kit email: still want these', n: n(4) }
-      ],
-      pages: [
+      ], cur.visitors),
+      pages: fit([
         { path: '/', n: n(41), avg_ms: 38000, avg_scroll: 55, pct_end: 22 }, { path: '/resources', n: n(33), avg_ms: 71000, avg_scroll: 64, pct_end: 31 },
         { path: '/ux-portfolios', n: n(18), avg_ms: 124000, avg_scroll: 72, pct_end: 40 }, { path: '/about', n: n(11), avg_ms: 52000, avg_scroll: 80, pct_end: 55 },
         { path: '/barstool', n: n(6), avg_ms: 96000, avg_scroll: 68, pct_end: 35 }, { path: '/claude-skills', n: n(5), avg_ms: 45000, avg_scroll: 60, pct_end: 28 },
@@ -93,16 +99,16 @@
         { path: '/subscribe', n: n(4), avg_ms: 21000, avg_scroll: 70, pct_end: 60 }, { path: '/veerum', n: n(3), avg_ms: 102000, avg_scroll: 58, pct_end: 25 },
         { path: '/max-retail', n: n(3), avg_ms: 79000, avg_scroll: 55, pct_end: 20 }, { path: '/case-study-to-presentation', n: n(2), avg_ms: 64000, avg_scroll: 66, pct_end: 33 },
         { path: '/privacy', n: n(1), avg_ms: 30000, avg_scroll: 90, pct_end: 80 }, { path: '/community', n: n(1), avg_ms: 25000, avg_scroll: 40, pct_end: 15 }
-      ],
-      clicks: [
+      ], cur.views),
+      clicks: fit([
         { label: 'menu', target: '/resources', n: n(15) }, { label: 'vault-card:50-ux-portfolios-for-inspiration', target: '/ux-portfolios', n: n(11) },
         { label: 'footer', target: '/about', n: n(5) }, { label: 'link', target: 'linkedin.com', n: n(4) }
-      ],
-      countries: [
+      ], Math.round(35 * scale)),
+      countries: fit([
         { name: 'CA', n: n(24) }, { name: 'US', n: n(21) }, { name: 'IN', n: n(7) }, { name: 'GB', n: n(5) },
         { name: 'DE', n: n(3) }, { name: 'BR', n: n(2) }, { name: 'unknown', n: n(1) }
-      ],
-      devices: [{ name: 'desktop', n: n(44) }, { name: 'mobile', n: n(23) }, { name: 'tablet', n: n(2) }],
+      ], cur.visitors),
+      devices: fit([{ name: 'desktop', n: n(44) }, { name: 'mobile', n: n(23) }, { name: 'tablet', n: n(2) }], cur.visitors),
       skipped: [{ browser: 'Chrome \u00b7 Mac', current: true, since: 'Dec 18' }],
       check: null, lastVisit: new Date(Date.now() - 40 * 60000).toISOString(),
       hiring: [
@@ -116,7 +122,7 @@
           started: { banner: Math.round(started * 0.7), popup: Math.round(started * 0.35) },
           submitted: { banner: Math.round(submitted * 0.7), popup: Math.round(submitted * 0.3) }
         },
-        stops: [{ reason: 'popup-close', n: n(5) }, { reason: 'format', n: n(2) }, { reason: 'bot-check', n: 1 }],
+        stops: fit([{ reason: 'popup-close', n: 5 }, { reason: 'format', n: 2 }, { reason: 'bot-check', n: 1 }], Math.max(0, started - submitted)),
         daily: span === 1 ? [] : buckets.map(function (b) { var r = Math.round(b.vaultVisitors * 0.8); return { key: b.key, reached: r, got: r ? Math.min(r, around(r * 0.22, 1)) : 0, partial: b.partial }; }),
         confirmLink: Math.max(1, gotNew - 1), kitNew: gotNew + 2, kitError: false
       }

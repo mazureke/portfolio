@@ -106,6 +106,9 @@
   --mint-tint:       #ECF9F3;
   --periwinkle-tint: #E9EBF7;
   --coral-tint:      #FCE6E4;
+  /* chart steps: pink and mint darkened just enough for 3:1 on white (WCAG 1.4.11). Purple, periwinkle and coral already pass */
+  --pink-chart: #ED5FA4;
+  --mint-chart: #36A476;
   --purple-tint:     #E8E3FC;
   /* Type scale — 8 styles, all ITC Avant Garde. Headings match their HTML level (one h1 per page). */
   --fs-h1:    72px;  /* Bold 800. Steps, never fluid: 72 desktop, 56 tablet, 44 phone */
