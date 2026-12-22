@@ -122,4 +122,36 @@
       }
     };
   };
+
+  // The newsletter tab's sample: Kit's growth numbers per day (or week or month) and a dozen letters.
+  window.bsDemoNewsletter = function (period, from, to) {
+    var today = TZ_TODAY, w = windowFor(period, from, to, today), start = w.start, end = w.end;
+    var days = Math.round((new Date(end + 'T12:00:00Z') - new Date(start + 'T12:00:00Z')) / 864e5) + 1, label = null;
+    if (days === 1) { start = addDays(end, -6); days = 7; label = 'the 7 days to ' + end; }
+    var unit = days <= 31 ? 'day' : days <= 92 ? 'week' : 'month', raw = [];
+    for (var d = start; d <= end; d = addDays(d, 1)) raw.push({ day: d, new: around(2, 2), gone: rand() < 0.2 ? 1 : 0 });
+    var total = 3765, groups = [];
+    raw.forEach(function (r, i) {
+      var k = unit === 'day' ? r.day : unit === 'week' ? Math.floor((raw.length - 1 - i) / 7) : r.day.slice(0, 7);
+      var g = groups[groups.length - 1];
+      if (!g || g.k !== k) { g = { k: k, from: r.day, to: r.day, new: 0, gone: 0 }; groups.push(g); }
+      g.to = r.day; g.new += r.new; g.gone += r.gone;
+    });
+    for (var j = groups.length - 1, t = total; j >= 0; j--) { groups[j].total = t; t -= groups[j].new - groups[j].gone; }
+    var inPeriod = raw.filter(function (r) { return r.day >= w.start; });
+    return {
+      connected: true, period: period, start: w.start, lastDay: end, today: today,
+      subscribers: { total: total, newInPeriod: sum(inPeriod, 'new'), unsubscribed: sum(inPeriod, 'gone'), newToday: raw[raw.length - 1].new, unit: unit, label: label,
+        buckets: groups.map(function (g) { return { from: g.from, to: g.to, new: g.new, gone: g.gone, total: g.total, partial: g.to === today || undefined }; }) },
+      letters: [
+        ['Sample letter about portfolios', 0, 33.8, 4.5, 1.0], ['A sample letter with a much longer subject line, to see how it wraps', 1, 28.3, 3.3, 0.7],
+        ['Sample: the design process', 2, 21.3, 3.5, 0.9], ['Sample: case study tips', 3, 26.1, 2.2, 0.5], ['Sample: tools I use', 4, 29.4, 3.9, 0.4], ['Sample: interview decks', 5, 24.8, 2.9, 0.6]
+      ].map(function (x, i) { var dt = new Date(); dt.setUTCMonth(dt.getUTCMonth() - x[1]); dt.setUTCDate(16); return { id: 1000 + i, subject: x[0], sentAt: dt.toISOString(), recipients: 3824 - x[1] * 20, openRate: x[2], clickRate: x[3], unsubRate: x[4] }; }),
+      usual: { openRate: 27.3, clickRate: 3.4, unsubRate: 0.7, of: 6 }
+    };
+  };
+  window.bsDemoLetter = function (id) {
+    return { links: [{ url: 'https://www.dandydesign.ca/resources', clicks: 151 }, { url: 'https://example.com/a-sample-tool', clicks: 114 }, { url: 'https://www.dandydesign.ca/ux-portfolios', clicks: 64 }],
+      visits: id === 1000 ? 42 : 0 };
+  };
 })();

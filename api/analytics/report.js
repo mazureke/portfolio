@@ -340,3 +340,6 @@ module.exports = async (req, res) => {
     return a.send(res, 500, { error: 'report' });
   }
 };
+
+// Shared with newsletter.js, so both read periods the same way.
+module.exports.helpers = { TZ, PERIODS, OLD_NAMES, validDay, periodWindow, albertaDate, albertaClock, addDays, daysBetween };

@@ -4,9 +4,25 @@
   <meta charset="UTF-8">
   <script src="/vault.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex">
-  <title>UX portfolios for inspiration — Emilie Mazurek</title>
-  <meta name="description" content="A curated gallery of 66 UX portfolios worth bookmarking — my favourite examples to draw inspiration from again and again.">
+  <title>UX portfolio examples for inspiration — Emilie Mazurek</title>
+  <meta name="description" content="A curated gallery of 71 UX portfolios worth bookmarking — my favourite examples to draw inspiration from again and again.">
+  <link rel="canonical" href="https://dandydesign.ca/ux-portfolios">
+  <!-- The card people see when this link is shared (LinkedIn, Slack, iMessage). Emilie's image, 1200x627 at double size. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Emilie Mazurek">
+  <meta property="og:title" content="UX portfolio examples for inspiration">
+  <meta property="og:description" content="A curated gallery of UX portfolios worth bookmarking — my favourite examples to draw inspiration from again and again.">
+  <meta property="og:url" content="https://dandydesign.ca/ux-portfolios">
+  <meta property="og:image" content="https://dandydesign.ca/ux-portfolios/share-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1254">
+  <meta property="og:image:alt" content="UX portfolios for inspiration, by Emilie Mazurek, beside a wall of colourful portfolio screenshots">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Tells Google the email lock is a sign-up wall, not hidden content. .vault-part marks what the lock covers. -->
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "WebPage", "name": "UX portfolios for inspiration", "url": "https://dandydesign.ca/ux-portfolios", "author": {"@type": "Person", "name": "Emilie Mazurek", "url": "https://dandydesign.ca/about"}, "isAccessibleForFree": false, "hasPart": {"@type": "WebPageElement", "isAccessibleForFree": false, "cssSelector": ".vault-part"}}
+  </script>
   <link rel="icon" href="/brand_assets/Rainbow Favicon Bold.svg">
   <link rel="stylesheet" href="/styles.css">
   <style>
@@ -64,7 +80,7 @@
       .pf-card:focus-visible .pf-cta, .pf-card:focus-visible .pf-domain { opacity: 1; }
     }
 
-    /* "New" tag: shows for 30 days after data-added */
+    /* "New" tag: the latest batch (the newest data-added date), topped up to at least 5 cards */
     .pf-new {
       position: absolute; top: 14px; left: 14px; z-index: 1;
       font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
@@ -134,7 +150,7 @@
     </div>
     </div>
 
-    <div class="container" data-vault-gate>
+    <div class="container vault-part" data-vault-gate>
       <div class="pf-toolbar" role="toolbar" aria-label="Filter and sort portfolios">
         <div class="pf-toolbar-left">
           <div class="pf-dd">
@@ -175,7 +191,7 @@
           </div>
         </div>
         <div class="pf-toolbar-right">
-          <p class="pf-status" id="pfStatus" aria-live="polite">showing 66 portfolios</p>
+          <p class="pf-status" id="pfStatus" aria-live="polite">showing 71 portfolios</p>
           <span class="pf-divider" aria-hidden="true"></span>
           <div class="pf-dd pf-sort">
             <button type="button" class="pf-dd-btn" aria-expanded="false" aria-controls="pfMenu-sort" id="pfSortBtn">
@@ -189,8 +205,68 @@
         </div>
       </div>
       <p class="pf-empty" id="pfEmpty" hidden>No portfolios match these filters. <button type="button" class="pf-empty-reset" id="pfReset">clear filters</button></p>
-      <!-- New portfolios go at the top. Add data-added="YYYY-MM-DD" and <span class="pf-new" hidden>New</span> in .pf-thumb: the tag shows for 30 days. -->
+      <!-- New portfolios go at the top. Add data-added="YYYY-MM-DD" and <span class="pf-new" hidden>New</span> in .pf-thumb: the newest date shows the tag, so each new batch takes it over from the last. A batch under 5 is topped up with the next newest cards, so at least 5 always have it. -->
       <div class="pf-grid">
+        <a href="https://www.emmiwu.com/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-22" data-type="product brand" data-style="minimal">
+          <div class="pf-thumb">
+            <span class="pf-new" hidden>New</span>
+            <img src="/ux-portfolios/portfolio-thumbs/emmi-wu.png" alt="" loading="lazy" decoding="async"
+                 onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/500/wait/8/noanimate/https://www.emmiwu.com/'">
+          </div>
+          <div class="pf-meta">
+            <span class="pf-name">Emmi Wu</span>
+            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+          </div>
+          <p class="pf-domain">emmiwu.com</p>
+        </a>
+        <a href="https://www.joeparkerrees.com/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-22" data-type="brand engineer" data-style="minimal">
+          <div class="pf-thumb">
+            <span class="pf-new" hidden>New</span>
+            <img src="/ux-portfolios/portfolio-thumbs/joe-parker-rees.png" alt="" loading="lazy" decoding="async"
+                 onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/500/wait/8/noanimate/https://www.joeparkerrees.com/'">
+          </div>
+          <div class="pf-meta">
+            <span class="pf-name">Joe Parker-Rees</span>
+            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+          </div>
+          <p class="pf-domain">joeparkerrees.com</p>
+        </a>
+        <a href="https://www.madhurima.me/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-22" data-type="product" data-style="minimal">
+          <div class="pf-thumb">
+            <span class="pf-new" hidden>New</span>
+            <img src="/ux-portfolios/portfolio-thumbs/madhurima-chatterjee.png" alt="" loading="lazy" decoding="async"
+                 onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/500/wait/8/noanimate/https://www.madhurima.me/'">
+          </div>
+          <div class="pf-meta">
+            <span class="pf-name">Madhurima Chatterjee</span>
+            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+          </div>
+          <p class="pf-domain">madhurima.me</p>
+        </a>
+        <a href="https://roydenso.com/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-22" data-type="product brand" data-style="bold immersive">
+          <div class="pf-thumb">
+            <span class="pf-new" hidden>New</span>
+            <img src="/ux-portfolios/portfolio-thumbs/royden-so.png" alt="" loading="lazy" decoding="async"
+                 onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/500/wait/8/noanimate/https://roydenso.com/'">
+          </div>
+          <div class="pf-meta">
+            <span class="pf-name">Royden So</span>
+            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+          </div>
+          <p class="pf-domain">roydenso.com</p>
+        </a>
+        <a href="https://www.leofu.ca/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-22" data-type="product brand" data-style="playful bold">
+          <div class="pf-thumb">
+            <span class="pf-new" hidden>New</span>
+            <img src="/ux-portfolios/portfolio-thumbs/leo-fu.png" alt="" loading="lazy" decoding="async"
+                 onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/500/wait/8/noanimate/https://www.leofu.ca/'">
+          </div>
+          <div class="pf-meta">
+            <span class="pf-name">Leo Fu</span>
+            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+          </div>
+          <p class="pf-domain">leofu.ca</p>
+        </a>
         <a href="https://prasetyoam.vercel.app/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="bold immersive">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
@@ -988,11 +1064,13 @@
     })();
 
     (function () {
-      var now = Date.now(), DAY = 86400000;
-      document.querySelectorAll('.pf-card[data-added]').forEach(function (c) {
-        var t = Date.parse(c.dataset.added + 'T00:00:00');
+      // The whole latest batch is new. If it's smaller than 5, the next newest cards (page order) fill the gap.
+      var MIN_NEW = 5;
+      var cards = [].slice.call(document.querySelectorAll('.pf-card[data-added]'));
+      cards.sort(function (a, b) { return a.dataset.added < b.dataset.added ? 1 : a.dataset.added > b.dataset.added ? -1 : 0; });
+      cards.forEach(function (c, i) {
         var tag = c.querySelector('.pf-new');
-        if (tag && !isNaN(t) && now - t < 30 * DAY) tag.hidden = false;
+        if (tag && (i < MIN_NEW || c.dataset.added === cards[0].dataset.added)) tag.hidden = false;
       });
     })();
 
