@@ -193,7 +193,8 @@ module.exports = async (req, res) => {
   const from = url.searchParams.get('from'), to = url.searchParams.get('to');
   if (!PERIODS.includes(period) || (period === 'custom' && !(validDay(from) && validDay(to)))) period = '7';
   const traffic = ['people', 'all', 'bots'].includes(url.searchParams.get('traffic')) ? url.searchParams.get('traffic') : 'people';
-  const defaultEnv = process.env.VERCEL_ENV === 'production' ? 'production' : (process.env.VERCEL_ENV || 'development');
+  // Staging reads the live site's real numbers too (her call, Dec 22, 2026: enough real data now); ?env=preview shows staging's own test visits.
+  const defaultEnv = /^(production|preview)$/.test(process.env.VERCEL_ENV || '') ? 'production' : (process.env.VERCEL_ENV || 'development');
   const env = ['production', 'preview', 'development'].includes(url.searchParams.get('env')) ? url.searchParams.get('env') : defaultEnv;
 
   // Backstage health and the skipped-browser list. Each fails on its own, never the whole report.

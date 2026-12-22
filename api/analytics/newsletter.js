@@ -73,7 +73,8 @@ module.exports = async (req, res) => {
   if (!process.env.KIT_API_KEY) return a.send(res, 200, { connected: false });
 
   const url = new URL(req.url, 'http://x');
-  const env = process.env.VERCEL_ENV === 'production' ? 'production' : (process.env.VERCEL_ENV || 'development');
+  // Staging reads the live site's real numbers too (her call, Dec 22, 2026: enough real data now); ?env=preview shows staging's own test visits.
+  const env = /^(production|preview)$/.test(process.env.VERCEL_ENV || '') ? 'production' : (process.env.VERCEL_ENV || 'development');
 
   // one letter: its most-clicked links, and visits to the site that Kit's link tags say came from it
   const letter = url.searchParams.get('letter');
