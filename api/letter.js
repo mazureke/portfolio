@@ -182,7 +182,9 @@ function previewBar(path, as, open) {
         if(as==='bounced')return say({status:'undeliverable'});
         if(as==='unconfirmed')return say({status:'inbox',returning:true,poll:'preview',provider:{name:'Gmail',url:'https://mail.google.com/'}});
         return real(location.pathname).then(function(r){return r.text();}).then(function(h){var d=new DOMParser().parseFromString(h,'text/html');
-          return say({status:'open',letter:d.body.dataset.letterOpen==='1'?d.querySelector('.nl-body').innerHTML:null});});}
+          var b=d.querySelector('.nl-body').innerHTML; /* no pass in this browser: placeholder text, never the letter */
+          if(d.body.dataset.letterOpen!=='1')for(var i=0;i<8;i++)b+='<p>(Preview: the rest of the letter shows here. This browser has not unlocked it, so this is filler text to show the layout.)</p>';
+          return say({status:'open',letter:b});});}
       if(as==='nocookies'&&u===location.pathname)return real(u+'?as=new',o);
       return real(u,o);};
     addEventListener('load',function(){scrollTo(0,document.documentElement.scrollHeight);
