@@ -181,7 +181,7 @@
        visits purple, resources pink, pages periwinkle, subscribers mint */
     .bs-wrap, .bs-job { --c: var(--purple); --c-tint: var(--purple-tint); }
     #bsChart[data-metric="resourceClicks"], #bsGlResources, #bsResources { --c: var(--pink-chart); --c-tint: var(--pink-tint); }
-    #bsGlPages, #bsPages { --c: var(--periwinkle-chart); --c-tint: var(--periwinkle-tint); }
+    #bsGlPages, #bsPages { --c: var(--periwinkle); --c-tint: var(--periwinkle-tint); }
     #bsGlLetter, .bs-nchart { --c: var(--mint-chart); --c-tint: var(--mint-tint); }
     .bs-chart .area { fill: var(--c-tint); }
     .bs-chart .cur { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
@@ -1116,9 +1116,10 @@
     // the eye had to circle the donut, and "other" was read first). The top 5 in order, then "other", so the slices
     // add up to all visits. In the key the share comes before the name, so a number is never far from its name
     // however long the name is. The middle shows all visits; pointing at a slice or its row swaps in that source's
-    // visits and fades the rest. Always pink, green, purple, blue, red, in that order
-    // (hers, Dec 22): all 3:1 on white, and neighbours pass the dataviz checks (pink and red sit far apart). For colour-blind readers the key's order, gaps and hover back the colours up.
-    var DONUT = ['#ED5FA4', '#36A476', '#6347E8', '#7C88D6', '#E8584A'], DONUT_OTHER = '#D9D9D9';
+    // visits and fades the rest. Always pink, green, purple, red, blue, in that order
+    // (hers, Dec 22): all 3:1 on white. Pink and red, and blue and purple, are close by design in her brand, so they
+    // never sit next to each other. For colour-blind readers the key's order, gaps and hover back the colours up.
+    var DONUT = ['#ED5FA4', '#36A476', '#6347E8', '#E8584A', '#6B77C8'], DONUT_OTHER = '#D9D9D9';
     function donutCard(id, title, empty, items, more) {
       var go = el('button', { type: 'button', class: 'bs-textbtn bs-see', text: more.text + ' \u2192' });
       go.addEventListener('click', more.go);
