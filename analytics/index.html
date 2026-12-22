@@ -375,8 +375,14 @@
     }
     @media (max-width: 639px) {
       /* the strip stays one row and swipes sideways (her call) */
-      .bs-strip { grid-auto-columns: minmax(150px, 42%); overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
-      .bs-stat { scroll-snap-align: start; padding: var(--space-s); }
+      /* two by two, so every number shows without swiping (her yes, Dec 22). Name, number and change share rows (subgrid),
+         so numbers line up even when a name wraps */
+      .bs-strip { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bs-stat { padding: var(--space-s); display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 6px; align-content: start; }
+      .bs-stat:nth-child(odd) { border-left: 0; }
+      .bs-stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .bs-stat-name { white-space: normal; }
+      .bs-stat .bs-delta { justify-self: start; }
       .bs-top-inner { padding-top: var(--space-s); padding-bottom: var(--space-s); column-gap: var(--space-xs); }
       .bs-brand { gap: 12px; }
       .bs-title { padding-left: 12px; }
