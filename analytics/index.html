@@ -1246,8 +1246,7 @@
     function renderMeta(d) {
       // banners: test data on staging; an alert only when tracking needs a look
       var box = $('bsBanners'); box.textContent = '';
-      if (d.sample) box.appendChild(banner('test', ICON_INFO, 'Sample data.', 'Made-up numbers to preview the layout, not real visits.'));
-      else if (d.env !== 'production') box.appendChild(banner('test', ICON_INFO, 'Test data only.', 'This staging copy counts test visits, not your real numbers.'));
+      if (d.env !== 'production') box.appendChild(banner('test', ICON_INFO, 'Test data only.', 'This staging copy counts test visits, not your real numbers.'));
       var c = d.check;
       if (d.env === 'production' && c && !c.ok) box.appendChild(banner('alert', ICON_WARN, 'Tracking needs a look.', 'The daily check (' + when(c.at) + ') found: ' + c.problems.join('; ') + '. Some visits may be missing until it\u2019s fixed.'));
       else if (d.env === 'production' && c && Date.now() - Date.parse(c.at) > 36 * 3600000) box.appendChild(banner('alert', ICON_WARN, 'Tracking check stopped.', 'It hasn\u2019t run since ' + when(c.at) + ', so it can\u2019t confirm visits are being counted.'));
@@ -1702,7 +1701,7 @@
       }
       if (st.data) return draw();
       st.failed = false; draw();
-      (DEMO ? Promise.resolve(window.bsDemoLetter(l.id)) : fetch('/api/analytics/newsletter?letter=' + encodeURIComponent(l.id), { credentials: 'same-origin', cache: 'no-store' })
+      (fetch('/api/analytics/newsletter?letter=' + encodeURIComponent(l.id), { credentials: 'same-origin', cache: 'no-store' })
         .then(function (r) { if (!r.ok) throw new Error('letter ' + r.status); return r.json(); }))
         .then(function (x) { st.data = x; draw(); })
         .catch(function () { st.failed = true; draw(); st.failed = false; });
@@ -1763,27 +1762,11 @@
       document.title = (yes ? 'backstage' : 'sign in') + ' — Emilie Mazurek';
     }
 
-    // Sample data for reviewing the layout: staging only (/analytics?demo=1), never on dandydesign.ca hosts.
-    var DEMO = /[?&]demo=1(&|$)/.test(location.search) && !/(^|\.)dandydesign\.ca$/.test(location.hostname);
-    var demoP = null;
-    function demoReady() {
-      return demoP || (demoP = window.bsDemo ? Promise.resolve() : new Promise(function (ok, fail) {
-        var sc = document.createElement('script'); sc.src = '/analytics/demo.js'; sc.onload = ok; sc.onerror = fail; document.head.appendChild(sc);
-      }));
-    }
-    function demoReport() {
-      return demoReady().then(function () {
-        var d = window.bsDemo(state.period, state.traffic, state.from, state.to); d.sample = true;
-        return { status: 200, ok: true, json: function () { return d; } };
-      });
-    }
-
     var loading = 0;
     // Kit's numbers load beside the report and never hold it up; the overview row and the newsletter tab redraw when they land.
     function loadNews(qs, mine) {
       state.news = null;
-      var p = DEMO ? demoReady().then(function () { return window.bsDemoNewsletter(state.period, state.from, state.to); })
-        : fetch('/api/analytics/newsletter?' + qs, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('newsletter ' + r.status); return r.json(); });
+      var p = fetch('/api/analytics/newsletter?' + qs, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('newsletter ' + r.status); return r.json(); });
       p.then(function (n) { return n; }, function () { return { error: true }; }).then(function (n) {
         if (mine !== loading) return;
         state.news = n;
@@ -1799,7 +1782,7 @@
       else { $('bsApp').hidden = false; skeleton(); }
       var qs = 'period=' + state.period + (state.period === 'custom' ? '&from=' + state.from + '&to=' + state.to : '');
       loadNews(qs, mine);
-      return (DEMO ? demoReport() : fetch('/api/analytics/report?' + qs + '&traffic=' + state.traffic, { credentials: 'same-origin', cache: 'no-store' }))
+      return fetch('/api/analytics/report?' + qs + '&traffic=' + state.traffic, { credentials: 'same-origin', cache: 'no-store' })
         .then(function (r) {
           if (r.status === 401) { showSignin(); return null; }
           if (!r.ok) throw new Error('report ' + r.status);

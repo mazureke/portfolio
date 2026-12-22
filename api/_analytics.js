@@ -317,8 +317,9 @@ function sourceDetail(utmSource, utmCampaign, ref) {
     // A /go link: its plain-English label (where it's pasted, her ask Dec 21, 2026), else "go/<name>".
     if (utmCampaign && GO_NAMES.has(utmCampaign)) return GO_LINKS[utmCampaign].label || ('go/' + utmCampaign +
       (/^(linkedin|li)$/.test(utmSource) || utmCampaign.indexOf(utmSource) === 0 ? '' : ', ' + utmSource));
-    // Kit's automatic email tags: "letter: <the email's name>" (dashes read as spaces; report.js swaps in the real subject).
-    if (/^(kit|convertkit)$/i.test(utmSource) && utmCampaign) return 'letter: ' + utmCampaign.replace(/[-_]+/g, ' ');
+    // Kit's automatic email tags. Only report.js can say which email (it matches the tag to a sent letter in Kit); without a
+    // match it stays unnamed, never a guess from the tag (Emilie, Dec 22, 2026: accuracy first).
+    if (/^(kit|convertkit)$/i.test(utmSource)) return 'an email, name not known';
     // Any other tagged link: "<source> · <campaign>".
     return utmSource + (utmCampaign ? ' · ' + utmCampaign : '');
   }

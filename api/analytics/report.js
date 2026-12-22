@@ -81,7 +81,7 @@ WITH cls AS (
          ELSE 'unknown' END AS cls,
     (s.created_at AT TIME ZONE '${TZ}')::date AS day, (s.created_at AT TIME ZONE '${TZ}') AS lts
   FROM analytics_sessions s
-  WHERE s.env = $1 AND s.last_seen_at >= (($3::date)::timestamp AT TIME ZONE '${TZ}')
+  WHERE s.env = $1 AND s.last_seen_at >= (($3::date)::timestamp AT TIME ZONE '${TZ}') /*TESTS*/
 ),
 ss AS (SELECT * FROM cls WHERE CASE $2 WHEN 'all' THEN true WHEN 'bots' THEN cls = 'bot' ELSE cls <> 'bot' END),
 ev AS (
@@ -181,7 +181,9 @@ async function kitNewSubscribers(q, start, end) {
 
 module.exports = async (req, res) => {
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return a.send(res, 405); }
-  const q = a.getRunner();
+  const run = a.getRunner();
+  let noTests = '';
+  const q = run && ((text, params) => run(text.replace('/*TESTS*/', () => noTests), params));
   if (!q) return a.send(res, 503, { error: 'no database' });
   try { await a.ensureSchema(q); } catch (e) { console.error('analytics schema failed:', e.message); return a.send(res, 503, { error: 'database' }); }
   if (!(await o.isOwner(q, req))) return a.send(res, 401, { error: 'sign in' });
@@ -196,6 +198,28 @@ module.exports = async (req, res) => {
   // Staging reads the live site's real numbers too (her call, Dec 22, 2026: enough real data now); ?env=preview shows staging's own test visits.
   const defaultEnv = /^(production|preview)$/.test(process.env.VERCEL_ENV || '') ? 'production' : (process.env.VERCEL_ENV || 'development');
   const env = ['production', 'preview', 'development'].includes(url.searchParams.get('env')) ? url.searchParams.get('env') : defaultEnv;
+
+  // Kit tags its links with the email's subject. Visits from an email before it was sent (or that's still a draft) are test
+  // copies, so they're left out of every number. If Kit doesn't answer, nothing is left out and no letter is named.
+  const letters = new Map();
+  if (process.env.KIT_API_KEY) {
+    const { kitGet } = require('./newsletter');
+    await Promise.all(['completed', 'sending', 'scheduled', 'draft'].map(st => kitGet(q, '/broadcasts/stats?status=' + st + '&per_page=25', true)
+      .then(b => (b.broadcasts || []).forEach(x => {
+        const tag = a.cleanTag(x.subject), status = (x.stats && x.stats.status) || st;
+        if (!tag) return;
+        const sentAt = /^(completed|sending)$/.test(status) && x.send_at && !isNaN(Date.parse(x.send_at)) ? new Date(x.send_at).toISOString() : null;
+        const was = letters.get(tag);
+        if (!was) letters.set(tag, { subject: x.subject, sentAt });
+        else {
+          if (was.subject !== x.subject) was.shared = true; // two emails, one tag: can't tell which
+          if (sentAt && (!was.sentAt || sentAt < was.sentAt)) was.sentAt = sentAt;
+        }
+      })).catch(e => console.error('analytics letter names failed:', e.message))));
+    // tags are plain slugs ([a-z0-9_.-], cleanTag) and dates come from toISOString, so both are safe to write into the query
+    const rules = [...letters].map(([tag, l]) => `(s.utm_campaign = '${tag}'` + (l.sentAt ? ` AND s.created_at < '${l.sentAt}'::timestamptz` : '') + ')');
+    if (rules.length) noTests = `AND NOT coalesce(s.utm_source IN ('kit', 'convertkit') AND (${rules.join(' OR ')}), false)`;
+  }
 
   // Backstage health and the skipped-browser list. Each fails on its own, never the whole report.
   let skipped = [], check = null, lastVisit = null;
@@ -305,20 +329,10 @@ module.exports = async (req, res) => {
     const totals = (r, hires) => ({ visitors: r.visitors, views: r.views, vaultVisitors: r.vault_visitors,
       resourceClicks: r.resource_clicks, hiring: hires });
 
-    // Kit tags its links with the email's subject. Use the real subject, and say so when that email hasn't gone out: a visit
-    // from it is a test copy (Emilie, Dec 22, 2026: a test of a January email looked like a real send).
-    const letters = new Map();
-    if (process.env.KIT_API_KEY && sources.some(r => /^(kit|convertkit)$/i.test(r.utm_source || ''))) {
-      const { kitGet } = require('./newsletter');
-      await Promise.all(['completed', 'scheduled', 'draft'].map(st => kitGet(q, '/broadcasts/stats?status=' + st + '&per_page=25', true)
-        .then(b => (b.broadcasts || []).forEach(x => {
-          const tag = a.cleanTag(x.subject), sent = !/^(draft|scheduled)$/.test((x.stats && x.stats.status) || st);
-          if (tag && (sent || !letters.has(tag))) letters.set(tag, { subject: x.subject, sent });
-        })).catch(e => console.error('analytics letter names failed:', e.message))));
-    }
+    // A letter is named only when its tag matches one sent letter in Kit.
     const detailName = r => {
       const l = /^(kit|convertkit)$/i.test(r.utm_source || '') && letters.get(r.utm_campaign);
-      return l ? (l.sent ? 'letter: ' : 'test, not sent yet: ') + l.subject : a.sourceDetail(r.utm_source, r.utm_campaign, r.referrer_host);
+      return l && l.sentAt && !l.shared ? 'letter: ' + l.subject : a.sourceDetail(r.utm_source, r.utm_campaign, r.referrer_host);
     };
 
     // Sources: channels (LinkedIn, search…) with their parts, and the finer list (each /go link or site).
