@@ -7,9 +7,6 @@
   <title>sign in — Emilie Mazurek</title>
   <link rel="icon" href="/brand_assets/Rainbow Favicon Bold.svg">
   <link rel="stylesheet" href="/styles.css">
-  <!-- Private dashboard at backstage.dandydesign.ca. Never tracked (track.js is not loaded here).
-       Layout follows classic analytics dashboards (Plausible, Vercel, Seline): one screen, a strip of
-       numbers that drives one chart, then ranked lists. Brand exception: a small title (BRAND.md). -->
   <style>
     .bs [hidden], .bs-top [hidden] { display: none !important; }
     .bs-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
@@ -541,11 +538,11 @@
         <a href="https://dandydesign.ca" class="bs-logo" aria-label="emilie mazurek, go to dandydesign.ca">
           <img src="/brand_assets/Emilie rainbow@3x.png" alt="" width="150" height="13">
         </a>
-        <h1 class="bs-title" id="bsTitle" hidden>backstage</h1>
+        <h1 class="bs-title" id="bsTitle" hidden></h1>
       </div>
       <div class="bs-controls" id="bsControls" hidden>
         <div class="bs-pick">
-          <button type="button" class="bs-select bs-pick-btn" id="bsPeriod" aria-haspopup="dialog" aria-expanded="false" aria-controls="bsPmenu">last 7 days</button>
+          <button type="button" class="bs-select bs-pick-btn" id="bsPeriod" aria-haspopup="dialog" aria-expanded="false" aria-controls="bsPmenu"></button>
           <dialog class="bs-pmenu" id="bsPmenu" aria-label="choose a period">
             <div class="bs-pm-head"><h2 id="bsPmTitle">period</h2><button type="button" class="bs-pm-x" id="bsPmClose" aria-label="close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
             <ul class="bs-pm-list" id="bsPmList"></ul>
@@ -557,11 +554,8 @@
             </div>
           </dialog>
         </div>
-        <label class="bs-sr" for="bsTraffic">Traffic</label>
+        <label class="bs-sr" for="bsTraffic" id="bsTrafficL"></label>
         <select class="bs-select" id="bsTraffic">
-          <option value="people" selected>without bots</option>
-          <option value="all">with bots</option>
-          <option value="bots">bots only</option>
         </select>
       </div>
       <button type="button" class="bs-textbtn bs-signout" id="bsSignout" hidden>sign out</button>
@@ -576,22 +570,21 @@
     </section>
 
     <div id="bsApp" hidden>
-      <!-- one tab per job (her pick, Dec 21, 2026, after Ghost and Substack): overview · content · traffic · vault · newsletter (content before traffic, her call Dec 21) -->
       <div class="bs-jobs" id="bsJobs" role="tablist" aria-label="sections"></div>
       <div class="bs-job" role="tabpanel" id="bsJob-overview" aria-labelledby="bsJobTab-overview" tabindex="-1">
-        <div class="bs-panel bs-strip" id="bsStrip" role="group" aria-label="Numbers for this period. Visits and resource clicks switch the chart."></div>
+        <div class="bs-panel bs-strip" id="bsStrip" role="group"></div>
         <section class="bs-panel bs-chart" id="bsChart" aria-labelledby="bsChartTitle"></section>
         <div class="bs-grid" id="bsGlance"></div>
       </div>
       <div class="bs-job" role="tabpanel" id="bsJob-content" aria-labelledby="bsJobTab-content" tabindex="-1" hidden>
-        <div class="bs-panel bs-strip" id="bsContentStrip" role="group" aria-label="Numbers for this period"></div>
+        <div class="bs-panel bs-strip" id="bsContentStrip" role="group"></div>
         <div class="bs-grid" id="bsContentGrid"></div>
       </div>
       <div class="bs-job" role="tabpanel" id="bsJob-traffic" aria-labelledby="bsJobTab-traffic" tabindex="-1" hidden>
         <div class="bs-grid" id="bsTrafficGrid"></div>
       </div>
       <div class="bs-job" role="tabpanel" id="bsJob-vault" aria-labelledby="bsJobTab-vault" tabindex="-1" hidden>
-        <div class="bs-panel bs-strip" id="bsVaultStrip" role="group" aria-label="Numbers for this period"></div>
+        <div class="bs-panel bs-strip" id="bsVaultStrip" role="group"></div>
         <section class="bs-panel bs-list" id="bsFunnel" aria-labelledby="bsFunnelH"></section>
       </div>
       <div class="bs-job" role="tabpanel" id="bsJob-newsletter" aria-labelledby="bsJobTab-newsletter" tabindex="-1" hidden>
@@ -599,21 +592,14 @@
         <section class="bs-panel bs-list" id="bsLetters" aria-labelledby="bsLettersH"></section>
       </div>
       <details class="bs-details bs-defs">
-        <summary>about these numbers</summary>
-        <dl>
-          <dt>without bots</dt><dd>Leaves out browsers that say they're automated, like crawlers and test scripts. Visits with no scroll or tap still count, since some real people just read.</dd>
-          <dt>periods</dt><dd>Alberta Time. A period that ends today runs up to now (today's point is dashed until the day ends) and is compared with the period before it up to the same time of day: month to date with last month up to the same date, year to date with last year. Yesterday, last month and custom ranges that end before today are whole days. All time starts when counting began and has nothing to compare with. Visits are kept a year, so a custom range goes back a year at most.</dd>
-          <dt>sources</dt><dd>Where each visit came from. A dandydesign.ca/go/ link wins; otherwise the site they clicked from. "Unknown" means the browser didn't say: they typed your address, used a bookmark, or clicked in an app that hides it. LinkedIn's app often does, so some LinkedIn visits land there.</dd>
-          <dt>avg time</dt><dd>Counts only while the tab is in front and someone scrolled, tapped or typed in the last 30 seconds.</dd>
-          <dt>countries and devices</dt><dd>Country comes from the visitor's internet connection, so a VPN can show the wrong one. Device comes from the browser.</dd>
-          <dt>newsletter</dt><dd>From Kit. Kit's days follow your Kit account's time zone. A letter's site visits count visits from its links that Kit tagged with the letter's subject.</dd>
-        </dl>
+        <summary id="bsNotesT"></summary>
+        <dl id="bsNotes"></dl>
         <div class="bs-foot" id="bsFoot"></div>
       </details>
     </div>
 
     <div class="bs-panel bs-error" id="bsError" role="alert" hidden>
-      <p>The numbers didn't load.</p>
+      <p id="bsErrorT"></p>
       <button type="button" class="bs-btn" id="bsRetry">try again</button>
     </div>
   </main>
@@ -624,6 +610,12 @@
     'use strict';
     var CLIENT_ID = '306880726640-lrgsgak35lir4jsuqb5395j44rft19cp.apps.googleusercontent.com';
     var $ = function (id) { return document.getElementById(id); };
+    // Signed out, the page holds no words but "sign in." (Emilie, Dec 22, 2026): labels go in here, and the notes under
+    // "about these numbers" come with the owner-only report (api/analytics/_notes.js).
+    $('bsTitle').textContent = 'backstage'; $('bsTrafficL').textContent = 'Traffic'; $('bsNotesT').textContent = 'about these numbers'; $('bsErrorT').textContent = 'The numbers didn\u2019t load.';
+    [['people', 'without bots'], ['all', 'with bots'], ['bots', 'bots only']].forEach(function (x) { var o = document.createElement('option'); o.value = x[0]; o.textContent = x[1]; $('bsTraffic').appendChild(o); });
+    $('bsStrip').setAttribute('aria-label', 'Numbers for this period. Visits and resource clicks switch the chart.');
+    ['bsContentStrip', 'bsVaultStrip'].forEach(function (id) { $(id).setAttribute('aria-label', 'Numbers for this period'); });
     var state = { period: '7', from: null, to: null, traffic: 'people', metric: 'visitors', data: null, news: null, tab: 'overview', cardTabs: {}, letters: {} };
     var JOBS = ['overview', 'content', 'traffic', 'vault', 'newsletter'];
     // The period menu: presets in groups (her pick, Dec 21, 2026), then a custom range.
@@ -1256,6 +1248,8 @@
       periodLabel(d);
 
       // the details, at the bottom of the page
+      var notes = $('bsNotes'); notes.textContent = '';
+      (d.notes || []).forEach(function (n) { notes.appendChild(el('dt', { text: n[0] })); notes.appendChild(el('dd', { text: n[1] })); });
       var foot = $('bsFoot'); foot.textContent = '';
       var checkText = d.env !== 'production' ? 'runs on the live site only' : !c ? 'hasn\u2019t run yet (every morning at 6:00 am)' : (c.ok ? 'passed ' : 'failed ') + when(c.at);
       foot.appendChild(el('p', null, [el('strong', { text: 'Tracking: ' }), 'daily check ' + checkText + ' \u00b7 last visit ' + (d.lastVisit ? ago(d.lastVisit) : 'none yet') +
@@ -1800,7 +1794,7 @@
     var gsiLoaded = false;
     function button() { google.accounts.id.renderButton($('bsGoogle'), { theme: 'filled_black', size: 'large', text: 'signin_with', shape: 'rectangular' }); }
     function showSignin() {
-      state.data = null; signedIn(false); $('bsApp').hidden = true;
+      state.data = null; signedIn(false); $('bsApp').hidden = true; $('bsNotes').textContent = '';
       if (gsiLoaded) return button();
       var s = document.createElement('script');
       s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
