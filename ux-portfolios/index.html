@@ -64,7 +64,7 @@
       .pf-card:focus-visible .pf-cta, .pf-card:focus-visible .pf-domain { opacity: 1; }
     }
 
-    /* "New" tag: only on the latest batch (the newest data-added date), for up to 30 days */
+    /* "New" tag: the latest batch (the newest data-added date), topped up to at least 5 cards */
     .pf-new {
       position: absolute; top: 14px; left: 14px; z-index: 1;
       font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
@@ -189,7 +189,7 @@
         </div>
       </div>
       <p class="pf-empty" id="pfEmpty" hidden>No portfolios match these filters. <button type="button" class="pf-empty-reset" id="pfReset">clear filters</button></p>
-      <!-- New portfolios go at the top. Add data-added="YYYY-MM-DD" and <span class="pf-new" hidden>New</span> in .pf-thumb: only the newest date shows the tag, for up to 30 days, so each new batch takes it over from the last. -->
+      <!-- New portfolios go at the top. Add data-added="YYYY-MM-DD" and <span class="pf-new" hidden>New</span> in .pf-thumb: the newest date shows the tag, so each new batch takes it over from the last. A batch under 5 is topped up with the next newest cards, so at least 5 always have it. -->
       <div class="pf-grid">
         <a href="https://www.emmiwu.com/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-22" data-type="product brand" data-style="minimal">
           <div class="pf-thumb">
@@ -1048,14 +1048,13 @@
     })();
 
     (function () {
-      var now = Date.now(), DAY = 86400000;
-      var cards = document.querySelectorAll('.pf-card[data-added]');
-      var latest = '';
-      cards.forEach(function (c) { if (c.dataset.added > latest) latest = c.dataset.added; });
-      if (!(now - Date.parse(latest + 'T00:00:00') < 30 * DAY)) return;
-      cards.forEach(function (c) {
+      // The whole latest batch is new. If it's smaller than 5, the next newest cards (page order) fill the gap.
+      var MIN_NEW = 5;
+      var cards = [].slice.call(document.querySelectorAll('.pf-card[data-added]'));
+      cards.sort(function (a, b) { return a.dataset.added < b.dataset.added ? 1 : a.dataset.added > b.dataset.added ? -1 : 0; });
+      cards.forEach(function (c, i) {
         var tag = c.querySelector('.pf-new');
-        if (tag && c.dataset.added === latest) tag.hidden = false;
+        if (tag && (i < MIN_NEW || c.dataset.added === cards[0].dataset.added)) tag.hidden = false;
       });
     })();
 
