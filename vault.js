@@ -537,9 +537,10 @@
     document.body.appendChild(t);
     var left = 6000, started = Date.now(), timer;
     function dismiss() { clearTimeout(timer); document.removeEventListener('keydown', esc); window.removeEventListener('scroll', onScroll); t.classList.add('is-leaving'); setTimeout(function () { t.remove(); }, 200); }
-    var from = null;
-    function onScroll() { if (from !== null && Math.abs(window.scrollY - from) > 200) dismiss(); }
-    if (stay) setTimeout(function () { from = window.scrollY; window.addEventListener('scroll', onScroll, { passive: true }); }, 1500); // after the glide to the top
+    // stay: goes once they scroll down to read. Measured from the highest point reached, so the page's own glide up to the start never counts.
+    var top = window.scrollY;
+    function onScroll() { top = Math.min(top, window.scrollY); if (window.scrollY - top > 200) dismiss(); }
+    if (stay) window.addEventListener('scroll', onScroll, { passive: true });
     function run() { started = Date.now(); if (!stay) timer = setTimeout(dismiss, left); }
     function pause() { clearTimeout(timer); left -= Date.now() - started; if (left < 1500) left = 1500; }
     function esc(e) { if (e.key === 'Escape' && (!root || root.hidden)) dismiss(); }
