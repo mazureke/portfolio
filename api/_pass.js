@@ -35,7 +35,7 @@ function make() {
 function readCookie(req, name) {
   const all = String((req.headers && req.headers.cookie) || '');
   const m = all.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
-  return m ? decodeURIComponent(m[1]) : null;
+  try { return m ? decodeURIComponent(m[1]) : null; } catch (e) { return null; } // a garbled cookie counts as no pass, never a crash
 }
 
 function valid(req) {

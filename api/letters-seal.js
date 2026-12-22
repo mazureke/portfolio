@@ -7,6 +7,8 @@ const LE = require('./_letter-edits');
 
 module.exports = (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  // Only needed while editing letters, so it's off on the live site: seal on a staging deploy (same key)
+  if (process.env.VERCEL_ENV === 'production') { res.statusCode = 404; return res.end('{"status":"off"}'); }
   if (req.method !== 'POST') { res.statusCode = 405; return res.end('{"status":"method"}'); }
   const body = req.body || {};
   const ed = body.edits;

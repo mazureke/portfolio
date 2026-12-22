@@ -238,6 +238,14 @@ function moreCards(all, slug) {
       </section>`;
 }
 
+// Tells Google the email lock is a sign-up wall, like the other vault pages. .vault-part marks what the lock covers.
+function wall(title, desc, path, date) {
+  const who = { '@type': 'Person', name: 'Emilie Mazurek', url: SITE + '/about' };
+  return '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: title, description: desc,
+    url: SITE + path, datePublished: date, author: who, isAccessibleForFree: false,
+    hasPart: { '@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: '.vault-part' } }).replace(/</g, '\\u003c') + '</script>';
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -280,13 +288,13 @@ module.exports = async (req, res) => {
         <p class="nl-read">${minutes(letter.text)} min read</p>`;
   const widths = [92, 100, 96, 88, 54, 100, 94, 90, 98, 62];
   const unlock = open ? '' : `
-        <div class="nl-lock" id="nlLock">
+        <div class="nl-lock vault-part" id="nlLock">
         <div class="nl-skel" aria-hidden="true">${Array.from({ length: 40 }, (_, i) => `<i style="width:${widths[i % 10]}%"></i>`).join('')}</div>
         <p class="nl-status" role="status">opening your letter…</p>
         <section class="nl-unlock" id="nlUnlock" aria-labelledby="unlockTitle">
           <h2 id="unlockTitle">pop in your email to read it.</h2>
           <p>Unlock every past letter and get new ones as I send them.</p>
-          <form id="nlUnlockForm" novalidate>
+          <form id="nlUnlockForm" method="post" novalidate>
             <label class="vp-label" for="nlUnlockEmail">your email</label>
             <input class="vp-input" id="nlUnlockEmail" name="email" type="email" autocomplete="email" aria-describedby="nlUnlockError nlUnlockFine" required>
             <p class="vp-error" id="nlUnlockError" role="alert" hidden></p>
@@ -303,5 +311,5 @@ module.exports = async (req, res) => {
   // data-letter tells vault.js this is a letter page: the popup opens with this letter, and unlocking adds the rest of the letter
   const status = ` data-letter="${slug}" data-letter-title="${esc(title)}" data-letter-date="${esc(short(date))}" data-letter-open="${open ? '1' : '0'}"`;
   res.statusCode = 200;
-  return res.end(page({ title: title + ' — newsletters — Emilie Mazurek', desc, path, body, status, open, as, bar: preview ? previewBar(path, as, open) : '' }));
+  return res.end(page({ title: title + ' — newsletters — Emilie Mazurek', desc, path, body, status, open, as, extraHead: wall(title, desc, path, date), bar: preview ? previewBar(path, as, open) : '' }));
 };

@@ -102,7 +102,7 @@
       '<div class="vp-step" data-step="form">' +
         '<h2 class="vp-title" id="vpTitle">the good stuff is in here.</h2>' +
         '<p class="vp-desc" id="vpDesc"></p>' +
-        '<form class="vp-form" novalidate>' +
+        '<form class="vp-form" method="post" novalidate>' +
           '<label class="vp-label" for="vpEmail">your email</label>' +
           '<input class="vp-input" id="vpEmail" name="email" type="email" autocomplete="email" aria-describedby="vpError" required>' +
           '<div class="vp-trap" aria-hidden="true"><label for="vpWebsite">Leave this empty</label><input id="vpWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>' +
@@ -236,7 +236,7 @@
     s.id = 'cf-turnstile-js';
     s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=vaultTurnstileReady';
     s.async = true; s.defer = true;
-    s.onerror = function () { tsState = 'script blocked'; };
+    s.onerror = function () { tsState = 'error script blocked'; var w = tsWaiters; tsWaiters = []; w.forEach(function (fn) { fn(null); }); }; // an ad blocker: don't keep them waiting
     tsState = 'loading';
     document.head.appendChild(s);
   }
@@ -549,6 +549,9 @@
         var input = document.getElementById('nlUnlockEmail'), err = document.getElementById('nlUnlockError');
         var opts = { kind: 'newsletter', title: document.body.getAttribute('data-letter-title') || '', date: document.body.getAttribute('data-letter-date') || '' };
         var setErr = function (m) { err.innerHTML = m; err.hidden = !m; input.setAttribute('aria-invalid', m ? 'true' : 'false'); };
+        // The page was just loaded again because the letter wouldn't open (openLetter's one retry) and it's still locked:
+        // almost always a browser that refuses cookies. Say so, rather than showing the same card with no reason.
+        try { if (sessionStorage.getItem('em_letter_retry')) { sessionStorage.removeItem('em_letter_retry'); setErr("This letter couldn't open. Your browser may be blocking cookies. Allow them for dandydesign.ca, then try again."); input.focus(); } } catch (e) {}
         var started = function () { funnelStep('ask-seen', 'newsletters'); funnelStep('field-start', 'newsletters'); };
         input.addEventListener('input', function () { setErr(''); started(); });
         input.addEventListener('pointerdown', started);

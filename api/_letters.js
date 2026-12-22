@@ -56,8 +56,10 @@ function clean(html) {
 }
 
 // ── Loading (cached for an hour per warm function) ──
-let cache = null;
-const TTL = 60 * 60 * 1000;
+// Kit down or slow (Dec 22, 2026): the last good copy keeps being served and Kit is tried again a minute later.
+// Visitors who arrive together share one request, so a busy moment doesn't use up Kit's limit (shared with signups).
+let cache = null, inFlight = null;
+const TTL = 60 * 60 * 1000, RETRY = 60 * 1000;
 let source = async function fromKit() {
   const res = await fetch('https://api.kit.com/v4/broadcasts?status=completed&per_page=100', {
     headers: { 'X-Kit-Api-Key': process.env.KIT_API_KEY || '', Accept: 'application/json' },
@@ -68,13 +70,22 @@ let source = async function fromKit() {
   const byId = new Map((data.broadcasts || []).map(b => [b.id, b.content || '']));
   return LETTERS.map(([slug, id]) => ({ slug, html: byId.get(id) || '' }));
 };
-function setSource(fn) { source = fn; cache = null; } // tests only
+function setSource(fn, keep) { source = fn; inFlight = null; if (!keep) cache = null; else if (cache) cache.at = 0; } // tests only
 
 // Each letter with Emilie's step 3 cuts and fixes applied (api/_letter-edits.js). Letters she left off the
 // site (edits._off) aren't loaded at all. Without the edits, nothing loads: better no letters than letters
 // with sponsor blocks and old offers back in.
 async function load() {
   if (cache && Date.now() - cache.at < TTL) return cache.letters;
+  if (!inFlight) inFlight = fresh().finally(() => { inFlight = null; });
+  try { return await inFlight; } catch (e) {
+    if (!cache) throw e;
+    console.error('letters: Kit unavailable, serving the last good copy: ' + (e && e.message));
+    cache.at = Date.now() - TTL + RETRY;
+    return cache.letters;
+  }
+}
+async function fresh() {
   const ed = LE.edits();
   if (!ed) throw new Error('letter edits unavailable');
   const off = new Set(ed._off || []);
