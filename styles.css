@@ -597,6 +597,10 @@ a.resource-card:hover .resource-card-arrow { transform: translate(3px,-3px); opa
 
 /* ── Arrow text links ("← back to the vault", "Get the skill →") ──
    Demi + darkest text. Hover and press underline it, the same way the sort menu does. The weight never changes, so nothing shifts. */
+/* Search highlight (Emilie, Dec 21, 2026): the browser's own find-in-page yellow, not a brand colour,
+   so a match reads as highlighted text, the way Ctrl+F shows it. Mark / MarkText are the system colours for it. */
+mark.search-hit { background: Mark; color: MarkText; padding: 0; border-radius: 0; }
+
 .text-link { font-size: var(--fs-small); font-weight: 600; color: var(--dark); text-decoration: none; text-underline-offset: 4px; }
 a.text-link:hover, a.text-link:active, .res-card-cta:hover { text-decoration: underline; }
 a.text-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
@@ -650,6 +654,27 @@ html.vp-open { overflow: hidden; }
 .vp-card-name { font-size: var(--fs-h4); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; color: var(--dark); }
 .vp-card-desc { font-size: var(--fs-small); line-height: 1.65; color: var(--text-2); }
 .vp-card-img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--line); display: block; }
+/* Newsletters: the letter they clicked, drawn like the issue page (white sheet, letterhead, date on the right),
+   with two more letters behind it. Built at real token sizes and scaled down as one picture, like the Vault fan.
+   It runs off the bottom of the picture, so it reads as a letter you haven't opened yet. */
+.vp-letters { position: relative; width: 100%; height: 100%; }
+.vp-sheet {
+  position: absolute; top: 48px; left: 50%; width: 400px; height: 320px; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 12px; padding: var(--space-m) var(--space-l);
+  background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-card);
+  box-shadow: 0 8px 20px rgba(26, 26, 26, 0.08); transform-origin: top center;
+}
+.vp-sheet--front { transform: translateX(-50%) rotate(-2deg) scale(0.58); z-index: 1; }
+.vp-sheet--back { padding-top: 120px; }
+.vp-sheet--l { transform: translateX(-50%) translateX(-132px) translateY(22px) rotate(-8deg) scale(0.5); }
+.vp-sheet--r { transform: translateX(-50%) translateX(132px) translateY(22px) rotate(7deg) scale(0.5); }
+.vp-sheet-head { display: flex; align-items: center; gap: 12px; padding-bottom: var(--space-s); border-bottom: 1px solid var(--line); margin-bottom: var(--space-xs); }
+.vp-sheet-head img { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; }
+.vp-sheet-from { font-size: var(--fs-small); line-height: 1.4; color: var(--text-2); white-space: nowrap; }
+.vp-sheet-from strong { display: block; color: var(--dark); font-weight: 700; }
+.vp-sheet-date { margin-left: auto; font-size: var(--fs-small); color: var(--text-3); white-space: nowrap; }
+.vp-sheet-title { font-size: var(--fs-h3); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; color: var(--dark); margin: 0 0 var(--space-xs); text-wrap: balance; }
+.vp-sheet-line { display: block; flex-shrink: 0; height: 9px; border-radius: var(--radius-pill); background: var(--beige); }
 
 /* Newsletters: the letter they clicked, drawn like the issue page (white sheet, letterhead, date on the right),
    with two more letters behind it. Built at real token sizes and scaled down as one picture, like the Vault fan.

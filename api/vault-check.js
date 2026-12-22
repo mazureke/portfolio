@@ -1,5 +1,5 @@
 // POST /api/vault-check  { email, token, website }
-// Called when someone presses "unlock the vault" in the Vault popup.
+// Called when someone presses "unlock" in the Vault popup.
 //   200 { status: 'open' }                              confirmed subscriber: open the Vault
 //   200 { status: 'inbox', provider, poll }             new or unconfirmed: show "check your inbox"
 //   400 { status: 'invalid' }                           not an email address
@@ -7,6 +7,7 @@
 //                                                       (8 per 10 min, or 3 per hour without a Cloudflare pass)
 
 const v = require('./_vault');
+const P = require('./_pass');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return v.send(res, 405, { status: 'method' });
@@ -33,7 +34,8 @@ module.exports = async (req, res) => {
     state = null; // Kit didn't answer: fall through to "check your inbox"
   }
 
-  if (state === 'active') return v.send(res, 200, { status: 'open' });
+  // Confirmed: open, and hand this browser the reader pass for the letters (the real lock, Dec 22)
+  if (state === 'active') { P.give(res); return v.send(res, 200, { status: 'open' }); }
 
   try {
     // New or previously unsubscribed people sign up through the form (Kit sends the confirm email).

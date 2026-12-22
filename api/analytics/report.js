@@ -117,7 +117,9 @@ f AS (
     bool_or(label = 'result' AND target = 'new') AS rn, bool_or(label = 'result' AND target = 'existing') AS re,
     bool_or(label = 'ask-seen' AND target = 'banner') AS sb, bool_or(label = 'ask-seen' AND target = 'popup') AS sp,
     bool_or(label = 'field-start' AND target = 'banner') AS cb, bool_or(label = 'field-start' AND target = 'popup') AS cp,
-    bool_or(label = 'submit' AND target = 'banner') AS db, bool_or(label = 'submit' AND target = 'popup') AS dp
+    bool_or(label = 'submit' AND target = 'banner') AS db, bool_or(label = 'submit' AND target = 'popup') AS dp,
+    bool_or(label = 'ask-seen' AND target = 'newsletters') AS sn, bool_or(label = 'field-start' AND target = 'newsletters') AS cn,
+    bool_or(label = 'submit' AND target = 'newsletters') AS dn
   FROM ev WHERE kind = 'vault' AND lts >= $4::timestamp AND lts < $5::timestamp GROUP BY session_id
 )
 SELECT
@@ -129,7 +131,10 @@ SELECT
   (count(*) FILTER (WHERE a AND b AND c AND d AND re AND NOT rn))::int AS got_existing,
   (count(*) FILTER (WHERE a AND sb))::int AS saw_banner, (count(*) FILTER (WHERE a AND sp))::int AS saw_popup,
   (count(*) FILTER (WHERE a AND cb))::int AS started_banner, (count(*) FILTER (WHERE a AND cp))::int AS started_popup,
-  (count(*) FILTER (WHERE a AND db))::int AS submitted_banner, (count(*) FILTER (WHERE a AND dp))::int AS submitted_popup
+  (count(*) FILTER (WHERE a AND db))::int AS submitted_banner, (count(*) FILTER (WHERE a AND dp))::int AS submitted_popup,
+  -- Newsletters (letter pages' popup and the signup card, Dec 22, 2026): they never pass the locked Vault, so no "a" here
+  (count(*) FILTER (WHERE sn))::int AS saw_newsletters, (count(*) FILTER (WHERE sn AND cn))::int AS started_newsletters,
+  (count(*) FILTER (WHERE sn AND cn AND dn))::int AS submitted_newsletters
 FROM f`;
 // The funnel's daily trend: per day a visit first reached the locked Vault, how many reached it and how many got in.
 const FUNNEL_DAILY = `${BASE},
@@ -260,9 +265,9 @@ module.exports = async (req, res) => {
         steps: { reached: r.reached || 0, saw: r.saw || 0, started: r.started || 0, submitted: r.submitted || 0,
           gotNew: r.got_new || 0, gotExisting: r.got_existing || 0 },
         ways: {
-          saw: { banner: r.saw_banner || 0, popup: r.saw_popup || 0 },
-          started: { banner: r.started_banner || 0, popup: r.started_popup || 0 },
-          submitted: { banner: r.submitted_banner || 0, popup: r.submitted_popup || 0 }
+          saw: { banner: r.saw_banner || 0, popup: r.saw_popup || 0, newsletters: r.saw_newsletters || 0 },
+          started: { banner: r.started_banner || 0, popup: r.started_popup || 0, newsletters: r.started_newsletters || 0 },
+          submitted: { banner: r.submitted_banner || 0, popup: r.submitted_popup || 0, newsletters: r.submitted_newsletters || 0 }
         },
         stops, daily: days, confirmLink: (link[0] && link[0].n) || 0, kitNew: kit, kitError
       };

@@ -54,6 +54,8 @@ Order of preference: pink, mint, periwinkle, purple, coral.
   - Caught my eye → purple
   - Needs email → neutral (`--off-white` fill, `--line` outline)
 - **Home case study pills** are neutral (white, grey outline).
+- **Search "mentions" chip** (newsletters search, Emilie, Dec 21, 2026): neutral like the home pills: white, a `--line` outline (the card stroke), `--dark` text, a lock for locked browsers. One chip per word ("mentions usability", then "interviews"), so nothing is cut off on a phone.
+- **Search highlights** (Emilie, Dec 21, 2026): matched words use the browser's own find-in-page yellow (`mark.search-hit` in `styles.css`: the `Mark` and `MarkText` system colours), not a brand colour, so they read as highlighted text, the way Ctrl+F shows it. The one place a non-brand colour is allowed.
 
 ### Focus
 - Focus rings and selected outlines are 2px near-black (`--focus`), on every element.
@@ -121,7 +123,7 @@ Write it into the HTML text, not CSS, so names keep their capitals.
 - **Every clickable link is `--dark`** (menu, footer, section menus, "view →", arrow links). Never a grey link or CTA unless Emilie asks. Grey is for text you read, not text you click.
   - **The one exception: links in small print** (the "Privacy" link under a form's button, Emilie, Dec 21, 2026) take the grey of the text around them, Book weight, always underlined so they still read as links. Hover and press thicken the underline.
 - **Arrow text links** ("← back to the vault", "Get the skill →"): `.text-link`. Demi, `--dark`. Hover and press add an underline (4px offset), the same as the sort menu. The weight never changes. On a card, only the link itself underlines, not the whole card hover.
-- **Form fields:** never placeholder text inside a field (it reads as already filled in). A visible label goes above the field; hints, errors and small print go below it. A form's button always goes under its field, full width, never joined to the field (Emilie's rules, Dec 20, 2026).
+- **Form fields:** never placeholder text inside a field (it reads as already filled in). **The one exception is a search box** (Emilie, Dec 21, 2026): no label above it; the words sit inside as a placeholder (`--text-3`), with a screen-reader-only label. A visible label goes above the field; hints, errors and small print go below it. A form's button always goes under its field, full width, never joined to the field (Emilie's rules, Dec 20, 2026).
 - **Buttons:** rounded rectangles by default (`--radius-sm`, 8px), the same shape as inputs and the search box. Pill buttons only in special cases. The main button is solid near-black; the secondary button is white with a `--line` outline.
 - **Icon buttons** (close ×, mobile menu, cards-per-row picker): the pattern is the UX portfolios column picker. A 40px square with 8px corners (`--radius-sm`), no border and no fill, just the icon. Hover: `--off-white` fill and the icon goes `--dark`. Press: scale to 0.95. Focus: the 2px `--focus` ring. Selected (where there is one): white with a 1.5px `--dark` inset outline. On a dark surface (the toast), hover is a faint white fill instead.
 - **Close (×) buttons** follow the icon button pattern. Where it sits beside content, the top of the icon lines up with the top line of that content (e.g. the top of the first tag or the title).

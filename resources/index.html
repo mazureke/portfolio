@@ -308,6 +308,124 @@
     body:not(.vault-locked) .vault-lock { display: none; }
     .res-tab--vault.active .vault-lock { color: rgba(255, 255, 255, 0.85); }
 
+    /* ── Newsletters: every letter she's sent, newest first. Cards are public; a click opens the popup until the
+       browser is unlocked (one unlock covers the Vault and the letters). Same card as the rest of Resources. ── */
+    .nl-card .nl-date { font-size: var(--fs-small); line-height: 1.4; color: var(--text-3); margin-bottom: var(--space-xs); }
+    .nl-card .res-card-name { text-wrap: balance; }
+    .nl-card .nl-meta { display: flex; align-items: center; gap: 6px; margin-top: var(--space-s); font-size: var(--fs-small); line-height: 1.4; color: var(--text-3); }
+    /* ── Featured newest letter (Emilie's pick, Dec 21, 2026: layout c): the newest letter across two columns with the
+       letter picture on top, and a "get the next one." signup card beside it (like Codecademy and Hashnode on Mobbin).
+       Unlocked browsers don't see the signup, so the next letter takes its place. Everything is a plain card while searching. */
+    .nl-feature-media, .nl-feature-tag, .nl-cta { display: none; }
+    .nl-card--feature { grid-column: span 2; }
+    .nl-card--feature .nl-feature-media { display: block; position: relative; overflow: hidden; order: -2; height: 240px; margin-bottom: var(--space-m); border-radius: var(--radius-sm);
+      background: var(--mint-tint); border: 1px solid var(--line); } /* mint so the white letter stands out from the white card; the cards' neutral stroke (Emilie, Dec 21, 2026) */
+    .nl-feature-media .vp-sheet { top: 40px; }
+    .nl-feature-media .vp-sheet--back { height: 230px; padding-top: 90px; } /* shorter back letters, so the colour shows under them */
+    .nl-feature-media .vp-sheet--front { transform: translateX(-50%) rotate(-2deg) scale(0.68); }
+    .nl-feature-media .vp-sheet--l { transform: translateX(-50%) translateX(-196px) translateY(34px) rotate(-9deg) scale(0.5); }
+    .nl-feature-media .vp-sheet--r { transform: translateX(-50%) translateX(196px) translateY(34px) rotate(8deg) scale(0.5); }
+    .nl-card--feature .nl-feature-tag { display: inline-block; order: -1; align-self: flex-start; margin-bottom: var(--space-s); }
+    .nl-card--feature .res-card-name { font-size: var(--fs-h2); letter-spacing: -0.02em; line-height: 1.2; }
+    .nl-card--feature .res-card-desc { font-size: var(--fs-body); line-height: 1.6; color: var(--text-2); flex: 0 1 auto; }
+    .nl-card--feature .nl-cta { display: block; margin-top: var(--space-m); align-self: flex-start; }
+    .nl-card--feature:hover .nl-cta { text-decoration: underline; }
+    .nl-signup { display: flex; flex-direction: column; justify-content: center; padding: var(--space-l); background: var(--pink-tint); border: 1px solid var(--pink); border-radius: var(--radius-card); }
+    body:not(.vault-locked) .nl-signup { display: none; }
+    body:not(.vault-locked) .nl-card--feature { grid-column: 1 / -1; } /* no signup beside it: the newest letter takes the whole row */
+    .nl-signup h3 { font-size: var(--fs-h3); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: var(--space-xs); }
+    .nl-signup > p { font-size: var(--fs-small); line-height: 1.65; color: var(--text-2); margin-bottom: var(--space-m); text-wrap: pretty; }
+    .nl-signup form { display: flex; flex-direction: column; gap: var(--space-xs); }
+    .nl-signup .vp-btn { width: 100%; padding-inline: var(--space-s); white-space: nowrap; } /* "subscribe to the newsletter" stays on one line down to 320px */
+    .nl-signup .vault-ask-fine { margin-top: var(--space-xs); }
+    .nl-signup .vp-error::before { content: "! "; font-weight: 700; color: var(--coral); }
+    body.nl-searching .nl-signup { display: none !important; }
+    body.nl-searching .nl-card--feature { grid-column: auto; }
+    body.nl-searching .nl-card--feature .nl-feature-media, body.nl-searching .nl-card--feature .nl-feature-tag, body.nl-searching .nl-card--feature .nl-cta { display: none; }
+    body.nl-searching .nl-card--feature .res-card-name { font-size: var(--fs-h4); letter-spacing: -0.02em; line-height: normal; }
+    body.nl-searching .nl-card--feature .res-card-desc { font-size: var(--fs-small); line-height: 1.65; color: var(--muted); flex: 1; }
+    @media (max-width: 1279px) { .nl-card--feature, .nl-signup { grid-column: 1 / -1; } } /* two columns or one: each gets a full row */
+    @media (max-width: 639px) {
+      .nl-card--feature .res-card-name { font-size: var(--fs-h3); }
+      .nl-card--feature .nl-feature-media { height: 180px; }
+      .nl-feature-media .vp-sheet--front { transform: translateX(-50%) rotate(-2deg) scale(0.6); }
+      .nl-signup { padding: var(--space-m); }
+    }
+
+    /* ── The other letters (her pick, Dec 21, 2026): grouped under year headings, each one a full-width card row
+       (date | title and description | read time), a hybrid of Substack's archive and the site's cards. ── */
+    .nl-year { grid-column: 1 / -1; font-size: var(--fs-h4); font-weight: 800; line-height: 1.4; color: var(--dark); margin-top: var(--space-m); }
+    .nl-year[hidden] { display: none; }
+    .nl-card:not(.nl-card--feature) {
+      grid-column: 1 / -1; display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; column-gap: var(--space-m); row-gap: 4px; align-items: baseline;
+      padding: var(--space-m) calc(var(--space-l) + var(--space-m)) var(--space-m) var(--space-l);
+      margin-top: calc(var(--space-xs) - var(--space-s)); /* rows sit 8px apart, closer than the 16px grid gap */
+    }
+    .nl-year + .nl-card { margin-top: 0; }
+    .nl-card:not(.nl-card--feature) .nl-date { grid-column: 1; grid-row: 1; margin: 0; }
+    .nl-card:not(.nl-card--feature) .res-card-name { grid-column: 2; grid-row: 1; margin: 0; }
+    .nl-card:not(.nl-card--feature) .res-card-desc { grid-column: 2; grid-row: 2; }
+    .nl-card:not(.nl-card--feature) .nl-meta { grid-column: 3; grid-row: 1; margin: 0; white-space: nowrap; align-items: baseline; } /* the row lines up on the text, not the lock icon */
+    .nl-card:not(.nl-card--feature) .res-card-arrow { top: var(--space-m); right: var(--space-m); }
+    @media (max-width: 639px) {
+      .nl-card:not(.nl-card--feature) { grid-template-columns: minmax(0, 1fr) auto; padding: var(--space-m); }
+      .nl-card:not(.nl-card--feature) .nl-date { grid-column: 1; grid-row: 1; }
+      .nl-card:not(.nl-card--feature) .nl-meta { grid-column: 2; grid-row: 1; padding-right: var(--space-m); }
+      .nl-card:not(.nl-card--feature) .res-card-name { grid-column: 1 / -1; grid-row: 2; margin-top: 4px; }
+      .nl-card:not(.nl-card--feature) .res-card-desc { grid-column: 1 / -1; grid-row: 3; }
+    }
+
+    /* Search results (Dec 21, 2026): matched words use the shared .search-hit (browser find yellow, styles.css);
+       "mentions figma" is a neutral chip (white, card stroke) under the description; unlocked, a sentence from the letter */
+    .nl-why { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-xs); }
+    .nl-why[hidden] { display: none; }
+    .nl-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; font-size: var(--fs-small); line-height: 1.4; color: var(--dark);
+      background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-pill); white-space: nowrap; }
+    .nl-chip svg { flex-shrink: 0; color: var(--text-2); }
+    .nl-why.nl-snip { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      gap: 0; font-size: var(--fs-small); line-height: 1.6; color: var(--dark); }
+    .nl-card:not(.nl-card--feature) .nl-why { grid-column: 2; grid-row: 3; }
+    @media (max-width: 639px) { .nl-card:not(.nl-card--feature) .nl-why { grid-column: 1 / -1; grid-row: 4; } }
+    /* Locked browsers see a quiet lock by the read time (Emilie, Dec 21, 2026); unlocked browsers don't */
+    .nl-lock, .nl-sr-lock { display: none; }
+    body.vault-locked .nl-lock { display: block; flex-shrink: 0; color: var(--text-3); }
+    body.vault-locked .nl-sr-lock { display: inline; }
+
+    /* Search: filters the letters as you type (titles and descriptions). Visible label above, no placeholder, button-shaped box. */
+    .nl-tools[hidden] { display: none; }
+    .nl-tools { display: flex; align-items: center; justify-content: space-between; gap: var(--space-s); }
+    .nl-tools .pf-status { white-space: normal; text-wrap: pretty; }
+    .nl-card .nl-date { white-space: nowrap; }
+    .nl-search { display: flex; flex-direction: column; gap: var(--space-xs); width: min(100%, 360px); }
+    .nl-search input::placeholder { color: var(--text-3); opacity: 1; } /* the one placeholder on the site (Emilie, Dec 21, 2026): a search box needs no label above it */
+    .nl-search-box { position: relative; }
+    .nl-search-box > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-3); pointer-events: none; }
+    .nl-search input {
+      width: 100%; height: 38px; box-sizing: border-box; padding: 0 44px 0 40px; /* the side menu's row height, so the tops line up */ font: inherit; font-size: var(--fs-small); color: var(--dark);
+      background: var(--white); border: 1.5px solid var(--line); border-radius: var(--radius-sm); -webkit-appearance: none; appearance: none;
+    }
+    .nl-search input::-webkit-search-cancel-button { display: none; }
+    .nl-search input:hover { border-color: var(--text-3); }
+    .nl-search input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--dark); }
+    .nl-clear { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); color: var(--text-3); }
+    .nl-clear[hidden] { display: none; }
+    .nl-clear svg { width: 16px; height: 16px; }
+    .nl-clear:hover { background: var(--off-white); color: var(--dark); }
+    .nl-clear:active { transform: translateY(-50%) scale(0.95); }
+    .nl-clear:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+
+    .nl-empty { padding: var(--space-xl) 0; font-size: var(--fs-body); line-height: 1.6; color: var(--text-2); }
+    .nl-empty[hidden] { display: none; }
+    .nl-empty button { font: inherit; font-weight: 700; color: var(--dark); text-decoration: underline; text-underline-offset: 4px; padding: 0; }
+    .nl-empty button:hover, .nl-empty button:active { text-decoration-thickness: 2px; }
+    @media (max-width: 639px) {
+      .nl-tools { flex-direction: column; align-items: stretch; gap: var(--space-xs); }
+      .nl-search { width: 100%; }
+      .nl-search input { height: 44px; } /* phones: 44px touch target */
+      .nl-clear { width: 40px; height: 40px; }
+    }
+
+
     .vault-sr-only {
       position: absolute;
       width: 1px; height: 1px;
@@ -360,6 +478,7 @@
               <li><a href="?area=vault" class="res-area res-area--vault" data-area="vault" data-panel="tab-vault" data-gated id="vaultTab"><span class="res-area-name">the vault<svg class="vault-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" fill="none"/></svg><span class="vault-sr-only vault-lock-label"> (subscribers only)</span></span></a></li>
               <li><a href="?area=tools" class="res-area" data-area="tools" data-panel="tab-tools" aria-current="page"><span>my tool stack</span></a></li>
               <li><a href="?area=courses" class="res-area" data-area="courses" data-panel="tab-courses"><span>courses &amp; learning</span></a></li>
+              <li><a href="?area=newsletters" class="res-area" data-area="newsletters" data-panel="tab-newsletters"><span>newsletters</span></a></li>
             </ul>
           </nav>
 
@@ -369,6 +488,7 @@
               <option value="vault">the vault</option>
               <option value="tools">my tool stack</option>
               <option value="courses">courses &amp; learning</option>
+              <option value="newsletters">newsletters</option>
             </select>
           </div>
         </aside>
@@ -416,6 +536,17 @@
                   </div>
                 </div>
               </div>
+            </div>
+            <div class="nl-tools" id="nlTools" hidden>
+              <div class="nl-search" role="search">
+                <label for="nlSearch" class="vault-sr-only">search the letters</label>
+                <div class="nl-search-box">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  <input id="nlSearch" type="search" placeholder="search the letters" autocomplete="off" spellcheck="false" aria-controls="nlGrid" aria-describedby="nlStatus">
+                  <button type="button" class="nl-clear" id="nlClear" aria-label="Clear search" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4 4 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+                </div>
+              </div>
+              <p class="pf-status" id="nlStatus" aria-live="polite">showing 19 letters</p>
             </div>
           </div>
 
@@ -566,6 +697,158 @@
           </div>
 
         </div>
+      </div>
+
+      <!-- NEWSLETTERS (public cards; reading one needs an email) -->
+      <div id="tab-newsletters" class="res-tab-panel" hidden>
+        <h2 class="vault-sr-only">newsletters</h2>
+        <div class="res-grid nl-grid" id="nlGrid">
+          <article class="res-card nl-card" data-slug="christmas-is-coming-early" data-date="2026-12-16">
+            <em class="res-card-arrow" aria-hidden="true">→</em>
+            <p class="nl-date"><time datetime="2026-12-16">Dec 16, 2026</time></p>
+            <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/christmas-is-coming-early" data-analytics="newsletter:christmas-is-coming-early">christmas is coming early</a></h3>
+            <p class="res-card-desc">A confession, a 404, and the free resources I promised you</p>
+            <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">4 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
+          </article>
+          <div class="nl-signup" id="nlSignup">
+            <h3>never miss a letter.</h3>
+            <p>New ones land in your inbox as I send them, and every past letter unlocks&nbsp;too.</p>
+            <form id="nlSignupForm" novalidate>
+              <label class="vp-label" for="nlSignupEmail">your email</label>
+              <input class="vp-input" id="nlSignupEmail" name="email" type="email" autocomplete="email" aria-describedby="nlSignupError nlSignupFine" required>
+              <p class="vp-error" id="nlSignupError" role="alert" hidden></p>
+              <button class="vp-btn" type="submit" data-analytics="newsletters-signup">subscribe to the newsletter</button>
+              <p class="vault-ask-fine" id="nlSignupFine">Already subscribed? Use the same email.<br>Unsubscribe any time. <a href="/privacy">Privacy</a></p>
+            </form>
+          </div>
+          <article class="res-card nl-card" data-slug="i-m-going-to-config-except-i-m-not" data-date="2026-06-10">
+            <em class="res-card-arrow" aria-hidden="true">→</em>
+            <p class="nl-date"><time datetime="2026-06-10">Jun 10, 2026</time></p>
+            <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/i-m-going-to-config-except-i-m-not" data-analytics="newsletter:i-m-going-to-config-except-i-m-not">I&#x27;m going to Config... except I&#x27;m not</a></h3>
+            <p class="res-card-desc">A story about asking for what you want, getting more than you expected, and still having it fall apart.</p>
+            <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">4 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
+          </article>
+          <article class="res-card nl-card" data-slug="the-design-process-is-dead" data-date="2026-03-30">
+            <em class="res-card-arrow" aria-hidden="true">→</em>
+            <p class="nl-date"><time datetime="2026-03-30">Mar 30, 2026</time></p>
+            <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/the-design-process-is-dead" data-analytics="newsletter:the-design-process-is-dead">the design process is dead (and I think I&#x27;m okay with it?)</a></h3>
+            <p class="res-card-desc">I&#x27;m going to start sharing the tools that have changed my workflow. Not the hyped ones — the ones I reach for every single day.</p>
+            <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">7 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
+          </article>
+          <article class="res-card nl-card" data-slug="if-accessible-design-gave-a-participation-trophy" data-date="2025-04-08">
+            <em class="res-card-arrow" aria-hidden="true">→</em>
+            <p class="nl-date"><time datetime="2025-04-08">Apr 8, 2025</time></p>
+            <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/if-accessible-design-gave-a-participation-trophy" data-analytics="newsletter:if-accessible-design-gave-a-participation-trophy">if accessible design gave a participation trophy</a></h3>
+            <p class="res-card-desc">Hip-hip hooray..?</p>
+            <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">4 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
+          </article>
+          <article class="res-card nl-card" data-slug="the-slack-message-that-made-my-stomach-drop" data-date="2025-03-25">
+            <em class="res-card-arrow" aria-hidden="true">→</em>
+            <p class="nl-date"><time datetime="2025-03-25">Mar 25, 2025</time></p>
+            <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/the-slack-message-that-made-my-stomach-drop" data-analytics="newsletter:the-slack-message-that-made-my-stomach-drop">the Slack message that made my stomach drop</a></h3>
+            <p class="res-card-desc">The simple (but critical) mistake I made and how you can avoid it.</p>
+            <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">4 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
+          </article>
+          <article class="res-card nl-card" data-slug="the-not-so-glamorous-life-of-a-digital-nomad" data-date="2025-02-12">
+            <em class="res-card-arrow" aria-hidden="true">→</em>
+            <p class="nl-date"><time datetime="2025-02-12">Feb 12, 2025</time></p>
+            <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/the-not-so-glamorous-life-of-a-digital-nomad" data-analytics="newsletter:the-not-so-glamorous-life-of-a-digital-nomad">the not-so glamorous life of a digital nomad</a></h3>
+            <p class="res-card-desc">As much as I love designing (and I do love my job), there&#x27;s something I love even more–to travel.</p>
+            <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">9 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
+          </article>
+          <article class="res-card nl-card" data-slug="i-can-t-believe-i-m-still-struggling-with-this" data-date="2025-01-30">
+            <em class="res-card-arrow" aria-hidden="true">→</em>
+            <p class="nl-date"><time datetime="2025-01-30">Jan 30, 2025</time></p>
+            <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/i-can-t-believe-i-m-still-struggling-with-this" data-analytics="newsletter:i-can-t-believe-i-m-still-struggling-with-this">I can&#x27;t believe I&#x27;m still struggling with this.</a></h3>
+            <p class="res-card-desc">If my impostor syndrome could just chill out a bit that&#x27;d be 👌🏻</p>
+            <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">5 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
+          </article>
+          <article class="res-card nl-card" data-slug="struggles-of-a-senior-designer" data-date="2024-11-13">
+            <em class="res-card-arrow" aria-hidden="true">→</em>
+            <p class="nl-date"><time datetime="2024-11-13">Nov 13, 2024</time></p>
+            <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/struggles-of-a-senior-designer" data-analytics="newsletter:struggles-of-a-senior-designer">struggles of a senior designer</a></h3>
+            <p class="res-card-desc">My most memorable advice I received as a designer</p>
+            <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">4 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
+          </article>
+          <article class="res-card nl-card" data-slug="it-s-time-for-a-change" data-date="2024-10-29">
+            <em class="res-card-arrow" aria-hidden="true">→</em>
+            <p class="nl-date"><time datetime="2024-10-29">Oct 29, 2024</time></p>
+            <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/it-s-time-for-a-change" data-analytics="newsletter:it-s-time-for-a-change">it&#x27;s time for a change</a></h3>
+            <p class="res-card-desc">Are you along for the ride?</p>
+            <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">5 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
+          </article>
+          <article class="res-card nl-card" data-slug="i-make-how-much" data-date="2024-09-04">
+            <em class="res-card-arrow" aria-hidden="true">→</em>
+            <p class="nl-date"><time datetime="2024-09-04">Sep 4, 2024</time></p>
+            <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/i-make-how-much" data-analytics="newsletter:i-make-how-much">I make how much??</a></h3>
+            <p class="res-card-desc">Get paid what you deserve</p>
+            <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">8 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
+          </article>
+          <article class="res-card nl-card" data-slug="are-the-robots-finally-coming-for-our-jobs" data-date="2024-07-02">
+            <em class="res-card-arrow" aria-hidden="true">→</em>
+            <p class="nl-date"><time datetime="2024-07-02">Jul 2, 2024</time></p>
+            <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/are-the-robots-finally-coming-for-our-jobs" data-analytics="newsletter:are-the-robots-finally-coming-for-our-jobs">are the robots finally coming for our jobs? 🤖</a></h3>
+            <p class="res-card-desc">An honest reflection on Figma AI</p>
+            <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">4 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
+          </article>
+          <article class="res-card nl-card" data-slug="hindsight-is-20-20" data-date="2024-06-19">
+            <em class="res-card-arrow" aria-hidden="true">→</em>
+            <p class="nl-date"><time datetime="2024-06-19">Jun 19, 2024</time></p>
+            <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/hindsight-is-20-20" data-analytics="newsletter:hindsight-is-20-20">hindsight is 20/20</a></h3>
+            <p class="res-card-desc">Exploring the three main topics I wish my bootcamp would have taught me,</p>
+            <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">4 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
+          </article>
+          <article class="res-card nl-card" data-slug="roast-my-portfolio" data-date="2024-06-04">
+            <em class="res-card-arrow" aria-hidden="true">→</em>
+            <p class="nl-date"><time datetime="2024-06-04">Jun 4, 2024</time></p>
+            <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/roast-my-portfolio" data-analytics="newsletter:roast-my-portfolio">roast my portfolio 🔥</a></h3>
+            <p class="res-card-desc">Top three things to include in your case study</p>
+            <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">5 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
+          </article>
+          <article class="res-card nl-card" data-slug="the-other-side-of-hiring" data-date="2024-05-22">
+            <em class="res-card-arrow" aria-hidden="true">→</em>
+            <p class="nl-date"><time datetime="2024-05-22">May 22, 2024</time></p>
+            <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/the-other-side-of-hiring" data-analytics="newsletter:the-other-side-of-hiring">🪙 the other side of hiring</a></h3>
+            <p class="res-card-desc">Revealing common mistakes you might not realize you&#x27;re making.</p>
+            <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">10 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
+          </article>
+          <article class="res-card nl-card" data-slug="the-dark-side-of-linkedin" data-date="2024-05-09">
+            <em class="res-card-arrow" aria-hidden="true">→</em>
+            <p class="nl-date"><time datetime="2024-05-09">May 9, 2024</time></p>
+            <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/the-dark-side-of-linkedin" data-analytics="newsletter:the-dark-side-of-linkedin">the dark side of LinkedIn 🌚</a></h3>
+            <p class="res-card-desc">The less talked about negatives when it comes to posting on LinkedIn</p>
+            <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">7 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
+          </article>
+          <article class="res-card nl-card" data-slug="the-reverse-uno" data-date="2024-04-23">
+            <em class="res-card-arrow" aria-hidden="true">→</em>
+            <p class="nl-date"><time datetime="2024-04-23">Apr 23, 2024</time></p>
+            <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/the-reverse-uno" data-analytics="newsletter:the-reverse-uno">the reverse uno 🔄</a></h3>
+            <p class="res-card-desc">Get recruiters coming to you.</p>
+            <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">5 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
+          </article>
+          <article class="res-card nl-card" data-slug="fyi-i-do-other-things-besides-design-and-you-should-too" data-date="2024-04-02">
+            <em class="res-card-arrow" aria-hidden="true">→</em>
+            <p class="nl-date"><time datetime="2024-04-02">Apr 2, 2024</time></p>
+            <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/fyi-i-do-other-things-besides-design-and-you-should-too" data-analytics="newsletter:fyi-i-do-other-things-besides-design-and-you-should-too">FYI: I do other things besides design and you should too</a></h3>
+            <p class="res-card-desc">Recently I was a guest on Guy Segal&#x27;s new podcast Design Downtime.</p>
+            <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">3 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
+          </article>
+          <article class="res-card nl-card" data-slug="critiquing-my-first-case-study" data-date="2024-02-27">
+            <em class="res-card-arrow" aria-hidden="true">→</em>
+            <p class="nl-date"><time datetime="2024-02-27">Feb 27, 2024</time></p>
+            <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/critiquing-my-first-case-study" data-analytics="newsletter:critiquing-my-first-case-study">critiquing my first case study 🫣</a></h3>
+            <p class="res-card-desc">This week I&#x27;m putting myself on blast.</p>
+            <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">3 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
+          </article>
+          <article class="res-card nl-card" data-slug="my-top-ten-most-asked-questions" data-date="2024-02-13">
+            <em class="res-card-arrow" aria-hidden="true">→</em>
+            <p class="nl-date"><time datetime="2024-02-13">Feb 13, 2024</time></p>
+            <h3 class="res-card-name"><a class="res-card-link nl-link" href="/newsletters/my-top-ten-most-asked-questions" data-analytics="newsletter:my-top-ten-most-asked-questions">📝 my top ten most-asked questions</a></h3>
+            <p class="res-card-desc">Answering the questions every aspiring designer wants to know.</p>
+            <p class="nl-meta"><svg class="nl-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><span class="nl-meta-text">5 min read</span><span class="vault-sr-only nl-sr-lock">, subscribers only</span></p>
+          </article>
+        </div>
+        <p class="nl-empty" id="nlEmpty" hidden></p>
       </div>
 
       <!-- THE VAULT (gated) -->
@@ -741,6 +1024,7 @@
   </footer>
 
   <script src="/nav.js"></script>
+  <script src="/letter-search.js"></script>
   <script>
     // Cards: a click anywhere on a card opens its title link ("redundant click"), unless the visitor is selecting text
     document.querySelectorAll('.res-card').forEach(card => {
@@ -766,7 +1050,7 @@
     const boxes = Array.from(filtersEl.querySelectorAll('input[type="checkbox"]'));
     const vaultGrid = document.querySelector('#tab-vault .res-grid');
     const vaultCards = Array.from(vaultGrid.querySelectorAll('.res-card'));
-    const AREAS = ['tools', 'courses', 'vault'];
+    const AREAS = ['tools', 'courses', 'newsletters', 'vault'];
     const state = { area: 'tools' };
 
     function isUnlocked() { return window.Vault ? window.Vault.isUnlocked() : false; }
@@ -969,11 +1253,40 @@
       params.delete('key');
       params.set('area', state.area);
       params.delete('cat');
+      if (state.area !== 'newsletters') params.delete('q'); // the newsletters search only belongs to that area
       history.replaceState(null, '', location.pathname + '?' + params.toString());
     }
 
+    // ── The intro under the title changes with the area (Emilie, Dec 21, 2026: option B). Her own words, split from
+    //    the page's original intro, plus her signup line for newsletters. The intro keeps the height of the longest one
+    //    at the current width, so the page doesn't jump when you switch areas. ──
+    const AREA_LEADS = {
+      vault: 'My stash of favourite freebies.',
+      tools: 'The tools I actually use.',
+      courses: 'Courses worth the money.',
+      newsletters: 'Lessons from my work as a senior designer, shared as I learn them.'
+    };
+    const pageLead = document.querySelector('.page-hero .page-lead');
+    const glue = t => { const w = t.split(' '); return w.length <= 3 ? w.join('\u00a0') : w.slice(0, -3).join(' ') + ' ' + w.slice(-3).join('\u00a0'); }; // last 3 words wrap together (BRAND.md)
+    function holdLeadHeight() {
+      if (!pageLead) return;
+      const probe = pageLead.cloneNode(false);
+      probe.style.cssText = 'position:absolute;visibility:hidden;left:-9999px;min-height:0;width:' + pageLead.getBoundingClientRect().width + 'px';
+      probe.setAttribute('aria-hidden', 'true');
+      pageLead.after(probe);
+      let tallest = 0;
+      Object.values(AREA_LEADS).forEach(t => { probe.textContent = glue(t); tallest = Math.max(tallest, probe.getBoundingClientRect().height); });
+      probe.remove();
+      pageLead.style.minHeight = tallest + 'px';
+    }
+    function setLead(area) { if (pageLead && AREA_LEADS[area]) pageLead.textContent = glue(AREA_LEADS[area]); }
+    let leadTimer = 0;
+    window.addEventListener('resize', () => { clearTimeout(leadTimer); leadTimer = setTimeout(holdLeadHeight, 100); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(holdLeadHeight); // measure again once Avant Garde has loaded
+
     function setArea(area, opts) {
       if (!AREAS.includes(area)) area = 'tools';
+      setLead(area);
       const preview = area === 'vault' && document.body.classList.contains('vault-locked');
       document.body.classList.toggle('vault-preview', preview);
       state.area = area;
@@ -983,9 +1296,11 @@
       areaSelect.value = area;
       resPanels.forEach(p => { p.hidden = p.id !== 'tab-' + area; });
       filtersEl.hidden = area !== 'vault'; // shown while locked too: any control there opens the popup (see below)
+      document.getElementById('nlTools').hidden = area !== 'newsletters';
       if (area !== 'vault' || preview) boxes.forEach(b => { b.checked = false; });
       applyFilters();
       if (preview) layoutPreview(); else clearPreview();
+      if (area === 'newsletters') searchLetters(); // keep what's typed in the search after switching areas
       if (!opts || opts.sync !== false) syncUrl();
       return true;
     }
@@ -1055,6 +1370,243 @@
     document.addEventListener('click', () => closeMenus(false));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus(true); });
 
+    // ── Newsletters: a locked browser gets the popup with a picture of the letter they clicked ──
+    document.getElementById('tab-newsletters').addEventListener('click', e => {
+      const card = e.target.closest('.nl-card');
+      if (!card || isUnlocked() || !window.Vault) return;
+      e.preventDefault(); e.stopPropagation();
+      // A click on the card's body goes through its title link, so analytics counts it as newsletter:<slug>
+      if (!e.target.closest('a')) { card.querySelector('.nl-link').click(); return; }
+      // Unlocking takes them straight to the letter they clicked (Dec 22: the letter pages exist now)
+      window.Vault.open('/newsletters/' + card.dataset.slug, {
+        kind: 'newsletter',
+        title: card.querySelector('.nl-link').textContent.trim(),
+        date: card.querySelector('.nl-date').textContent.trim()
+      });
+    }, true);
+
+    const nlCards = Array.from(document.querySelectorAll('#tab-newsletters .nl-card'));
+    // ── Featured newest letter: the first card gets the letter picture, a tag and a "read the letter" cue,
+    //    with the signup card beside it (layout c, her pick). ──
+    (function featured() {
+      if (!nlCards.length) return;
+      const top = nlCards[0];
+      top.classList.add('nl-card--feature');
+      const media = document.createElement('div'); media.className = 'nl-feature-media'; media.setAttribute('aria-hidden', 'true');
+      media.innerHTML = window.Vault && window.Vault.letters ? window.Vault.letters(top.querySelector('.nl-link').textContent.trim(), top.querySelector('.nl-date').textContent.trim()) : '';
+      const tag = document.createElement('span'); tag.className = 'res-gate nl-feature-tag'; tag.textContent = 'Newest letter';
+      const cta = document.createElement('span'); cta.className = 'text-link nl-cta'; cta.setAttribute('aria-hidden', 'true'); cta.textContent = 'read the letter →';
+      top.prepend(tag); top.prepend(media); top.append(cta);
+    })();
+    // Year headings above the other letters (newest first)
+    const nlYears = [];
+    (function years() {
+      let year = '';
+      // The newest letter's year gets a heading too; it only shows while searching, when that letter is a plain row
+      const fy = nlCards[0] && nlCards[0].dataset.date.slice(0, 4);
+      if (fy) { const h = document.createElement('h3'); h.className = 'nl-year nl-year--feature'; h.textContent = fy; h.hidden = true; nlCards[0].before(h); nlYears.push(h); }
+      nlCards.slice(1).forEach(c => {
+        const y = c.dataset.date.slice(0, 4);
+        if (y !== year) { year = y; const h = document.createElement('h3'); h.className = 'nl-year'; h.textContent = y; c.before(h); nlYears.push(h); }
+      });
+    })();
+
+    // Signup beside the newest letter: the same Kit check as the popup, which shows the result
+    (function signup() {
+      const form = document.getElementById('nlSignupForm'); if (!form) return;
+      const input = document.getElementById('nlSignupEmail'), err = document.getElementById('nlSignupError');
+      const setErr = m => { err.textContent = m; err.hidden = !m; input.setAttribute('aria-invalid', m ? 'true' : 'false'); };
+      // Funnel steps for backstage, way in "newsletters": saw the card (most of it on screen for a second), started typing
+      const step = l => { if (window.Vault && window.Vault.step) window.Vault.step(l, 'newsletters'); };
+      const started = () => { step('ask-seen'); step('field-start'); };
+      input.addEventListener('input', () => { setErr(''); started(); });
+      input.addEventListener('pointerdown', started);
+      let seenTimer = 0;
+      if ('IntersectionObserver' in window) new IntersectionObserver(en => en.forEach(x => {
+        clearTimeout(seenTimer);
+        if (x.isIntersecting && !isUnlocked() && state.area === 'newsletters') seenTimer = setTimeout(() => step('ask-seen'), 1000);
+      }), { threshold: 0.6 }).observe(document.getElementById('nlSignup'));
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const email = input.value.trim();
+        if (!window.Vault.validEmail(email)) { setErr('Please enter a valid email address.'); input.focus(); return; }
+        setErr('');
+        window.Vault.submitEmail(email, null, { kind: 'newsletter', title: nlCards[0].querySelector('.nl-link').textContent.trim(), date: nlCards[0].querySelector('.nl-date').textContent.trim() });
+      });
+    })();
+
+    // ── Search the letters (Dec 21, 2026, her calls; plan doc "Search inside the letters") ──
+    // Titles and descriptions are matched here; the letters' text is searched on the server (/api/letters-search),
+    // so no locked text reaches the page. Matching rules live in /letter-search.js, shared with the server.
+    // While searching: best match first (title, then description, then most mentions; newer wins a tie), no year
+    // headings, a total in the status line, matched words highlighted. A letter that only matches inside shows
+    // "mentions figma" (locked) or a sentence from the letter (unlocked, staging only until the real lock).
+    const LS = window.LetterSearch;
+    const nlSearch = document.getElementById('nlSearch'), nlClear = document.getElementById('nlClear');
+    const nlStatus = document.getElementById('nlStatus'), nlEmpty = document.getElementById('nlEmpty');
+    const nlGrid = document.getElementById('nlGrid');
+    const nlOrder = Array.from(nlGrid.children); // the page's own order, put back when the search is cleared
+    const lockSvg = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg>';
+    nlCards.forEach(c => {
+      const a = c.querySelector('.nl-link'), d = c.querySelector('.res-card-desc');
+      c._a = a; c._d = d; c._title = a.textContent; c._desc = d.textContent;
+      c._tt = LS.tokens(c._title); c._dt = LS.tokens(c._desc);
+      c._slug = c.dataset.slug;
+      const why = document.createElement('p'); why.className = 'nl-why'; why.hidden = true; d.after(why); c._why = why;
+    });
+    // Paint text with <mark>s, built from text nodes (never HTML from the server)
+    function paint(el, text, ranges) {
+      el.textContent = '';
+      let at = 0;
+      ranges.forEach(([s, e]) => {
+        if (s < at) return;
+        if (s > at) el.append(text.slice(at, s));
+        const m = document.createElement('mark'); m.className = 'search-hit'; m.textContent = text.slice(s, e); el.append(m);
+        at = e;
+      });
+      if (at < text.length) el.append(text.slice(at));
+    }
+    const quote = w => '“' + w + '”';
+    const joinWords = ws => ws.length < 2 ? ws.join('') : ws.slice(0, -1).join(', ') + ' and ' + ws[ws.length - 1];
+
+    let server = null, serverKey = '', serverFailed = '', ctrl = null, fetchTimer = 0, trackTimer = 0, tracked = '';
+    function keyOf(words) { return words.join(' '); }
+    function fetchBody(words) {
+      const key = keyOf(words);
+      if (ctrl) ctrl.abort();
+      ctrl = new AbortController();
+      const url = '/api/letters-search?q=' + encodeURIComponent(key) + (isUnlocked() ? '&full=1' : '');
+      const mine = ctrl, giveUp = setTimeout(() => mine.abort('timeout'), 6000); // a hung server falls back to titles
+      fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' } })
+        .finally(() => clearTimeout(giveUp))
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(data => { server = data; serverKey = key + (isUnlocked() ? '|u' : ''); serverFailed = ''; render(true); })
+        .catch(err => { if (err && err.name === 'AbortError' && mine.signal.reason !== 'timeout') return; serverFailed = key; render(true); });
+    }
+
+    function render(announce) {
+      const raw = nlSearch.value;
+      const words = LS.parse(raw);
+      const searching = words.length > 0;
+      nlClear.hidden = !raw;
+      document.body.classList.toggle('nl-searching', searching);
+      if (nlCards[0]) nlCards[0].classList.toggle('nl-card--feature', !searching); // while searching, the newest letter is a plain row
+      const key = keyOf(words);
+      const have = searching && serverKey === key + (isUnlocked() ? '|u' : '') && server;
+      const body = new Map(have ? server.letters.map(l => [l.slug, l]) : []);
+      const typos = have ? server.typos : words.map(() => false);
+      // How to write each word: as typed (so "AI" keeps its capitals), or the corrected word for a typo
+      const typed = new Map(); LS.tokens(raw).forEach(t => { if (!typed.has(t.w)) typed.set(t.w, raw.slice(t.start, t.end).replace(/['’]s$/i, '')); });
+      const shown = words.map((w, i) => have && server.typos[i] ? server.shown[i] : (typed.get(w) || w));
+      const ms = words.map((w, i) => LS.matcher(w, typos[i]));
+      const results = [];
+      nlCards.forEach(c => {
+        c._a.dataset.analytics = (searching ? 'newsletter-search:' : 'newsletter:') + c._slug;
+        if (!searching) {
+          c.hidden = false; c._a.textContent = c._title; c._d.textContent = c._desc; c._why.hidden = true;
+          return;
+        }
+        const b = body.get(c._slug);
+        const inT = ms.map(m => c._tt.some(m)), inD = ms.map(m => c._dt.some(m)), inB = words.map((w, i) => !!(b && b.has[i]));
+        const ok = words.every((w, i) => inT[i] || inD[i] || inB[i]);
+        c.hidden = !ok;
+        if (!ok) return;
+        paint(c._a, c._title, LS.ranges(c._tt, words, typos));
+        paint(c._d, c._desc, LS.ranges(c._dt, words, typos));
+        // Words found only inside the letter: say so (locked), or show where (unlocked, when the server sends a sentence)
+        const inside = words.map((w, i) => i).filter(i => !inT[i] && !inD[i] && inB[i]);
+        const why = c._why;
+        why.className = 'nl-why'; why.textContent = '';
+        if (inside.length && b && b.snippet && isUnlocked()) {
+          why.className = 'nl-why nl-snip';
+          paint(why, b.snippet.text, b.snippet.marks);
+          why.hidden = false;
+        } else if (inside.length) {
+          // One chip per word, so none gets cut off on a phone: [🔒 mentions usability] [interviews]
+          inside.forEach((i, n) => {
+            const chip = document.createElement('span'); chip.className = 'nl-chip';
+            if (n === 0 && !isUnlocked()) chip.insertAdjacentHTML('afterbegin', lockSvg);
+            if (n > 0) { const sep = document.createElement('span'); sep.className = 'vault-sr-only'; sep.textContent = ', '; chip.append(sep); } // read as "mentions usability, interviews"
+            chip.append((n === 0 ? 'mentions ' : '') + shown[i]);
+            why.append(chip);
+          });
+          why.hidden = false;
+        } else why.hidden = true;
+        let score = 0;
+        words.forEach((w, i) => { score += (inT[i] ? 30 : 0) + (inD[i] ? 10 : 0); });
+        score += Math.min(b ? b.hits : 0, 10);
+        results.push({ c, score });
+      });
+      // Order: the page's own order when not searching; best match first while searching
+      if (searching) {
+        results.sort((x, y) => y.score - x.score || (y.c.dataset.date > x.c.dataset.date ? 1 : y.c.dataset.date < x.c.dataset.date ? -1 : 0));
+        nlGrid.append(...results.map(r => r.c));
+      } else {
+        nlGrid.append(...nlOrder);
+      }
+      nlYears.forEach(h => { h.hidden = searching || h.classList.contains('nl-year--feature'); });
+      // Status (announced): wait for the server's answer so it's said once; titles-only if the server can't answer
+      const settled = !searching || have || serverFailed === key;
+      if (announce !== false && settled) {
+        const n = results.length;
+        nlStatus.textContent = !searching ? 'showing ' + nlCards.length + ' letters'
+          : n === 0 ? 'no letters found'
+          : n + (n === 1 ? ' letter mentions ' : ' letters mention ') + joinWords(shown.map(quote));
+      }
+      nlEmpty.hidden = !searching || !settled || results.length > 0;
+      if (!nlEmpty.hidden) {
+        nlEmpty.textContent = 'No letters mention ' + quote(raw.trim()) + '. Try ';
+        ['portfolio', 'LinkedIn', 'AI', 'interviews'].forEach((t, i, all) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = t;
+          b.addEventListener('click', () => { nlSearch.value = t; onInput(); nlSearch.focus(); });
+          nlEmpty.append(b, i < all.length - 2 ? ', ' : i === all.length - 2 ? ' or ' : ', ');
+        });
+        const clr = document.createElement('button'); clr.type = 'button'; clr.textContent = 'clear the search'; clr.addEventListener('click', clearSearch);
+        nlEmpty.append('or ', clr, '.');
+      }
+      if (settled && searching) trackSearch(key, results.length);
+    }
+    // Backstage: that a search happened and whether it found anything (never the words), once it's been still for a moment
+    function trackSearch(key, n) {
+      clearTimeout(trackTimer);
+      trackTimer = setTimeout(() => {
+        if (key === tracked || keyOf(LS.parse(nlSearch.value)) !== key) return;
+        tracked = key;
+        (window.emq = window.emq || []).push({ kind: 'search', label: 'newsletters', target: n ? 'results' : 'none' });
+      }, 1500);
+    }
+    // Keep the search in the address, so back and shared links keep it
+    function syncSearchUrl() {
+      const p = new URLSearchParams(location.search);
+      const v = nlSearch.value.trim();
+      if (v) p.set('q', v); else p.delete('q');
+      const qs = p.toString();
+      history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+    }
+    // While the letters are being searched, the results on screen stay put and the status says so (the server
+    // answers in about 0.15s, or about 0.8s the first time); then everything updates at once.
+    function onInput() {
+      const words = LS.parse(nlSearch.value);
+      clearTimeout(fetchTimer);
+      nlClear.hidden = !nlSearch.value;
+      if (words.length) {
+        const key = keyOf(words);
+        if (serverKey === key + (isUnlocked() ? '|u' : '') && server) render(true);
+        else {
+          if (nlStatus.textContent !== 'searching…') nlStatus.textContent = 'searching…'; // said once, not on every key
+          fetchTimer = setTimeout(() => fetchBody(words), 180);
+        }
+      } else { if (ctrl) ctrl.abort(); render(true); }
+      syncSearchUrl();
+    }
+    function searchLetters() { onInput(); } // called by setArea when the newsletters area opens
+    function clearSearch() { nlSearch.value = ''; onInput(); nlSearch.focus(); }
+    nlSearch.addEventListener('input', onInput);
+    nlSearch.addEventListener('keydown', e => { if (e.key === 'Escape' && nlSearch.value) { e.stopPropagation(); clearSearch(); } });
+    nlClear.addEventListener('click', clearSearch);
+    (function fromUrl() { const q = new URLSearchParams(location.search).get('q'); if (q) nlSearch.value = q.slice(0, 100); })();
+
+
     // ── On load: unlock via secret link or remembered flag, then read ?area=&cat= ──
     (function init() {
       const params = new URLSearchParams(location.search);
@@ -1068,6 +1620,7 @@
       }
       const area = params.get('area') || (isUnlocked() ? 'vault' : 'tools');
       if (area === 'vault' && params.get('cat')) boxes.forEach(b => { if (b.dataset.group === 'cat' && b.value === params.get('cat')) b.checked = true; });
+      holdLeadHeight();
       const opened = setArea(area, { sync: cameWithKey });
       if (!opened) setArea('tools', { sync: false });
     })();

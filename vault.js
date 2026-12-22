@@ -35,6 +35,15 @@
   var arrivedWithKey = hasKey() && !remembered();
   var unlocked = previewAs === 'subscriber' || (previewAs !== 'new' && (remembered() || hasKey()));
   if (hasKey()) remember();
+  // A letter page (/newsletters/<slug>, Dec 22, 2026) has the real lock: the server decides from the reader pass
+  // (api/_pass.js) and says so in data-letter-open. The browser note and ?key= can't open it.
+  var letterPage = document.body && document.body.getAttribute('data-letter');
+  var hadVaultNote = false;
+  if (letterPage) {
+    hadVaultNote = previewAs !== 'new' && previewAs !== 'opening' && remembered();
+    unlocked = document.body.getAttribute('data-letter-open') === '1';
+    if (unlocked) remember(); // so Resources treats this browser as unlocked too
+  }
   document.documentElement.classList.toggle('vault-locked', !unlocked);
 
   /* ── Markup ───────────────────────────────────────────────── */
@@ -267,13 +276,17 @@
   function freshToken() { if (window.turnstile && tsWidget !== undefined) window.turnstile.reset(tsWidget); }
 
   /* ── Submit ───────────────────────────────────────────────── */
+  // A letter page's own card (submitInline) shows its progress and errors itself; the popup only opens for the inbox step
+  var inline = null;
   function setError(html) {
+    if (inline) { inline.error(html); return; }
     var el = root.querySelector('#vpError');
     el.innerHTML = html;
     el.hidden = !html;
     root.querySelector('#vpEmail').setAttribute('aria-invalid', html ? 'true' : 'false');
   }
   function busy(on) {
+    if (inline) { inline.busy(on); return; }
     var btn = root.querySelector('.vp-form .vp-btn');
     btn.disabled = on;
     btn.classList.toggle('is-busy', on);
@@ -286,7 +299,7 @@
     var input = root.querySelector('#vpEmail');
     var email = input.value.trim();
     var way = viaBanner ? 'banner' : 'popup';
-    if (!EMAIL_RE.test(email)) { funnelStep('stop', 'format', true); setError('Please enter a valid email address.'); input.focus(); return; }
+    if (!EMAIL_RE.test(email)) { funnelStep('stop', 'format', true); setError('Please enter a valid email address.'); if (!inline) input.focus(); return; }
     funnelStep('submit', way, true);
     setError('');
     busy(true);
@@ -302,7 +315,7 @@
       freshToken();
       if (data.status === 'open') { answered = true; funnelStep('result', 'existing', true); unlock(kind === 'newsletter' ? 'welcome back 👋 your letters are open.' : 'welcome back 👋 the vault is open.'); return; }
       if (data.status === 'inbox') { answered = true; funnelStep('result', 'new', true); showInbox(email, data); return; }
-      if (data.status === 'invalid') { funnelStep('stop', 'format', true); setError('Please enter a valid email address.'); input.focus(); return; }
+      if (data.status === 'invalid') { funnelStep('stop', 'format', true); setError('Please enter a valid email address.'); if (!inline) input.focus(); return; }
       if (data.status === 'slow') { funnelStep('stop', 'too-many', true); setError('Too many tries. Wait a few minutes, then try again.'); return; }
       funnelStep('stop', 'error', true);
       setError(FALLBACK);
@@ -331,6 +344,7 @@
     root.querySelector('#vpInboxNote').hidden = true;
     root.querySelector('[data-vp-confirmed]').hidden = !data.poll;
     showStep('inbox');
+    if (inline) { var o = inline.opts; inline = null; viaBanner = true; open(location.pathname, o); answered = true; }
     root.querySelector('#vpInboxTitle').focus();
     pollToken = data.poll;
     if (pollToken) startPolling();
@@ -394,10 +408,79 @@
     if (cta) cta.remove();
     lastFocus = null;
     if (root && !root.hidden) close();
+    // The server sent this browser its reader pass with the answer: a letter page adds the rest of the letter in place,
+    // and a card click on Resources goes to its letter (the note shows after that page loads).
+    if (letterPage) { openLetter(message, true); return; }
+    if (goTo && /^\/newsletters\//.test(goTo)) {
+      try { sessionStorage.setItem('em_letter_toast', message || ''); sessionStorage.setItem('em_letter_reveal', '1'); localStorage.removeItem('em_vault_next'); } catch (e) {}
+      location.href = goTo;
+      return;
+    }
     if (message) toast(message);
     document.dispatchEvent(new CustomEvent('vault:unlocked'));
     // A card click started this: take them straight to the page they wanted (this browser is remembered now)
     if (goTo && goTo !== location.pathname) { try { localStorage.removeItem('em_vault_next'); } catch (e) {} location.href = goTo; }
+  }
+
+  /* ── A letter page opens without a reload (her call, Dec 22, 2026) ──
+     The page is fetched again with the reader pass, and only what comes after the opening is added, fading in where the
+     placeholder lines were. Everything already on screen stays put, and so does the scroll. */
+  // toTop: after typing an email they're down at the card, so glide up to the start of the letter (her call, Dec 22).
+  // Returning browsers, let in by themselves, stay where they are.
+  function openLetter(message, toTop) {
+    unlocked = true; remember();
+    var root_ = document.documentElement, lock = document.getElementById('nlLock'), scrim = document.getElementById('nlScrim'), body = document.querySelector('.nl-body');
+    var hadFocus = lock && lock.contains(document.activeElement) || document.activeElement === document.body && document.body.classList.contains('nl-focused');
+    return fetch(location.pathname, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('letter ' + r.status); return r.text(); }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html'), full = doc.querySelector('.nl-body');
+      if (doc.body.getAttribute('data-letter-open') !== '1' || !full || !lock) throw new Error('still locked');
+      var have = body.children.length, next = Array.prototype.slice.call(full.children);
+      for (var i = 0; i < have; i++) if (!next[i] || next[i].textContent !== body.children[i].textContent) throw new Error('opening differs');
+      var first = null, y = window.scrollY;
+      lock.style.top = lock.offsetTop + 'px';
+      next.slice(have).forEach(function (el) { var n = document.importNode(el, true); n.classList.add('nl-in'); body.appendChild(n); first = first || n; });
+      body.classList.remove('is-teaser');
+      document.body.setAttribute('data-letter-open', '1');
+      document.body.classList.remove('nl-focused');
+      if (root_.classList.contains('nl-opening') && document.getElementById('nlUnlock')) document.getElementById('nlUnlock').remove(); // never shown to them, so it mustn't fade past
+      lock.classList.add('is-leaving'); if (scrim) scrim.classList.add('is-leaving');
+      setTimeout(function () { lock.remove(); if (scrim) scrim.remove(); }, 350);
+      root_.classList.remove('nl-opening', 'vault-locked');
+      if (window.scrollY !== y) window.scrollTo(0, y);
+      if (location.search) history.replaceState(null, '', location.pathname);
+      var title = document.querySelector('.nl-title'), target = toTop ? title : hadFocus ? first : null;
+      if (target) { target.tabIndex = -1; target.style.outline = 'none'; target.focus({ preventScroll: true }); }
+      if (toTop) window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      if (message) toast(message);
+      document.dispatchEvent(new CustomEvent('letter:opened', { detail: doc }));
+    }).catch(function () {
+      // Couldn't add it in place: load the page again, once
+      try { if (sessionStorage.getItem('em_letter_retry')) { sessionStorage.removeItem('em_letter_retry'); root_.classList.remove('nl-opening'); unlocked = false; return; } sessionStorage.setItem('em_letter_retry', '1'); sessionStorage.setItem('em_letter_toast', message || ''); } catch (e) {}
+      location.replace(location.pathname);
+    });
+  }
+  // The locked letter freezes around the card at the end of the scroll, the way the vault page does
+  function freezeLetter() {
+    var lock = document.getElementById('nlLock'), card = document.getElementById('nlUnlock'), scrim = document.getElementById('nlScrim');
+    if (!lock || !card || !scrim) return;
+    var frame = 0;
+    function draw() {
+      frame = 0;
+      if (unlocked || document.documentElement.classList.contains('nl-opening')) { document.body.classList.remove('nl-focused'); return; }
+      lock.style.setProperty('--card-h', card.offsetHeight + 'px');
+      var max = document.documentElement.scrollHeight - window.innerHeight, ramp = Math.min(280, max);
+      var t = ramp > 0 ? Math.max(0, Math.min(1, (window.scrollY - (max - ramp)) / ramp)) : 0;
+      scrim.style.opacity = t;
+      document.body.classList.toggle('nl-focused', t > 0.3);
+    }
+    function queue() { if (!frame) frame = requestAnimationFrame(draw); }
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    if ('ResizeObserver' in window) new ResizeObserver(queue).observe(card); // fonts loading or an error message change its height
+    new MutationObserver(queue).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    // Tabbing back to the menu or the back link clears the dimming, so focus is never hidden behind it
+    document.addEventListener('focusin', function (e) { if (document.body.classList.contains('nl-focused') && !card.contains(e.target) && !e.target.closest('.vp, .pv-bar, [class*=toast]')) window.scrollTo(0, 0); });
+    draw();
   }
 
   /* ── Toast: 6 s, pauses on hover or focus, ×, Esc ─────────── */
@@ -438,6 +521,54 @@
   }
 
   function init() {
+    try { var lt = sessionStorage.getItem('em_letter_toast'); if (lt !== null) { sessionStorage.removeItem('em_letter_toast'); if (lt && unlocked) toast(lt); } } catch (e) {}
+    if (letterPage) {
+      // A browser that unlocked the vault before the letters' real lock opens them straight away (her call, Dec 22,
+      // 2026): the invisible Cloudflare check, then /api/letter-pass gives the reader pass and the rest of the
+      // letter fades in. Once per tab, so a browser that won't keep the cookie isn't stuck reloading; if it fails, the card shows.
+      var tried = false; try { tried = sessionStorage.getItem('em_letter_pass_tried') === '1'; } catch (e) {}
+      if (!unlocked && hadVaultNote && !tried) {
+        try { sessionStorage.setItem('em_letter_pass_tried', '1'); } catch (e) {}
+        document.documentElement.classList.add('nl-opening'); // usually already set before first paint (letter.js)
+        var giveUp = function () { document.documentElement.classList.remove('nl-opening'); };
+        build(); loadTurnstile();
+        // One try, at most 5 seconds: if Cloudflare isn't sure, the email card shows instead of a long wait
+        ((/^error/.test(tsState)) ? Promise.resolve(null) : waitForToken(5000)).then(function (t) {
+          if (!t) return giveUp();
+          return fetch('/api/letter-pass', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: t }) })
+            .then(function (r) { if (!r.ok) return giveUp(); return openLetter('welcome back 👋 your letters are open.'); });
+        }).catch(giveUp);
+      }
+      // The unlock card holds its own field (her pick, Dec 22, 2026): the same Kit check as the popup, which then shows
+      // "check your inbox" or lets them straight in. Funnel steps use the way in "newsletters", like the signup card.
+      var form = document.getElementById('nlUnlockForm');
+      if (form && !unlocked) {
+        freezeLetter();
+        var btn = form.querySelector('.vp-btn'), label = btn.textContent;
+        btn.innerHTML = '<span class="vp-btn-text"></span><span class="vp-spinner" aria-hidden="true"></span>'; btn.firstChild.textContent = label;
+        var input = document.getElementById('nlUnlockEmail'), err = document.getElementById('nlUnlockError');
+        var opts = { kind: 'newsletter', title: document.body.getAttribute('data-letter-title') || '', date: document.body.getAttribute('data-letter-date') || '' };
+        var setErr = function (m) { err.innerHTML = m; err.hidden = !m; input.setAttribute('aria-invalid', m ? 'true' : 'false'); };
+        var started = function () { funnelStep('ask-seen', 'newsletters'); funnelStep('field-start', 'newsletters'); };
+        input.addEventListener('input', function () { setErr(''); started(); });
+        input.addEventListener('pointerdown', started);
+        input.addEventListener('focus', function () { build(); loadTurnstile(); }, { once: true }); // the bot check gets a head start
+        var seenTimer = 0;
+        if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { en.forEach(function (x) {
+          clearTimeout(seenTimer);
+          if (x.isIntersecting) seenTimer = setTimeout(function () { funnelStep('ask-seen', 'newsletters'); }, 1000);
+        }); }, { threshold: 0.6 }).observe(document.getElementById('nlUnlock'));
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var email = input.value.trim();
+          if (!EMAIL_RE.test(email)) { setErr('Please enter a valid email address.'); input.focus(); return; }
+          setErr('');
+          submitInline(email, { opts: opts, error: function (m) { setErr(m); if (m) input.focus(); },
+            busy: function (on) { btn.disabled = on; btn.classList.toggle('is-busy', on); btn.setAttribute('aria-busy', on ? 'true' : 'false'); } });
+        });
+      }
+      return; // letter pages have no Vault gate and never open the popup by themselves
+    }
     if (arrivedWithKey) toast('you\u2019re in 🎉 the vault is open.');
     if (!unlocked && (document.querySelector('[data-vault-gate]') || document.body.hasAttribute('data-vault-autoopen'))) funnelStep('locked-view');
     gate();
@@ -458,7 +589,18 @@
     onSubmit({ preventDefault: function () {} });
   }
 
+  // A letter page's card: the same check, with the progress in the card. Only "check your inbox" opens the popup.
+  function submitInline(email, ui) {
+    if (unlocked) return;
+    build(); setKind(ui.opts); loadTurnstile();
+    root.querySelector('#vpEmail').value = email;
+    pendingNext = safeNext(location.pathname);
+    viaBanner = true; inline = ui;
+    onSubmit({ preventDefault: function () {} });
+  }
+
   window.Vault = {
+    openLetter: openLetter,
     isUnlocked: function () { return unlocked; },
     open: open,
     submitEmail: submitEmail,
