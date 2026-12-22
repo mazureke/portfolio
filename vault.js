@@ -455,10 +455,29 @@
   function init() {
     try { var lt = sessionStorage.getItem('em_letter_toast'); if (lt !== null) { sessionStorage.removeItem('em_letter_toast'); if (lt && unlocked) toast(lt); } } catch (e) {}
     if (letterPage) {
-      var btn = document.getElementById('nlUnlock');
-      if (btn && !unlocked) btn.addEventListener('click', function () {
-        open(location.pathname, { kind: 'newsletter', title: document.body.getAttribute('data-letter-title') || '', date: document.body.getAttribute('data-letter-date') || '' });
-      });
+      // The unlock card holds its own field (her pick, Dec 22, 2026): the same Kit check as the popup, which then shows
+      // "check your inbox" or lets them straight in. Funnel steps use the way in "newsletters", like the signup card.
+      var form = document.getElementById('nlUnlockForm');
+      if (form && !unlocked) {
+        var input = document.getElementById('nlUnlockEmail'), err = document.getElementById('nlUnlockError');
+        var opts = { kind: 'newsletter', title: document.body.getAttribute('data-letter-title') || '', date: document.body.getAttribute('data-letter-date') || '' };
+        var setErr = function (m) { err.textContent = m; err.hidden = !m; input.setAttribute('aria-invalid', m ? 'true' : 'false'); };
+        var started = function () { funnelStep('ask-seen', 'newsletters'); funnelStep('field-start', 'newsletters'); };
+        input.addEventListener('input', function () { setErr(''); started(); });
+        input.addEventListener('pointerdown', started);
+        var seenTimer = 0;
+        if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { en.forEach(function (x) {
+          clearTimeout(seenTimer);
+          if (x.isIntersecting) seenTimer = setTimeout(function () { funnelStep('ask-seen', 'newsletters'); }, 1000);
+        }); }, { threshold: 0.6 }).observe(document.getElementById('nlUnlock'));
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var email = input.value.trim();
+          if (!EMAIL_RE.test(email)) { setErr('Please enter a valid email address.'); input.focus(); return; }
+          setErr('');
+          submitEmail(email, location.pathname, opts);
+        });
+      }
       return; // letter pages have no Vault gate and never open the popup by themselves
     }
     if (arrivedWithKey) toast('you\u2019re in 🎉 the vault is open.');

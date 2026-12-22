@@ -83,13 +83,17 @@ const CSS = `
     /* Locked: the opening, a fade, then the unlock card */
     .nl-body.is-teaser { position: relative; }
     .nl-body.is-teaser::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 96px; background: linear-gradient(to bottom, rgba(255,255,255,0), var(--white)); pointer-events: none; }
-    .nl-unlock { margin-top: var(--space-l); padding: var(--space-l); background: var(--periwinkle-tint); border: 1px solid var(--line); border-radius: var(--radius-card); text-align: center; }
-    .nl-unlock h2 { font-size: var(--fs-h3); font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
-    .nl-unlock p { font-size: var(--fs-body); color: var(--text-2); margin-top: var(--space-xs); text-wrap: pretty; }
-    .nl-unlock .vp-btn { margin: var(--space-m) auto 0; width: 100%; max-width: 360px; }
-    .nl-unlock .nl-fine { font-size: var(--fs-small); color: var(--text-2); /* --text-3 is 4.48:1 on the blue tint */ margin-top: var(--space-s); }
-    .nl-unlock .nl-fine a { color: inherit; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
-    .nl-unlock .nl-fine a:hover, .nl-unlock .nl-fine a:active { text-decoration-thickness: 2px; }
+    /* The unlock card: the newsletters signup card's pink stacked form (her pick, Dec 22, 2026), the same parts as
+       the vault popup: title, line, "your email", field, full-width button, grey small print. */
+    .nl-unlock { margin-top: var(--space-l); padding: var(--space-l); background: var(--pink-tint); border: 1px solid var(--pink); border-radius: var(--radius-card); }
+    .nl-unlock h2 { font-size: var(--fs-h3); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: var(--space-xs); text-wrap: balance; }
+    .nl-unlock > p { font-size: var(--fs-small); line-height: 1.65; color: var(--text-2); margin-bottom: var(--space-m); text-wrap: pretty; }
+    .nl-unlock form { display: flex; flex-direction: column; gap: var(--space-xs); }
+    .nl-unlock .vp-btn { width: 100%; padding-inline: var(--space-s); white-space: nowrap; }
+    .nl-unlock .vp-error::before { content: "! "; font-weight: 700; color: var(--coral); }
+    .nl-fine { font-size: var(--fs-small); line-height: 1.6; color: var(--text-3); margin: var(--space-xs) 0 0; text-wrap: pretty; }
+    .nl-fine a { color: inherit; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+    .nl-fine a:hover, .nl-fine a:active { text-decoration-thickness: 2px; }
 
     .nl-error { margin-top: var(--space-xl); font-size: var(--fs-body); color: var(--text-2); }
 
@@ -111,7 +115,7 @@ const CSS = `
       .nl > .page-kicker { margin-left: 12px; }
       .nl-sheet { padding: var(--space-m) 20px var(--space-xl); }
       .nl-letterhead { flex-wrap: wrap; }
-      .nl-unlock { padding: var(--space-m) var(--space-s); }
+      .nl-unlock { padding: var(--space-m); }
       .nl-more { padding: 0 12px; }
     }
     @media (prefers-reduced-motion: reduce) { .nl-card, .nl-card-arrow, .nl-body a.nl-btn { transition: none; } }`;
@@ -212,11 +216,16 @@ module.exports = async (req, res) => {
         <p class="nl-lead">${esc(desc)}</p>
         <p class="nl-read">${minutes(letter.text)} min read</p>`;
   const unlock = open ? '' : `
-        <section class="nl-unlock" aria-labelledby="unlockTitle">
+        <section class="nl-unlock" id="nlUnlock" aria-labelledby="unlockTitle">
           <h2 id="unlockTitle">pop in your email to read it.</h2>
           <p>Unlock every past letter and get new ones as I send them.</p>
-          <button type="button" class="vp-btn" id="nlUnlock" data-analytics="newsletter-unlock:${slug}">unlock this letter</button>
-          <p class="nl-fine">Already subscribed? Use the same email. Unsubscribe any time. <a href="/privacy">Privacy</a></p>
+          <form id="nlUnlockForm" novalidate>
+            <label class="vp-label" for="nlUnlockEmail">your email</label>
+            <input class="vp-input" id="nlUnlockEmail" name="email" type="email" autocomplete="email" aria-describedby="nlUnlockError nlUnlockFine" required>
+            <p class="vp-error" id="nlUnlockError" role="alert" hidden></p>
+            <button class="vp-btn" type="submit" data-analytics="newsletter-unlock:${slug}">unlock this letter</button>
+            <p class="nl-fine" id="nlUnlockFine">Already subscribed? Use the same email.<br>Unsubscribe any time. <a href="/privacy">Privacy</a></p>
+          </form>
         </section>`;
   const body = `<article class="nl-sheet">
         ${head}
