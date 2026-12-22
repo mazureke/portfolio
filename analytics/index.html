@@ -433,16 +433,14 @@
     .bs-gl-bars i { flex: 1; background: var(--purple); border-radius: 3px 3px 0 0; min-width: 2px; }
     .bs-gl-bars i.part { background: var(--purple-tint); outline: 1px dashed var(--purple); outline-offset: -1px; }
     .bs-gl-axis { display: flex; justify-content: space-between; margin-top: 4px; font-size: var(--fs-small); color: var(--text-2); }
-    .bs-donut-wrap { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--space-m); align-items: center; }
-    .bs-donut { width: 112px; height: 112px; display: block; }
-    /* the key hugs its content, so each number sits right after its name (her note, Dec 22) */
-    .bs-key { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 12px minmax(0, max-content) auto auto; column-gap: var(--space-s); row-gap: 8px; align-items: baseline; justify-content: start; font-size: var(--fs-small); }
-    .bs-key li { display: contents; }
-    .bs-key i { width: 12px; height: 12px; border-radius: 3px; align-self: center; }
-    .bs-key .k-name { overflow-wrap: anywhere; }
-    .bs-key .k-n { text-align: right; font-variant-numeric: tabular-nums; }
-    .bs-key .sub { color: var(--text-2); }
-    @media (max-width: 479px) { .bs-donut-wrap { grid-template-columns: minmax(0, 1fr); } .bs-donut { width: 96px; height: 96px; } }
+    .bs-dn { margin-top: var(--space-s); }
+    .bs-dn-svg { display: block; overflow: visible; }
+    .bs-dn-svg text { font-family: inherit; font-size: var(--fs-small); fill: var(--text-2); }
+    .bs-dn-svg .dn-name { font-weight: 700; fill: var(--dark); }
+    .bs-dn-svg .dn-pct { font-size: var(--fs-h4); font-weight: 700; fill: var(--dark); }
+    .bs-dn-svg .lead { fill: none; stroke: var(--text-3); stroke-width: 1; }
+    .bs-dn-svg .seg, .bs-dn-svg .lab { transition: opacity .15s ease; }
+    .bs-dn-svg.is-hl .seg:not(.on), .bs-dn-svg.is-hl .lab:not(.on) { opacity: .25; }
     .bs-gl-strip .sub.up { color: #1E7A55; font-weight: 700; }
     @media (max-width: 639px) { .bs-see { min-height: 44px; } }
 
@@ -1101,10 +1099,14 @@
         d.resources.map(function (r) { var x = resourceName(r.key); return { name: x.name, sub: x.kind ? '(' + x.kind + ')' : '', n: r.n }; }),
         { limit: GLANCE, more: { text: 'see content', go: seeAll('content', 'bsResources', 'resources') } }));
       grid.appendChild(letterGlance());
+      drawDonuts();
     }
-    // A donut and a key, for parts of a whole (her pick, Dec 22): the top 3 plus "other", so the slices add up to all
-    // visits. Colours pass the dataviz checks (3:1 on white, colour-blind safe); 2px white gaps between slices; the key
-    // carries every number, close to its name.
+    // A donut for parts of a whole (her pick, Dec 22): the top 3 plus "other", so the slices add up to all visits.
+    // Each slice has a leader line to its label, name first (her pick of 3, Dec 22): the name in Demi, the share
+    // bigger in Demi, the visit count in grey, so what and how much read before the detail. Every number is always on
+    // screen; hover only fades the other slices. Where the card is too narrow for labels on both sides (phones), the
+    // labels stack beside the donut with a colour square instead of a line. Colours pass the dataviz checks (3:1 on
+    // white, colour-blind safe), with a white gap between slices.
     var DONUT = ['#6347E8', '#1E7A55', '#6B77C8'], DONUT_OTHER = '#D9D9D9';
     function donutCard(id, title, empty, items, more) {
       var go = el('button', { type: 'button', class: 'bs-textbtn bs-see', text: more.text + ' \u2192' });
@@ -1116,23 +1118,89 @@
       var parts = items.slice(0, GLANCE).map(function (it, i) { return { name: it.name, sub: it.sub, n: it.n, color: DONUT[i] }; });
       var rest = total - parts.reduce(function (t, x) { return t + x.n; }, 0);
       if (rest > 0) parts.push({ name: 'other', sub: '', n: rest, color: DONUT_OTHER });
-      var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), R = 15.915, C = 100, gap = parts.length > 1 ? 1.2 : 0, at = 0;
-      svg.setAttribute('viewBox', '0 0 42 42'); svg.setAttribute('class', 'bs-donut'); svg.setAttribute('aria-hidden', 'true');
-      parts.forEach(function (x) {
-        var len = x.n / total * C, c = document.createElementNS(ns, 'circle');
-        c.setAttribute('cx', 21); c.setAttribute('cy', 21); c.setAttribute('r', R); c.setAttribute('fill', 'none'); c.setAttribute('stroke', x.color); c.setAttribute('stroke-width', 7);
-        c.setAttribute('stroke-dasharray', Math.max(0.3, len - gap) + ' ' + (C - Math.max(0.3, len - gap)));
-        c.setAttribute('stroke-dashoffset', 25 - at); // starts at 12 o'clock, clockwise
-        svg.appendChild(c); at += len;
-      });
-      var key = el('ul', { class: 'bs-key', role: 'list' });
-      parts.forEach(function (x) {
-        key.appendChild(el('li', null, [el('i', { style: 'background:' + x.color, 'aria-hidden': 'true' }),
-          el('span', { class: 'k-name' }, [x.name, x.sub ? el('span', { class: 'sub', text: ' ' + x.sub }) : null]),
-          el('span', { class: 'k-n', text: fmt(x.n) }), el('span', { class: 'k-n sub', text: pct(x.n, total) })]));
-      });
-      card.appendChild(el('div', { class: 'bs-donut-wrap' }, [svg, key]));
+      var wrap = el('div', { class: 'bs-dn' });
+      wrap._parts = parts; wrap._total = total;
+      card.appendChild(wrap);
       return card;
+    }
+    function drawDonuts() { Array.prototype.forEach.call(document.querySelectorAll('.bs-dn'), drawDonut); }
+    function wrapWords(s, max) {
+      if (s.length <= max) return [s];
+      var w = s.split(' '), a = '';
+      while (w.length && (a + ' ' + w[0]).trim().length <= max) a = (a + ' ' + w.shift()).trim();
+      if (!a) a = w.shift();
+      return w.length ? [a, w.join(' ')] : [a];
+    }
+    function drawDonut(wrap) {
+      var parts = wrap._parts, total = wrap._total, W = Math.floor(wrap.clientWidth);
+      if (!parts || !W) return;
+      if (!draw(W >= 460)) draw(false);
+      function draw(wide) {
+        wrap.textContent = '';
+        var ns = 'http://www.w3.org/2000/svg';
+        function mk(tag, at, parent, text) { var e = document.createElementNS(ns, tag); for (var k in at) e.setAttribute(k, at[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+        var svg = mk('svg', { width: W, role: 'img', class: 'bs-dn-svg', 'aria-label': parts.map(function (x) {
+          return x.name + (x.sub ? ' ' + x.sub : '') + ': ' + pct(x.n, total) + ', ' + fmt(x.n) + ' visits'; }).join('; ') }, wrap);
+        var r = wide ? 50 : 36, sw = wide ? 16 : 13, ro = r + sw / 2, cx = wide ? W / 2 : ro + 2, gap = parts.length > 1 ? 0.035 : 0;
+        // where each label goes, and how tall it is: name lines (16px apart), then the share line
+        var maxChars = wide ? 18 : Math.max(10, Math.floor((W - cx - ro - 40) / 8));
+        var a = -Math.PI / 2, L = parts.map(function (x, i) {
+          var sweep = x.n / total * Math.PI * 2, mid = a + sweep / 2, o = { i: i, a0: a, a1: a + sweep, mid: mid, lines: wrapWords(x.name, maxChars) };
+          o.h = o.lines.length * 16 + 22; o.right = Math.cos(mid) >= -1e-9; o.y = Math.sin(mid) * (ro + 6); a += sweep; return o;
+        });
+        var top, bottom;
+        if (wide) {
+          [true, false].forEach(function (side) {
+            var S = L.filter(function (m) { return m.right === side; }).sort(function (p, q) { return p.y - q.y; });
+            for (var k = 1; k < S.length; k++) if (S[k].y - S[k - 1].y < S[k - 1].h + 8) S[k].y = S[k - 1].y + S[k - 1].h + 8;
+          });
+          top = Math.min(-ro, Math.min.apply(null, L.map(function (m) { return m.y - 10; })));
+          bottom = Math.max(ro, Math.max.apply(null, L.map(function (m) { return m.y + m.h - 6; })));
+        } else {
+          var stack = L.reduce(function (t, m) { return t + m.h + 10; }, -10), y0 = -stack / 2 + 8;
+          L.forEach(function (m) { m.y = y0; y0 += m.h + 10; });
+          top = Math.min(-ro, -stack / 2); bottom = Math.max(ro, stack / 2);
+        }
+        var cy = 2 - top, H = Math.ceil(bottom - top + 4);
+        svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        var g = mk('g', { 'aria-hidden': 'true' }, svg);
+        parts.forEach(function (x, i) {
+          var m = L[i], a0 = m.a0 + gap / 2, a1 = m.a1 - gap / 2;
+          if (parts.length === 1) { mk('circle', { cx: cx, cy: cy, r: r, fill: 'none', stroke: x.color, 'stroke-width': sw, 'data-i': i, class: 'seg' }, g); return; }
+          var x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0), x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+          mk('path', { d: 'M' + x0 + ' ' + y0 + ' A' + r + ' ' + r + ' 0 ' + (a1 - a0 > Math.PI ? 1 : 0) + ' 1 ' + x1 + ' ' + y1,
+            fill: 'none', stroke: x.color, 'stroke-width': sw, 'data-i': i, class: 'seg' }, g);
+        });
+        L.forEach(function (m) {
+          var x = parts[m.i], lab = mk('g', { 'data-i': m.i, class: 'lab' }, g), ly = cy + m.y, tx, anchor;
+          if (wide) {
+            var sx = cx + (ro + 3) * Math.cos(m.mid), sy = cy + (ro + 3) * Math.sin(m.mid), ex = cx + (ro + 12) * Math.cos(m.mid);
+            var lx = m.right ? cx + ro + 28 : cx - ro - 28;
+            mk('path', { class: 'lead', d: 'M' + sx + ' ' + sy + ' L' + ex + ' ' + ly + ' L' + lx + ' ' + ly }, lab);
+            tx = m.right ? lx + 6 : lx - 6; anchor = m.right ? 'start' : 'end';
+          } else {
+            tx = cx + ro + 34; anchor = 'start';
+            mk('rect', { x: tx - 18, y: ly - 5, width: 10, height: 10, rx: 3, fill: x.color }, lab);
+          }
+          var yb = ly + 5;
+          m.lines.forEach(function (t, k) { mk('text', { x: tx, y: yb + k * 16, 'text-anchor': anchor, class: 'dn-name' }, lab, t); });
+          var sh = mk('text', { x: tx, y: yb + m.lines.length * 16 + 4, 'text-anchor': anchor, class: 'dn-sub' }, lab);
+          mk('tspan', { class: 'dn-pct' }, sh, pct(x.n, total)); mk('tspan', {}, sh, '\u2002' + fmt(x.n) + ' visits');
+        });
+        // labels that would run past the card's edge: use the stacked layout
+        if (wide) {
+          var texts = svg.querySelectorAll('text');
+          for (var t = 0; t < texts.length; t++) { var b = texts[t].getBBox(); if (b.x < 0 || b.x + b.width > W) return false; }
+        }
+        // hover a slice or its label: the others fade (numbers stay on screen either way)
+        function hl(e) {
+          var on = e && e.target.closest ? e.target.closest('[data-i]') : null, i = on ? on.getAttribute('data-i') : null;
+          svg.classList.toggle('is-hl', i != null);
+          Array.prototype.forEach.call(svg.querySelectorAll('[data-i]'), function (n) { n.classList.toggle('on', n.getAttribute('data-i') === i); });
+        }
+        svg.addEventListener('pointerover', hl); svg.addEventListener('pointerleave', function () { hl(null); });
+        return true;
+      }
     }
 
     // Subscribers at a glance (her pick, Dec 22): the list size, new this period, and new per day as small bars,
@@ -1787,7 +1855,8 @@
     }
 
     var resizeTimer;
-    window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (state.data) { periodLabel(state.data); if (state.tab === 'overview') renderChart(state.data); else if (state.tab === 'vault') drawVaultTrend(); else if (state.tab === 'newsletter') renderNewsletter(); } }, 150); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (state.tab === 'overview') drawDonuts(); });
+    window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (state.data) { periodLabel(state.data); if (state.tab === 'overview') { renderChart(state.data); drawDonuts(); } else if (state.tab === 'vault') drawVaultTrend(); else if (state.tab === 'newsletter') renderNewsletter(); } }, 150); });
     $('bsTraffic').addEventListener('change', function (e) { state.traffic = e.target.value; remember(); load(); });
     $('bsRetry').addEventListener('click', load);
     $('bsSignout').addEventListener('click', function () {
