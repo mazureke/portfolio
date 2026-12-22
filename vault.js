@@ -40,7 +40,7 @@
   var letterPage = document.body && document.body.getAttribute('data-letter');
   var hadVaultNote = false;
   if (letterPage) {
-    hadVaultNote = previewAs !== 'new' && remembered();
+    hadVaultNote = previewAs !== 'new' && previewAs !== 'opening' && remembered();
     unlocked = document.body.getAttribute('data-letter-open') === '1';
     if (unlocked) remember(); // so Resources treats this browser as unlocked too
   }
@@ -408,6 +408,7 @@
     if (letterPage || (goTo && /^\/newsletters\//.test(goTo))) {
       try { sessionStorage.setItem('em_letter_toast', message || ''); sessionStorage.setItem('em_letter_reveal', '1'); } catch (e) {}
       if (goTo && goTo !== location.pathname) { try { localStorage.removeItem('em_vault_next'); } catch (e) {} location.href = goTo; }
+      else if (letterPage && previewAs) location.href = location.pathname; // staging's "locked" view: leave it
       else location.reload();
       return;
     }

@@ -135,7 +135,21 @@ const CSS = `
     }
     @media (prefers-reduced-motion: reduce) { .nl-card, .nl-card-arrow, .nl-body a.nl-btn { transition: none; } }`;
 
-function page({ title, desc, path, body, status, robots, extraHead, open }) {
+function previewBar(path, as, open) {
+  const link = (href, name, on) => `<a href="${href}"${on ? ' aria-current="true"' : ''}>${name}</a>`;
+  return `<style>
+    .pv-bar { position: fixed; left: 50%; bottom: var(--space-s); transform: translateX(-50%); z-index: 900; display: flex; align-items: center; gap: 4px; padding: var(--space-xs); background: var(--dark); border-radius: var(--radius-card); font-size: var(--fs-small); white-space: nowrap; }
+    .pv-bar a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--white); font-weight: 700; text-decoration: none; border-radius: var(--radius-sm); }
+    .pv-bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .pv-bar a:active { transform: scale(.98); }
+    .pv-bar a:focus-visible { outline: 2px solid var(--white); outline-offset: -4px; }
+    .pv-bar a[aria-current] { background: var(--white); color: var(--dark); }
+  </style>
+  <nav class="pv-bar" aria-label="Preview only: letter version">${link(path + '?as=new', 'locked', as === 'new' || (!as && !open))}${link(path + '?as=opening', 'opening', as === 'opening')}${link(path, 'unlocked', open)}</nav>${as === 'opening' ? `
+  <script>setTimeout(function(){try{sessionStorage.setItem('em_letter_toast','welcome back 👋 your letters are open.');sessionStorage.setItem('em_letter_reveal','1');}catch(e){}location.replace('${path}');},2200);</script>` : ''}`;
+}
+
+function page({ title, desc, path, body, status, robots, extraHead, open, as, bar }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -157,6 +171,7 @@ function page({ title, desc, path, body, status, robots, extraHead, open }) {
   if(sessionStorage.getItem('em_letter_reveal')){sessionStorage.removeItem('em_letter_reveal');d.classList.add('nl-reveal');}
   if(${open ? 'true' : 'false'})return;
   var note=localStorage.getItem('em_vault_unlocked')==='1'||/[?&]key=/.test(q);
+  if(${as === 'opening' ? 'true' : 'false'}){d.classList.add('nl-opening');return;}
   if(note&&!/[?&]as=new/.test(q)&&sessionStorage.getItem('em_letter_pass_tried')!=='1'){d.classList.add('nl-opening');setTimeout(function(){d.classList.remove('nl-opening');},9000);}}catch(e){}})();</script>
   <link rel="icon" href="/brand_assets/Rainbow Favicon Bold.svg">
   <link rel="stylesheet" href="/styles.css">
@@ -174,6 +189,7 @@ function page({ title, desc, path, body, status, robots, extraHead, open }) {
   ${FOOTER}
   <script src="/nav.js"></script>
   <script src="/vault.js"></script>
+  ${bar || ''}
 </body>
 </html>`;
 }
@@ -227,7 +243,11 @@ module.exports = async (req, res) => {
     }));
   }
 
-  const open = P.valid(req);
+  // Staging only (never drawn on the live site): a bar to swap between the locked, opening and unlocked versions
+  // (her ask, Dec 22, 2026). It can only lock a letter: "unlocked" still needs this browser's own reader pass.
+  const preview = process.env.VERCEL_ENV !== 'production';
+  const as = preview && /^(new|opening)$/.test(String(req.query.as || '')) ? req.query.as : '';
+  const open = !as && P.valid(req);
   const shown = open ? letter.blocks : LB.teaser(letter.blocks);
   const head = `<div class="nl-letterhead">
           <div class="nl-from"><img src="/brand_assets/headshot-pink.jpg" alt="" width="40" height="40"><span><strong>emilie mazurek</strong>ux resources with emilie</span></div>
@@ -257,5 +277,5 @@ module.exports = async (req, res) => {
   // data-letter tells vault.js this is a letter page: the popup opens with this letter, and unlocking reloads it
   const status = ` data-letter="${slug}" data-letter-title="${esc(title)}" data-letter-date="${esc(short(date))}" data-letter-open="${open ? '1' : '0'}"`;
   res.statusCode = 200;
-  return res.end(page({ title: title + ' — newsletters — Emilie Mazurek', desc, path, body, status, open }));
+  return res.end(page({ title: title + ' — newsletters — Emilie Mazurek', desc, path, body, status, open, as, bar: preview ? previewBar(path, as, open) : '' }));
 };
