@@ -40,7 +40,7 @@
   var letterPage = document.body && document.body.getAttribute('data-letter');
   var hadVaultNote = false;
   if (letterPage) {
-    hadVaultNote = previewAs !== 'new' && previewAs !== 'opening' && remembered();
+    hadVaultNote = (!previewAs || previewAs === 'subscriber') && remembered();
     unlocked = document.body.getAttribute('data-letter-open') === '1';
     if (unlocked) remember(); // so Resources treats this browser as unlocked too
   }
@@ -114,6 +114,7 @@
       '<div class="vp-step" data-step="inbox" hidden>' +
         '<h2 class="vp-title" id="vpInboxTitle" tabindex="-1">check your inbox.</h2>' +
         '<p class="vp-desc" id="vpInboxDesc"></p>' +
+        '<button class="vp-btn vp-resend" type="button" hidden><span class="vp-btn-text">send me a new confirm email</span><span class="vp-spinner" aria-hidden="true"></span></button>' +
         '<a class="vp-btn vp-open-mail" href="#" target="_blank" rel="noopener" hidden></a>' +
         '<p class="vp-fine vp-spam">Not there in a minute? Check your spam.</p>' +
         '<p class="vp-error" id="vpInboxNote" role="status" hidden></p>' +
@@ -156,6 +157,7 @@
     root.querySelector('.vp-form').addEventListener('submit', onSubmit);
     root.querySelector('[data-vp-change]').addEventListener('click', function () { stopPolling(); showStep('form'); root.querySelector('#vpEmail').focus(); });
     root.querySelector('[data-vp-confirmed]').addEventListener('click', function () { checkNow(true); });
+    root.querySelector('.vp-resend').addEventListener('click', resend);
     root.querySelector('#vpEmail').addEventListener('input', function () { setError(''); funnelStep('field-start', 'popup'); });
     root.querySelector('#vpEmail').addEventListener('pointerdown', function () { funnelStep('field-start', 'popup'); });
   }
@@ -308,13 +310,14 @@
       return fetch('/api/vault-check', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email, token: token, website: root.querySelector('#vpWebsite').value })
+        body: JSON.stringify({ email: email, token: token, website: root.querySelector('#vpWebsite').value, letter: letterPage || undefined })
       }).then(function (res) { return res.json().catch(function () { return { status: 'error' }; }); });
     }).then(function (data) {
       busy(false);
       freshToken();
-      if (data.status === 'open') { answered = true; funnelStep('result', 'existing', true); unlock(kind === 'newsletter' ? 'welcome back 👋 your letters are open.' : 'welcome back 👋 the vault is open.'); return; }
+      if (data.status === 'open') { answered = true; directLetter = data.letter || null; funnelStep('result', 'existing', true); unlock(kind === 'newsletter' ? 'welcome back 👋 your letters are open.' : 'welcome back 👋 the vault is open.'); return; }
       if (data.status === 'inbox') { answered = true; funnelStep('result', 'new', true); showInbox(email, data); return; }
+      if (data.status === 'undeliverable') { funnelStep('stop', 'undeliverable', true); setError('My emails can\u2019t reach this address. Try a different one.'); if (!inline) input.focus(); return; }
       if (data.status === 'invalid') { funnelStep('stop', 'format', true); setError('Please enter a valid email address.'); if (!inline) input.focus(); return; }
       if (data.status === 'slow') { funnelStep('stop', 'too-many', true); setError('Too many tries. Wait a few minutes, then try again.'); return; }
       funnelStep('stop', 'error', true);
@@ -331,23 +334,55 @@
       try { localStorage.setItem('em_vault_next', JSON.stringify({ p: back, t: Date.now() })); } catch (e) {}
     }
     var who = '<span class="vp-email">' + escapeHtml(email) + '</span>';
-    root.querySelector('#vpInboxDesc').innerHTML = data.returning
-      ? 'Look for my confirm email from howdy@dandydesign.ca at ' + who + '. Its button unlocks ' + copyFor(kind).opens + ' on any device.'
-      : 'I sent a confirm email to ' + who + '. Its button unlocks ' + copyFor(kind).opens + ' on any device.';
+    inboxWho = who;
     var mail = root.querySelector('.vp-open-mail');
     if (data.provider && data.provider.url) {
       mail.href = data.provider.url;
       mail.textContent = 'open ' + data.provider.name;
       mail.setAttribute('aria-label', 'open ' + data.provider.name + ' (opens in new tab)');
-      mail.hidden = false;
-    } else mail.hidden = true;
+    } else mail.removeAttribute('href');
     root.querySelector('#vpInboxNote').hidden = true;
-    root.querySelector('[data-vp-confirmed]').hidden = !data.poll;
+    pollToken = data.poll;
+    inboxView(data.returning && data.poll ? 'ask' : 'sent');
     showStep('inbox');
     if (inline) { var o = inline.opts; inline = null; viaBanner = true; open(location.pathname, o); answered = true; }
     root.querySelector('#vpInboxTitle').focus();
-    pollToken = data.poll;
     if (pollToken) startPolling();
+  }
+  // The inbox step has two looks (Emilie, Dec 22, 2026). 'sent': an email is on its way. 'ask': they signed up before but
+  // never confirmed, so offer a new email instead of sending them digging for the old one. One button at a time.
+  var inboxWho = '';
+  function inboxView(view, fresh) {
+    var ask = view === 'ask', mail = root.querySelector('.vp-open-mail'), btn = root.querySelector('.vp-resend');
+    root.querySelector('#vpInboxTitle').textContent = ask ? 'you\u2019re almost in.' : 'check your inbox.';
+    root.querySelector('#vpInboxDesc').innerHTML = ask
+      ? 'You signed up with ' + inboxWho + ', but it isn\u2019t confirmed yet. I\u2019ll send you a new email with a button that unlocks ' + copyFor(kind).opens + '.'
+      : (fresh ? 'I sent a new confirm email to ' : 'I sent a confirm email to ') + inboxWho + '. Its button unlocks ' + copyFor(kind).opens + ' on any\u00a0device.';
+    btn.hidden = !ask;
+    mail.hidden = ask || !mail.getAttribute('href') || mail.getAttribute('href') === '#';
+    root.querySelector('.vp-spam').hidden = ask;
+    root.querySelector('[data-vp-confirmed]').hidden = ask || !pollToken;
+  }
+  function resend() {
+    var btn = root.querySelector('.vp-resend'), note = root.querySelector('#vpInboxNote'), title = root.querySelector('#vpInboxTitle');
+    function say(m) { note.textContent = m; note.hidden = !m; }
+    if (btn.disabled) return;
+    btn.disabled = true; btn.classList.add('is-busy'); btn.setAttribute('aria-busy', 'true'); say('');
+    fetch('/api/vault-resend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ poll: pollToken }) })
+      .then(function (r) { return r.json(); }).catch(function () { return { status: 'error' }; }).then(function (data) {
+        btn.disabled = false; btn.classList.remove('is-busy'); btn.removeAttribute('aria-busy');
+        if (data.status === 'open') { checkNow(true); return; }
+        if (data.status === 'sent' || data.status === 'used') {
+          funnelStep('resend', data.status, true);
+          inboxView('sent', true); startPolling(); title.focus();
+          if (data.status === 'used') { root.querySelector('#vpInboxDesc').innerHTML = 'I already sent a new confirm email to ' + inboxWho + '. Look for \u201cPlease confirm your email\u201d, or use a different address.'; }
+          return;
+        }
+        funnelStep('resend', 'error', true);
+        if (data.status === 'expired') { stopPolling(); showStep('form'); setError('That took a while, so I need your email again.'); root.querySelector('#vpEmail').focus(); return; }
+        say(data.status === 'slow' ? 'Too many tries. Wait a while, then try again.' : 'I couldn\u2019t send it just now. Try again in a moment.');
+        btn.focus();
+      });
   }
   function startPolling() {
     stopPolling();
@@ -375,9 +410,9 @@
     return fetch('/api/vault-status', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ poll: pollToken })
+      body: JSON.stringify({ poll: pollToken, letter: letterPage || undefined })
     }).then(function (res) { return res.json(); }).then(function (data) {
-      if (data.status === 'open') { stopPolling(); pollToken = null; unlock(kind === 'newsletter' ? 'you’re in 🎉 your letters are open.' : 'you’re in 🎉 the vault is open.'); return false; }
+      if (data.status === 'open') { stopPolling(); pollToken = null; directLetter = data.letter || null; unlock(kind === 'newsletter' ? 'you’re in 🎉 your letters are open.' : 'you’re in 🎉 the vault is open.'); return false; }
       if (byButton) {
         note.textContent = data.status === 'expired'
           ? 'This check timed out. Enter your email again and I’ll take another look.'
@@ -410,7 +445,7 @@
     if (root && !root.hidden) close();
     // The server sent this browser its reader pass with the answer: a letter page adds the rest of the letter in place,
     // and a card click on Resources goes to its letter (the note shows after that page loads).
-    if (letterPage) { openLetter(message, true); return; }
+    if (letterPage) { openLetter(message, true, directLetter); return; }
     if (goTo && /^\/newsletters\//.test(goTo)) {
       try { sessionStorage.setItem('em_letter_toast', message || ''); sessionStorage.setItem('em_letter_reveal', '1'); localStorage.removeItem('em_vault_next'); } catch (e) {}
       location.href = goTo;
@@ -427,13 +462,19 @@
      placeholder lines were. Everything already on screen stays put, and so does the scroll. */
   // toTop: after typing an email they're down at the card, so glide up to the start of the letter (her call, Dec 22).
   // Returning browsers, let in by themselves, stay where they are.
-  function openLetter(message, toTop) {
+  // direct: the rest of the letter, sent with the "yes". Only used when this browser didn't keep the reader pass (cookies are
+  // blocked), so nobody hits a dead end; they're told how to be remembered, and nobody else sees that note.
+  var directLetter = null;
+  function openLetter(message, toTop, direct) {
     unlocked = true; remember();
     var root_ = document.documentElement, lock = document.getElementById('nlLock'), scrim = document.getElementById('nlScrim'), body = document.querySelector('.nl-body');
     var hadFocus = lock && lock.contains(document.activeElement) || document.activeElement === document.body && document.body.classList.contains('nl-focused');
     return fetch(location.pathname, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('letter ' + r.status); return r.text(); }).then(function (html) {
       var doc = new DOMParser().parseFromString(html, 'text/html'), full = doc.querySelector('.nl-body');
-      if (doc.body.getAttribute('data-letter-open') !== '1' || !full || !lock) throw new Error('still locked');
+      var noCookie = doc.body.getAttribute('data-letter-open') !== '1' && !!direct;
+      if (noCookie) { full = document.createElement('div'); full.innerHTML = direct; }
+      else if (doc.body.getAttribute('data-letter-open') !== '1') full = null;
+      if (!full || !lock) throw new Error('still locked');
       var have = body.children.length, next = Array.prototype.slice.call(full.children);
       for (var i = 0; i < have; i++) if (!next[i] || next[i].textContent !== body.children[i].textContent) throw new Error('opening differs');
       var first = null, y = window.scrollY;
@@ -451,7 +492,8 @@
       var title = document.querySelector('.nl-title'), target = toTop ? title : hadFocus ? first : null;
       if (target) { target.tabIndex = -1; target.style.outline = 'none'; target.focus({ preventScroll: true }); }
       if (toTop) window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      if (message) toast(message);
+      if (noCookie) { funnelStep('no-cookies'); toast((/^you/.test(message || '') ? 'you\u2019re in 🎉' : 'welcome back 👋') + ' turn on cookies for dandydesign.ca and I\u2019ll remember you next time.', true); }
+      else if (message) toast(message);
       document.dispatchEvent(new CustomEvent('letter:opened', { detail: doc }));
     }).catch(function () {
       // Couldn't add it in place: load the page again, once
@@ -483,19 +525,22 @@
     draw();
   }
 
-  /* ── Toast: 6 s, pauses on hover or focus, ×, Esc ─────────── */
-  function toast(message) {
+  /* ── Toast (stay: no timer, for a note that asks them to do something; goes when they close it or scroll on to read): 6 s, pauses on hover or focus, ×, Esc ─────────── */
+  function toast(message, stay) {
     var old = document.querySelector('.vp-toast');
     if (old) old.remove();
     var t = document.createElement('div');
-    t.className = 'vp-toast';
+    t.className = 'vp-toast' + (stay ? ' vp-toast--stay' : '');
     t.setAttribute('role', 'status');
     t.innerHTML = '<span></span><button type="button" class="vp-toast-x" aria-label="Dismiss"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4 4 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>';
     t.querySelector('span').textContent = message;
     document.body.appendChild(t);
     var left = 6000, started = Date.now(), timer;
-    function dismiss() { clearTimeout(timer); document.removeEventListener('keydown', esc); t.classList.add('is-leaving'); setTimeout(function () { t.remove(); }, 200); }
-    function run() { started = Date.now(); timer = setTimeout(dismiss, left); }
+    function dismiss() { clearTimeout(timer); document.removeEventListener('keydown', esc); window.removeEventListener('scroll', onScroll); t.classList.add('is-leaving'); setTimeout(function () { t.remove(); }, 200); }
+    var from = null;
+    function onScroll() { if (from !== null && Math.abs(window.scrollY - from) > 200) dismiss(); }
+    if (stay) setTimeout(function () { from = window.scrollY; window.addEventListener('scroll', onScroll, { passive: true }); }, 1500); // after the glide to the top
+    function run() { started = Date.now(); if (!stay) timer = setTimeout(dismiss, left); }
     function pause() { clearTimeout(timer); left -= Date.now() - started; if (left < 1500) left = 1500; }
     function esc(e) { if (e.key === 'Escape' && (!root || root.hidden)) dismiss(); }
     t.addEventListener('mouseenter', pause); t.addEventListener('mouseleave', run);
@@ -535,8 +580,8 @@
         // One try, at most 5 seconds: if Cloudflare isn't sure, the email card shows instead of a long wait
         ((/^error/.test(tsState)) ? Promise.resolve(null) : waitForToken(5000)).then(function (t) {
           if (!t) return giveUp();
-          return fetch('/api/letter-pass', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: t }) })
-            .then(function (r) { if (!r.ok) return giveUp(); return openLetter('welcome back 👋 your letters are open.'); });
+          return fetch('/api/letter-pass', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: t, letter: letterPage }) })
+            .then(function (r) { if (!r.ok) return giveUp(); return r.json().then(function (d) { return openLetter('welcome back 👋 your letters are open.', false, d.letter); }); });
         }).catch(giveUp);
       }
       // The unlock card holds its own field (her pick, Dec 22, 2026): the same Kit check as the popup, which then shows

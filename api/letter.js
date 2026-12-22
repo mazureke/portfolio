@@ -150,24 +150,43 @@ const CSS = `
     }
     @media (prefers-reduced-motion: reduce) { .nl-card, .nl-card-arrow, .nl-body a.nl-btn { transition: none; } }`;
 
+// Staging only: every version of the page, one press each. The last three answer the email check with a stand-in reply
+// (nothing is sent to Kit), so Emilie can see what someone in that group sees.
+const VERSIONS = [['new', 'locked'], ['opening', 'opening'], ['', 'unlocked'], ['unconfirmed', 'never confirmed'], ['bounced', 'bounced email'], ['nocookies', 'cookies off']];
 function previewBar(path, as, open) {
-  const link = (href, name, on) => `<a href="${href}"${on ? ' aria-current="true"' : ''}>${name}</a>`;
+  const link = ([v, name]) => `<a href="${path + (v ? '?as=' + v : '')}"${(v ? as === v || (v === 'new' && !as && !open) : open) ? ' aria-current="true"' : ''}>${name}</a>`;
   return `<style>
-    .pv-bar { position: fixed; left: 50%; bottom: var(--space-s); transform: translateX(-50%); z-index: 900; display: flex; align-items: center; gap: 4px; padding: var(--space-xs); background: var(--dark); border-radius: var(--radius-card); font-size: var(--fs-small); white-space: nowrap; }
-    .pv-bar a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--white); font-weight: 700; text-decoration: none; border-radius: var(--radius-sm); }
+    .pv-bar { position: fixed; left: 50%; bottom: var(--space-s); transform: translateX(-50%); z-index: 1100; display: flex; overflow-x: auto; gap: 4px; padding: var(--space-xs); width: max-content; max-width: calc(100vw - 24px); background: var(--dark); border-radius: var(--radius-card); font-size: var(--fs-small); white-space: nowrap; }
+    .pv-bar a { flex-shrink: 0; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--white); font-weight: 700; text-decoration: none; border-radius: var(--radius-sm); }
     .pv-bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
     .pv-bar a:active { transform: scale(.98); }
     .pv-bar a:focus-visible { outline: 2px solid var(--white); outline-offset: -4px; }
     .pv-bar a[aria-current] { background: var(--white); color: var(--dark); }
   </style>
-  <nav class="pv-bar" aria-label="Preview only: letter version">${link(path + '?as=new', 'locked', as === 'new' || (!as && !open))}${link(path + '?as=opening', 'opening', as === 'opening')}${link(path, 'unlocked', open)}</nav>
+  <nav class="pv-bar" aria-label="Preview only: letter version">${VERSIONS.map(link).join('')}</nav>
   <script>(function(){
+    var as='${as}',real=window.fetch,on=document.querySelector('.pv-bar [aria-current]');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
     function play(){document.documentElement.classList.add('nl-opening');document.body.classList.remove('nl-focused');
       setTimeout(function(){window.Vault.openLetter('welcome back 👋 your letters are open.');},2000);}
-    document.addEventListener('letter:opened',function(e){var n=e.detail.querySelector('.pv-bar');if(n)document.querySelector('.pv-bar').replaceWith(document.importNode(n,true));});
+    document.addEventListener('letter:opened',function(e){var n=as!=='nocookies'&&e.detail.querySelector('.pv-bar');if(n)document.querySelector('.pv-bar').replaceWith(document.importNode(n,true));});
     document.addEventListener('click',function(e){var a=e.target.closest('.pv-bar a');
-      if(a&&/as=opening/.test(a.search)&&document.body.dataset.letterOpen==='0'){e.preventDefault();play();}});
-    if(${as === 'opening'})addEventListener('load',play);
+      if(a&&/as=opening/.test(a.search)&&document.body.dataset.letterOpen==='0'&&as!=='unconfirmed'){e.preventDefault();play();}});
+    if(as==='opening')addEventListener('load',play);
+    if(!/^(unconfirmed|bounced|nocookies)$/.test(as))return;
+    window.turnstile={render:function(el,o){setTimeout(function(){o.callback('preview');},300);return 1;},reset:function(){}};
+    function say(o){return new Promise(function(r){setTimeout(function(){r(new Response(JSON.stringify(o),{headers:{'Content-Type':'application/json'}}));},600);});}
+    window.fetch=function(u,o){u=String(u);
+      if(u==='/api/vault-status')return say({status:'inbox'});
+      if(u==='/api/vault-resend')return say({status:'sent'});
+      if(u==='/api/vault-check'){
+        if(as==='bounced')return say({status:'undeliverable'});
+        if(as==='unconfirmed')return say({status:'inbox',returning:true,poll:'preview',provider:{name:'Gmail',url:'https://mail.google.com/'}});
+        return real(location.pathname).then(function(r){return r.text();}).then(function(h){var d=new DOMParser().parseFromString(h,'text/html');
+          return say({status:'open',letter:d.body.dataset.letterOpen==='1'?d.querySelector('.nl-body').innerHTML:null});});}
+      if(as==='nocookies'&&u===location.pathname)return real(u+'?as=new',o);
+      return real(u,o);};
+    addEventListener('load',function(){scrollTo(0,document.documentElement.scrollHeight);
+      setTimeout(function(){document.getElementById('nlUnlockEmail').value='jamie@example.com';document.querySelector('#nlUnlockForm .vp-btn').click();},900);});
   })();</script>`;
 }
 
@@ -194,7 +213,7 @@ function page({ title, desc, path, body, status, robots, extraHead, open, as, ba
   if(${open ? 'true' : 'false'})return;
   var note=localStorage.getItem('em_vault_unlocked')==='1'||/[?&]key=/.test(q);
   if(${as === 'opening' ? 'true' : 'false'}){d.classList.add('nl-opening');return;}
-  if(note&&!/[?&]as=new/.test(q)&&sessionStorage.getItem('em_letter_pass_tried')!=='1'){d.classList.add('nl-opening');setTimeout(function(){d.classList.remove('nl-opening');},9000);}}catch(e){}})();</script>
+  if(note&&!/[?&]as=/.test(q)&&sessionStorage.getItem('em_letter_pass_tried')!=='1'){d.classList.add('nl-opening');setTimeout(function(){d.classList.remove('nl-opening');},9000);}}catch(e){}})();</script>
   <link rel="icon" href="/brand_assets/Rainbow Favicon Bold.svg">
   <link rel="stylesheet" href="/styles.css">
   <style>${CSS}</style>
@@ -276,7 +295,7 @@ module.exports = async (req, res) => {
   // Staging only (never drawn on the live site): a bar to swap between the locked, opening and unlocked versions
   // (her ask, Dec 22, 2026). It can only lock a letter: "unlocked" still needs this browser's own reader pass.
   const preview = process.env.VERCEL_ENV !== 'production';
-  const as = preview && /^(new|opening)$/.test(String(req.query.as || '')) ? req.query.as : '';
+  const as = preview && /^(new|opening|unconfirmed|bounced|nocookies)$/.test(String(req.query.as || '')) ? req.query.as : '';
   const open = !as && P.valid(req);
   const shown = open ? letter.blocks : LB.teaser(letter.blocks);
   const head = `<div class="nl-letterhead">

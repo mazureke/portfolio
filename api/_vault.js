@@ -7,6 +7,7 @@
 const crypto = require('crypto');
 const dns = require('dns').promises;
 
+const RESEND_FORM_ID = '10371010'; // "Resend confirm", a copy of the Newsletter form made Dec 22, 2026. Kit sends one confirm email per form, so adding someone here sends them a fresh one (once per person). Keep its confirmation email on.
 const KIT_FORM_ID = '6071877'; // the "Newsletter" form: double opt-in, confirm redirect opens the Vault
 const SENDER = 'howdy@dandydesign.ca';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -76,10 +77,29 @@ async function kitPost(path, body) {
     const text = await res.text().catch(() => '');
     throw new Error('kit ' + path + ' ' + res.status + ' ' + text.slice(0, 200));
   }
+  return res.json().catch(() => ({}));
 }
 async function subscribeViaForm(email) {
   await kitPost('/subscribers', { email_address: email, state: 'inactive' });
   await kitPost('/forms/' + KIT_FORM_ID + '/subscribers', { email_address: email });
+}
+
+// A fresh confirm email for someone who signed up but never confirmed. 'sent', or 'used' when they've had their one:
+// Kit answers a repeat with the date they were first added and sends nothing.
+async function resendConfirm(email) {
+  const data = await kitPost('/forms/' + RESEND_FORM_ID + '/subscribers', { email_address: email });
+  const added = Date.parse(data && data.subscriber && data.subscriber.added_at);
+  return added && Date.now() - added > 60000 ? 'used' : 'sent';
+}
+
+// The rest of a letter, sent with the "open" answer to a letter page (Dec 22, 2026, Emilie: someone who blocks cookies
+// shouldn't hit a dead end). Only ever called after Kit or the bot check said yes. null if it isn't a letter page.
+async function letterHtml(slug) {
+  if (!/^[a-z0-9-]{1,120}$/.test(String(slug || ''))) return null;
+  try {
+    const l = await require('./_letters').letter(slug);
+    return l ? require('./_letterbody').render(l.blocks) : null;
+  } catch (e) { return null; }
 }
 
 // "open Gmail" etc. Only for providers we can recognise; everything else gets no button.
@@ -149,6 +169,6 @@ function send(res, code, payload) {
 }
 
 module.exports = {
-  cleanEmail, clientIp, tooMany, verifyTurnstile, kitState, subscribeViaForm,
+  cleanEmail, clientIp, tooMany, verifyTurnstile, kitState, subscribeViaForm, resendConfirm, letterHtml,
   mailProvider, makePollToken, readPollToken, send
 };

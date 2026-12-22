@@ -1200,7 +1200,7 @@
     document.addEventListener('pointerdown', function (e) { if (pmenu.open && !PHONE.matches && !pmenu.contains(e.target) && !$('bsPeriod').contains(e.target)) closeMenu(false); });
 
     // ---------- vault funnel ----------
-    var STOP_NAMES = { 'popup-close': 'closed the popup', format: 'email format error', 'bot-check': 'bot check didn\u2019t pass', 'too-many': 'too many tries', error: 'sign-up error (Kit or network)' };
+    var STOP_NAMES = { 'popup-close': 'closed the popup', format: 'email format error', 'bot-check': 'bot check didn\u2019t pass', 'too-many': 'too many tries', error: 'sign-up error (Kit or network)', undeliverable: 'my emails can\u2019t reach that address' };
     function pct(n, of) { return of ? Math.round(n / of * 100) + '%' : '\u2013'; }
     // got in ÷ reached, per day (or week or month, like the main chart). A gap where nobody reached the Vault.
     function funnelTrend(d, daily, parent) {

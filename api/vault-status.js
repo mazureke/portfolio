@@ -11,13 +11,14 @@ const P = require('./_pass');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return v.send(res, 405, { status: 'method' });
-  const email = v.readPollToken((req.body || {}).poll);
+  const body = req.body || {};
+  const email = v.readPollToken(body.poll);
   if (!email) return v.send(res, 401, { status: 'expired' });
   if (v.tooMany('status:' + v.clientIp(req), 12, 60000)) return v.send(res, 200, { status: 'wait' });
 
   try {
     const state = await v.kitState(email);
-    if (state === 'active') { P.give(res); return v.send(res, 200, { status: 'open' }); } // the reader pass, see _pass.js
+    if (state === 'active') { P.give(res); return v.send(res, 200, { status: 'open', letter: await v.letterHtml(body.letter) }); } // the reader pass, see _pass.js
     return v.send(res, 200, { status: 'inbox' });
   } catch (e) {
     return v.send(res, 200, { status: 'wait' });

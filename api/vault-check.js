@@ -1,7 +1,8 @@
 // POST /api/vault-check  { email, token, website }
 // Called when someone presses "unlock" in the Vault popup.
-//   200 { status: 'open' }                              confirmed subscriber: open the Vault
+//   200 { status: 'open', letter? }                     confirmed subscriber: open the Vault (letter: see letterHtml in _vault.js)
 //   200 { status: 'inbox', provider, poll }             new or unconfirmed: show "check your inbox"
+//   200 { status: 'undeliverable' }                     Kit can't email this address (bounced, or marked as spam)
 //   400 { status: 'invalid' }                           not an email address
 //   429 { status: 'slow' }                              too many tries from this visitor
 //                                                       (8 per 10 min, or 3 per hour without a Cloudflare pass)
@@ -35,11 +36,14 @@ module.exports = async (req, res) => {
   }
 
   // Confirmed: open, and hand this browser the reader pass for the letters (the real lock, Dec 22)
-  if (state === 'active') { P.give(res); return v.send(res, 200, { status: 'open' }); }
+  if (state === 'active') { P.give(res); return v.send(res, 200, { status: 'open', letter: await v.letterHtml(body.letter) }); }
+
+  // Kit won't send to these, so "check your inbox" would never come true (Emilie, Dec 22, 2026)
+  if (state === 'bounced' || state === 'complained') return v.send(res, 200, { status: 'undeliverable' });
 
   try {
     // New or previously unsubscribed people sign up through the form (Kit sends the confirm email).
-    // Unconfirmed people already have their confirm email; Kit doesn't send another.
+    // Unconfirmed people already have their confirm email; the popup offers a new one (api/vault-resend.js).
     if (state === null || state === 'none' || state === 'cancelled') await v.subscribeViaForm(email);
   } catch (e) {
     console.error('vault-check signup failed:', e.message || e);

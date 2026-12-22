@@ -174,8 +174,8 @@ const TAG_RE = /^[a-z0-9_.-]{1,40}$/;
 // The Vault funnel (backstage's "vault funnel" panel): steps, and the one detail word each can carry.
 const SEARCH_PLACES = new Set(['newsletters']);
 const SEARCH_OUTCOMES = new Set(['results', 'none']);
-const VAULT_STEPS = new Set(['locked-view', 'ask-seen', 'field-start', 'submit', 'result', 'stop', 'popup-close']);
-const VAULT_DETAILS = new Set(['banner', 'popup', 'newsletters', 'new', 'existing', 'format', 'bot-check', 'too-many', 'error']); // newsletters: the newsletter popup or signup card (Dec 21, 2026)
+const VAULT_STEPS = new Set(['locked-view', 'ask-seen', 'field-start', 'submit', 'result', 'stop', 'popup-close', 'resend', 'no-cookies']);
+const VAULT_DETAILS = new Set(['banner', 'popup', 'newsletters', 'new', 'existing', 'format', 'bot-check', 'too-many', 'error', 'undeliverable', 'sent', 'used']); // newsletters: the newsletter popup or signup card (Dec 21, 2026)
 
 function cleanPath(value) {
   if (typeof value !== 'string' || value[0] !== '/' || value.length > 200) return null;

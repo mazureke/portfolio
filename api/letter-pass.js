@@ -18,5 +18,5 @@ module.exports = async (req, res) => {
   const body = req.body || {};
   if (!(await v.verifyTurnstile(body.token, ip))) return v.send(res, 403, { status: 'check' });
   P.give(res);
-  return v.send(res, 200, { status: 'open' });
+  return v.send(res, 200, { status: 'open', letter: await v.letterHtml(body.letter) });
 };
