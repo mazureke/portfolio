@@ -410,7 +410,7 @@
     if (root && !root.hidden) close();
     // The server sent this browser its reader pass with the answer: a letter page adds the rest of the letter in place,
     // and a card click on Resources goes to its letter (the note shows after that page loads).
-    if (letterPage) { openLetter(message); return; }
+    if (letterPage) { openLetter(message, true); return; }
     if (goTo && /^\/newsletters\//.test(goTo)) {
       try { sessionStorage.setItem('em_letter_toast', message || ''); sessionStorage.setItem('em_letter_reveal', '1'); localStorage.removeItem('em_vault_next'); } catch (e) {}
       location.href = goTo;
@@ -425,7 +425,9 @@
   /* ── A letter page opens without a reload (her call, Dec 22, 2026) ──
      The page is fetched again with the reader pass, and only what comes after the opening is added, fading in where the
      placeholder lines were. Everything already on screen stays put, and so does the scroll. */
-  function openLetter(message) {
+  // toTop: after typing an email they're down at the card, so glide up to the start of the letter (her call, Dec 22).
+  // Returning browsers, let in by themselves, stay where they are.
+  function openLetter(message, toTop) {
     unlocked = true; remember();
     var root_ = document.documentElement, lock = document.getElementById('nlLock'), scrim = document.getElementById('nlScrim'), body = document.querySelector('.nl-body');
     var hadFocus = lock && lock.contains(document.activeElement) || document.activeElement === document.body && document.body.classList.contains('nl-focused');
@@ -446,7 +448,9 @@
       root_.classList.remove('nl-opening', 'vault-locked');
       if (window.scrollY !== y) window.scrollTo(0, y);
       if (location.search) history.replaceState(null, '', location.pathname);
-      if (first && hadFocus) { first.tabIndex = -1; first.focus({ preventScroll: true }); }
+      var title = document.querySelector('.nl-title'), target = toTop ? title : hadFocus ? first : null;
+      if (target) { target.tabIndex = -1; target.style.outline = 'none'; target.focus({ preventScroll: true }); }
+      if (toTop) window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       if (message) toast(message);
       document.dispatchEvent(new CustomEvent('letter:opened', { detail: doc }));
     }).catch(function () {
