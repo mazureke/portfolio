@@ -38,7 +38,9 @@
   // A letter page (/newsletters/<slug>, Dec 22, 2026) has the real lock: the server decides from the reader pass
   // (api/_pass.js) and says so in data-letter-open. The browser note and ?key= can't open it.
   var letterPage = document.body && document.body.getAttribute('data-letter');
+  var hadVaultNote = false;
   if (letterPage) {
+    hadVaultNote = previewAs !== 'new' && remembered();
     unlocked = document.body.getAttribute('data-letter-open') === '1';
     if (unlocked) remember(); // so Resources treats this browser as unlocked too
   }
@@ -455,6 +457,22 @@
   function init() {
     try { var lt = sessionStorage.getItem('em_letter_toast'); if (lt !== null) { sessionStorage.removeItem('em_letter_toast'); if (lt && unlocked) toast(lt); } } catch (e) {}
     if (letterPage) {
+      // A browser that unlocked the vault before the letters' real lock opens them straight away (her call, Dec 22,
+      // 2026): the invisible Cloudflare check, then /api/letter-pass gives the reader pass and the letter reloads in
+      // full. Once per tab, so a browser that won't keep the cookie isn't stuck reloading; if it fails, the card shows.
+      var tried = false; try { tried = sessionStorage.getItem('em_letter_pass_tried') === '1'; } catch (e) {}
+      if (!unlocked && hadVaultNote && !tried) {
+        try { sessionStorage.setItem('em_letter_pass_tried', '1'); } catch (e) {}
+        document.body.classList.add('nl-opening');
+        var giveUp = function () { document.body.classList.remove('nl-opening'); };
+        build(); loadTurnstile();
+        // One try, at most 5 seconds: if Cloudflare isn't sure, the email card shows instead of a long wait
+        ((/^error/.test(tsState)) ? Promise.resolve(null) : waitForToken(5000)).then(function (t) {
+          if (!t) return giveUp();
+          return fetch('/api/letter-pass', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: t }) })
+            .then(function (r) { if (!r.ok) return giveUp(); try { sessionStorage.setItem('em_letter_toast', 'welcome back 👋 your letters are open.'); } catch (e) {} location.reload(); });
+        }).catch(giveUp);
+      }
       // The unlock card holds its own field (her pick, Dec 22, 2026): the same Kit check as the popup, which then shows
       // "check your inbox" or lets them straight in. Funnel steps use the way in "newsletters", like the signup card.
       var form = document.getElementById('nlUnlockForm');

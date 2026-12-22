@@ -91,6 +91,10 @@ const CSS = `
     .nl-unlock form { display: flex; flex-direction: column; gap: var(--space-xs); }
     .nl-unlock .vp-btn { width: 100%; padding-inline: var(--space-s); white-space: nowrap; }
     .nl-unlock .vp-error::before { content: "! "; font-weight: 700; color: var(--coral); }
+    /* A browser that unlocked the vault before is let in quietly (vault.js); meanwhile the card says so */
+    .nl-opening-msg { display: none; font-size: var(--fs-body); color: var(--text-2); }
+    body.nl-opening .nl-unlock > :not(.nl-opening-msg) { display: none; }
+    body.nl-opening .nl-opening-msg { display: block; }
     .nl-fine { font-size: var(--fs-small); line-height: 1.6; color: var(--text-3); margin: var(--space-xs) 0 0; text-wrap: pretty; }
     .nl-fine a { color: inherit; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
     .nl-fine a:hover, .nl-fine a:active { text-decoration-thickness: 2px; }
@@ -217,6 +221,7 @@ module.exports = async (req, res) => {
         <p class="nl-read">${minutes(letter.text)} min read</p>`;
   const unlock = open ? '' : `
         <section class="nl-unlock" id="nlUnlock" aria-labelledby="unlockTitle">
+          <p class="nl-opening-msg" role="status">opening your letter…</p>
           <h2 id="unlockTitle">pop in your email to read it.</h2>
           <p>Unlock every past letter and get new ones as I send them.</p>
           <form id="nlUnlockForm" novalidate>
