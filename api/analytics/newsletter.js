@@ -14,16 +14,20 @@ const KIT = 'https://api.kit.com/v4';
 const LETTERS = 12; // "your usual" is the average of the latest 12 letters
 
 // Kit GET with a cache: a day for windows that ended before today, 10 minutes for anything that includes today.
-async function kitGet(q, path, fresh) {
-  const key = 'kit:' + path, ttl = fresh ? 600000 : 86400000;
+const kitFetch = async path => {
+  const r = await fetch(KIT + path, { headers: { 'X-Kit-Api-Key': process.env.KIT_API_KEY, Accept: 'application/json' } });
+  if (!r.ok) throw new Error('kit ' + path.split('?')[0] + ' ' + r.status);
+  return r.json();
+};
+const kitGet = (q, path, fresh) => cached(q, 'kit:' + path, fresh, () => kitFetch(path));
+async function cached(q, key, fresh, load) {
+  const ttl = fresh ? 600000 : 86400000;
   try {
     const rows = await q(`SELECT value FROM analytics_meta WHERE key = $1`, [key]);
     const hit = rows[0] && JSON.parse(rows[0].value);
     if (hit && Date.now() - hit.at < ttl) return hit.body;
   } catch (e) {}
-  const r = await fetch(KIT + path, { headers: { 'X-Kit-Api-Key': process.env.KIT_API_KEY, Accept: 'application/json' } });
-  if (!r.ok) throw new Error('kit ' + path.split('?')[0] + ' ' + r.status);
-  const body = await r.json();
+  const body = await load();
   try {
     await q(`INSERT INTO analytics_meta (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
       [key, JSON.stringify({ at: Date.now(), body })]);
@@ -33,6 +37,56 @@ async function kitGet(q, path, fresh) {
 const growth = (q, from, to, today) => kitGet(q, '/account/growth_stats?starting=' + from + '&ending=' + to, to >= today)
   .then(b => { const s = (b && b.stats) || {}; // Kit sends people who left as a negative number (-44): kept as a plain count here
     return { new: s.new_subscribers || 0, gone: Math.abs(s.cancellations || 0), total: s.subscribers || 0 }; });
+
+// Emilie's own test sign-ups (howdy+something@dandydesign.ca) aren't readers, so they're left out of joined and unsubscribed
+// (Dec 23, 2026: 7 of the unsubscribes in the vault's first week were tests).
+const isTest = s => /@dandydesign\.ca$/i.test(s.email_address || '');
+const TESTS_SINCE = '2026-12-01'; // the vault's sign-up form, and the tests, began in December 2026
+const localDay = iso => new Date(iso).toLocaleDateString('en-CA', { timeZone: h.TZ });
+async function subscribers(path) {
+  const out = [];
+  for (let page = 0, cursor = ''; page < 5; page++) {
+    const b = await kitFetch('/subscribers?per_page=1000&' + path + cursor);
+    out.push(...(b.subscribers || []));
+    if (!(b.pagination && b.pagination.has_next_page)) break;
+    cursor = '&after=' + encodeURIComponent(b.pagination.end_cursor);
+  }
+  return out;
+}
+// Where a subscriber signed up, from what Kit recorded when they joined: [group, name inside it]. Never a guess.
+function joinedFrom(t) {
+  if (!t) return ['not recorded'];
+  let host = ''; try { host = new URL(t.referrer).hostname; } catch (e) {}
+  if (t.source_type === 'creator_network_referral') return ['recommended by another newsletter', t.source_name || 'name not recorded'];
+  // vault-check.js signs people up through Kit's API, for the vault and the locked newsletters alike
+  if (t.source_type === 'api_subscription') return t.source_mechanism === 'direct_api_call' ? ['unlocking the vault or a newsletter'] : ['added by an app', t.source_name || null];
+  if (/(^|\.)kit\.com$/.test(host) || t.source_mechanism === 'newsletter') return ['your Kit page'];
+  if (host === 'subscribe.dandydesign.ca') return ['your subscribe page'];
+  if (/(^|\.)dandydesign\.ca$/.test(host)) return ['a sign-up form on dandydesign.ca'];
+  if (t.source_type === 'manual') return ['added by you'];
+  return ['not recorded'];
+}
+// Who joined in a window and from where, with tests counted apart. Only day counts and source names are cached: no emails.
+const joiners = (q, from, to, today) => cached(q, 'kit_joined:' + from + ':' + to, to >= today, async () => {
+  const groups = {}, tests = {};
+  const list = await subscribers('status=all&include=attribution&created_after=' + h.addDays(from, -1) + '&created_before=' + h.addDays(to, 2));
+  list.forEach(s => {
+    const d = localDay(s.created_at);
+    if (s.state === 'inactive' || d < from || d > to) return; // not confirmed yet, or outside the window
+    if (isTest(s)) { tests[d] = (tests[d] || 0) + 1; return; }
+    const [g, kid] = joinedFrom(s.attribution), x = groups[g] = groups[g] || { name: g, n: 0, kids: {} };
+    x.n++; if (kid) x.kids[kid] = (x.kids[kid] || 0) + 1;
+  });
+  const byN = (x, y) => y.n - x.n;
+  return { tests, sources: Object.values(groups).map(g => ({ name: g.name, n: g.n, kids: Object.keys(g.kids).map(k => ({ name: k, n: g.kids[k] })).sort(byN) })).sort(byN) };
+});
+const testLeavers = q => cached(q, 'kit_tests_left', true, async () => {
+  const days = {};
+  (await subscribers('status=cancelled&include=canceled_at&created_after=' + TESTS_SINCE)).filter(isTest)
+    .forEach(s => { if (s.canceled_at) { const d = localDay(s.canceled_at); days[d] = (days[d] || 0) + 1; } });
+  return days;
+});
+const inWindow = (days, from, to) => Object.keys(days).reduce((t, d) => t + (d >= from && d <= to ? days[d] : 0), 0);
 
 // A few calls at a time, so a long chart stays under Kit's rate limit.
 async function inBatches(items, n, fn) {
@@ -116,9 +170,14 @@ module.exports = async (req, res) => {
   // Subscribers and letters load separately: if one fails, the other still shows.
   const subsP = (async () => {
     const plan = bucketsFor(w.start, w.end);
-    const [inPeriod, now] = await Promise.all([growth(q, w.start, w.end, today), growth(q, today, today, today)]);
-    const rows = await inBatches(plan.buckets, 6, b => growth(q, b.from, b.to, today).then(g => Object.assign({ from: b.from, to: b.to, partial: b.to === today || undefined }, g)));
-    return { total: now.total, newInPeriod: inPeriod.new, unsubscribed: inPeriod.gone,
+    const chartFrom = plan.from < w.start ? plan.from : w.start;
+    const [inPeriod, now, joined, chartJoined, left] = await Promise.all([growth(q, w.start, w.end, today), growth(q, today, today, today),
+      joiners(q, w.start, w.end, today), joiners(q, chartFrom, w.end, today), testLeavers(q)]);
+    const real = (g, from, to) => ({ new: Math.max(0, g.new - inWindow(chartJoined.tests, from, to)), gone: Math.max(0, g.gone - inWindow(left, from, to)), total: g.total });
+    const period = real(inPeriod, w.start, w.end);
+    const rows = await inBatches(plan.buckets, 6, b => growth(q, b.from, b.to, today).then(g => Object.assign({ from: b.from, to: b.to, partial: b.to === today || undefined }, real(g, b.from, b.to))));
+    return { total: now.total, newInPeriod: period.new, unsubscribed: period.gone, sources: joined.sources,
+      testsLeftOut: inPeriod.new - period.new + inPeriod.gone - period.gone,
       unit: plan.unit, label: plan.label, buckets: rows };
   })().catch(e => { console.error('analytics newsletter subscribers failed:', e.message); return null; });
 

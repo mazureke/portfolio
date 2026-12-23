@@ -159,7 +159,7 @@ const CONFIRM_LINK = `${BASE}
 // Every sign-up place counts (the Vault, the subscribe page, Kit's own forms). Cached for an hour.
 async function kitNewSubscribers(q, start, end) {
   if (!process.env.KIT_API_KEY) return null;
-  const key = 'kit_new:' + start + ':' + end;
+  const key = 'kit_new2:' + start + ':' + end;
   try {
     const rows = await q(`SELECT value FROM analytics_meta WHERE key = $1`, [key]);
     const hit = rows[0] && JSON.parse(rows[0].value);
@@ -175,7 +175,7 @@ async function kitNewSubscribers(q, start, end) {
     const r = await fetch(url, { headers: { 'X-Kit-Api-Key': process.env.KIT_API_KEY, Accept: 'application/json' } });
     if (!r.ok) throw new Error('kit ' + r.status);
     const body = await r.json();
-    n += (body.subscribers || []).length;
+    n += (body.subscribers || []).filter(x => !/@dandydesign\.ca$/i.test(x.email_address || '')).length; // her own test sign-ups aren't readers
     if (!body.pagination || !body.pagination.has_next_page) break;
     cursor = body.pagination.end_cursor;
   }
