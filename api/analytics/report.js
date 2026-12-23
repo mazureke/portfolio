@@ -81,7 +81,7 @@ WITH cls AS (
          ELSE 'unknown' END AS cls,
     (s.created_at AT TIME ZONE '${TZ}')::date AS day, (s.created_at AT TIME ZONE '${TZ}') AS lts
   FROM analytics_sessions s
-  WHERE s.env = $1 AND s.last_seen_at >= (($3::date)::timestamp AT TIME ZONE '${TZ}')
+  WHERE s.env = $1 AND s.last_seen_at >= (($3::date)::timestamp AT TIME ZONE '${TZ}') /*TESTS*/
 ),
 ss AS (SELECT * FROM cls WHERE CASE $2 WHEN 'all' THEN true WHEN 'bots' THEN cls = 'bot' ELSE cls <> 'bot' END),
 ev AS (
@@ -186,7 +186,9 @@ async function kitNewSubscribers(q, start, end) {
 
 module.exports = async (req, res) => {
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return a.send(res, 405); }
-  const q = a.getRunner();
+  const run = a.getRunner();
+  let noTests = '';
+  const q = run && ((text, params) => run(text.replace('/*TESTS*/', () => noTests), params));
   if (!q) return a.send(res, 503, { error: 'no database' });
   try { await a.ensureSchema(q); } catch (e) { console.error('analytics schema failed:', e.message); return a.send(res, 503, { error: 'database' }); }
   if (!(await o.isOwner(q, req))) return a.send(res, 401, { error: 'sign in' });
@@ -198,8 +200,31 @@ module.exports = async (req, res) => {
   const from = url.searchParams.get('from'), to = url.searchParams.get('to');
   if (!PERIODS.includes(period) || (period === 'custom' && !(validDay(from) && validDay(to)))) period = '7';
   const traffic = ['people', 'all', 'bots'].includes(url.searchParams.get('traffic')) ? url.searchParams.get('traffic') : 'people';
-  const defaultEnv = process.env.VERCEL_ENV === 'production' ? 'production' : (process.env.VERCEL_ENV || 'development');
+  // Staging reads the live site's real numbers too (her call, Dec 22, 2026: enough real data now); ?env=preview shows staging's own test visits.
+  const defaultEnv = /^(production|preview)$/.test(process.env.VERCEL_ENV || '') ? 'production' : (process.env.VERCEL_ENV || 'development');
   const env = ['production', 'preview', 'development'].includes(url.searchParams.get('env')) ? url.searchParams.get('env') : defaultEnv;
+
+  // Kit tags its links with the email's subject. Visits from an email before it was sent (or that's still a draft) are test
+  // copies, so they're left out of every number. If Kit doesn't answer, nothing is left out and no letter is named.
+  const letters = new Map();
+  if (process.env.KIT_API_KEY) {
+    const { kitGet } = require('./newsletter');
+    await Promise.all(['completed', 'sending', 'scheduled', 'draft'].map(st => kitGet(q, '/broadcasts/stats?status=' + st + '&per_page=25', true)
+      .then(b => (b.broadcasts || []).forEach(x => {
+        const tag = a.cleanTag(x.subject), status = (x.stats && x.stats.status) || st;
+        if (!tag) return;
+        const sentAt = /^(completed|sending)$/.test(status) && x.send_at && !isNaN(Date.parse(x.send_at)) ? new Date(x.send_at).toISOString() : null;
+        const was = letters.get(tag);
+        if (!was) letters.set(tag, { subject: x.subject, sentAt });
+        else {
+          if (was.subject !== x.subject) was.shared = true; // two emails, one tag: can't tell which
+          if (sentAt && (!was.sentAt || sentAt < was.sentAt)) was.sentAt = sentAt;
+        }
+      })).catch(e => console.error('analytics letter names failed:', e.message))));
+    // tags are plain slugs ([a-z0-9_.-], cleanTag) and dates come from toISOString, so both are safe to write into the query
+    const rules = [...letters].map(([tag, l]) => `(s.utm_campaign = '${tag}'` + (l.sentAt ? ` AND s.created_at < '${l.sentAt}'::timestamptz` : '') + ')');
+    if (rules.length) noTests = `AND NOT coalesce(s.utm_source IN ('kit', 'convertkit') AND (${rules.join(' OR ')}), false)`;
+  }
 
   // Backstage health and the skipped-browser list. Each fails on its own, never the whole report.
   let skipped = [], check = null, lastVisit = null;
@@ -309,11 +334,17 @@ module.exports = async (req, res) => {
     const totals = (r, hires) => ({ visitors: r.visitors, views: r.views, vaultVisitors: r.vault_visitors,
       resourceClicks: r.resource_clicks, hiring: hires });
 
+    // A letter is named only when its tag matches one sent letter in Kit.
+    const detailName = r => {
+      const l = /^(kit|convertkit)$/i.test(r.utm_source || '') && letters.get(r.utm_campaign);
+      return l && l.sentAt && !l.shared ? 'letter: ' + l.subject : a.sourceDetail(r.utm_source, r.utm_campaign, r.referrer_host);
+    };
+
     // Sources: channels (LinkedIn, search…) with their parts, and the finer list (each /go link or site).
     const chan = new Map(), detail = new Map(), codes = new Map();
     for (const r of sources) {
       const c = a.channelOf(r.utm_source, r.referrer_host);
-      const dname = c + ' \u00b7 ' + a.sourceDetail(r.utm_source, r.utm_campaign, r.referrer_host);
+      const dname = c + ' \u00b7 ' + detailName(r);
       const ch = chan.get(c) || { name: c, n: 0, parts: new Map() };
       ch.n += r.n; ch.parts.set(dname, (ch.parts.get(dname) || 0) + r.n); chan.set(c, ch);
       detail.set(dname, (detail.get(dname) || 0) + r.n);
@@ -324,7 +355,7 @@ module.exports = async (req, res) => {
     const sourceDetails = [...detail].map(([name, n]) => ({ name, n, code: codes.get(name) || undefined })).sort(byN).slice(0, 50);
     const fromLabel = h => {
       const c = a.channelOf(h.utm_source, h.referrer_host), d = a.sourceDetail(h.utm_source, h.utm_campaign, h.referrer_host);
-      return c === 'direct or unknown' ? c : c + ' (' + d + ')';
+      return c === 'unknown' ? c : c + ' (' + d + ')';
     };
 
     return a.send(res, 200, {
@@ -336,7 +367,7 @@ module.exports = async (req, res) => {
       previous: totals(prev[0], count(prevFrom, prevTo)),
       todaySoFar: totals(now[0], count(today, tomorrow)),
       chart: { unit: span === 1 ? 'hour' : 'day', buckets },
-      resources, channels, sourceDetails, pages, clicks, countries, devices, skipped, check, lastVisit, funnel,
+      resources, channels, sourceDetails, pages, clicks, countries, devices, skipped, check, lastVisit, funnel, notes: require('./_notes'),
       hiring: hiring.filter(h => within(h, curFrom, curTo)).slice(0, 50).map(h => ({ at: h.at, source: fromLabel(h),
         country: h.country, city: h.city, caseStudies: h.case_studies || [], resume: h.resume === true }))
     });

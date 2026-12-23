@@ -7,9 +7,6 @@
   <title>sign in — Emilie Mazurek</title>
   <link rel="icon" href="/brand_assets/Rainbow Favicon Bold.svg">
   <link rel="stylesheet" href="/styles.css">
-  <!-- Private dashboard at backstage.dandydesign.ca. Never tracked (track.js is not loaded here).
-       Layout follows classic analytics dashboards (Plausible, Vercel, Seline): one screen, a strip of
-       numbers that drives one chart, then ranked lists. Brand exception: a small title (BRAND.md). -->
   <style>
     .bs [hidden], .bs-top [hidden] { display: none !important; }
     .bs-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
@@ -177,15 +174,21 @@
     .bs-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
     .bs-chart .grid { stroke: var(--line); stroke-width: 1; }
     .bs-chart .tick { font-size: 12px; fill: var(--text-2); }
-    .bs-chart .area { fill: var(--purple-tint); }
-    .bs-chart .cur { fill: none; stroke: var(--purple); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    /* one colour per subject, on every tab (her call, Dec 22: the page needed more of the brand's colours):
+       visits purple, resources pink, pages periwinkle, subscribers mint */
+    .bs-wrap, .bs-job { --c: var(--purple); --c-tint: var(--purple-tint); }
+    #bsChart[data-metric="resourceClicks"], #bsGlResources, #bsResources { --c: var(--pink-chart); --c-tint: var(--pink-tint); }
+    #bsGlPages, #bsPages { --c: var(--periwinkle); --c-tint: var(--periwinkle-tint); }
+    #bsGlLetter, .bs-nchart { --c: var(--mint-chart); --c-tint: var(--mint-tint); }
+    .bs-chart .area { fill: var(--c-tint); }
+    .bs-chart .cur { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
     .bs-chart .cur.part { stroke-dasharray: 4 4; }
-    .bs-chart .pt { fill: var(--purple); stroke: var(--white); stroke-width: 2; }
+    .bs-chart .pt { fill: var(--c); stroke: var(--white); stroke-width: 2; }
     .bs-chart .hit { fill: transparent; cursor: crosshair; }
     .bs-chart svg:focus { outline: none; }
     .bs-chart svg:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: var(--radius-sm); }
     .bs-chart .cross-line { stroke: var(--dark); stroke-width: 1; }
-    .bs-chart .cross-cur { fill: var(--purple); stroke: var(--white); stroke-width: 2; }
+    .bs-chart .cross-cur { fill: var(--c); stroke: var(--white); stroke-width: 2; }
     .bs-tip { position: absolute; pointer-events: none; display: grid; gap: 2px; background: var(--dark); color: var(--white); font-size: var(--fs-small); line-height: 1.4; padding: 8px 12px; border-radius: var(--radius-sm); white-space: nowrap; transform: translate(-50%, -100%); opacity: 0; transition: opacity .12s; box-shadow: 0 4px 16px rgba(0,0,0,.18); }
     .bs-tip.on { opacity: 1; }
     .bs-tip strong { font-weight: 700; }
@@ -226,23 +229,23 @@
     .bs-fun li { display: grid; grid-template-rows: auto 160px auto; align-content: start; gap: var(--space-xs); min-width: 0; }
     .bs-fun-top { display: flex; flex-direction: column; }
     .bs-fun-n { font-size: var(--fs-h4); font-weight: 800; line-height: 1.3; font-variant-numeric: tabular-nums; }
-    /* the % of the step before sits inside the top of the pink block it describes (dark on pink, about 8:1) */
+    /* the % of the step before sits inside the top of the pink block it describes (dark on pink, 5.6:1) */
     .bs-fun-pct { display: block; padding: 4px 6px 0; text-align: center; font-size: var(--fs-small); font-weight: 700; color: var(--dark); font-variant-numeric: tabular-nums; line-height: 1.4; }
     .bs-fun-kept { position: relative; }
     .bs-fun-kept.tiny .bs-fun-pct { position: absolute; left: 0; right: 0; bottom: 100%; padding: 0 0 2px; }
     .bs-fun-track { display: flex; flex-direction: column; justify-content: flex-end; border-bottom: 1px solid var(--text-3); }
     .bs-fun-lost { display: flex; align-items: flex-start; justify-content: center; overflow: hidden; border-radius: var(--radius-sm) var(--radius-sm) 0 0; font-size: var(--fs-small); color: var(--text-2); font-variant-numeric: tabular-nums;
-      background: repeating-linear-gradient(135deg, var(--pink-tint) 0 6px, var(--white) 6px 9px); box-shadow: inset 0 0 0 1px var(--pink); }
+      background: repeating-linear-gradient(135deg, var(--pink-tint) 0 6px, var(--white) 6px 9px); box-shadow: inset 0 0 0 1px var(--pink-chart); }
     .bs-fun-lost span { padding-top: 4px; }
-    .bs-fun-kept { background: var(--pink); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+    .bs-fun-kept { background: var(--pink-chart); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
     .bs-fun-lost + .bs-fun-kept { border-radius: 0; }
     .bs-fun-name { font-size: var(--fs-small); font-weight: 700; line-height: 1.4; }
     .bs-fun-name .sub { display: block; font-weight: 400; color: var(--text-2); }
     .bs-fun-key { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-m); margin-top: var(--space-s); font-size: var(--fs-small); color: var(--text-2); }
     .bs-fun-key span { display: inline-flex; align-items: center; gap: 6px; }
     .bs-fun-key i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
-    .bs-fun-key .k-kept { background: var(--pink); }
-    .bs-fun-key .k-lost { background: repeating-linear-gradient(135deg, var(--pink-tint) 0 3px, var(--white) 3px 5px); box-shadow: inset 0 0 0 1px var(--pink); }
+    .bs-fun-key .k-kept { background: var(--pink-chart); }
+    .bs-fun-key .k-lost { background: repeating-linear-gradient(135deg, var(--pink-tint) 0 3px, var(--white) 3px 5px); box-shadow: inset 0 0 0 1px var(--pink-chart); }
     .bs-trend { position: relative; }
     .bs-trend svg { display: block; width: 100%; height: auto; overflow: visible; }
     .bs-trend .grid { stroke: var(--line); stroke-width: 1; }
@@ -278,28 +281,31 @@
     .bs-cols span + span { text-align: right; }
     .bs-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
     .bs-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-s); align-items: center; font-size: var(--fs-small); color: var(--dark); }
-    .bs-bar { position: relative; min-width: 0; padding: 7px 10px; border-radius: var(--radius-sm); }
-    .bs-bar::before { content: ""; position: absolute; inset: 0; width: var(--w, 0%); background: var(--mint-tint); border-radius: var(--radius-sm); }
+    /* a thin bar under each name (her pick, Dec 22: the pale tint behind names wasn't accessible). The bar is its
+       subject's colour, 3:1 or more on white (WCAG 1.4.11), on a light track; its length is the count against the top row */
+    .bs-bar { position: relative; min-width: 0; padding: 6px 0 12px; }
+    .bs-row { align-items: start; } /* numbers line up with the name, not with the bar under it */
+    .bs-row > .bs-n, .bs-row > .bs-dest { padding-top: 6px; }
+    .bs-bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 4px; background: #EDEDED; border-radius: 2px; }
+    .bs-bar::before { content: ""; position: absolute; left: 0; bottom: 2px; height: 4px; width: var(--w, 0%); background: var(--c, var(--purple)); border-radius: 2px; z-index: 1; }
     .bs-bar > span { position: relative; display: block; overflow-wrap: anywhere; } /* names wrap, never cut off: a hover title can't be read on touch (her call, Dec 21) */
     /* a flag or device icon before the name, in a fixed 20px slot so names line up */
     .bs-bar > span.has-ico { display: flex; align-items: flex-start; gap: var(--space-xs); }
     .bs-bar > span.has-ico > .bs-name { min-width: 0; }
     .bs-ico { flex: none; width: 20px; height: 20px; display: grid; place-items: center; font-size: 16px; line-height: 1; color: var(--text-2); }
     .bs-ico svg { width: 18px; height: 18px; }
-    /* devices: one split bar (2px gaps between parts), then a key with the counts */
-    .bs-split { display: flex; gap: 2px; height: 48px; margin-top: var(--space-xs); }
-    .bs-seg { min-width: 4px; display: flex; align-items: center; justify-content: center; font-size: var(--fs-small); font-weight: 700; color: var(--dark); font-variant-numeric: tabular-nums; }
-    .bs-seg:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
-    .bs-seg:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
-    .bs-seg:only-child { border-radius: var(--radius-sm); }
-    .bs-seg--desktop { background: var(--pink); }
-    .bs-seg--mobile { background: var(--mint); }
-    .bs-seg--tablet { background: var(--purple-tint); box-shadow: inset 0 0 0 1px var(--purple); }
-    .bs-seg--unknown { background: var(--off-white); box-shadow: inset 0 0 0 1px var(--line); }
-    .bs-split-key { list-style: none; margin: var(--space-s) 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-    .bs-split-key li { display: grid; grid-template-columns: 12px 20px minmax(0, 1fr) 64px 56px; gap: var(--space-xs); align-items: center; font-size: var(--fs-small); padding: 4px 0; }
-    .bs-swatch { width: 12px; height: 12px; border-radius: 3px; }
-    @media (max-width: 639px) { .bs-split-key li { grid-template-columns: 12px 20px minmax(0, 1fr) 52px 40px; } }
+    /* the links inside each source, indented under it: the group in Demi with the bar, its links plain, no bars */
+    .bs-group .bs-bar > span { font-weight: 700; }
+    .bs-kids { list-style: none; margin: 0; padding: 0 0 0 var(--space-s); border-left: 1px solid var(--line); font-size: var(--fs-small); }
+    .bs-kids:focus { outline: none; }
+    .bs-kids li { display: grid; grid-template-columns: minmax(0, 1fr) 64px 56px; gap: var(--space-s); padding: 4px 0; }
+    .bs-kids .k-name { overflow-wrap: anywhere; }
+    .bs-kids, .bs-kids .bs-n { color: var(--text-2); }
+    .bs-kids-li { padding-bottom: var(--space-xs); }
+    .bs-list.bs-sub { margin-top: var(--space-m); padding: var(--space-s) 0 0; border-top: 1px solid var(--line); }
+    .bs-sub .bs-list-head { margin-bottom: 0; }
+    .bs-sub .bs-h3 { margin: 0; }
+    @media (max-width: 639px) { .bs-kids li { grid-template-columns: minmax(0, 1fr) 52px 40px; gap: var(--space-xs); } }
     .bs-bar .sub { color: var(--text-2); }
     .bs-n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .bs-n.sub { color: var(--text-2); }
@@ -411,9 +417,49 @@
     /* a card's own tabs sit under its title (cards have no subtitles or ⓘ, her pick, Dec 21) */
     .bs-list-head .bs-tabs { flex-wrap: wrap; }
     .bs-tabbody { min-width: 0; }
+    /* overview: the number row is the top of the chart card (Plausible's layout, her pick Dec 22): pick a number, the chart under it changes */
+    #bsStrip { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: 0; }
+    .bs-job > #bsChart { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; padding-top: var(--space-s); }
+    #bsChart .bs-chart-head { margin-bottom: var(--space-xs); }
+    #bsChart #bsChartTitle { font-size: var(--fs-small); font-weight: 400; color: var(--text-2); }
+    .bs-see { padding: 0; min-height: 24px; }
+    .bs-gl-subject { margin: 0 0 var(--space-s); display: grid; gap: 2px; font-size: var(--fs-small); color: var(--text-2); }
+    .bs-gl-subject strong { color: var(--dark); font-size: var(--fs-body); line-height: 1.4; }
+    .bs-gl-strip { margin-bottom: 0; }
+    .bs-gl-num { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .bs-gl-num .sub { font-size: var(--fs-small); color: var(--text-2); }
+    .bs-gl-cap, .bs-nchart-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px var(--space-s); margin: var(--space-s) 0 var(--space-xs); font-size: var(--fs-small); color: var(--text-2); }
+    .bs-jkey { display: flex; gap: var(--space-s); }
+    .bs-jkey span { display: inline-flex; align-items: center; gap: 6px; }
+    .bs-jkey i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+    .bs-jkey i.down { background: var(--coral); }
+    .bs-gl-bars { position: relative; display: flex; gap: 3px; height: 88px; }
+    .bs-gl-bars > div { position: relative; flex: 1; min-width: 2px; }
+    .bs-gl-bars i { position: absolute; left: 0; right: 0; background: var(--c); border-radius: 3px 3px 0 0; }
+    .bs-gl-bars i.down { background: var(--coral); border-radius: 0 0 3px 3px; }
+    .bs-gl-bars i.part { background: var(--c-tint); outline: 1px dashed var(--c); outline-offset: -1px; }
+    .bs-gl-bars i.down.part { background: var(--coral-tint); outline-color: var(--coral); }
+    .bs-gl-bars i.ctx { background: #BDBDBD; }
+    .bs-gl-bars .zero { position: absolute; left: 0; right: 0; height: 1px; background: var(--text-3); }
+    .bs-gl-axis { display: flex; justify-content: space-between; margin-top: 4px; font-size: var(--fs-small); color: var(--text-2); }
+    .bs-dn { display: flex; align-items: center; justify-content: center; gap: var(--space-xl); margin-top: var(--space-s); }
+    .bs-dn-ring { position: relative; flex: none; width: 144px; height: 144px; }
+    .bs-dn-ring svg { display: block; width: 100%; height: 100%; }
+    .bs-dn-mid { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; font-size: var(--fs-small); line-height: 1.3; color: var(--text-2); pointer-events: none; }
+    .bs-dn-mid b { font-weight: 700; color: var(--dark); }
+    .bs-dn-key { list-style: none; margin: 0; padding: 0; min-width: 0; font-size: var(--fs-small); line-height: 1.4; }
+    .bs-dn-key li { display: grid; grid-template-columns: 10px 36px minmax(0, 1fr); column-gap: 10px; align-items: baseline; padding: 4px 0; }
+    .bs-dn-key i { width: 10px; height: 10px; border-radius: 3px; }
+    .bs-dn-key b { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .bs-dn-key span { overflow-wrap: anywhere; }
+    .bs-dn [data-i] { transition: opacity .15s ease; }
+    .bs-dn.is-hl [data-i]:not(.on) { opacity: .25; }
+    @media (max-width: 479px) { .bs-dn { gap: var(--space-m); } .bs-dn-ring { width: 104px; height: 104px; } }
+    .bs-gl-strip .sub.up { color: #1E7A55; font-weight: 700; }
+    @media (max-width: 639px) { .bs-see { min-height: 44px; } }
 
     /* newsletter: Kit's subscriber card (a totals strip, a chart that switches between new and total) */
-    .bs-nstrip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--radius-sm); margin-bottom: var(--space-m); }
+    .bs-nstrip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--radius-sm); margin-bottom: var(--space-m); }
     .bs-nstrip > div { padding: 12px var(--space-s); border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .bs-nstrip > div:first-child { border-left: 0; }
     .bs-nstrip .bs-stat-value { font-size: var(--fs-h4); }
@@ -422,20 +468,23 @@
     .bs-nchart svg { display: block; width: 100%; height: auto; overflow: visible; }
     .bs-nchart .grid { stroke: var(--line); stroke-width: 1; }
     .bs-nchart .tick { font-size: 12px; fill: var(--text-2); }
-    .bs-nchart .bar { fill: var(--purple); }
-    .bs-nchart .bar.part { fill: var(--purple-tint); stroke: var(--purple); stroke-width: 1; stroke-dasharray: 3 3; }
-    .bs-nchart .bar.on { fill: var(--dark); }
-    .bs-nchart .cur { fill: none; stroke: var(--purple); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-    .bs-nchart .pt { fill: var(--purple); stroke: var(--white); stroke-width: 2; }
+    .bs-nchart .bar { fill: var(--c); }
+    .bs-nchart .bar.part { fill: var(--c-tint); stroke: var(--c); stroke-width: 1; stroke-dasharray: 3 3; }
+    .bs-nchart .bar.down { fill: var(--coral); }
+    .bs-nchart .bar.down.part { fill: var(--coral-tint); stroke: var(--coral); }
+    .bs-nchart .grid.zero { stroke: var(--text-3); }
+    .bs-nchart .pair { transition: opacity .15s ease; }
+    .bs-nchart .dim .pair:not(.on) { opacity: .3; }
+    .bs-nchart .cur { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .bs-nchart .pt { fill: var(--c); stroke: var(--white); stroke-width: 2; }
     .bs-nchart .hit { fill: transparent; cursor: crosshair; }
     .bs-nchart svg:focus { outline: none; }
     .bs-nchart svg:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: var(--radius-sm); }
     .bs-nchart .cross-line { stroke: var(--dark); stroke-width: 1; }
-    .bs-nchart .cross-cur { fill: var(--purple); stroke: var(--white); stroke-width: 2; }
-    .bs-nchart-title { font-size: var(--fs-small); color: var(--text-2); margin: 0 0 var(--space-xs); }
+    .bs-nchart .cross-cur { fill: var(--c); stroke: var(--white); stroke-width: 2; }
     .bs-seg2 { display: flex; gap: 4px; }
     .bs-seg2 .bs-tab[aria-pressed="true"] { background: var(--beige); font-weight: 700; box-shadow: none; cursor: default; }
-    @media (max-width: 639px) { .bs-nstrip { grid-template-columns: minmax(0, 1fr); } .bs-nstrip > div { border-left: 0; border-top: 1px solid var(--line); } .bs-nstrip > div:first-child { border-top: 0; } }
+    @media (max-width: 639px) { .bs-nstrip { grid-template-columns: 1fr 1fr; } .bs-nstrip > div:nth-child(odd) { border-left: 0; } .bs-nstrip > div:nth-child(n+3) { border-top: 1px solid var(--line); } }
 
     /* letters: a plain data table (her pick, Dec 21): one line per letter, numbers right-aligned under their
        headings, % in the heading, the difference from her usual beside each rate, a letter's links in its row */
@@ -448,9 +497,7 @@
     .bs-lt tbody tr { border-top: 1px solid var(--line); }
     .bs-lt tbody tr:first-child, .bs-lt tr.bs-lt-detail { border-top: 0; }
     .bs-lt th[scope="row"] { white-space: normal; font-weight: 700; width: 100%; min-width: 12em; }
-    .bs-lt .vs { padding-left: var(--space-xs); text-align: left; color: var(--text-2); width: 3.5em; }
-    .bs-lt .vs.up { color: #1E7A55; font-weight: 700; } /* mint's dark step: 5.6:1 on white */
-    .bs-lt .m { display: none; }
+    .bs-lt .lab { display: none; }
     .bs-lt-open { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: var(--space-xs); align-items: start; width: 100%; background: none; border: 0; padding: 0; margin: 0; font: inherit; font-weight: 700; color: var(--dark); text-align: left; cursor: pointer; line-height: 1.4; }
     .bs-lt-open .t { overflow-wrap: anywhere; }
     .bs-lt-open .when { grid-column: 2; display: block; font-weight: 400; color: var(--text-2); }
@@ -458,10 +505,8 @@
     .bs-lt-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 2px; }
     .bs-lt-chev { display: grid; place-items: center; width: 20px; height: 20px; color: var(--text-2); transition: transform .15s; }
     .bs-lt-open[aria-expanded="true"] .bs-lt-chev { transform: rotate(90deg); }
-    .bs-lt-usual th[scope="row"] { font-weight: 400; padding-left: 28px; }
-    .bs-lt-usual td, .bs-lt-usual th { color: var(--text-2); }
-    .bs-lt-usual .when { display: block; }
     .bs-lt .bs-lt-detail td { text-align: left; white-space: normal; padding: 0 0 var(--space-s) 28px; }
+    .bs-lt-sum { margin: 0 0 var(--space-s); color: var(--text-2); }
     .bs-lt-links { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px var(--space-l); max-width: 460px; }
     .bs-lt-links .h { color: var(--text-2); }
     .bs-lt-links .n { text-align: right; }
@@ -470,14 +515,16 @@
     .bs-lt-visits { margin: var(--space-xs) 0 0; color: var(--text-2); }
     .bs-lt-visits strong { color: var(--dark); }
     @media (max-width: 639px) {
-      .bs-lt .wide, .bs-lt .vs { display: none; }
-      .bs-lt th, .bs-lt td { padding-left: 12px; }
-      .bs-lt th[scope="row"] { min-width: 8em; }
-      .bs-lt .m { display: block; font-size: var(--fs-small); line-height: 1.3; color: var(--text-2); }
-      .bs-lt .m.up { color: #1E7A55; font-weight: 700; }
-      .bs-lt .bs-lt-detail td { padding-left: 28px; }
+      .bs-lt, .bs-lt tbody { display: block; }
+      .bs-lt thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .bs-lt tbody tr { display: flex; flex-wrap: wrap; gap: 4px var(--space-s); padding: var(--space-s) 0 var(--space-s) 28px; }
+      .bs-lt tbody tr[hidden] { display: none; }
+      .bs-lt th[scope="row"] { flex: 1 0 100%; min-width: 0; margin-left: -28px; }
+      .bs-lt tbody th, .bs-lt tbody td { padding: 0; }
+      .bs-lt .lab { display: inline; color: var(--text-2); }
+      .bs-lt tbody tr.bs-lt-detail { padding-top: 0; }
+      .bs-lt .bs-lt-detail td { padding: 0; flex: 1 0 100%; }
     }
-    @media (max-width: 359px) { .bs-lt th, .bs-lt td { padding-left: 8px; } .bs-lt th[scope="row"] { min-width: 6.5em; } }
     @media (prefers-reduced-motion: reduce) { .bs-tip { transition: none; } .bs-btn:active { transform: none; } .bs-lt-chev { transition: none; } }
   </style>
 </head>
@@ -491,11 +538,11 @@
         <a href="https://dandydesign.ca" class="bs-logo" aria-label="emilie mazurek, go to dandydesign.ca">
           <img src="/brand_assets/Emilie rainbow@3x.png" alt="" width="150" height="13">
         </a>
-        <h1 class="bs-title" id="bsTitle" hidden>backstage</h1>
+        <h1 class="bs-title" id="bsTitle" hidden></h1>
       </div>
       <div class="bs-controls" id="bsControls" hidden>
         <div class="bs-pick">
-          <button type="button" class="bs-select bs-pick-btn" id="bsPeriod" aria-haspopup="dialog" aria-expanded="false" aria-controls="bsPmenu">last 7 days</button>
+          <button type="button" class="bs-select bs-pick-btn" id="bsPeriod" aria-haspopup="dialog" aria-expanded="false" aria-controls="bsPmenu"></button>
           <dialog class="bs-pmenu" id="bsPmenu" aria-label="choose a period">
             <div class="bs-pm-head"><h2 id="bsPmTitle">period</h2><button type="button" class="bs-pm-x" id="bsPmClose" aria-label="close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
             <ul class="bs-pm-list" id="bsPmList"></ul>
@@ -507,11 +554,8 @@
             </div>
           </dialog>
         </div>
-        <label class="bs-sr" for="bsTraffic">Traffic</label>
+        <label class="bs-sr" for="bsTraffic" id="bsTrafficL"></label>
         <select class="bs-select" id="bsTraffic">
-          <option value="people" selected>without bots</option>
-          <option value="all">with bots</option>
-          <option value="bots">bots only</option>
         </select>
       </div>
       <button type="button" class="bs-textbtn bs-signout" id="bsSignout" hidden>sign out</button>
@@ -526,21 +570,21 @@
     </section>
 
     <div id="bsApp" hidden>
-      <!-- one tab per job (her pick, Dec 21, 2026, after Ghost and Substack): overview · content · traffic · vault · newsletter (content before traffic, her call Dec 21) -->
       <div class="bs-jobs" id="bsJobs" role="tablist" aria-label="sections"></div>
       <div class="bs-job" role="tabpanel" id="bsJob-overview" aria-labelledby="bsJobTab-overview" tabindex="-1">
-        <div class="bs-panel bs-strip" id="bsStrip" role="group" aria-label="Numbers for this period. Visits and resource clicks switch the chart."></div>
+        <div class="bs-panel bs-strip" id="bsStrip" role="group"></div>
         <section class="bs-panel bs-chart" id="bsChart" aria-labelledby="bsChartTitle"></section>
+        <div class="bs-grid" id="bsGlance"></div>
       </div>
       <div class="bs-job" role="tabpanel" id="bsJob-content" aria-labelledby="bsJobTab-content" tabindex="-1" hidden>
-        <div class="bs-panel bs-strip" id="bsContentStrip" role="group" aria-label="Numbers for this period"></div>
+        <div class="bs-panel bs-strip" id="bsContentStrip" role="group"></div>
         <div class="bs-grid" id="bsContentGrid"></div>
       </div>
       <div class="bs-job" role="tabpanel" id="bsJob-traffic" aria-labelledby="bsJobTab-traffic" tabindex="-1" hidden>
         <div class="bs-grid" id="bsTrafficGrid"></div>
       </div>
       <div class="bs-job" role="tabpanel" id="bsJob-vault" aria-labelledby="bsJobTab-vault" tabindex="-1" hidden>
-        <div class="bs-panel bs-strip" id="bsVaultStrip" role="group" aria-label="Numbers for this period"></div>
+        <div class="bs-panel bs-strip" id="bsVaultStrip" role="group"></div>
         <section class="bs-panel bs-list" id="bsFunnel" aria-labelledby="bsFunnelH"></section>
       </div>
       <div class="bs-job" role="tabpanel" id="bsJob-newsletter" aria-labelledby="bsJobTab-newsletter" tabindex="-1" hidden>
@@ -548,21 +592,14 @@
         <section class="bs-panel bs-list" id="bsLetters" aria-labelledby="bsLettersH"></section>
       </div>
       <details class="bs-details bs-defs">
-        <summary>about these numbers</summary>
-        <dl>
-          <dt>without bots</dt><dd>Leaves out browsers that say they're automated, like crawlers and test scripts. Visits with no scroll or tap still count, since some real people just read.</dd>
-          <dt>periods</dt><dd>Alberta Time. A period that ends today runs up to now (today's point is dashed until the day ends) and is compared with the period before it up to the same time of day: month to date with last month up to the same date, year to date with last year. Yesterday, last month and custom ranges that end before today are whole days. All time starts when counting began and has nothing to compare with. Visits are kept a year, so a custom range goes back a year at most.</dd>
-          <dt>sources</dt><dd>Where each visit came from. A dandydesign.ca/go/ link wins; otherwise the site they clicked from. LinkedIn's apps often hide where a click came from, so untagged LinkedIn visits can land in "direct or unknown".</dd>
-          <dt>avg time</dt><dd>Counts only while the tab is in front and someone scrolled, tapped or typed in the last 30 seconds.</dd>
-          <dt>countries and devices</dt><dd>Country comes from the visitor's internet connection, so a VPN can show the wrong one. Device comes from the browser.</dd>
-          <dt>newsletter</dt><dd>From Kit. Kit's days follow your Kit account's time zone. A letter's site visits count visits from its links that Kit tagged with the letter's subject.</dd>
-        </dl>
+        <summary id="bsNotesT"></summary>
+        <dl id="bsNotes"></dl>
+        <div class="bs-foot" id="bsFoot"></div>
       </details>
-      <div class="bs-foot" id="bsFoot"></div>
     </div>
 
     <div class="bs-panel bs-error" id="bsError" role="alert" hidden>
-      <p>The numbers didn't load.</p>
+      <p id="bsErrorT"></p>
       <button type="button" class="bs-btn" id="bsRetry">try again</button>
     </div>
   </main>
@@ -573,6 +610,12 @@
     'use strict';
     var CLIENT_ID = '306880726640-lrgsgak35lir4jsuqb5395j44rft19cp.apps.googleusercontent.com';
     var $ = function (id) { return document.getElementById(id); };
+    // Signed out, the page holds no words but "sign in." (Emilie, Dec 22, 2026): labels go in here, and the notes under
+    // "about these numbers" come with the owner-only report (api/analytics/_notes.js).
+    $('bsTitle').textContent = 'backstage'; $('bsTrafficL').textContent = 'Traffic'; $('bsNotesT').textContent = 'about these numbers'; $('bsErrorT').textContent = 'The numbers didn\u2019t load.';
+    [['people', 'without bots'], ['all', 'with bots'], ['bots', 'bots only']].forEach(function (x) { var o = document.createElement('option'); o.value = x[0]; o.textContent = x[1]; $('bsTraffic').appendChild(o); });
+    $('bsStrip').setAttribute('aria-label', 'Numbers for this period. Visits and resource clicks switch the chart.');
+    ['bsContentStrip', 'bsVaultStrip'].forEach(function (id) { $(id).setAttribute('aria-label', 'Numbers for this period'); });
     var state = { period: '7', from: null, to: null, traffic: 'people', metric: 'visitors', data: null, news: null, tab: 'overview', cardTabs: {}, letters: {} };
     var JOBS = ['overview', 'content', 'traffic', 'vault', 'newsletter'];
     // The period menu: presets in groups (her pick, Dec 21, 2026), then a custom range.
@@ -659,7 +702,7 @@
         'next-case-study': 'next case study', download: 'download', email: 'email link', link: 'link in a page' };
       return named[label] || label.replace(/[-:]/g, ' ');
     }
-    function sourceName(s) { return !s || s === 'direct' ? 'direct or unknown' : s; }
+    function sourceName(s) { return !s || s === 'direct' ? 'unknown' : s; }
 
     // ---------- the strip ----------
     var METRICS = [
@@ -788,14 +831,14 @@
     function renderChart(d) {
       if (['visitors', 'resourceClicks'].indexOf(state.metric) < 0) state.metric = 'visitors';
       var m = metric(state.metric);
-      var box = $('bsChart'); box.textContent = '';
+      var box = $('bsChart'); box.textContent = ''; box.setAttribute('data-metric', state.metric);
       var g = grouped(d), pts = g.points, unit = g.unit, n = pts.length;
       var title = m.name + (unit === 'hour' ? ' by hour, ' + day(d.start, { weekday: 'short' }) : ' per ' + unit);
       box.appendChild(el('div', { class: 'bs-chart-head' }, [
         el('h2', { class: 'bs-h2', id: 'bsChartTitle', text: title }),
         el('span', { class: 'bs-today', text: d.live && d.asOf ? 'up to ' + hourLabel(d.asOf.slice(0, 2)).replace(/ (am|pm)$/, ':' + d.asOf.slice(3, 5) + ' $1') + ' today' : 'today so far: ' + fmt(d.todaySoFar[m.key]) })
       ]));
-      var W = Math.max(280, Math.round(box.clientWidth - 2 * parseFloat(getComputedStyle(box).paddingLeft))), H = 220, padL = 40, padR = 12, padB = 24, padT = 10;
+      var W = Math.max(280, Math.round(box.clientWidth - 2 * parseFloat(getComputedStyle(box).paddingLeft))), H = state.tab === 'overview' ? 150 : 220, padL = 40, padR = 12, padB = 24, padT = 10;
       var vals = pts.map(function (b) { return b[m.key] || 0; });
       var max = Math.max.apply(null, vals.concat([1]));
       var mag = Math.pow(10, Math.floor(Math.log10(max))), top = Math.ceil(max / mag) * mag;
@@ -935,6 +978,7 @@
         ($('bsMain') || document.querySelector('main') || document.body).appendChild(drawer);
       }
       drawer._opener = opener; drawer.textContent = '';
+      if (opener) drawer.style.setProperty('--c', getComputedStyle(opener).getPropertyValue('--c')); // same colour as its card
       var x = el('button', { type: 'button', class: 'bs-iconbtn', 'aria-label': 'close' }); x.innerHTML = CLOSE_ICON;
       x.addEventListener('click', function () { drawer.close(); });
       var count = el('span', { class: 'bs-drawer-count', 'aria-live': 'polite' });
@@ -963,19 +1007,23 @@
       opts = opts || {};
       var panel = el('section', { class: 'bs-panel bs-list', id: id, 'aria-labelledby': id + 'H' });
       var end = el('div', { class: 'bs-head-end' }, [opts.tabs || null]);
-      var head = el('div', { class: 'bs-list-head' }, [el('h2', { class: 'bs-h2', id: id + 'H', text: title }), end]);
+      var head = el('div', { class: 'bs-list-head' }, [el(opts.h || 'h2', { class: opts.h ? 'bs-h3' : 'bs-h2', id: id + 'H', text: title }), end]);
       panel.appendChild(head);
       if (!items.length) { panel.appendChild(el('p', { class: 'bs-empty', text: empty })); return panel; }
       var max = Math.max.apply(null, items.map(function (it) { return it.n; }).concat([1]));
       if (opts.share) { var total = items.reduce(function (t, it) { return t + it.n; }, 0); items = items.map(function (it) { return Object.assign({}, it, { share: pct(it.n, total) }); }); }
-      if (items.length > SHOWN) end.appendChild(expandBtn(title, items.length, function (b) {
+      if (opts.more) {
+        var go = el('button', { type: 'button', class: 'bs-textbtn bs-see', text: opts.more.text + ' \u2192' });
+        go.addEventListener('click', opts.more.go);
+        end.appendChild(go);
+      } else if (items.length > SHOWN && !opts.all) end.appendChild(expandBtn(title, items.length, function (b) {
         openDrawer({ title: title, items: items, unit: opts.unit || 'rows', capped: items.length >= 50, cols: opts.cols, dest: opts.dest,
           text: function (it) { return it.full || (it.name + ' ' + (it.sub || '')); },
           make: function (it) { return rowEl(it, max); },
           wrap: function (rows) { return el('ul', { class: 'bs-rows', role: 'list' }, rows); } }, b);
       }));
       if (opts.cols) panel.appendChild(el('div', { class: 'bs-cols' + (opts.dest ? ' dest' : opts.cols.length === 3 ? ' three' : ''), 'aria-hidden': 'true' }, opts.cols.map(function (c) { return el('span', { text: c }); })));
-      panel.appendChild(el('ul', { class: 'bs-rows', role: 'list' }, items.slice(0, SHOWN).map(function (it) { return rowEl(it, max); })));
+      panel.appendChild(el('ul', { class: 'bs-rows', role: 'list' }, items.slice(0, opts.limit || SHOWN).map(function (it) { return rowEl(it, max); })));
       return panel;
     }
 
@@ -989,28 +1037,6 @@
       return wrap;
     }
 
-    // Devices: one whole split into a few parts, read at a glance, so a tall segmented bar (dataviz skill:
-    // not a pie; lengths on one line compare better than angles), its share printed where it fits, and a key.
-    var DEVICE_ORDER = ['desktop', 'mobile', 'tablet'];
-    function deviceCard(devs, id, title, tabsEl) {
-      var panel = el('section', { class: 'bs-panel bs-list', id: id, 'aria-labelledby': id + 'H' }, [
-        el('div', { class: 'bs-list-head' }, [el('h2', { class: 'bs-h2', id: id + 'H', text: title }), el('div', { class: 'bs-head-end' }, [tabsEl])])]);
-      var total = devs.reduce(function (t, x) { return t + x.n; }, 0);
-      if (!total) { panel.appendChild(el('p', { class: 'bs-empty', text: 'No visits in this period yet.' })); return panel; }
-      // fixed order and colour per device (colour follows the device, never its rank)
-      var parts = devs.slice().sort(function (x, y) { var i = DEVICE_ORDER.indexOf(x.name), j = DEVICE_ORDER.indexOf(y.name); return (i < 0 ? 9 : i) - (j < 0 ? 9 : j); });
-      var bar = el('div', { class: 'bs-split', 'aria-hidden': 'true' });
-      var key = el('ul', { class: 'bs-split-key', role: 'list' });
-      parts.forEach(function (x) {
-        var share = x.n / total * 100, kind = DEVICE_ORDER.indexOf(x.name) >= 0 ? x.name : 'unknown';
-        bar.appendChild(el('div', { class: 'bs-seg bs-seg--' + kind, style: 'flex-grow:' + x.n }, [share >= 12 ? el('span', { text: pct(x.n, total) }) : null]));
-        key.appendChild(el('li', null, [el('i', { class: 'bs-swatch bs-seg--' + kind, 'aria-hidden': 'true' }), icon('device', x.name),
-          el('span', { class: 'bs-split-name', text: x.name }), el('span', { class: 'bs-n', text: fmt(x.n) }), el('span', { class: 'bs-n sub', text: pct(x.n, total) })]));
-      });
-      panel.appendChild(bar);
-      panel.appendChild(key);
-      return panel;
-    }
     // A card's tabs: the choice is kept while you move around, and a change redraws only that card.
     function cardTabs(id, label, names, redraw) {
       var cur = names.indexOf(state.cardTabs[id]) > -1 ? state.cardTabs[id] : names[0];
@@ -1020,31 +1046,163 @@
         fresh.querySelector('.bs-tab[aria-selected="true"]').focus();
       }) };
     }
-    var LINKEDIN = 'LinkedIn \u00b7 ';
-    function sourceItem(s) { var i = s.name.indexOf(' \u00b7 '); return { name: s.name.slice(i + 3), sub: '(' + s.name.slice(0, i) + ')', n: s.n, full: s.name + (s.code ? ' \u00b7 ' + s.code : '') }; }
-
-    // ---------- traffic: sources (channels · links & sites · LinkedIn posts) and audience (countries · devices) ----------
-    function sourcesCard(d) {
-      var t = cardTabs('bsSources', 'sources by', ['channels', 'links & sites', 'LinkedIn posts'], function () { return sourcesCard(state.data); });
-      var items, first, empty = 'No visits in this period yet.';
-      if (t.cur === 'channels') { items = d.channels.map(function (c) { return { name: c.name, n: c.n }; }); first = 'channel'; }
-      else if (t.cur === 'links & sites') { items = d.sourceDetails.map(sourceItem); first = 'link or site'; }
-      else {
-        items = d.sourceDetails.filter(function (s) { return s.name.indexOf(LINKEDIN) === 0; }).map(function (s) { var x = sourceItem(s); x.sub = ''; return x; });
-        first = 'link'; empty = 'No visits from LinkedIn links in this period yet. A post shows here once it uses its own dandydesign.ca/go/ link.';
-      }
-      return list('bsSources', 'sources', empty, items, { cols: [first, 'visits', 'share'], share: true, unit: 'rows', tabs: t.el });
+    // Where visits came from: each group (LinkedIn, Google search…) with the links or sites inside it. A search, AI or
+    // other-site group holding one site goes by that site's name ("Google search").
+    function sourceGroups(d) {
+      return d.channels.map(function (c) {
+        var pre = c.name + ' \u00b7 ', kids = d.sourceDetails.filter(function (s) { return s.name.indexOf(pre) === 0; }).map(function (s) {
+          return { name: s.name.slice(pre.length), n: s.n, full: s.code || null }; });
+        var name = c.name === 'search' ? 'search engines' : c.name;
+        if (kids.length === 1 && /^(search|AI assistants|other sites|other tagged links)$/.test(c.name)) name = kids[0].name;
+        if (kids.length === 1 && (kids[0].name === name || kids[0].name === 'other LinkedIn links')) kids = [];
+        return { name: name, n: c.n, kids: kids };
+      });
     }
+
+    // Only the groups carry a share, so the shares add up to 100% and the links read as what's inside (her ask, Dec 22). One
+    // link on its own is just named: its number would repeat the group's.
+    // ---------- traffic: sources (each group with its links under it) and audience (devices, then countries). Nothing sits
+    // behind a tab: there's room for all of it (her call, Dec 22) ----------
+    var KIDS = 6;
+    function sourcesCard(d) {
+      var groups = sourceGroups(d);
+      var card = list('bsSources', 'sources', 'No visits in this period yet.', groups, { cols: ['came from', 'visits', 'share'], share: true, limit: 50, all: true });
+      Array.prototype.forEach.call(card.querySelectorAll('.bs-rows > li'), function (li, i) {
+        var g = groups[i]; li.classList.add('bs-group');
+        if (!g.kids.length) return;
+        var ul = el('ul', { class: 'bs-kids', role: 'list', 'aria-label': 'from ' + g.name });
+        function add(k) { ul.appendChild(el('li', k.full ? { title: k.full } : null, [el('span', { class: 'k-name', text: k.name }), g.kids.length > 1 ? el('span', { class: 'bs-n', text: fmt(k.n) }) : null])); }
+        g.kids.slice(0, KIDS).forEach(add);
+        li.after(el('li', { class: 'bs-kids-li' }, [ul]));
+        if (g.kids.length > KIDS) {
+          var b = el('button', { type: 'button', class: 'bs-textbtn', text: 'show ' + (g.kids.length - KIDS) + ' more' });
+          b.addEventListener('click', function () { b.remove(); g.kids.slice(KIDS).forEach(add); ul.setAttribute('tabindex', '-1'); ul.focus(); });
+          ul.after(b);
+        }
+      });
+      return card;
+    }
+    var DEVICES = { desktop: 'computer', mobile: 'phone', tablet: 'tablet' };
     function audienceCard(d) {
-      var t = cardTabs('bsAudience', 'audience by', ['countries', 'devices'], function () { return audienceCard(state.data); });
-      if (t.cur === 'devices') return deviceCard(d.devices, 'bsAudience', 'audience', t.el);
-      return list('bsAudience', 'audience', 'No visits in this period yet.',
-        d.countries.map(function (c) { return { name: countryName(c.name), icon: icon('flag', c.name), n: c.n }; }),
-        { cols: ['country', 'visits', 'share'], share: true, unit: 'countries', tabs: t.el });
+      var card = el('section', { class: 'bs-panel bs-list', id: 'bsAudience', 'aria-labelledby': 'bsAudienceH' }, [
+        el('div', { class: 'bs-list-head' }, [el('h2', { class: 'bs-h2', id: 'bsAudienceH', text: 'audience' })])]);
+      if (!d.devices.length) { card.appendChild(el('p', { class: 'bs-empty', text: 'No visits in this period yet.' })); return card; }
+      card.appendChild(el('h3', { class: 'bs-h3', text: 'devices' }));
+      card.appendChild(donut(d.devices.map(function (x) { return { name: DEVICES[x.name] || x.name, n: x.n }; })));
+      var c = list('bsCountries', 'countries', '', d.countries.map(function (c) { return { name: countryName(c.name), icon: icon('flag', c.name), n: c.n }; }),
+        { cols: ['country', 'visits', 'share'], share: true, unit: 'countries', h: 'h3' });
+      c.classList.remove('bs-panel'); c.classList.add('bs-sub');
+      card.appendChild(c);
+      return card;
     }
     function renderTraffic(d) {
       var grid = $('bsTrafficGrid'); grid.textContent = '';
       grid.appendChild(sourcesCard(d)); grid.appendChild(audienceCard(d));
+    }
+
+    // ---------- overview: the top 5 of each job at a glance (Plausible and Ghost keep sources, pages and
+    // top content on the one page); each card's "see all" opens the tab with the full card ----------
+    function seeAll(job, card, tab) { return function () { if (card) state.cardTabs[card] = tab; showJob(job, true); }; }
+    function renderGlance(d) {
+      var grid = $('bsGlance'); grid.textContent = '';
+      grid.appendChild(donutCard('bsGlSources', 'top sources', 'No visits in this period yet.', sourceGroups(d),
+        { text: 'see traffic', go: seeAll('traffic') }));
+      grid.appendChild(list('bsGlPages', 'top pages', 'No page views in this period yet.',
+        d.pages.map(function (p) { return { name: pageName(p.path), n: p.n, extra: clock(p.avg_ms), full: pageName(p.path) }; }),
+        { cols: ['page', 'avg time', 'views'], limit: 4, more: { text: 'see content', go: seeAll('content') } }));
+      grid.appendChild(list('bsGlResources', 'top resources', 'No resource clicks in this period yet.',
+        d.resources.map(function (r) { var x = resourceName(r.key); return { name: x.name, sub: x.kind ? '(' + x.kind + ')' : '', n: r.n }; }),
+        { limit: 5, more: { text: 'see content', go: seeAll('content', 'bsResources', 'resources') } }));
+      grid.appendChild(letterGlance());
+    }
+    // A donut with a key to its right, for parts of a whole (her call, Dec 22, after trying labels around the ring:
+    // the eye had to circle the donut, and "other" was read first). The top 5 in order, then "other", so the slices
+    // add up to all visits. In the key the share comes before the name, so a number is never far from its name
+    // however long the name is. The middle shows all visits; pointing at a slice or its row swaps in that source's
+    // visits and fades the rest. Always pink, green, purple, red, blue, in that order
+    // (hers, Dec 22): all 3:1 on white. Pink and red, and blue and purple, are close by design in her brand, so they
+    // never sit next to each other. For colour-blind readers the key's order, gaps and hover back the colours up.
+    var DONUT = ['#ED5FA4', '#36A476', '#6347E8', '#E8584A', '#6B77C8'], DONUT_OTHER = '#D9D9D9';
+    function donutCard(id, title, empty, items, more) {
+      var go = el('button', { type: 'button', class: 'bs-textbtn bs-see', text: more.text + ' \u2192' });
+      go.addEventListener('click', more.go);
+      var card = el('section', { class: 'bs-panel bs-list', id: id, 'aria-labelledby': id + 'H' }, [
+        el('div', { class: 'bs-list-head' }, [el('h2', { class: 'bs-h2', id: id + 'H', text: title }), el('div', { class: 'bs-head-end' }, [go])])]);
+      card.appendChild(items.length ? donut(items) : el('p', { class: 'bs-empty', text: empty }));
+      return card;
+    }
+    function donut(items) {
+      var total = items.reduce(function (t, it) { return t + it.n; }, 0);
+      var parts = items.slice(0, DONUT.length).map(function (it, i) { return { name: it.name, sub: it.sub, n: it.n, color: DONUT[i] }; });
+      var rest = total - parts.reduce(function (t, x) { return t + x.n; }, 0);
+      // one source left over is named, never called "other"
+      var sixth = items.length === DONUT.length + 1 ? items[DONUT.length] : null;
+      if (rest > 0) parts.push({ name: sixth ? sixth.name : 'other', sub: sixth ? sixth.sub : '', n: rest, color: DONUT_OTHER });
+      var ns = 'http://www.w3.org/2000/svg', C = 100, R = 15.915, gap = parts.length > 1 ? 0.9 : 0, at = 0;
+      function mk(tag, attrs, parent) { var e = document.createElementNS(ns, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+      var svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 38 38'); svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', parts.map(function (x) { return x.name + (x.sub ? ' ' + x.sub : '') + ': ' + pct(x.n, total) + ', ' + visits(x.n); }).join('; '));
+      parts.forEach(function (x, i) {
+        var len = x.n / total * C, on = Math.max(0.3, len - gap);
+        mk('circle', { cx: 19, cy: 19, r: R, fill: 'none', stroke: x.color, 'stroke-width': 5, 'data-i': i, 'pointer-events': 'stroke',
+          'stroke-dasharray': on + ' ' + (C - on), 'stroke-dashoffset': 25 - at }, svg); // from 12 o'clock, clockwise
+        at += len;
+      });
+      var num = el('b'), unit = el('span');
+      var key = el('ul', { class: 'bs-dn-key', 'aria-hidden': 'true' }, parts.map(function (x, i) {
+        return el('li', { 'data-i': i }, [el('i', { style: 'background:' + x.color }), el('b', { text: pct(x.n, total) }), el('span', { text: x.name })]);
+      }));
+      var wrap = el('div', { class: 'bs-dn' }, [el('div', { class: 'bs-dn-ring' }, [svg, el('div', { class: 'bs-dn-mid', 'aria-hidden': 'true' }, [num, unit])]), key]);
+      function visits(n) { return fmt(n) + (n === 1 ? ' visit' : ' visits'); }
+      function show(i) {
+        var n = i == null ? total : parts[i].n;
+        num.textContent = fmt(n); unit.textContent = n === 1 ? 'visit' : 'visits';
+        wrap.classList.toggle('is-hl', i != null);
+        Array.prototype.forEach.call(wrap.querySelectorAll('[data-i]'), function (e) { e.classList.toggle('on', e.getAttribute('data-i') === String(i)); });
+      }
+      wrap.addEventListener('pointerover', function (e) { var t = e.target.closest('[data-i]'); show(t ? t.getAttribute('data-i') : null); });
+      wrap.addEventListener('pointerleave', function () { show(null); });
+      show(null);
+      return wrap;
+    }
+
+    function joinKey() {
+      return el('span', { class: 'bs-jkey', 'aria-hidden': 'true' }, [el('span', null, [el('i', { class: 'up' }), 'joined']), el('span', null, [el('i', { class: 'down' }), 'unsubscribed'])]);
+    }
+
+    // Subscribers at a glance (her pick, Dec 22): the list size, and new per day as small bars (new this
+    // period is in the top row, so it isn't repeated here),
+    // like Kit's chart in small. The newsletter tab has the full chart and the letters.
+    function letterGlance() {
+      var n = state.news, sd = n && n.subscribers, go = el('button', { type: 'button', class: 'bs-textbtn bs-see', text: 'see newsletter \u2192' });
+      go.addEventListener('click', seeAll('newsletter'));
+      var card = el('section', { class: 'bs-panel bs-list', id: 'bsGlLetter', 'aria-labelledby': 'bsGlLetterH' }, [
+        el('div', { class: 'bs-list-head' }, [el('h2', { class: 'bs-h2', id: 'bsGlLetterH', text: 'subscribers' }), el('div', { class: 'bs-head-end' }, [go])])]);
+      if (!sd) { card.appendChild(newsNote(n)); return card; }
+      // a single day keeps the 7 days up to it for context, with that day in colour and the others in grey, so the card
+      // always follows the period menu (Dec 22: "today" looked the same as "last 7 days")
+      var oneDay = n.start === n.lastDay, dayWord = n.start === n.today ? 'today' : 'on ' + day(n.start, { month: 'short', day: 'numeric' });
+      function ctx(p) { return oneDay && p.to < n.start; }
+      card.appendChild(el('div', { class: 'bs-gl-num' }, [el('span', { class: 'bs-stat-name', text: 'on your list' }), el('span', { class: 'bs-stat-value', text: fmt(sd.total) }),
+        el('span', { class: 'sub', text: fmt(sd.newInPeriod) + ' joined, ' + fmt(sd.unsubscribed) + ' unsubscribed ' + (oneDay ? dayWord : 'this period') })]));
+      // joined above the line, left below it, on one scale
+      var pts = sd.buckets, up = Math.max.apply(null, pts.map(function (p) { return p.new; })), down = Math.max.apply(null, pts.map(function (p) { return p.gone; })), span = Math.max(1, up + down), zero = down / span * 100;
+      var unitWord = sd.unit === 'day' ? 'per day' : sd.unit === 'week' ? 'per week' : 'per month';
+      function label(p) { return pointLabel({ from: p.from, to: p.to, days: 1 }, sd.unit) + ': ' + fmt(p.new) + ' joined, ' + fmt(p.gone) + ' unsubscribed'; }
+      var bars = el('div', { class: 'bs-gl-bars', role: 'img', 'aria-label': 'Joined and unsubscribed ' + unitWord + '. ' + pts.map(label).join('; ') });
+      pts.forEach(function (p) {
+        var c = ctx(p) ? ' ctx' : p.partial && !oneDay ? ' part' : '', min = 'max(3px, ';
+        bars.appendChild(el('div', { title: label(p) }, [
+          p.new ? el('i', { class: 'up' + c, style: 'bottom:' + zero + '%;height:' + min + (p.new / span * 100) + '%)' }) : null,
+          p.gone ? el('i', { class: 'down' + c, style: 'top:' + (100 - zero) + '%;height:' + min + (p.gone / span * 100) + '%)' }) : null]));
+      });
+      bars.appendChild(el('span', { class: 'zero', style: 'bottom:' + zero + '%' }));
+      var first = pts[0], last = pts[pts.length - 1];
+      card.appendChild(el('div', { class: 'bs-gl-cap' }, [el('span', { text: unitWord + (oneDay ? ', with the 6 days before' : '') }), joinKey()]));
+      card.appendChild(bars);
+      card.appendChild(el('div', { class: 'bs-gl-axis', 'aria-hidden': 'true' }, [el('span', { text: pointLabel({ from: first.from, to: first.to, days: 1 }, sd.unit) }), el('span', { text: pointLabel({ from: last.from, to: last.to, days: 1 }, sd.unit) })]));
+      return card;
     }
 
     // ---------- content: page views, then pages, then resources (resources · clicks) ----------
@@ -1080,8 +1238,7 @@
     function renderMeta(d) {
       // banners: test data on staging; an alert only when tracking needs a look
       var box = $('bsBanners'); box.textContent = '';
-      if (d.sample) box.appendChild(banner('test', ICON_INFO, 'Sample data.', 'Made-up numbers to preview the layout, not real visits.'));
-      else if (d.env !== 'production') box.appendChild(banner('test', ICON_INFO, 'Test data only.', 'This staging copy counts test visits, not your real numbers.'));
+      if (d.env !== 'production') box.appendChild(banner('test', ICON_INFO, 'Test data only.', 'This staging copy counts test visits, not your real numbers.'));
       var c = d.check;
       if (d.env === 'production' && c && !c.ok) box.appendChild(banner('alert', ICON_WARN, 'Tracking needs a look.', 'The daily check (' + when(c.at) + ') found: ' + c.problems.join('; ') + '. Some visits may be missing until it\u2019s fixed.'));
       else if (d.env === 'production' && c && Date.now() - Date.parse(c.at) > 36 * 3600000) box.appendChild(banner('alert', ICON_WARN, 'Tracking check stopped.', 'It hasn\u2019t run since ' + when(c.at) + ', so it can\u2019t confirm visits are being counted.'));
@@ -1091,6 +1248,8 @@
       periodLabel(d);
 
       // the details, at the bottom of the page
+      var notes = $('bsNotes'); notes.textContent = '';
+      (d.notes || []).forEach(function (n) { notes.appendChild(el('dt', { text: n[0] })); notes.appendChild(el('dd', { text: n[1] })); });
       var foot = $('bsFoot'); foot.textContent = '';
       var checkText = d.env !== 'production' ? 'runs on the live site only' : !c ? 'hasn\u2019t run yet (every morning at 6:00 am)' : (c.ok ? 'passed ' : 'failed ') + when(c.at);
       foot.appendChild(el('p', null, [el('strong', { text: 'Tracking: ' }), 'daily check ' + checkText + ' \u00b7 last visit ' + (d.lastVisit ? ago(d.lastVisit) : 'none yet') +
@@ -1367,7 +1526,7 @@
       var view = state.subsView === 'total' ? 'total' : 'new';
       var seg = el('div', { class: 'bs-seg2', role: 'group', 'aria-label': 'chart shows' });
       ['new', 'total'].forEach(function (v) {
-        var b = el('button', { type: 'button', class: 'bs-tab', 'aria-pressed': v === view ? 'true' : 'false', text: v });
+        var b = el('button', { type: 'button', class: 'bs-tab', 'aria-pressed': v === view ? 'true' : 'false', text: v === 'new' ? 'change' : 'total' });
         b.addEventListener('click', function () { if (v !== view) { state.subsView = v; renderNewsletter(); $('bsSubs').querySelector('.bs-tab[aria-pressed="true"]').focus(); } });
         seg.appendChild(b);
       });
@@ -1380,9 +1539,10 @@
             el('span', { class: 'bs-stat-value', text: value }), sub ? el('span', { class: 'sub', text: sub }) : null]);
         }
         subs.appendChild(el('div', { class: 'bs-nstrip' }, [
-          cell('on your list', fmt(sd.total), 'confirmed, right now', ['Everyone subscribed and confirmed today, from Kit.']),
-          cell('new', fmt(sd.newInPeriod), fmt(sd.unsubscribed) + ' unsubscribed', ['People who joined your list in this period, from every sign-up place.', 'Unsubscribed: people who left in the same period.']),
-          cell('new today', fmt(sd.newToday), 'so far', null)
+          cell('on your list', fmt(sd.total), null, ['Everyone subscribed and confirmed right now, from Kit.']),
+          cell('joined', fmt(sd.newInPeriod), null, ['People who joined your list in this period, from every sign-up place.']),
+          cell('unsubscribed', fmt(sd.unsubscribed), null, ['People who left your list in this period.']),
+          cell('change', signed(sd.newInPeriod - sd.unsubscribed), null, ['Joined minus unsubscribed: how much your list grew or shrank in this period.'])
         ]));
         var wrap = el('div', { class: 'bs-nchart' });
         subs.appendChild(wrap);
@@ -1394,32 +1554,42 @@
       if (!n.letters.length) { lt.appendChild(el('p', { class: 'bs-empty', text: 'No letters sent yet.' })); return; }
       lt.appendChild(lettersTable(n.letters, n.usual));
     }
-    // New subscribers as bars, or the total as a line, per day (or week or month), with hover and keys, and a table.
+    function signed(n) { return n > 0 ? '+' + fmt(n) : n < 0 ? '\u2212' + fmt(-n) : '0'; }
+    // Joined above zero and left below it (Kit's "net subscriber change" pattern; her ask, Dec 22), or the total as a line, per day (or week or month), with hover and keys, and a table.
     function drawSubsChart(wrap, sd, view) {
       var pts = sd.buckets, n = pts.length, unit = sd.unit, isNew = view === 'new';
       var vals = pts.map(function (p) { return isNew ? p.new : p.total; });
       var pt = function (p) { return { from: p.from, to: p.to, days: Math.round((new Date(p.to + 'T12:00:00Z') - new Date(p.from + 'T12:00:00Z')) / 864e5) + 1, partial: !!p.partial }; };
-      var title = (isNew ? 'new subscribers per ' : 'subscribers at the end of each ') + unit + (sd.label ? ', ' + sd.label.replace(/\d{4}-\d{2}-\d{2}$/, function (x) { return day(x); }) : '');
-      wrap.appendChild(el('p', { class: 'bs-nchart-title', text: title }));
-      var W = Math.max(260, Math.round(wrap.clientWidth || 600)), H = 180, padL = 48, padR = 8, padB = 24, padT = 10, plotW = W - padL - padR, plotH = H - padB - padT;
+      var title = (isNew ? 'joined and unsubscribed per ' : 'subscribers at the end of each ') + unit + (sd.label ? ', ' + sd.label.replace(/\d{4}-\d{2}-\d{2}$/, function (x) { return day(x); }) : '');
+      wrap.appendChild(el('div', { class: 'bs-nchart-title' }, [el('span', { text: title }), isNew ? joinKey() : null]));
+      var W = Math.max(260, Math.round(wrap.clientWidth || 600)), H = isNew ? 220 : 180, padL = 48, padR = 8, padB = 24, padT = 10, plotW = W - padL - padR, plotH = H - padB - padT;
       var lo = 0, hi;
-      if (isNew) { hi = Math.max(4, Math.ceil(Math.max.apply(null, vals.concat([1])) / 2) * 2); }
+      var ticks;
+      if (isNew) {
+        // round steps, always with a line at zero
+        var most = Math.max.apply(null, vals.concat([1])), least = Math.max.apply(null, pts.map(function (p) { return p.gone; })), step0 = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000, 2000, 5000].filter(function (x) { return Math.ceil(most / x) + Math.ceil(least / x) <= 5; })[0] || 10000;
+        hi = Math.ceil(most / step0) * step0; lo = -Math.ceil(least / step0) * step0; ticks = [];
+        for (var tk = lo; tk <= hi; tk += step0) ticks.push(tk);
+      }
       else { var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals); lo = Math.max(0, Math.floor((mn - 5) / 10) * 10); hi = Math.ceil((mx + 5) / 10) * 10; if (hi === lo) hi = lo + 10; }
       var slot = plotW / n, X = function (i) { return padL + slot * i + slot / 2; }, Y = function (v) { return padT + plotH * (1 - (v - lo) / (hi - lo)); };
       var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img');
       svg.setAttribute('aria-label', title + '. Use the arrow keys for each value, or open the table below.');
       function add(tag, at, parent) { var e = document.createElementNS(ns, tag); for (var k in at) e.setAttribute(k, at[k]); (parent || svg).appendChild(e); return e; }
-      [lo, (lo + hi) / 2, hi].forEach(function (t) {
-        add('line', { class: 'grid', x1: padL, x2: W - padR, y1: Y(t), y2: Y(t) });
-        add('text', { class: 'tick', x: padL - 8, y: Y(t) + 4, 'text-anchor': 'end' }).textContent = fmt(Math.round(t));
+      (ticks || [lo, (lo + hi) / 2, hi]).forEach(function (t) {
+        add('line', { class: 'grid' + (isNew && t === 0 && lo < 0 ? ' zero' : ''), x1: padL, x2: W - padR, y1: Y(t), y2: Y(t) });
+        add('text', { class: 'tick', x: padL - 8, y: Y(t) + 4, 'text-anchor': 'end' }).textContent = isNew ? (t < 0 ? '\u2212' : '') + fmt(Math.abs(t)) : fmt(Math.round(t));
       });
       var room = plotW < 420 ? 4 : 7, step = Math.max(1, Math.ceil(n / room));
       pts.forEach(function (p, i) { if ((n - 1 - i) % step) return; add('text', { class: 'tick', x: X(i), y: H - 4, 'text-anchor': 'middle' }).textContent = pointLabel(pt(p), unit, unit === 'month' && (i === 0 || p.from.slice(5, 7) === '01') ? 'year' : true); });
       var bars = [];
       if (isNew) pts.forEach(function (p, i) {
-        var h = Math.max(vals[i] ? 2 : 0, Y(lo) - Y(vals[i])), bw = Math.max(2, Math.min(28, slot * 0.6));
-        bars.push(add('rect', { class: 'bar' + (p.partial ? ' part' : ''), x: X(i) - bw / 2, y: Y(lo) - h, width: bw, height: h, rx: Math.min(4, bw / 2) }));
+        var bw = Math.max(2, Math.min(28, slot * 0.6)), hu = p.new ? Math.max(3, Y(0) - Y(p.new)) : 0, hd = p.gone ? Math.max(3, Y(-p.gone) - Y(0)) : 0, r = Math.min(3, bw / 2);
+        var g = add('g', { class: 'pair' });
+        if (hu) add('rect', { class: 'bar' + (p.partial ? ' part' : ''), x: X(i) - bw / 2, y: Y(0) - hu, width: bw, height: hu, rx: r }, g);
+        if (hd) add('rect', { class: 'bar down' + (p.partial ? ' part' : ''), x: X(i) - bw / 2, y: Y(0) + 1, width: bw, height: hd, rx: r }, g);
+        bars.push(g);
       });
       else {
         var xs = pts.map(function (p, i) { return X(i); }), ys = vals.map(Y);
@@ -1429,13 +1599,13 @@
       var cross = add('g', { class: 'cross', visibility: 'hidden' });
       var cl = add('line', { class: 'cross-line', y1: padT, y2: padT + plotH }, cross), cc = isNew ? null : add('circle', { class: 'cross-cur', r: 5 }, cross);
       var tip = el('div', { class: 'bs-tip', 'aria-hidden': 'true' }), live = el('p', { class: 'bs-sr', 'aria-live': 'polite' });
-      function words(i) { var p = pts[i]; return isNew ? fmt(p.new) + ' new' + (p.gone ? ', ' + fmt(p.gone) + ' unsubscribed' : '') : fmt(p.total) + ' subscribers'; }
+      function words(i) { var p = pts[i]; return isNew ? fmt(p.new) + ' joined, ' + fmt(p.gone) + ' unsubscribed (' + signed(p.new - p.gone) + ')' : fmt(p.total) + ' subscribers'; }
       var at = n - 1;
       function show(i) {
         at = Math.max(0, Math.min(n - 1, i));
         var x = X(at);
         cl.setAttribute('x1', x); cl.setAttribute('x2', x); if (cc) { cc.setAttribute('cx', x); cc.setAttribute('cy', Y(vals[at])); }
-        bars.forEach(function (b, j) { b.classList.toggle('on', j === at); });
+        svg.classList.toggle('dim', isNew); bars.forEach(function (b, j) { b.classList.toggle('on', j === at); });
         cross.setAttribute('visibility', isNew ? 'hidden' : 'visible');
         tip.textContent = ''; tip.appendChild(el('strong', { text: pointLabel(pt(pts[at]), unit) })); tip.appendChild(el('span', { text: words(at) }));
         var sb = svg.getBoundingClientRect(), bb = wrap.getBoundingClientRect();
@@ -1444,7 +1614,7 @@
         tip.classList.add('on');
         live.textContent = pointLabel(pt(pts[at]), unit) + ': ' + words(at);
       }
-      function hide() { cross.setAttribute('visibility', 'hidden'); bars.forEach(function (b) { b.classList.remove('on'); }); tip.classList.remove('on'); }
+      function hide() { cross.setAttribute('visibility', 'hidden'); svg.classList.remove('dim'); tip.classList.remove('on'); }
       var hit = add('rect', { class: 'hit', x: padL, y: padT, width: plotW, height: plotH });
       function nearest(e) { var sb = svg.getBoundingClientRect(); var x = (e.clientX - sb.left) / sb.width * W; return Math.floor((x - padL) / slot); }
       hit.addEventListener('pointermove', function (e) { show(nearest(e)); });
@@ -1457,15 +1627,8 @@
       wrap.appendChild(svg); wrap.appendChild(tip); wrap.appendChild(live);
       wrap.appendChild(el('details', { class: 'bs-details' }, [el('summary', { text: 'show as a table' }),
         el('table', { class: 'bs-table' }, [el('caption', { class: 'bs-sr', text: 'subscribers per ' + unit }),
-          el('thead', null, [el('tr', null, [el('th', { scope: 'col', text: unit }), el('th', { scope: 'col', class: 'num', text: 'new' }), el('th', { scope: 'col', class: 'num', text: 'unsubscribed' }), el('th', { scope: 'col', class: 'num', text: 'total' })])]),
+          el('thead', null, [el('tr', null, [el('th', { scope: 'col', text: unit }), el('th', { scope: 'col', class: 'num', text: 'joined' }), el('th', { scope: 'col', class: 'num', text: 'unsubscribed' }), el('th', { scope: 'col', class: 'num', text: 'total' })])]),
           el('tbody', null, pts.slice().reverse().map(function (p) { return el('tr', null, [el('td', { text: pointLabel(pt(p), unit) }), el('td', { class: 'num', text: fmt(p.new) }), el('td', { class: 'num', text: fmt(p.gone) }), el('td', { class: 'num', text: fmt(p.total) })]); }))])]));
-    }
-    // "+4", "−1.2" or "same" (within half a point): points away from her usual, next to each rate
-    function vsUsual(v, avg) {
-      if (avg == null) return { text: '', up: false };
-      var d = Math.round((v - avg) * 10) / 10;
-      if (Math.abs(d) < 0.5) return { text: 'same', up: false, said: 'about the same as usual' };
-      return { text: (d > 0 ? '+' : '\u2212') + Math.abs(d), up: d > 0, said: Math.abs(d) + (Math.abs(d) === 1 ? ' point ' : ' points ') + (d > 0 ? 'above' : 'below') + ' usual' };
     }
     function linkName(u) {
       try {
@@ -1475,36 +1638,30 @@
       } catch (e) { return u; }
     }
     function chev() { var c = el('span', { class: 'bs-lt-chev', 'aria-hidden': 'true' }); c.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'; return c; }
-    function one(v) { return v == null ? '\u2013' : Number(v).toFixed(1); }
-    // The latest 3 letters show; the rest open in place (her call, Dec 21: older letters were noise). "your usual" stays the last 12.
+    // "34%", and one decimal only where it matters ("4.6%")
+    function rate(v) { return v == null ? '\u2013' : (v >= 10 ? Math.round(v) : Number(v).toFixed(1).replace(/\.0$/, '')) + '%'; }
+    // One line per letter, like Kit's broadcasts list, with three plain columns (her ask, Dec 22: the table was too much text).
+    // How many it went to, her average and the links open with the row. The latest 3 show; the rest open in place.
     var LETTERS_SHOWN = 3;
+    function stat(v, name) { return el('td', null, [v, el('span', { class: 'lab', 'aria-hidden': 'true', text: ' ' + name })]); } // the label shows on phones, where the header row is hidden
     function lettersTable(all, usual) {
       var tbody = el('tbody'), letters = state.lettersAll ? all : all.slice(0, LETTERS_SHOWN);
-      function rate(v, avg) {
-        var c = vsUsual(v, avg);
-        return [el('td', null, [one(v), el('span', { class: 'm' + (c.up ? ' up' : ''), text: c.text })]),
-          el('td', { class: 'vs' + (c.up ? ' up' : ''), text: c.text, title: c.said || null })];
-      }
       letters.forEach(function (l, i) {
         var did = 'bsLt' + l.id;
         var open = el('button', { type: 'button', class: 'bs-lt-open', 'aria-expanded': state.letters[l.id] && state.letters[l.id].open ? 'true' : 'false', 'aria-controls': did }, [
           chev(), el('span', { class: 't', text: l.subject }), el('span', { class: 'when', text: sentDay(l.sentAt) })]);
-        var row = el('tr', null, [el('th', { scope: 'row' }, [open]), el('td', { class: 'wide', text: fmt(l.recipients) })]
-          .concat(rate(l.openRate, usual.openRate)).concat(rate(l.clickRate, usual.clickRate)).concat([el('td', { class: 'wide', text: one(l.unsubRate) })]));
-        var cell = el('td', { colspan: '8' }), detail = el('tr', { class: 'bs-lt-detail', id: did }, [cell]);
+        var row = el('tr', null, [el('th', { scope: 'row' }, [open]), stat(rate(l.openRate), 'opened'), stat(rate(l.clickRate), 'clicked'), stat(l.left == null ? '\u2013' : fmt(l.left), 'unsubscribed')]);
+        var cell = el('td', { colspan: '4' }), detail = el('tr', { class: 'bs-lt-detail', id: did }, [cell]);
         detail.hidden = open.getAttribute('aria-expanded') !== 'true';
-        if (!detail.hidden) letterDetail(l, cell);
+        if (!detail.hidden) letterDetail(l, cell, usual);
         open.addEventListener('click', function () {
           var on = open.getAttribute('aria-expanded') === 'true';
           open.setAttribute('aria-expanded', on ? 'false' : 'true'); detail.hidden = on;
           state.letters[l.id] = Object.assign(state.letters[l.id] || {}, { open: !on });
-          if (!on) letterDetail(l, cell);
+          if (!on) letterDetail(l, cell, usual);
         });
         tbody.appendChild(row); tbody.appendChild(detail);
       });
-      tbody.appendChild(el('tr', { class: 'bs-lt-usual' }, [el('th', { scope: 'row' }, ['your usual', el('span', { class: 'when', text: 'average of the last ' + usual.of })]), el('td', { class: 'wide' }),
-        el('td', { text: one(usual.openRate) }), el('td', { class: 'vs' }), el('td', { text: one(usual.clickRate) }), el('td', { class: 'vs' }), el('td', { class: 'wide', text: one(usual.unsubRate) })]));
-      var sr = function (t) { return el('span', { class: 'bs-sr', text: t }); };
       var more = null;
       if (all.length > LETTERS_SHOWN) {
         more = el('button', { type: 'button', class: 'bs-textbtn bs-lt-more', 'aria-expanded': state.lettersAll ? 'true' : 'false',
@@ -1516,21 +1673,19 @@
         });
       }
       var wrap = el('div', null, [el('div', { class: 'bs-lt-scroll' }, [el('table', { class: 'bs-lt' }, [
-        el('caption', { class: 'bs-sr', text: 'Your latest letters: open, click and unsubscribe rates, each with how far it is from your usual, in percentage points' }),
-        el('thead', null, [el('tr', null, [el('th', { scope: 'col', text: 'letter' }), el('th', { scope: 'col', class: 'wide', text: 'sent to' }),
-          el('th', { scope: 'col', text: 'opened %' }), el('th', { scope: 'col', class: 'vs' }, [sr('opened, '), 'vs usual']),
-          el('th', { scope: 'col', text: 'clicked %' }), el('th', { scope: 'col', class: 'vs' }, [sr('clicked, '), 'vs usual']),
-          el('th', { scope: 'col', class: 'wide', text: 'unsub %' })])]),
+        el('caption', { class: 'bs-sr', text: 'Your latest letters: how many people opened, clicked and unsubscribed' }),
+        el('thead', null, [el('tr', null, ['letter', 'opened', 'clicked', 'unsubscribed'].map(function (t) { return el('th', { scope: 'col', text: t }); }))]),
         tbody])]), more]);
       return wrap;
     }
     // a letter's links load when its row opens (one Kit call each, kept for the visit)
-    function letterDetail(l, cell) {
+    function letterDetail(l, cell, usual) {
       var st = state.letters[l.id] = state.letters[l.id] || {};
       function draw() {
         cell.textContent = '';
         if (!st.data) { cell.appendChild(el('p', { class: 'bs-empty', text: st.failed ? 'Kit didn\u2019t answer just now. Close and open it to try again.' : 'Loading\u2026' })); return; }
         var x = st.data;
+        cell.appendChild(el('p', { class: 'bs-lt-sum', text: 'Sent to ' + fmt(l.recipients) + ' people. Your average is ' + rate(usual.openRate) + ' opened and ' + rate(usual.clickRate) + ' clicked.' }));
         if (!x.links.length) cell.appendChild(el('p', { class: 'bs-empty', text: 'No link clicks on this letter.' }));
         else cell.appendChild(el('div', { class: 'bs-lt-links' }, [el('span', { class: 'h', text: 'top links' }), el('span', { class: 'h n', text: 'clicks' })]
           .concat([].concat.apply([], x.links.map(function (k) { return [el('span', { text: linkName(k.url) }), el('span', { class: 'n', text: fmt(k.clicks) })]; })))));
@@ -1540,7 +1695,7 @@
       }
       if (st.data) return draw();
       st.failed = false; draw();
-      (DEMO ? Promise.resolve(window.bsDemoLetter(l.id)) : fetch('/api/analytics/newsletter?letter=' + encodeURIComponent(l.id), { credentials: 'same-origin', cache: 'no-store' })
+      (fetch('/api/analytics/newsletter?letter=' + encodeURIComponent(l.id), { credentials: 'same-origin', cache: 'no-store' })
         .then(function (r) { if (!r.ok) throw new Error('letter ' + r.status); return r.json(); }))
         .then(function (x) { st.data = x; draw(); })
         .catch(function () { st.failed = true; draw(); st.failed = false; });
@@ -1573,7 +1728,7 @@
     function renderJob() {
       var d = state.data; if (!d) return;
       clearPops('strip'); clearPops('content'); clearPops('vault'); clearPops('news');
-      if (state.tab === 'overview') { renderOverviewStrip(d); renderChart(d); }
+      if (state.tab === 'overview') { renderOverviewStrip(d); renderChart(d); renderGlance(d); }
       else if (state.tab === 'traffic') renderTraffic(d);
       else if (state.tab === 'content') renderContent(d);
       else if (state.tab === 'vault') { renderVault(d); drawVaultTrend(); }
@@ -1601,32 +1756,16 @@
       document.title = (yes ? 'backstage' : 'sign in') + ' — Emilie Mazurek';
     }
 
-    // Sample data for reviewing the layout: staging only (/analytics?demo=1), never on dandydesign.ca hosts.
-    var DEMO = /[?&]demo=1(&|$)/.test(location.search) && !/(^|\.)dandydesign\.ca$/.test(location.hostname);
-    var demoP = null;
-    function demoReady() {
-      return demoP || (demoP = window.bsDemo ? Promise.resolve() : new Promise(function (ok, fail) {
-        var sc = document.createElement('script'); sc.src = '/analytics/demo.js'; sc.onload = ok; sc.onerror = fail; document.head.appendChild(sc);
-      }));
-    }
-    function demoReport() {
-      return demoReady().then(function () {
-        var d = window.bsDemo(state.period, state.traffic, state.from, state.to); d.sample = true;
-        return { status: 200, ok: true, json: function () { return d; } };
-      });
-    }
-
     var loading = 0;
     // Kit's numbers load beside the report and never hold it up; the overview row and the newsletter tab redraw when they land.
     function loadNews(qs, mine) {
       state.news = null;
-      var p = DEMO ? demoReady().then(function () { return window.bsDemoNewsletter(state.period, state.from, state.to); })
-        : fetch('/api/analytics/newsletter?' + qs, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('newsletter ' + r.status); return r.json(); });
+      var p = fetch('/api/analytics/newsletter?' + qs, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('newsletter ' + r.status); return r.json(); });
       p.then(function (n) { return n; }, function () { return { error: true }; }).then(function (n) {
         if (mine !== loading) return;
         state.news = n;
         if (!state.data) return;
-        if (state.tab === 'overview') renderOverviewStrip(state.data);
+        if (state.tab === 'overview') { renderOverviewStrip(state.data); var g = $('bsGlLetter'); if (g) g.replaceWith(letterGlance()); }
         else if (state.tab === 'newsletter') renderNewsletter();
       });
     }
@@ -1637,7 +1776,7 @@
       else { $('bsApp').hidden = false; skeleton(); }
       var qs = 'period=' + state.period + (state.period === 'custom' ? '&from=' + state.from + '&to=' + state.to : '');
       loadNews(qs, mine);
-      return (DEMO ? demoReport() : fetch('/api/analytics/report?' + qs + '&traffic=' + state.traffic, { credentials: 'same-origin', cache: 'no-store' }))
+      return fetch('/api/analytics/report?' + qs + '&traffic=' + state.traffic, { credentials: 'same-origin', cache: 'no-store' })
         .then(function (r) {
           if (r.status === 401) { showSignin(); return null; }
           if (!r.ok) throw new Error('report ' + r.status);
@@ -1655,7 +1794,7 @@
     var gsiLoaded = false;
     function button() { google.accounts.id.renderButton($('bsGoogle'), { theme: 'filled_black', size: 'large', text: 'signin_with', shape: 'rectangular' }); }
     function showSignin() {
-      state.data = null; signedIn(false); $('bsApp').hidden = true;
+      state.data = null; signedIn(false); $('bsApp').hidden = true; $('bsNotes').textContent = '';
       if (gsiLoaded) return button();
       var s = document.createElement('script');
       s.src = 'https://accounts.google.com/gsi/client'; s.async = true;

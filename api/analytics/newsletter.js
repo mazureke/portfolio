@@ -1,5 +1,5 @@
 // GET /api/analytics/newsletter?period=7&from=&to=   owner only (signed-in cookie)
-//   200 { connected, subscribers: { total, newInPeriod, unsubscribed, newToday, unit, chartLabel, buckets: [{ from, to, new, gone, total }] },
+//   200 { connected, subscribers: { total, newInPeriod, unsubscribed, unit, chartLabel, buckets: [{ from, to, new, gone, total }] },
 //         letters: [{ id, subject, sentAt, recipients, openRate, clickRate, unsubRate }], usual: { openRate, clickRate, unsubRate, of } }
 // GET /api/analytics/newsletter?letter=<broadcast id>
 //   200 { links: [{ url, clicks }], visits }  — one letter's most-clicked links, and site visits tagged with it
@@ -31,7 +31,8 @@ async function kitGet(q, path, fresh) {
   return body;
 }
 const growth = (q, from, to, today) => kitGet(q, '/account/growth_stats?starting=' + from + '&ending=' + to, to >= today)
-  .then(b => { const s = (b && b.stats) || {}; return { new: s.new_subscribers || 0, gone: s.cancellations || 0, total: s.subscribers || 0 }; });
+  .then(b => { const s = (b && b.stats) || {}; // Kit sends people who left as a negative number (-44): kept as a plain count here
+    return { new: s.new_subscribers || 0, gone: Math.abs(s.cancellations || 0), total: s.subscribers || 0 }; });
 
 // A few calls at a time, so a long chart stays under Kit's rate limit.
 async function inBatches(items, n, fn) {
@@ -73,7 +74,8 @@ module.exports = async (req, res) => {
   if (!process.env.KIT_API_KEY) return a.send(res, 200, { connected: false });
 
   const url = new URL(req.url, 'http://x');
-  const env = process.env.VERCEL_ENV === 'production' ? 'production' : (process.env.VERCEL_ENV || 'development');
+  // Staging reads the live site's real numbers too (her call, Dec 22, 2026: enough real data now); ?env=preview shows staging's own test visits.
+  const env = /^(production|preview)$/.test(process.env.VERCEL_ENV || '') ? 'production' : (process.env.VERCEL_ENV || 'development');
 
   // one letter: its most-clicked links, and visits to the site that Kit's link tags say came from it
   const letter = url.searchParams.get('letter');
@@ -85,11 +87,11 @@ module.exports = async (req, res) => {
         .map(c => ({ url: noQuery(c.url), clicks: c.unique_clicks || 0 }))
         .filter(c => c.clicks > 0).sort((x, y) => y.clicks - x.clicks).slice(0, 5);
       const subject = info.broadcast && info.broadcast.subject;
-      const tag = subject ? a.cleanTag(subject) : null;
+      const tag = subject ? a.cleanTag(subject) : null, sent = info.broadcast && info.broadcast.send_at;
       let visits = null;
-      if (tag) {
+      if (tag && sent) { // visits from before it was sent are test copies
         const v = await q(`SELECT count(*)::int AS n FROM analytics_sessions
-          WHERE env = $1 AND bot_signal IS NULL AND utm_source IN ('kit', 'convertkit') AND utm_campaign = $2`, [env, tag]);
+          WHERE env = $1 AND bot_signal IS NULL AND utm_source IN ('kit', 'convertkit') AND utm_campaign = $2 AND created_at >= $3::timestamptz`, [env, tag, sent]);
         visits = (v[0] && v[0].n) || 0;
       }
       return a.send(res, 200, { links, visits });
@@ -116,7 +118,7 @@ module.exports = async (req, res) => {
     const plan = bucketsFor(w.start, w.end);
     const [inPeriod, now] = await Promise.all([growth(q, w.start, w.end, today), growth(q, today, today, today)]);
     const rows = await inBatches(plan.buckets, 6, b => growth(q, b.from, b.to, today).then(g => Object.assign({ from: b.from, to: b.to, partial: b.to === today || undefined }, g)));
-    return { total: now.total, newInPeriod: inPeriod.new, unsubscribed: inPeriod.gone, newToday: now.new,
+    return { total: now.total, newInPeriod: inPeriod.new, unsubscribed: inPeriod.gone,
       unit: plan.unit, label: plan.label, buckets: rows };
   })().catch(e => { console.error('analytics newsletter subscribers failed:', e.message); return null; });
 
@@ -124,7 +126,7 @@ module.exports = async (req, res) => {
     const body = await kitGet(q, '/broadcasts/stats?status=completed&per_page=' + LETTERS, true);
     const list = (body.broadcasts || []).filter(b => b.stats && b.stats.recipients > 0).map(b => ({
       id: b.id, subject: b.subject || '(no subject)', sentAt: b.send_at, recipients: b.stats.recipients,
-      openRate: round1(b.stats.open_rate || 0), clickRate: round1(b.stats.click_rate || 0), unsubRate: round1(b.stats.unsubscribe_rate || 0)
+      openRate: round1(b.stats.open_rate || 0), clickRate: round1(b.stats.click_rate || 0), left: b.stats.unsubscribes == null ? null : b.stats.unsubscribes, unsubRate: round1(b.stats.unsubscribe_rate || 0)
     })).sort((x, y) => (x.sentAt < y.sentAt ? 1 : -1));
     const avg = k => list.length ? round1(list.reduce((t, l) => t + l[k], 0) / list.length) : null;
     return { letters: list, usual: { openRate: avg('openRate'), clickRate: avg('clickRate'), unsubRate: avg('unsubRate'), of: list.length } };
@@ -134,3 +136,4 @@ module.exports = async (req, res) => {
   return a.send(res, 200, { connected: true, period, start: w.start, lastDay: w.end, today,
     subscribers, letters: l ? l.letters : null, usual: l ? l.usual : null });
 };
+module.exports.kitGet = kitGet;
