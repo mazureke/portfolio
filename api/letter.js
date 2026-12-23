@@ -104,7 +104,6 @@ const CSS = `
     .nl-unlock > p { font-size: var(--fs-small); line-height: 1.65; color: var(--text-2); margin-bottom: var(--space-m); text-wrap: pretty; }
     .nl-unlock form { display: flex; flex-direction: column; gap: var(--space-xs); }
     .nl-unlock .vp-btn { width: 100%; padding-inline: var(--space-s); white-space: nowrap; }
-    .nl-unlock .vp-error::before { content: "! "; font-weight: 700; color: var(--coral); }
     /* Opening: a browser that unlocked the vault before is let in quietly (vault.js). The card never shows; the same
        placeholder lines pulse, then the rest of the letter fades in where they were. No reload, no scroll change. */
     .nl-status { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

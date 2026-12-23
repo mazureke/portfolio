@@ -7,7 +7,7 @@
    3. Their email, checked against Kit: confirmed → opens now; new or unconfirmed → "check your inbox",
       then this tab checks Kit every 15 s for 10 min, plus an "I've confirmed" link.
 
-   Resources shows a locked Vault as a preview with its own email form (Vault.submitEmail); card clicks call
+   Resources shows a locked Vault as a preview with its own email form (Vault.submitInline); card clicks call
    Vault.open(next) so the unlock or the confirm link takes them to that card's page.
 
    Pages:
@@ -117,10 +117,10 @@
         '<button class="vp-btn vp-resend" type="button" hidden><span class="vp-btn-text">send me a new confirm email</span><span class="vp-spinner" aria-hidden="true"></span></button>' +
         '<a class="vp-btn vp-open-mail" href="#" target="_blank" rel="noopener" hidden></a>' +
         '<p class="vp-fine vp-spam">Not there in a minute? Check your spam.</p>' +
-        '<p class="vp-error" id="vpInboxNote" role="status" hidden></p>' +
+        '<p class="vp-note" id="vpInboxNote" role="status" hidden></p>' +
         '<div class="vp-links">' +
-          '<button type="button" class="vp-link" data-vp-change>wrong email? change it</button>' +
           '<button type="button" class="vp-link" data-vp-confirmed>I’ve confirmed</button>' +
+          '<button type="button" class="vp-link" data-vp-change>wrong email? change it</button>' +
         '</div>' +
       '</div>' +
       '<div class="vp-turnstile" aria-hidden="true"></div>' +
@@ -138,7 +138,6 @@
     stepsSent[key] = true;
     try { (window.emq = window.emq || []).push({ label: label, target: target || null }); } catch (e) {}
   }
-  var viaBanner = false; // this submit came from the email band on Resources, not the popup's own field
   var answered = false;  // the popup showed a result (inbox or open), so closing it isn't a drop-off
 
   var root, lastFocus, pollTimer, pollUntil, pollToken, tsWidget, tsToken, tsWaiters = [];
@@ -152,12 +151,13 @@
     root.className = 'vp';
     root.hidden = true;
     root.innerHTML = HTML;
+    inboxEl = root.querySelector('[data-step="inbox"]');
     document.body.appendChild(root);
     root.querySelectorAll('[data-vp-close]').forEach(function (el) { el.addEventListener('click', close); });
-    root.querySelector('.vp-form').addEventListener('submit', onSubmit);
-    root.querySelector('[data-vp-change]').addEventListener('click', function () { stopPolling(); showStep('form'); root.querySelector('#vpEmail').focus(); });
-    root.querySelector('[data-vp-confirmed]').addEventListener('click', function () { checkNow(true); });
-    root.querySelector('.vp-resend').addEventListener('click', resend);
+    root.querySelector('.vp-form').addEventListener('submit', function (e) { inline = null; onSubmit(e); });
+    root.querySelector('[data-vp-change]').addEventListener('click', function () { stopPolling(); backToForm(''); });
+    inboxEl.querySelector('[data-vp-confirmed]').addEventListener('click', function () { checkNow(true); });
+    inboxEl.querySelector('.vp-resend').addEventListener('click', resend);
     root.querySelector('#vpEmail').addEventListener('input', function () { setError(''); funnelStep('field-start', 'popup'); });
     root.querySelector('#vpEmail').addEventListener('pointerdown', function () { funnelStep('field-start', 'popup'); });
   }
@@ -183,24 +183,24 @@
     if (unlocked) return;
     build();
     if (!root.hidden) return;
+    if (hosted) { unhost(); showStep('inbox'); } // a card on the page was showing "check your inbox": the popup carries on from there
     pendingNext = safeNext(next);
     setKind(opts);
     lastFocus = document.activeElement;
-    if (!viaBanner) funnelStep('ask-seen', 'popup');
-    answered = false;
+    funnelStep('ask-seen', 'popup');
+    answered = false; inline = null;
     root.hidden = false;
     document.documentElement.classList.add('vp-open');
     setInert(true);
     loadTurnstile();
     var step = root.querySelector('.vp-step:not([hidden])');
-    var focusEl = step.dataset.step === 'form' ? root.querySelector('#vpEmail') : root.querySelector('#vpInboxTitle');
+    var focusEl = step.dataset.step === 'form' ? root.querySelector('#vpEmail') : inboxEl.querySelector('#vpInboxTitle');
     focusEl.focus();
     document.addEventListener('keydown', onKey);
   }
   function close() {
     if (!root || root.hidden) return;
-    if (!answered && !unlocked) funnelStep('popup-close', viaBanner ? 'banner' : 'popup', true);
-    viaBanner = false;
+    if (!answered && !unlocked) funnelStep('popup-close', 'popup', true);
     root.hidden = true;
     pendingNext = null;
     document.documentElement.classList.remove('vp-open');
@@ -223,6 +223,7 @@
   }
   function showStep(name) {
     root.querySelectorAll('.vp-step').forEach(function (s) { s.hidden = s.dataset.step !== name; });
+    if (hosted) return;
     var card = root.querySelector('.vp-card-wrap');
     card.setAttribute('aria-labelledby', name === 'form' ? 'vpTitle' : 'vpInboxTitle');
     card.setAttribute('aria-describedby', name === 'form' ? 'vpDesc' : 'vpInboxDesc');
@@ -278,8 +279,36 @@
   function freshToken() { if (window.turnstile && tsWidget !== undefined) window.turnstile.reset(tsWidget); }
 
   /* ── Submit ───────────────────────────────────────────────── */
-  // A letter page's own card (submitInline) shows its progress and errors itself; the popup only opens for the inbox step
-  var inline = null;
+  // The email cards on the page (submitInline) show their own progress, errors and next step. The popup's "check your inbox"
+  // step moves into the card in place of its form, and back out when they change the email or open the popup.
+  var inline = null, hosted = null, inboxEl = null;
+  // The swap changes the card's height, so the locked page's end moves: stay at it, with the card centred and the page dimmed
+  function keepFocus() {
+    var b = document.body.classList;
+    if (!b.contains('vault-focused') && !b.contains('nl-focused')) return function () {};
+    return function () { requestAnimationFrame(function () { requestAnimationFrame(function () { window.scrollTo(0, document.documentElement.scrollHeight); }); }); };
+  }
+  function settle() { var stay = keepFocus(); window.dispatchEvent(new Event('resize')); stay(); } // the card's text changed
+  function host(ui) {
+    var stay = keepFocus();
+    hosted = ui; inboxEl.hidden = false;
+    ui.host.appendChild(inboxEl); ui.host.classList.add('vp-swapped');
+    window.dispatchEvent(new Event('resize')); // the locked vault measures its card
+    stay();
+  }
+  function unhost() {
+    if (!hosted) return;
+    var stay = unlocked ? function () {} : keepFocus();
+    hosted.host.classList.remove('vp-swapped'); hosted = null;
+    inboxEl.hidden = true; root.querySelector('.vp-card-wrap').insertBefore(inboxEl, root.querySelector('.vp-turnstile'));
+    window.dispatchEvent(new Event('resize'));
+    stay();
+  }
+  function backToForm(message) {
+    var ui = hosted;
+    if (ui) { unhost(); showStep('form'); ui.error(message); ui.form.querySelector('.vp-input').focus(); return; }
+    showStep('form'); setError(message); root.querySelector('#vpEmail').focus();
+  }
   function setError(html) {
     if (inline) { inline.error(html); return; }
     var el = root.querySelector('#vpError');
@@ -300,7 +329,7 @@
     e.preventDefault();
     var input = root.querySelector('#vpEmail');
     var email = input.value.trim();
-    var way = viaBanner ? 'banner' : 'popup';
+    var way = inline ? 'banner' : 'popup';
     if (!EMAIL_RE.test(email)) { funnelStep('stop', 'format', true); setError('Please enter a valid email address.'); if (!inline) input.focus(); return; }
     funnelStep('submit', way, true);
     setError('');
@@ -335,37 +364,37 @@
     }
     var who = '<span class="vp-email">' + escapeHtml(email) + '</span>';
     inboxWho = who;
-    var mail = root.querySelector('.vp-open-mail');
+    var mail = inboxEl.querySelector('.vp-open-mail');
     if (data.provider && data.provider.url) {
       mail.href = data.provider.url;
       mail.textContent = 'open ' + data.provider.name;
       mail.setAttribute('aria-label', 'open ' + data.provider.name + ' (opens in new tab)');
     } else mail.removeAttribute('href');
-    root.querySelector('#vpInboxNote').hidden = true;
+    inboxEl.querySelector('#vpInboxNote').hidden = true;
     pollToken = data.poll;
     inboxView(data.returning && data.poll ? 'ask' : 'sent');
-    showStep('inbox');
-    if (inline) { var o = inline.opts; inline = null; viaBanner = true; open(location.pathname, o); answered = true; }
-    root.querySelector('#vpInboxTitle').focus();
+    if (inline) { var ui = inline; inline = null; showStep('form'); host(ui); } else showStep('inbox');
+    inboxEl.querySelector('#vpInboxTitle').focus();
     if (pollToken) startPolling();
   }
   // The inbox step has two looks (Emilie, Dec 22, 2026). 'sent': an email is on its way. 'ask': they signed up before but
   // never confirmed, so offer a new email instead of sending them digging for the old one. One button at a time.
   var inboxWho = '';
   function inboxView(view, fresh) {
-    var ask = view === 'ask', mail = root.querySelector('.vp-open-mail'), btn = root.querySelector('.vp-resend');
-    root.querySelector('#vpInboxTitle').textContent = ask ? 'you\u2019re almost in.' : 'check your inbox.';
-    root.querySelector('#vpInboxDesc').innerHTML = ask
+    var ask = view === 'ask', mail = inboxEl.querySelector('.vp-open-mail'), btn = inboxEl.querySelector('.vp-resend');
+    inboxEl.querySelector('#vpInboxTitle').textContent = ask ? 'you\u2019re almost in.' : 'check your inbox.';
+    inboxEl.querySelector('#vpInboxDesc').innerHTML = ask
       ? 'You signed up with ' + inboxWho + ', but it isn\u2019t confirmed yet. I\u2019ll send you a new email with a button that unlocks ' + copyFor(kind).opens + '.'
       : (fresh ? 'I sent a new confirm email to ' : 'I sent a confirm email to ') + inboxWho + '. Its button unlocks ' + copyFor(kind).opens + ' on any\u00a0device.';
     btn.hidden = !ask;
     mail.hidden = ask || !mail.getAttribute('href') || mail.getAttribute('href') === '#';
-    root.querySelector('.vp-spam').hidden = ask;
-    root.querySelector('[data-vp-confirmed]').hidden = ask || !pollToken;
+    inboxEl.querySelector('.vp-spam').hidden = ask;
+    inboxEl.querySelector('[data-vp-confirmed]').hidden = ask || !pollToken;
+    if (hosted) settle();
   }
   function resend() {
-    var btn = root.querySelector('.vp-resend'), note = root.querySelector('#vpInboxNote'), title = root.querySelector('#vpInboxTitle');
-    function say(m) { note.textContent = m; note.hidden = !m; }
+    var btn = inboxEl.querySelector('.vp-resend'), note = inboxEl.querySelector('#vpInboxNote'), title = inboxEl.querySelector('#vpInboxTitle');
+    function say(m) { note.className = 'vp-error'; note.textContent = m; note.hidden = !m; }
     if (btn.disabled) return;
     btn.disabled = true; btn.classList.add('is-busy'); btn.setAttribute('aria-busy', 'true'); say('');
     fetch('/api/vault-resend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ poll: pollToken }) })
@@ -375,11 +404,11 @@
         if (data.status === 'sent' || data.status === 'used') {
           funnelStep('resend', data.status, true);
           inboxView('sent', true); startPolling(); title.focus();
-          if (data.status === 'used') { root.querySelector('#vpInboxDesc').innerHTML = 'I already sent a new confirm email to ' + inboxWho + '. Look for \u201cPlease confirm your email\u201d, or use a different address.'; }
+          if (data.status === 'used') { inboxEl.querySelector('#vpInboxDesc').innerHTML = 'I already sent a new confirm email to ' + inboxWho + '. Look for \u201cPlease confirm your email\u201d, or use a different address.'; if (hosted) settle(); }
           return;
         }
         funnelStep('resend', 'error', true);
-        if (data.status === 'expired') { stopPolling(); showStep('form'); setError('That took a while, so I need your email again.'); root.querySelector('#vpEmail').focus(); return; }
+        if (data.status === 'expired') { stopPolling(); backToForm('That took a while, so I need your email again.'); return; }
         say(data.status === 'slow' ? 'Too many tries. Wait a while, then try again.' : 'I couldn\u2019t send it just now. Try again in a moment.');
         btn.focus();
       });
@@ -406,7 +435,7 @@
   window.addEventListener('focus', onReturn);
   function checkNow(byButton) {
     if (!pollToken) return Promise.resolve(false);
-    var note = root.querySelector('#vpInboxNote');
+    var note = inboxEl.querySelector('#vpInboxNote'); note.className = 'vp-note';
     return fetch('/api/vault-status', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -442,6 +471,7 @@
     var cta = document.querySelector('.vault-gate-cta');
     if (cta) cta.remove();
     lastFocus = null;
+    unhost();
     if (root && !root.hidden) close();
     // The server sent this browser its reader pass with the answer: a letter page adds the rest of the letter in place,
     // and a card click on Resources goes to its letter (the note shows after that page loads).
@@ -590,8 +620,6 @@
       var form = document.getElementById('nlUnlockForm');
       if (form && !unlocked) {
         freezeLetter();
-        var btn = form.querySelector('.vp-btn'), label = btn.textContent;
-        btn.innerHTML = '<span class="vp-btn-text"></span><span class="vp-spinner" aria-hidden="true"></span>'; btn.firstChild.textContent = label;
         var input = document.getElementById('nlUnlockEmail'), err = document.getElementById('nlUnlockError');
         var opts = { kind: 'newsletter', title: document.body.getAttribute('data-letter-title') || '', date: document.body.getAttribute('data-letter-date') || '' };
         var setErr = function (m) { err.innerHTML = m; err.hidden = !m; input.setAttribute('aria-invalid', m ? 'true' : 'false'); };
@@ -612,8 +640,7 @@
           var email = input.value.trim();
           if (!EMAIL_RE.test(email)) { setErr('Please enter a valid email address.'); input.focus(); return; }
           setErr('');
-          submitInline(email, { opts: opts, error: function (m) { setErr(m); if (m) input.focus(); },
-            busy: function (on) { btn.disabled = on; btn.classList.toggle('is-busy', on); btn.setAttribute('aria-busy', on ? 'true' : 'false'); } });
+          submitInline(email, { host: document.getElementById('nlUnlock'), form: form, error: setErr, kind: 'newsletter', title: opts.title, date: opts.date });
         });
       }
       return; // letter pages have no Vault gate and never open the popup by themselves
@@ -625,26 +652,24 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
-  // An email typed into a form on the page (Resources' Vault preview): run the same Kit check as the popup,
-  // and show its result (check your inbox, or welcome back) in the popup.
-  function submitEmail(email, next, opts) {
-    if (unlocked) return;
-    build();
-    setKind(opts);
-    root.querySelector('#vpEmail').value = email;
-    showStep('form');
-    viaBanner = true;
-    open(next, opts);
-    onSubmit({ preventDefault: function () {} });
-  }
-
-  // A letter page's card: the same check, with the progress in the card. Only "check your inbox" opens the popup.
+  // An email typed into a card on the page: a letter's unlock card, the locked vault's card or the newsletter signup.
+  // The same check as the popup, with the progress, errors and next step in the card. Never a popup on top (Emilie, Dec 23, 2026).
+  // ui: { host: the card, form, error(message), kind?, title?, date? }
   function submitInline(email, ui) {
     if (unlocked) return;
-    build(); setKind(ui.opts); loadTurnstile();
+    build(); setKind(ui); loadTurnstile();
+    var btn = ui.form.querySelector('.vp-btn');
+    if (!btn.querySelector('.vp-spinner')) {
+      var label = btn.textContent;
+      btn.innerHTML = '<span class="vp-btn-text"></span><span class="vp-spinner" aria-hidden="true"></span>'; btn.firstChild.textContent = label;
+    }
     root.querySelector('#vpEmail').value = email;
-    pendingNext = safeNext(location.pathname);
-    viaBanner = true; inline = ui;
+    pendingNext = letterPage ? safeNext(location.pathname) : null;
+    inline = {
+      host: ui.host, form: ui.form,
+      error: function (m) { ui.error(m); if (m) ui.form.querySelector('.vp-input').focus(); settle(); },
+      busy: function (on) { btn.disabled = on; btn.classList.toggle('is-busy', on); btn.setAttribute('aria-busy', on ? 'true' : 'false'); }
+    };
     onSubmit({ preventDefault: function () {} });
   }
 
@@ -652,7 +677,7 @@
     openLetter: openLetter,
     isUnlocked: function () { return unlocked; },
     open: open,
-    submitEmail: submitEmail,
+    submitInline: submitInline,
     validEmail: function (v) { return EMAIL_RE.test(v); },
     step: funnelStep, // Resources' own funnel steps: the locked view, the band seen, the band's field
     close: close,

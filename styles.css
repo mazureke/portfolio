@@ -106,6 +106,7 @@
   --mint-tint:       #ECF9F3;
   --periwinkle-tint: #E9EBF7;
   --coral-tint:      #FCE6E4;
+  --error:           #B42318;   /* error text and the outline of a field with an error: 5.8:1 on the pink tint, 6.6:1 on white (coral only reaches 3.1:1) */
   /* chart steps: pink and mint darkened just enough for 3:1 on white (WCAG 1.4.11). Purple, periwinkle and coral already pass */
   --pink-chart: #ED5FA4;
   --mint-chart: #36A476;
@@ -711,11 +712,13 @@ html.vp-open { overflow: hidden; }
 }
 .vp-input:hover { border-color: var(--text-3); }
 .vp-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--focus); }
-.vp-input[aria-invalid="true"] { border-color: var(--coral); }
+/* A field with an error: a 2px red outline, and its focus ring goes red too, so the black ring never hides it (Emilie, Dec 23, 2026) */
+.vp-input[aria-invalid="true"], .vp-input[aria-invalid="true"]:hover { border-color: var(--error); box-shadow: inset 0 0 0 1px var(--error); }
+.vp-input[aria-invalid="true"]:focus-visible { box-shadow: none; outline-color: var(--error); outline-offset: 0; } /* one solid 3px line, not two rings */
 .vp-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.vp-error { font-size: var(--fs-small); color: var(--dark); margin: 0; line-height: 1.5; }
+.vp-error { position: relative; padding-left: 24px; font-size: var(--fs-small); font-weight: 700; color: var(--error); margin: 0; line-height: 1.5; }
+.vp-error::before { content: "!"; position: absolute; left: 0; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--error); color: var(--white); font-size: var(--fs-label); font-weight: 700; line-height: 17px; text-align: center; }
 .vp-error[hidden] { display: none; }
-.vp-form .vp-error::before { content: "! "; font-weight: 700; color: var(--coral); }
 .vp-error a, .vp-desc a { color: var(--dark); font-weight: 700; text-underline-offset: 3px; }
 .vp-btn {
   position: relative; display: flex; align-items: center; justify-content: center; height: 48px; padding: 0 var(--space-m); box-sizing: border-box;
@@ -735,12 +738,22 @@ html.vp-open { overflow: hidden; }
 .vp-open-mail { margin-bottom: var(--space-xs); }
 .vp-resend { width: 100%; }
 .vp-fine { font-size: var(--fs-small); line-height: 1.6; color: var(--text-3); text-align: center; margin: var(--space-xs) 0 0; }
-.vp-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-xs) var(--space-s); margin-top: var(--space-s); }
-.vp-link { background: none; border: 0; padding: 0; font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--dark); cursor: pointer; text-underline-offset: 4px; }
+.vp-links { display: flex; flex-direction: column; margin-top: var(--space-xs); }
+/* Tertiary button (Emilie, Dec 23, 2026): the main button's size and shape with no fill, centred; the fill arrives on hover */
+.vp-link { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 0 var(--space-s); background: none; border: 0; border-radius: var(--radius-sm); font: inherit; font-size: var(--fs-small); font-weight: 700; color: var(--dark); text-align: center; cursor: pointer; transition: background-color 0.15s ease; }
 .vp-link[hidden] { display: none; }
-.vp-link:hover, .vp-link:active { text-decoration: underline; }
-.vp-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
-#vpInboxNote { margin-top: var(--space-s); color: var(--text-2); }
+.vp-link:hover { background: rgba(26, 26, 26, 0.07); }
+.vp-link:active { background: rgba(26, 26, 26, 0.13); }
+.vp-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+#vpInboxNote { margin-top: var(--space-s); }
+.vp-note { font-size: var(--fs-small); line-height: 1.5; color: var(--text-2); margin: 0; text-align: center; }
+.vp-note[hidden] { display: none; }
+/* The email cards on the page (a letter's unlock card, the locked vault's, the newsletter signup) show the next step in
+   themselves, in place of the form: never a popup over them (Emilie, Dec 23, 2026). vault.js moves the step in and out. */
+.vp-swapped > :not(.vp-step):not(.vault-ask-bg) { display: none !important; }
+.vp-swapped > .vp-step { width: 100%; }
+.vault-ask.vp-swapped > .vp-step { grid-column: 1 / -1; max-width: 480px; margin-inline: auto; } /* the vault's card is two columns wide */
+.vp-swapped .vp-title { padding-right: 0; }
 .vp-turnstile { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 /* Welcome-back note */

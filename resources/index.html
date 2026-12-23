@@ -283,7 +283,6 @@
     /* The button always sits under the field, full width; never joined to it (Emilie's rule) */
     .vault-ask-field { display: flex; flex-direction: column; gap: var(--space-xs); }
     .vault-ask-field .vp-btn { width: 100%; white-space: nowrap; }
-    .vault-ask .vp-error::before { content: "! "; font-weight: 700; color: var(--coral); }
     body.vault-preview .res-card.is-peek .res-card-desc { filter: blur(5px); user-select: none; }
     body.vault-preview .res-card.is-deep { cursor: default; }
     body.vault-preview .res-card.is-deep:hover, body.vault-preview .res-card.is-deep:active { transform: none; border-color: var(--line); }
@@ -338,7 +337,6 @@
     .nl-signup form { display: flex; flex-direction: column; gap: var(--space-xs); }
     .nl-signup .vp-btn { width: 100%; padding-inline: var(--space-s); white-space: nowrap; } /* "subscribe to the newsletter" stays on one line down to 320px */
     .nl-signup .vault-ask-fine { margin-top: var(--space-xs); }
-    .nl-signup .vp-error::before { content: "! "; font-weight: 700; color: var(--coral); }
     body.nl-searching .nl-signup { display: none !important; }
     body.nl-searching .nl-card--feature { grid-column: auto; }
     body.nl-searching .nl-card--feature .nl-feature-media, body.nl-searching .nl-card--feature .nl-feature-tag, body.nl-searching .nl-card--feature .nl-cta { display: none; }
@@ -865,9 +863,9 @@
               <label class="vp-label" for="vaultAskEmail">your email</label>
               <div class="vault-ask-field">
                 <input class="vp-input" id="vaultAskEmail" name="email" type="email" autocomplete="email" aria-describedby="vaultAskError vaultAskHint" required>
+                <p class="vp-error" id="vaultAskError" role="alert" hidden></p>
                 <button class="vp-btn" type="submit" data-analytics="vault-ask-unlock">unlock the vault</button>
               </div>
-              <p class="vp-error" id="vaultAskError" role="alert" hidden></p>
               <p class="vault-ask-fine" id="vaultAskHint">Already subscribed? Use the same email.<br>Unsubscribe any time. <a href="/privacy">Privacy</a></p>
             </form>
           </div>
@@ -1055,7 +1053,7 @@
 
     function isUnlocked() { return window.Vault ? window.Vault.isUnlocked() : false; }
     function grantAccess() { document.body.classList.remove('vault-locked'); }
-    document.addEventListener('vault:unlocked', () => { grantAccess(); setArea('vault'); });
+    document.addEventListener('vault:unlocked', () => { grantAccess(); setArea(state.area === 'newsletters' ? 'newsletters' : 'vault'); }); // someone who signs up in the newsletters stays with the letters
 
     // ── Return link: someone who signed up from another Vault page comes back to it after confirming ──
     // vault.js saves the page; only our own Vault pages are allowed (no outside links); kept for 30 minutes.
@@ -1193,7 +1191,7 @@
     window.addEventListener('scroll', queueFocus, { passive: true });
     window.addEventListener('resize', queueFocus);
 
-    // The ask's own form: check the email here, then hand it to the popup's Kit check, which shows the result
+    // The ask's own form: check the email here, then vault.js runs the same Kit check as the popup and shows the result in the card
     const askForm = document.getElementById('vaultAskForm');
     const askInput = document.getElementById('vaultAskEmail');
     const askError = document.getElementById('vaultAskError');
@@ -1217,7 +1215,7 @@
       const email = askInput.value.trim();
       if (!window.Vault.validEmail(email)) { vaultStep('stop', 'format', true); askSetError('Please enter a valid email address.'); askInput.focus(); return; }
       askSetError('');
-      window.Vault.submitEmail(email);
+      window.Vault.submitInline(email, { host: vaultAsk, form: askForm, error: askSetError });
     });
     document.addEventListener('vault:unlocked', () => { document.body.classList.remove('vault-preview'); clearPreview(); });
 
@@ -1411,7 +1409,7 @@
       });
     })();
 
-    // Signup beside the newest letter: the same Kit check as the popup, which shows the result
+    // Signup beside the newest letter: the same Kit check as the popup, with the result in the card
     (function signup() {
       const form = document.getElementById('nlSignupForm'); if (!form) return;
       const input = document.getElementById('nlSignupEmail'), err = document.getElementById('nlSignupError');
@@ -1431,7 +1429,7 @@
         const email = input.value.trim();
         if (!window.Vault.validEmail(email)) { setErr('Please enter a valid email address.'); input.focus(); return; }
         setErr('');
-        window.Vault.submitEmail(email, null, { kind: 'newsletter', title: nlCards[0].querySelector('.nl-link').textContent.trim(), date: nlCards[0].querySelector('.nl-date').textContent.trim() });
+        window.Vault.submitInline(email, { host: document.getElementById('nlSignup'), form, error: setErr, kind: 'newsletter', title: nlCards[0].querySelector('.nl-link').textContent.trim(), date: nlCards[0].querySelector('.nl-date').textContent.trim() });
       });
     })();
 
