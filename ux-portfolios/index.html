@@ -90,6 +90,102 @@
     .pf-new[hidden] { display: none; }
     .pf-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
+
+    /* ── One portfolio at a time (/ux-portfolios/<slug>) ──
+       The picture sits on the regular page margins (1120px page); the grid keeps the wide gallery ones. */
+    .pf-one { --pf-gap: var(--space-m); --pf-w: min(1072px, 100cqw - 48px); container-type: inline-size; padding-top: calc(var(--nav-h) + var(--space-m)); }
+    .pf-one[hidden] { display: none; }
+    .page-wide .pf-one .container, .page-wide.pf-is-one .nav-inner, .page-wide.pf-is-one .footer-inner { max-width: 1120px; padding-left: var(--space-m); padding-right: var(--space-m); }
+    .pf-is-one .page-hero, .pf-is-one .pf-gallery { display: none; }
+    .pf-one-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-s); min-height: 44px; margin-bottom: var(--space-s); }
+    .pf-one-tools { display: flex; align-items: center; gap: var(--space-s); }
+    .pf-arrows { display: flex; }
+    .pf-arrow { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--radius-sm); color: var(--dark); transition: background-color 0.2s; }
+    .pf-arrow svg { width: 20px; height: 20px; }
+    .pf-arrow[href]:hover { background: var(--beige); }
+    .pf-arrow[href]:active { transform: scale(0.95); }
+    .pf-arrow:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .pf-arrow:not([href]) { color: #B5B5B5; } /* first or last one: nowhere to go */
+    .pf-view-btn[aria-current="true"] { background: var(--white); color: var(--dark); box-shadow: inset 0 0 0 1.5px var(--dark); cursor: default; transform: none; }
+
+    /* The carousel is a real scroller, so a thumb swipe, a trackpad and the arrows all move the same thing */
+    .pf-track {
+      display: flex; gap: var(--pf-gap); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+      padding: 4px calc((100cqw - var(--pf-w)) / 2); margin: -4px 0; scrollbar-width: none;
+    }
+    .pf-track::-webkit-scrollbar { display: none; }
+    .pf-slide {
+      flex: 0 0 var(--pf-w); aspect-ratio: 16 / 10; position: relative; overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always;
+      border-radius: var(--radius-card); box-shadow: inset 0 0 0 1px var(--line); background: var(--white); opacity: 0.5; transition: opacity 0.3s;
+    }
+    .pf-slide.is-on { opacity: 1; }
+    .pf-slide:not(.is-on):hover { opacity: 0.8; }
+    .pf-slide:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .pf-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+    .pf-slide::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; }
+
+    .pf-info { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 560px); grid-template-areas: "id say" "facts say" ". go"; grid-template-rows: auto 1fr auto; justify-content: space-between; gap: var(--space-s) var(--space-xl); margin-top: var(--space-l); min-height: 200px; align-items: start; }
+    .pf-info.no-take { grid-template-areas: "id go" "facts go" ". ."; }
+    .pf-id { grid-area: id; } .pf-facts { grid-area: facts; } .pf-say { grid-area: say; } .pf-go { grid-area: go; }
+    .pf-one-name { font-size: var(--fs-h2); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .pf-one-name:focus { outline: none; }
+    .pf-one-site, .pf-facts { font-size: var(--fs-small); color: var(--text-3); line-height: 1.6; }
+    .pf-one-site { margin-top: 4px; }
+    .pf-via { display: inline-flex; align-items: center; min-height: 36px; margin-top: var(--space-s); padding: 0 var(--space-s); border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--white); color: var(--dark); font-size: var(--fs-small); font-weight: 700; white-space: nowrap; }
+    .pf-via[hidden], .pf-say[hidden] { display: none; }
+    .pf-via:hover { border-color: var(--text-3); }
+    .pf-via:active { background: var(--off-white); }
+    .pf-via:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .pf-say { display: flex; gap: 12px; align-items: flex-start; }
+    .pf-say img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+    .pf-say p { line-height: 1.6; text-wrap: pretty; }
+    .pf-say .pf-say-by { font-size: var(--fs-small); font-weight: 700; }
+    .pf-one .pf-go { width: auto; justify-self: start; margin: 0 0 0 52px; padding-left: var(--space-m); padding-right: var(--space-m); }
+    .pf-one .no-take .pf-go { justify-self: end; margin-left: 0; }
+
+    .pf-sim { margin-top: var(--space-section); padding-bottom: var(--space-xl); }
+    .pf-sim-title { font-size: var(--fs-h2); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .pf-sim-why { font-size: var(--fs-small); color: var(--text-2); margin: 4px 0 var(--space-m); }
+    .pf-sim-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-m); }
+    .pf-sim-grid .pf-name { font-size: var(--fs-h4); line-height: 1.3; }
+
+    @media (max-width: 860px) {
+      .pf-one-tools .pf-view, .pf-one-tools .pf-divider { display: none !important; }
+      .pf-sim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-m) var(--space-s); }
+    }
+    @media (max-width: 640px) {
+      .pf-one { --pf-gap: 8px; }
+      .pf-arrow { width: 44px; height: 44px; }
+      .pf-arrows { margin-right: -12px; }
+      .pf-one-tools { gap: 4px; }
+      .pf-info, .pf-info.no-take { grid-template-columns: minmax(0, 1fr); grid-template-areas: "id" "say" "go" "facts"; grid-template-rows: none; gap: var(--space-m); margin-top: var(--space-m); min-height: 0; }
+      .pf-one .pf-go, .pf-one .no-take .pf-go { width: 100%; justify-self: stretch; margin: 0; }
+    }
+
+    /* The zoom: the card's picture grows into the carousel (and shrinks back), the logo and menu glide to the new margins,
+       the next and previous slide in from the sides, and the words follow. Browsers without view transitions just switch. */
+    ::view-transition-group(*) { animation-duration: 0.46s; animation-timing-function: cubic-bezier(0.22, 0.8, 0.24, 1); }
+    ::view-transition-old(root) { animation: pf-out 0.16s ease-out both; }
+    ::view-transition-new(root) { animation: pf-in 0.28s ease-out 0.2s both; }
+    ::view-transition-old(pf-hero), ::view-transition-new(pf-hero) { height: 100%; width: 100%; object-fit: cover; object-position: top; border-radius: 16px; }
+    ::view-transition-group(pf-hero) { z-index: 1; }
+    ::view-transition-new(pf-left):only-child { animation: pf-from-left 0.42s cubic-bezier(0.22, 0.8, 0.24, 1) 0.12s both; }
+    ::view-transition-new(pf-right):only-child { animation: pf-from-right 0.42s cubic-bezier(0.22, 0.8, 0.24, 1) 0.12s both; }
+    ::view-transition-old(pf-left):only-child { animation: pf-from-left 0.2s ease-in reverse both; }
+    ::view-transition-old(pf-right):only-child { animation: pf-from-right 0.2s ease-in reverse both; }
+    ::view-transition-group(pf-logo), ::view-transition-group(pf-menu) { z-index: 2; }
+    @keyframes pf-out { to { opacity: 0; } }
+    @keyframes pf-in { from { opacity: 0; } }
+    @keyframes pf-from-left { from { opacity: 0; transform: translateX(-120px); } }
+    @keyframes pf-from-right { from { opacity: 0; transform: translateX(120px); } }
+    .pf-info.is-new > * { animation: pf-words 0.28s ease-out both; }
+    @keyframes pf-words { from { opacity: 0; transform: translateY(6px); } }
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+      .pf-info.is-new > * { animation: none; }
+      .pf-slide { transition: none; }
+    }
+
     .pf-empty { font-size: var(--fs-body); color: var(--dark); padding: var(--space-l) 0 var(--space-section); }
     .pf-empty[hidden] { display: none; }
     .pf-empty-reset { font: inherit; color: var(--accent-strong); text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -150,7 +246,7 @@
     </div>
     </div>
 
-    <div class="container vault-part" data-vault-gate>
+    <div class="container vault-part pf-gallery" data-vault-gate>
       <div class="pf-toolbar" role="toolbar" aria-label="Filter and sort portfolios">
         <div class="pf-toolbar-left">
           <div class="pf-dd">
@@ -179,12 +275,6 @@
             </div>
           </div>
           <button type="button" class="pf-clear pf-clear-all" id="pfClearAll" hidden>clear all</button>
-          <span class="pf-divider pf-divider--view" aria-hidden="true"></span>
-          <div class="pf-view pf-view--desk" role="group" aria-label="Cards per row" data-key="em_pf_cols_desk" data-default="3">
-            <button type="button" class="pf-view-btn" data-cols="2" aria-pressed="false" aria-label="2 per row" title="2 per row"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="1.00" y="1" width="7.00" height="16" rx="1.5"/><rect x="10.00" y="1" width="7.00" height="16" rx="1.5"/></svg></button>
-            <button type="button" class="pf-view-btn" data-cols="3" aria-pressed="true" aria-label="3 per row" title="3 per row"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="1.00" y="1" width="4.00" height="16" rx="1.5"/><rect x="7.00" y="1" width="4.00" height="16" rx="1.5"/><rect x="13.00" y="1" width="4.00" height="16" rx="1.5"/></svg></button>
-            <button type="button" class="pf-view-btn" data-cols="4" aria-pressed="false" aria-label="4 per row" title="4 per row"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="1.00" y="1" width="2.50" height="16" rx="1.5"/><rect x="5.50" y="1" width="2.50" height="16" rx="1.5"/><rect x="10.00" y="1" width="2.50" height="16" rx="1.5"/><rect x="14.50" y="1" width="2.50" height="16" rx="1.5"/></svg></button>
-          </div>
           <div class="pf-view pf-view--phone" role="group" aria-label="Cards per row" data-key="em_pf_cols" data-default="1">
             <button type="button" class="pf-view-btn" data-cols="1" aria-pressed="true" aria-label="1 per row" title="1 per row"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="1.00" y="1" width="16.00" height="16" rx="1.5"/></svg></button>
             <button type="button" class="pf-view-btn" data-cols="2" aria-pressed="false" aria-label="2 per row" title="2 per row"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="1.00" y="1" width="7.00" height="16" rx="1.5"/><rect x="10.00" y="1" width="7.00" height="16" rx="1.5"/></svg></button>
@@ -202,12 +292,19 @@
               <button type="button" class="pf-sort-opt" role="menuitemradio" aria-checked="false" data-sort="az">name A–Z <span class="pf-check" aria-hidden="true">✓</span></button>
             </div>
           </div>
+          <span class="pf-divider pf-divider--view" aria-hidden="true"></span>
+          <div class="pf-view pf-view--desk" role="group" aria-label="View" data-key="em_pf_cols_desk" data-default="3">
+            <a class="pf-view-btn" data-one href="/ux-portfolios/emmi-wu" data-analytics="portfolio-one-at-a-time" aria-label="one at a time" title="one at a time"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="0" y="4" width="2.5" height="10" rx="1"/><rect x="4.25" y="1" width="9.5" height="16" rx="1.5"/><rect x="15.5" y="4" width="2.5" height="10" rx="1"/></svg></a>
+            <button type="button" class="pf-view-btn" data-cols="2" aria-pressed="false" aria-label="2 per row" title="2 per row"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="1.00" y="1" width="7.00" height="16" rx="1.5"/><rect x="10.00" y="1" width="7.00" height="16" rx="1.5"/></svg></button>
+            <button type="button" class="pf-view-btn" data-cols="3" aria-pressed="true" aria-label="3 per row" title="3 per row"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="1.00" y="1" width="4.00" height="16" rx="1.5"/><rect x="7.00" y="1" width="4.00" height="16" rx="1.5"/><rect x="13.00" y="1" width="4.00" height="16" rx="1.5"/></svg></button>
+            <button type="button" class="pf-view-btn" data-cols="4" aria-pressed="false" aria-label="4 per row" title="4 per row"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="1.00" y="1" width="2.50" height="16" rx="1.5"/><rect x="5.50" y="1" width="2.50" height="16" rx="1.5"/><rect x="10.00" y="1" width="2.50" height="16" rx="1.5"/><rect x="14.50" y="1" width="2.50" height="16" rx="1.5"/></svg></button>
+          </div>
         </div>
       </div>
       <p class="pf-empty" id="pfEmpty" hidden>No portfolios match these filters. <button type="button" class="pf-empty-reset" id="pfReset">clear filters</button></p>
       <!-- New portfolios go at the top. Add data-added="YYYY-MM-DD" and <span class="pf-new" hidden>New</span> in .pf-thumb: the newest date shows the tag, so each new batch takes it over from the last. A batch under 5 is topped up with the next newest cards, so at least 5 always have it. -->
       <div class="pf-grid">
-        <a href="https://www.emmiwu.com/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-22" data-type="product brand" data-style="minimal">
+        <a href="/ux-portfolios/emmi-wu" class="pf-card" data-slug="emmi-wu" data-url="https://www.emmiwu.com/" data-added="2026-12-22" data-type="product brand" data-style="minimal">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/emmi-wu.png" alt="" loading="lazy" decoding="async"
@@ -215,11 +312,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Emmi Wu</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">emmiwu.com</p>
         </a>
-        <a href="https://www.joeparkerrees.com/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-22" data-type="brand engineer" data-style="minimal">
+        <a href="/ux-portfolios/joe-parker-rees" class="pf-card" data-slug="joe-parker-rees" data-url="https://www.joeparkerrees.com/" data-added="2026-12-22" data-type="brand engineer" data-style="minimal">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/joe-parker-rees.png" alt="" loading="lazy" decoding="async"
@@ -227,11 +324,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Joe Parker-Rees</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">joeparkerrees.com</p>
         </a>
-        <a href="https://www.madhurima.me/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-22" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/madhurima-chatterjee" class="pf-card" data-slug="madhurima-chatterjee" data-url="https://www.madhurima.me/" data-added="2026-12-22" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/madhurima-chatterjee.png" alt="" loading="lazy" decoding="async"
@@ -239,11 +336,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Madhurima Chatterjee</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">madhurima.me</p>
         </a>
-        <a href="https://roydenso.com/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-22" data-type="product brand" data-style="bold immersive">
+        <a href="/ux-portfolios/royden-so" class="pf-card" data-slug="royden-so" data-url="https://roydenso.com/" data-added="2026-12-22" data-type="product brand" data-style="bold immersive">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/royden-so.png" alt="" loading="lazy" decoding="async"
@@ -251,11 +348,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Royden So</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">roydenso.com</p>
         </a>
-        <a href="https://www.leofu.ca/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-22" data-type="product brand" data-style="playful bold">
+        <a href="/ux-portfolios/leo-fu" class="pf-card" data-slug="leo-fu" data-url="https://www.leofu.ca/" data-added="2026-12-22" data-type="product brand" data-style="playful bold">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/leo-fu.png" alt="" loading="lazy" decoding="async"
@@ -263,11 +360,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Leo Fu</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">leofu.ca</p>
         </a>
-        <a href="https://prasetyoam.vercel.app/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="bold immersive">
+        <a href="/ux-portfolios/prasetyo-aji-muhammad" class="pf-card" data-slug="prasetyo-aji-muhammad" data-url="https://prasetyoam.vercel.app/" data-added="2026-12-15" data-type="product" data-style="bold immersive">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/prasetyo-aji-muhammad.png" alt="" loading="lazy" decoding="async"
@@ -275,11 +372,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Prasetyo Aji Muhammad</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">prasetyoam.vercel.app</p>
         </a>
-        <a href="https://lakshyachopkar.com/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="playful immersive">
+        <a href="/ux-portfolios/lakshya-chopkar" class="pf-card" data-slug="lakshya-chopkar" data-url="https://lakshyachopkar.com/" data-added="2026-12-15" data-type="product" data-style="playful immersive">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/lakshya-chopkar.png" alt="" loading="lazy" decoding="async"
@@ -287,11 +384,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Lakshya Chopkar</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">lakshyachopkar.com</p>
         </a>
-        <a href="https://krishnaveni-doddi.vercel.app/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="minimal playful">
+        <a href="/ux-portfolios/krishnaveni-doddi" class="pf-card" data-slug="krishnaveni-doddi" data-url="https://krishnaveni-doddi.vercel.app/" data-added="2026-12-15" data-type="product" data-style="minimal playful">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/krishnaveni-doddi.png" alt="" loading="lazy" decoding="async"
@@ -299,11 +396,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Krishnaveni Doddi</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">krishnaveni-doddi.vercel.app</p>
         </a>
-        <a href="https://rohitrnath.com/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="playful immersive">
+        <a href="/ux-portfolios/rohit-r-nath" class="pf-card" data-slug="rohit-r-nath" data-url="https://rohitrnath.com/" data-added="2026-12-15" data-type="product" data-style="playful immersive">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/rohit-r-nath.png" alt="" loading="lazy" decoding="async"
@@ -311,11 +408,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Rohit R. Nath</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">rohitrnath.com</p>
         </a>
-        <a href="https://www.rajazubair.me/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="bold playful">
+        <a href="/ux-portfolios/raja-zubair" class="pf-card" data-slug="raja-zubair" data-url="https://www.rajazubair.me/" data-added="2026-12-15" data-type="product" data-style="bold playful">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/raja-zubair.png" alt="" loading="lazy" decoding="async"
@@ -323,11 +420,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Raja Zubair</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">rajazubair.me</p>
         </a>
-        <a href="https://oksanaillyashenko.com/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/oksana-illyashenko" class="pf-card" data-slug="oksana-illyashenko" data-url="https://oksanaillyashenko.com/" data-added="2026-12-15" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/oksana-illyashenko.png" alt="" loading="lazy" decoding="async"
@@ -335,11 +432,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Oksana Illyashenko</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">oksanaillyashenko.com</p>
         </a>
-        <a href="https://giusy-azzolina-designer.framer.website/work" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/giusy-azzolina" class="pf-card" data-slug="giusy-azzolina" data-url="https://giusy-azzolina-designer.framer.website/work" data-added="2026-12-15" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/giusy-azzolina.png" alt="" loading="lazy" decoding="async"
@@ -347,11 +444,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Giusy Azzolina</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">giusy-azzolina-designer.framer.website</p>
         </a>
-        <a href="https://www.miranda-yang.space/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="playful">
+        <a href="/ux-portfolios/miranda-yang" class="pf-card" data-slug="miranda-yang" data-url="https://www.miranda-yang.space/" data-added="2026-12-15" data-type="product" data-style="playful">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/miranda-yang.png" alt="" loading="lazy" decoding="async"
@@ -359,11 +456,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Miranda Yang</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">miranda-yang.space</p>
         </a>
-        <a href="https://mattphillipsdesign.com/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="playful immersive">
+        <a href="/ux-portfolios/matt-phillips" class="pf-card" data-slug="matt-phillips" data-url="https://mattphillipsdesign.com/" data-added="2026-12-15" data-type="product" data-style="playful immersive">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/matt-phillips.png" alt="" loading="lazy" decoding="async"
@@ -371,11 +468,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Matt Phillips</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">mattphillipsdesign.com</p>
         </a>
-        <a href="https://ameliazhang.vercel.app/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="playful immersive">
+        <a href="/ux-portfolios/amelia-zhang" class="pf-card" data-slug="amelia-zhang" data-url="https://ameliazhang.vercel.app/" data-added="2026-12-15" data-type="product" data-style="playful immersive">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/amelia-zhang.png" alt="" loading="lazy" decoding="async"
@@ -383,11 +480,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Amelia Zhang</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">ameliazhang.vercel.app</p>
         </a>
-        <a href="https://www.korolev.uk/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="bold">
+        <a href="/ux-portfolios/vitalik-korolev" class="pf-card" data-slug="vitalik-korolev" data-url="https://www.korolev.uk/" data-added="2026-12-15" data-type="product" data-style="bold">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/vitalik-korolev.png" alt="" loading="lazy" decoding="async"
@@ -395,11 +492,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Vitalik Korolev</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">korolev.uk</p>
         </a>
-        <a href="https://www.shapeshyft.co.uk/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/shapeshyft" class="pf-card" data-slug="shapeshyft" data-url="https://www.shapeshyft.co.uk/" data-added="2026-12-15" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/shapeshyft.png" alt="" loading="lazy" decoding="async"
@@ -407,11 +504,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Shapeshyft</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">shapeshyft.co.uk</p>
         </a>
-        <a href="https://pacomepertant.com/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="motion" data-style="immersive">
+        <a href="/ux-portfolios/pacome-pertant" class="pf-card" data-slug="pacome-pertant" data-url="https://pacomepertant.com/" data-added="2026-12-15" data-type="motion" data-style="immersive">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/pacome-pertant.png" alt="" loading="lazy" decoding="async"
@@ -419,11 +516,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Pacôme Pertant</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">pacomepertant.com</p>
         </a>
-        <a href="https://www.hamzaalabou.com/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="engineer" data-style="minimal">
+        <a href="/ux-portfolios/hamza-alabou" class="pf-card" data-slug="hamza-alabou" data-url="https://www.hamzaalabou.com/" data-added="2026-12-15" data-type="engineer" data-style="minimal">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/hamza-alabou.png" alt="" loading="lazy" decoding="async"
@@ -431,11 +528,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Hamza Alabou</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">hamzaalabou.com</p>
         </a>
-        <a href="https://harin.design/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/harin-nitisvaar" class="pf-card" data-slug="harin-nitisvaar" data-url="https://harin.design/" data-added="2026-12-15" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/harin-nitisvaar.png" alt="" loading="lazy" decoding="async"
@@ -443,11 +540,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Harin Nitisvaar</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">harin.design</p>
         </a>
-        <a href="https://meganyap.me/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="product" data-style="playful">
+        <a href="/ux-portfolios/megan-yap" class="pf-card" data-slug="megan-yap" data-url="https://meganyap.me/" data-added="2026-12-15" data-type="product" data-style="playful">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/megan-yap.png" alt="" loading="lazy" decoding="async"
@@ -455,11 +552,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Megan Yap</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">meganyap.me</p>
         </a>
-        <a href="https://www.calebwu.ca/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="engineer" data-style="playful">
+        <a href="/ux-portfolios/caleb-wu" class="pf-card" data-slug="caleb-wu" data-url="https://www.calebwu.ca/" data-added="2026-12-15" data-type="engineer" data-style="playful">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/caleb-wu.png" alt="" loading="lazy" decoding="async"
@@ -467,11 +564,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Caleb Wu</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">calebwu.ca</p>
         </a>
-        <a href="https://airladesigns.com/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-15" data-type="brand" data-style="immersive">
+        <a href="/ux-portfolios/airla-fan" class="pf-card" data-slug="airla-fan" data-url="https://airladesigns.com/" data-added="2026-12-15" data-type="brand" data-style="immersive">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/airla-fan.png" alt="" loading="lazy" decoding="async"
@@ -479,11 +576,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Airla Fan</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">airladesigns.com</p>
         </a>
-        <a href="https://tanyadesign.space/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-14" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/tanya-singh" class="pf-card" data-slug="tanya-singh" data-url="https://tanyadesign.space/" data-added="2026-12-14" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/tanya-singh.png" alt="" loading="lazy" decoding="async"
@@ -491,11 +588,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Tanya Singh</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">tanyadesign.space</p>
         </a>
-        <a href="https://remygodet.fr/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-14" data-type="brand motion" data-style="immersive">
+        <a href="/ux-portfolios/remy-godet" class="pf-card" data-slug="remy-godet" data-url="https://remygodet.fr/" data-added="2026-12-14" data-type="brand motion" data-style="immersive">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/remy-godet.png" alt="" loading="lazy" decoding="async"
@@ -503,11 +600,11 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Rémy Godet</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">remygodet.fr</p>
         </a>
-        <a href="https://www.allishachoi.com/" target="_blank" rel="noopener" class="pf-card" data-added="2026-12-14" data-type="brand" data-style="minimal">
+        <a href="/ux-portfolios/allisha-choi" class="pf-card" data-slug="allisha-choi" data-url="https://www.allishachoi.com/" data-added="2026-12-14" data-type="brand" data-style="minimal">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-thumbs/allisha-choi.png" alt="" loading="lazy" decoding="async"
@@ -515,502 +612,502 @@
           </div>
           <div class="pf-meta">
             <span class="pf-name">Allisha Choi</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">allishachoi.com</p>
         </a>
-        <a href="https://www.itssharl.ee/" target="_blank" rel="noopener" class="pf-card" data-type="brand engineer" data-style="playful">
+        <a href="/ux-portfolios/sharlee" class="pf-card" data-slug="sharlee" data-url="https://www.itssharl.ee/" data-type="brand engineer" data-style="playful">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/sharlee.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.itssharl.ee/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Sharlee (Charles Bruyerre)</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">itssharl.ee</p>
         </a>
-        <a href="https://www.holyokehirsch.com/" target="_blank" rel="noopener" class="pf-card" data-type="product brand" data-style="minimal">
+        <a href="/ux-portfolios/holyoke-hirsch" class="pf-card" data-slug="holyoke-hirsch" data-url="https://www.holyokehirsch.com/" data-type="product brand" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/holyoke-hirsch.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.holyokehirsch.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Maxwell Holyoke-Hirsch</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">holyokehirsch.com</p>
         </a>
-        <a href="https://www.greg-wolff.com/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/greg-wolff" class="pf-card" data-slug="greg-wolff" data-url="https://www.greg-wolff.com/" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/greg-wolff.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.greg-wolff.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Greg Wolff</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">greg-wolff.com</p>
         </a>
-        <a href="https://www.glorialo.design/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/gloria-lo" class="pf-card" data-slug="gloria-lo" data-url="https://www.glorialo.design/" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/gloria-lo.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.glorialo.design/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Gloria Lo</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">glorialo.design</p>
         </a>
-        <a href="https://www.ayushwanjari.com/" target="_blank" rel="noopener" class="pf-card" data-type="brand" data-style="minimal">
+        <a href="/ux-portfolios/ayush-wanjari" class="pf-card" data-slug="ayush-wanjari" data-url="https://www.ayushwanjari.com/" data-type="brand" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/ayush-wanjari.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.ayushwanjari.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Ayush Wanjari</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">ayushwanjari.com</p>
         </a>
-        <a href="https://nighot.com/" target="_blank" rel="noopener" class="pf-card" data-type="product engineer" data-style="bold">
+        <a href="/ux-portfolios/nighot" class="pf-card" data-slug="nighot" data-url="https://nighot.com/" data-type="product engineer" data-style="bold">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/nighot.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://nighot.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Rishikesh Nighot</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">nighot.com</p>
         </a>
-        <a href="https://www.rajivsancheti.com/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="bold">
+        <a href="/ux-portfolios/rajiv-sancheti" class="pf-card" data-slug="rajiv-sancheti" data-url="https://www.rajivsancheti.com/" data-type="product" data-style="bold">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/rajiv-sancheti.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.rajivsancheti.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Rajiv Sancheti</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">rajivsancheti.com</p>
         </a>
-        <a href="https://verlichen.com/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/verlichen" class="pf-card" data-slug="verlichen" data-url="https://verlichen.com/" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/verlichen.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://verlichen.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Verli Chen</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">verlichen.com</p>
         </a>
-        <a href="https://michellegore.com/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="bold">
+        <a href="/ux-portfolios/michelle-gore" class="pf-card" data-slug="michelle-gore" data-url="https://michellegore.com/" data-type="product" data-style="bold">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/michelle-gore.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://michellegore.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Michelle Gore</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">michellegore.com</p>
         </a>
-        <a href="https://www.jeremy-stokes.com/" target="_blank" rel="noopener" class="pf-card" data-type="product brand" data-style="playful bold">
+        <a href="/ux-portfolios/jeremy-stokes" class="pf-card" data-slug="jeremy-stokes" data-url="https://www.jeremy-stokes.com/" data-type="product brand" data-style="playful bold">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/jeremy-stokes.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.jeremy-stokes.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Jeremy Stokes</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">jeremy-stokes.com</p>
         </a>
-        <a href="https://www.adamriddle.com/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/adam-riddle" class="pf-card" data-slug="adam-riddle" data-url="https://www.adamriddle.com/" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/adam-riddle.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.adamriddle.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Adam Riddle</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">adamriddle.com</p>
         </a>
-        <a href="https://www.byelliotowen.com/" target="_blank" rel="noopener" class="pf-card" data-type="brand" data-style="bold">
+        <a href="/ux-portfolios/elliot-owen" class="pf-card" data-slug="elliot-owen" data-url="https://www.byelliotowen.com/" data-type="brand" data-style="bold">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/elliot-owen.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.byelliotowen.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Elliot Owen</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">byelliotowen.com</p>
         </a>
-        <a href="https://www.kurtwinterdesign.com/" target="_blank" rel="noopener" class="pf-card" data-type="product brand" data-style="bold">
+        <a href="/ux-portfolios/kurt-winter" class="pf-card" data-slug="kurt-winter" data-url="https://www.kurtwinterdesign.com/" data-type="product brand" data-style="bold">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/kurt-winter.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.kurtwinterdesign.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Kurt Winter</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">kurtwinterdesign.com</p>
         </a>
-        <a href="https://www.rachelyhe.com/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="playful">
+        <a href="/ux-portfolios/rachel-he" class="pf-card" data-slug="rachel-he" data-url="https://www.rachelyhe.com/" data-type="product" data-style="playful">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/rachel-he.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.rachelyhe.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Rachel He</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">rachelyhe.com</p>
         </a>
-        <a href="https://www.yichenxie.com/" target="_blank" rel="noopener" class="pf-card" data-type="product engineer" data-style="minimal">
+        <a href="/ux-portfolios/yichen-xie" class="pf-card" data-slug="yichen-xie" data-url="https://www.yichenxie.com/" data-type="product engineer" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/yichen-xie.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.yichenxie.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Yichen Xie</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">yichenxie.com</p>
         </a>
-        <a href="https://www.joannecho.me/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="playful">
+        <a href="/ux-portfolios/joanne-cho" class="pf-card" data-slug="joanne-cho" data-url="https://www.joannecho.me/" data-type="product" data-style="playful">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/joanne-cho.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.joannecho.me/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Joanne Cho</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">joannecho.me</p>
         </a>
-        <a href="https://www.yukiasakura.com/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="immersive">
+        <a href="/ux-portfolios/yuki-asakura" class="pf-card" data-slug="yuki-asakura" data-url="https://www.yukiasakura.com/" data-type="product" data-style="immersive">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/yuki-asakura.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.yukiasakura.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Yuki Asakura</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">yukiasakura.com</p>
         </a>
-        <a href="https://www.leedave.com/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/lee-dave" class="pf-card" data-slug="lee-dave" data-url="https://www.leedave.com/" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/lee-dave.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.leedave.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Dave Lee</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">leedave.com</p>
         </a>
-        <a href="https://www.jonnyczar.com/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/jonny-czar" class="pf-card" data-slug="jonny-czar" data-url="https://www.jonnyczar.com/" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/jonny-czar.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.jonnyczar.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Jonny Czar</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">jonnyczar.com</p>
         </a>
-        <a href="https://www.annadeu.com/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/anna-deu" class="pf-card" data-slug="anna-deu" data-url="https://www.annadeu.com/" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/anna-deu.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.annadeu.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Anna Deu</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">annadeu.com</p>
         </a>
-        <a href="https://ginachee.com/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="playful">
+        <a href="/ux-portfolios/gina-chee" class="pf-card" data-slug="gina-chee" data-url="https://ginachee.com/" data-type="product" data-style="playful">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/gina-chee.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://ginachee.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Gina Chee</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">ginachee.com</p>
         </a>
-        <a href="https://www.audreychou.com/" target="_blank" rel="noopener" class="pf-card" data-type="product engineer" data-style="minimal">
+        <a href="/ux-portfolios/audrey-chou" class="pf-card" data-slug="audrey-chou" data-url="https://www.audreychou.com/" data-type="product engineer" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/audrey-chou.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.audreychou.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Audrey Chou</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">audreychou.com</p>
         </a>
-        <a href="https://uxfol.io/maxberger" target="_blank" rel="noopener" class="pf-card" data-type="product brand" data-style="minimal">
+        <a href="/ux-portfolios/max-berger" class="pf-card" data-slug="max-berger" data-url="https://uxfol.io/maxberger" data-type="product brand" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/max-berger.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://uxfol.io/maxberger'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Max Berger</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">uxfol.io</p>
         </a>
-        <a href="https://www.alexlakas.com/" target="_blank" rel="noopener" class="pf-card" data-type="product brand" data-style="minimal">
+        <a href="/ux-portfolios/alex-lakas" class="pf-card" data-slug="alex-lakas" data-url="https://www.alexlakas.com/" data-type="product brand" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/alex-lakas.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.alexlakas.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Alex Lakas</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">alexlakas.com</p>
         </a>
-        <a href="https://www.chengsuchen.com/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/chengsu-chen" class="pf-card" data-slug="chengsu-chen" data-url="https://www.chengsuchen.com/" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/chengsu-chen.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.chengsuchen.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Chengsu Chen</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">chengsuchen.com</p>
         </a>
-        <a href="https://heckhouse.com/" target="_blank" rel="noopener" class="pf-card" data-type="product brand" data-style="bold">
+        <a href="/ux-portfolios/heck-house" class="pf-card" data-slug="heck-house" data-url="https://heckhouse.com/" data-type="product brand" data-style="bold">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/heck-house.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://heckhouse.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Bethany Heck</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">heckhouse.com</p>
         </a>
-        <a href="https://www.elizabethwang.design/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/elizabeth-wang" class="pf-card" data-slug="elizabeth-wang" data-url="https://www.elizabethwang.design/" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/elizabeth-wang.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.elizabethwang.design/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Elizabeth Wang</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">elizabethwang.design</p>
         </a>
-        <a href="https://adrianharwood.com/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="bold">
+        <a href="/ux-portfolios/adrian-harwood" class="pf-card" data-slug="adrian-harwood" data-url="https://adrianharwood.com/" data-type="product" data-style="bold">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/adrian-harwood.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://adrianharwood.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Adrian Harwood</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">adrianharwood.com</p>
         </a>
-        <a href="https://www.tparkes.com/" target="_blank" rel="noopener" class="pf-card" data-type="brand" data-style="minimal">
+        <a href="/ux-portfolios/tom-parkes" class="pf-card" data-slug="tom-parkes" data-url="https://www.tparkes.com/" data-type="brand" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/tom-parkes.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.tparkes.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Tom Parkes</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">tparkes.com</p>
         </a>
-        <a href="https://lolajiang.com/index.html" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/lola-jiang" class="pf-card" data-slug="lola-jiang" data-url="https://lolajiang.com/index.html" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/lola-jiang.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://lolajiang.com/index.html'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Lola Jiang</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">lolajiang.com</p>
         </a>
-        <a href="https://www.pratibhajoshi.com/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/pratibha-joshi" class="pf-card" data-slug="pratibha-joshi" data-url="https://www.pratibhajoshi.com/" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/pratibha-joshi.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.pratibhajoshi.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Pratibha Joshi</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">pratibhajoshi.com</p>
         </a>
-        <a href="https://www.aretoo.design/" target="_blank" rel="noopener" class="pf-card" data-type="studio" data-style="playful bold">
+        <a href="/ux-portfolios/aretoo" class="pf-card" data-slug="aretoo" data-url="https://www.aretoo.design/" data-type="studio" data-style="playful bold">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/aretoo.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.aretoo.design/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Are Too</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">aretoo.design</p>
         </a>
-        <a href="https://joshglucas.com/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/josh-lucas" class="pf-card" data-slug="josh-lucas" data-url="https://joshglucas.com/" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/josh-lucas.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://joshglucas.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Josh Lucas</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">joshglucas.com</p>
         </a>
-        <a href="https://www.thatedchao.com/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/ed-chao" class="pf-card" data-slug="ed-chao" data-url="https://www.thatedchao.com/" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/ed-chao.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.thatedchao.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Ed Chao</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">thatedchao.com</p>
         </a>
-        <a href="https://www.kysondana.com/" target="_blank" rel="noopener" class="pf-card" data-type="product brand" data-style="minimal">
+        <a href="/ux-portfolios/kyson-dana" class="pf-card" data-slug="kyson-dana" data-url="https://www.kysondana.com/" data-type="product brand" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/kyson-dana.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.kysondana.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Kyson Dana</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">kysondana.com</p>
         </a>
-        <a href="https://paniati.com/home" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/paniati" class="pf-card" data-slug="paniati" data-url="https://paniati.com/home" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/paniati.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://paniati.com/home'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Christopher Paniati</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">paniati.com</p>
         </a>
-        <a href="https://michaellatwersky.com/" target="_blank" rel="noopener" class="pf-card" data-type="brand" data-style="minimal">
+        <a href="/ux-portfolios/michael-latwersky" class="pf-card" data-slug="michael-latwersky" data-url="https://michaellatwersky.com/" data-type="brand" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/michael-latwersky.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://michaellatwersky.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Miki Twersky</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">michaellatwersky.com</p>
         </a>
-        <a href="https://www.itsjosie.com/" target="_blank" rel="noopener" class="pf-card" data-type="product brand" data-style="bold">
+        <a href="/ux-portfolios/josie" class="pf-card" data-slug="josie" data-url="https://www.itsjosie.com/" data-type="product brand" data-style="bold">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/josie.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.itsjosie.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Josie Allison</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">itsjosie.com</p>
         </a>
-        <a href="https://www.faithkaufman.com/" target="_blank" rel="noopener" class="pf-card" data-type="brand" data-style="minimal">
+        <a href="/ux-portfolios/faith-kaufman" class="pf-card" data-slug="faith-kaufman" data-url="https://www.faithkaufman.com/" data-type="brand" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/faith-kaufman.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.faithkaufman.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Faith Kaufman</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">faithkaufman.com</p>
         </a>
-        <a href="https://buzzusborne.com/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="playful">
+        <a href="/ux-portfolios/buzz-usborne" class="pf-card" data-slug="buzz-usborne" data-url="https://buzzusborne.com/" data-type="product" data-style="playful">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/buzz-usborne.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://buzzusborne.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Buzz Usborne</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">buzzusborne.com</p>
         </a>
-        <a href="https://ivomynttinen.com/" target="_blank" rel="noopener" class="pf-card" data-type="engineer" data-style="minimal">
+        <a href="/ux-portfolios/ivo-mynttinen" class="pf-card" data-slug="ivo-mynttinen" data-url="https://ivomynttinen.com/" data-type="engineer" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/ivo-mynttinen.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://ivomynttinen.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Ivo Mynttinen</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">ivomynttinen.com</p>
         </a>
-        <a href="https://abdussalam.pk/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/abdus-salam" class="pf-card" data-slug="abdus-salam" data-url="https://abdussalam.pk/" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/abdus-salam.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://abdussalam.pk/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Abdus Salam</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">abdussalam.pk</p>
         </a>
-        <a href="https://www.zaidsyed.com/" target="_blank" rel="noopener" class="pf-card" data-type="product" data-style="minimal">
+        <a href="/ux-portfolios/zaid-syed" class="pf-card" data-slug="zaid-syed" data-url="https://www.zaidsyed.com/" data-type="product" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/zaid-syed.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.zaidsyed.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Zaid Syed</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">zaidsyed.com</p>
         </a>
-        <a href="https://robin-noguier.com/" target="_blank" rel="noopener" class="pf-card" data-type="motion" data-style="immersive">
+        <a href="/ux-portfolios/robin-noguier" class="pf-card" data-slug="robin-noguier" data-url="https://robin-noguier.com/" data-type="motion" data-style="immersive">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/robin-noguier.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://robin-noguier.com/'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Robin Noguier</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">robin-noguier.com</p>
         </a>
-        <a href="https://www.strelioff.com/" target="_blank" rel="noopener" class="pf-card" data-type="brand" data-style="minimal">
+        <a href="/ux-portfolios/strelioff" class="pf-card" data-slug="strelioff" data-url="https://www.strelioff.com/" data-type="brand" data-style="minimal">
           <div class="pf-thumb">
             <img src="/ux-portfolios/portfolio-thumbs/strelioff.png" alt="" loading="lazy" decoding="async"
                  onerror="this.onerror=null;this.src='https://image.thum.io/get/width/800/crop/600/noanimate/https://www.strelioff.com/work'">
           </div>
           <div class="pf-meta">
             <span class="pf-name">Jessica Strelioff</span>
-            <span class="pf-cta" aria-hidden="true">view →</span><span class="pf-sr"> (opens in a new tab)</span>
+            <span class="pf-cta" aria-hidden="true">view →</span>
           </div>
           <p class="pf-domain">strelioff.com</p>
         </a>
@@ -1018,6 +1115,41 @@
       <!-- Count updates itself; change the date when the list changes. -->
       <p class="pf-footnote">Picked for visual inspiration, case studies not reviewed • last updated Dec 2026</p>
     </div>
+    <!-- One portfolio at a time (/ux-portfolios/<slug>, Emilie, Dec 24, 2026). Filled in by the script below from the cards and #pfData. -->
+    <div class="pf-one vault-part" id="pfOne" data-vault-gate hidden>
+      <div class="container pf-one-bar">
+        <a class="text-link" id="pfBack" href="/ux-portfolios">← back to all portfolios</a>
+        <div class="pf-one-tools">
+          <p class="pf-status" id="pfPlace"></p>
+          <div class="pf-arrows"><a class="pf-arrow" id="pfPrev" data-analytics="portfolio-arrow" aria-label="previous portfolio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><a class="pf-arrow" id="pfNext" data-analytics="portfolio-arrow" aria-label="next portfolio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></div>
+          <span class="pf-divider pf-divider--view" aria-hidden="true"></span>
+          <div class="pf-view pf-view--desk pf-view--one" role="group" aria-label="View">
+            <a class="pf-view-btn" data-one aria-current="true" href="/ux-portfolios/emmi-wu" data-analytics="portfolio-one-at-a-time" aria-label="one at a time" title="one at a time"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="0" y="4" width="2.5" height="10" rx="1"/><rect x="4.25" y="1" width="9.5" height="16" rx="1.5"/><rect x="15.5" y="4" width="2.5" height="10" rx="1"/></svg></a>
+            <button type="button" class="pf-view-btn" data-cols="2" aria-pressed="false" aria-label="2 per row" title="2 per row"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="1.00" y="1" width="7.00" height="16" rx="1.5"/><rect x="10.00" y="1" width="7.00" height="16" rx="1.5"/></svg></button>
+            <button type="button" class="pf-view-btn" data-cols="3" aria-pressed="false" aria-label="3 per row" title="3 per row"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="1.00" y="1" width="4.00" height="16" rx="1.5"/><rect x="7.00" y="1" width="4.00" height="16" rx="1.5"/><rect x="13.00" y="1" width="4.00" height="16" rx="1.5"/></svg></button>
+            <button type="button" class="pf-view-btn" data-cols="4" aria-pressed="false" aria-label="4 per row" title="4 per row"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="1.00" y="1" width="2.50" height="16" rx="1.5"/><rect x="5.50" y="1" width="2.50" height="16" rx="1.5"/><rect x="10.00" y="1" width="2.50" height="16" rx="1.5"/><rect x="14.50" y="1" width="2.50" height="16" rx="1.5"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="pf-track" id="pfTrack" role="group" aria-roledescription="carousel" aria-label="portfolios"></div>
+      <div class="container">
+        <div class="pf-info" id="pfInfo">
+          <div class="pf-id"><h1 class="pf-one-name" id="pfName" tabindex="-1"></h1><p class="pf-one-site" id="pfSite"></p>
+            <a class="pf-via" id="pfVia" target="_blank" rel="noopener" data-analytics="portfolio-found-via" hidden></a></div>
+          <p class="pf-facts" id="pfFacts"></p>
+          <div class="pf-say" id="pfSay" hidden><img src="/brand_assets/headshot-pink.jpg" alt="" width="40" height="40"><div><p class="pf-say-by">emilie’s take</p><p id="pfTake"></p></div></div>
+          <a class="vp-btn pf-go" id="pfGo" target="_blank" rel="noopener" data-analytics="portfolio-visit">visit the live site ↗<span class="pf-sr"> (opens in a new tab)</span></a>
+        </div>
+        <section class="pf-sim" aria-labelledby="pfSimTitle">
+          <h2 class="pf-sim-title" id="pfSimTitle">you may also like</h2>
+          <p class="pf-sim-why" id="pfWhy"></p>
+          <div class="pf-sim-grid" id="pfSim"></div>
+        </section>
+        <p class="pf-footnote">Picked for visual inspiration, case studies not reviewed</p>
+      </div>
+    </div>
+    <script type="application/json" id="pfData">{"groups": [{"why": "More scenes you step into", "in": ["matt-phillips", "prasetyo-aji-muhammad", "rohit-r-nath", "amelia-zhang", "yuki-asakura"]}, {"why": "More that feel handmade", "in": ["tanya-singh", "madhurima-chatterjee", "amelia-zhang", "ed-chao", "joanne-cho"]}, {"why": "More that put the work first", "in": ["emmi-wu", "joe-parker-rees", "harin-nitisvaar", "megan-yap", "strelioff", "elizabeth-wang", "leo-fu", "max-berger", "alex-lakas", "zaid-syed", "adam-riddle"]}, {"why": "More that invite you to play", "in": ["lakshya-chopkar", "krishnaveni-doddi", "miranda-yang", "pacome-pertant", "airla-fan", "matt-phillips", "prasetyo-aji-muhammad"]}, {"why": "More with work floating in space", "in": ["airla-fan", "remy-godet", "pacome-pertant", "verlichen"]}, {"why": "More with soft glows and gradients", "in": ["kurt-winter", "lee-dave", "anna-deu", "lola-jiang", "greg-wolff", "joanne-cho", "nighot", "michelle-gore", "sharlee"]}, {"why": "More that talk like a person", "in": ["rachel-he", "giusy-azzolina", "michael-latwersky", "miranda-yang", "gina-chee", "joanne-cho", "lee-dave", "adam-riddle", "aretoo"]}, {"why": "More with a face up front", "in": ["raja-zubair", "pratibha-joshi", "jonny-czar", "jeremy-stokes"]}, {"why": "More that are bright and playful", "in": ["vitalik-korolev", "jeremy-stokes", "raja-zubair", "caleb-wu", "aretoo", "buzz-usborne", "sharlee"]}, {"why": "More that stick to the facts", "in": ["holyoke-hirsch", "josh-lucas", "abdus-salam", "hamza-alabou", "ivo-mynttinen", "faith-kaufman", "greg-wolff", "alex-lakas", "shapeshyft", "ed-chao"]}], "takes": {"emmi-wu": "The breadth of her work stands out. She's obviously done a lot, and she lays it out in a fun grid that's enticing, not overwhelming. Every thumbnail is nicely different from the next, so each project feels really distinct.", "madhurima-chatterjee": "The quintessential portfolio, in the best way possible: simple, minimal and to the point, with a really cute illustration. Everything about it screams handmade. A little bonus: I love how she frames her case studies. The layouts are awesome and the pictures are really high quality.", "prasetyo-aji-muhammad": "The details on this desk are so cute: the steam coming off the coffee, the plant in the corner, the clever \"available for work\" sign. The animations are very smooth, and if you press 3 on your keyboard, it zooms you right in to his resume. There's also a lite version, which I love, because not every hiring manager has time to explore a desk.", "matt-phillips": "Pure nostalgia. Open it on your phone and it's an iPod Classic, even the way you scroll the menu. It takes me back to buying my first iPod. I've never seen anything like it.", "rohit-r-nath": "I love the textures, especially the cotton candy clouds. It's so unusual to see this many on a portfolio landing page. The little animation at the bottom makes you want to click into the case studies. Super minimal and playful, right up my alley.", "rachel-he": "I love how simple it is and how blunt the language is. \"Stuff I've done\": that's the whole point of a portfolio, right? It's not stuffy at all, and it really gets to the point.", "elliot-owen": "I get a taste of his entire personality without even scrolling. The fun colours, the music notes, even the typography on \"sing\". He says he makes experiences that sing, and his claim holds true. I've never seen an animation like this."}, "via": {"emmi-wu": {"name": "Florian Boelter", "url": "https://lnkd.in/p/gj5NW2Zc"}, "joe-parker-rees": {"name": "Florian Boelter", "url": "https://lnkd.in/p/gj5NW2Zc"}, "madhurima-chatterjee": {"name": "Florian Boelter", "url": "https://lnkd.in/p/gj5NW2Zc"}, "royden-so": {"name": "Florian Boelter", "url": "https://lnkd.in/p/gj5NW2Zc"}, "leo-fu": {"name": "Florian Boelter", "url": "https://lnkd.in/p/gj5NW2Zc"}}}</script>
+
   </main>
 
   <footer class="footer">
@@ -1046,9 +1178,9 @@
     (function () {
       // Phones: 1 / 2 per row. Desktop: 2 / 3 / 4 per row. Each choice is remembered separately.
       var grid = document.querySelector('.pf-grid');
-      document.querySelectorAll('.pf-view').forEach(function (group) {
+      document.querySelectorAll('.pf-view:not(.pf-view--one)').forEach(function (group) {
         var KEY = group.dataset.key, phone = group.classList.contains('pf-view--phone');
-        var btns = group.querySelectorAll('.pf-view-btn');
+        var btns = group.querySelectorAll('.pf-view-btn[data-cols]');
         function set(cols, save) {
           if (phone) grid.classList.toggle('pf-grid--2up', cols === '2');
           else { grid.classList.toggle('pf-grid--d2', cols === '2'); grid.classList.toggle('pf-grid--d4', cols === '4'); }
@@ -1078,7 +1210,7 @@
       // Filters: pick any number in each menu. Nothing picked = all.
       // Within a menu, a card matches any picked option; across menus, it must match both.
       var grid = document.querySelector('.pf-grid');
-      var cards = Array.prototype.slice.call(document.querySelectorAll('.pf-card'));
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.pf-grid > .pf-card'));
       cards.forEach(function (c, i) { c.dataset.order = i; });
       var boxes = document.querySelectorAll('.pf-opt input');
       var status = document.getElementById('pfStatus');
@@ -1176,6 +1308,223 @@
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(true); });
 
       apply();
+    })();
+
+    (function () {
+      // One portfolio at a time. A card opens /ux-portfolios/<slug> on this same page (vercel.json sends those addresses here),
+      // so the picture can zoom from the grid into the carousel and back. The cards stay the one source: their order, filters and data.
+      var one = document.getElementById('pfOne'), track = document.getElementById('pfTrack'), info = document.getElementById('pfInfo');
+      var cards = [].slice.call(document.querySelectorAll('.pf-grid > .pf-card'));
+      var data = JSON.parse(document.getElementById('pfData').textContent);
+      var bySlug = {}; cards.forEach(function (c) { bySlug[c.dataset.slug] = c; });
+      var gridTitle = document.title, BASE = '/ux-portfolios';
+      var list = [], at = -1, isOne = false, cameFromGrid = false, gridY = 0;
+      var $ = function (id) { return document.getElementById(id); };
+      var calm = function () { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
+      function slugIn(path) { var m = /^\/ux-portfolios\/([a-z0-9-]+)\/?$/.exec(path); return m && bySlug[m[1]] ? m[1] : null; }
+      function query() { var q = new URLSearchParams(location.search); q.delete('key'); q = q.toString(); return q ? '?' + q : ''; }
+      function nameOf(c) { return c.querySelector('.pf-name').textContent; }
+      function thumbOf(c) { return c.querySelector('.pf-thumb img').getAttribute('src'); }
+      function shotOf(c) { return c.dataset.shot || null; } // the larger screenshot, once there is one
+
+      /* ── Words ── */
+      var TYPES = { product: 'product', brand: 'brand', motion: 'motion' };
+      function facts(c) {
+        var t = c.dataset.type.split(' '), d = t.filter(function (x) { return TYPES[x]; }), out = [];
+        if (d.length) out.push(d.join(' and ') + ' designer');
+        if (t.indexOf('engineer') > -1) out.push('design engineer');
+        if (t.indexOf('studio') > -1) out.push('studio');
+        var kind = out.join(' and '), style = c.dataset.style.split(' ').join(', ');
+        var line = kind.charAt(0).toUpperCase() + kind.slice(1) + '. ' + style.charAt(0).toUpperCase() + style.slice(1) + '.';
+        return line;
+      }
+      function dateText(d) { var p = d.split('-'); return 'Added ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0]; }
+      function similar(c) {
+        var slug = c.dataset.slug;
+        for (var i = 0; i < data.groups.length; i++) {
+          var g = data.groups[i], n = g['in'].indexOf(slug);
+          if (n > -1) { // start after this one, so neighbours in a big group don't all suggest the same four
+            var rest = g['in'].slice(n + 1).concat(g['in'].slice(0, n));
+            return { why: g.why, cards: rest.slice(0, 4).map(function (s) { return bySlug[s]; }) };
+          }
+        }
+        var st = c.dataset.style.split(' '), k = cards.indexOf(c), after = cards.slice(k + 1).concat(cards.slice(0, k));
+        function same(x) { var h = x.dataset.style.split(' '); return st.filter(function (v) { return h.indexOf(v) > -1; }).length / Math.max(h.length, st.length); }
+        var best = after.slice().sort(function (a, b) { return same(b) - same(a) || after.indexOf(a) - after.indexOf(b); }).slice(0, 4);
+        var shared = st.filter(function (v) { return best.every(function (b) { return b.dataset.style.split(' ').indexOf(v) > -1; }); });
+        return { why: 'More ' + (shared.length ? shared : [st[0]]).join(', ') + ' portfolios', cards: best };
+      }
+      function picked() {
+        return [].map.call(document.querySelectorAll('.pf-opt input:checked'), function (b) { return b.closest('label').firstChild.nextSibling.nodeValue.trim(); });
+      }
+      function words(animate) {
+        var c = list[at], slug = c.dataset.slug, take = data.takes[slug], via = data.via[slug];
+        $('pfName').textContent = nameOf(c);
+        $('pfSite').textContent = c.querySelector('.pf-domain').textContent;
+        $('pfVia').hidden = !via;
+        if (via) { $('pfVia').href = via.url; $('pfVia').innerHTML = 'found via ' + via.name + ' ↗<span class="pf-sr"> (opens in a new tab)</span>'; }
+        $('pfFacts').innerHTML = facts(c) + (c.dataset.added ? '<br>' + dateText(c.dataset.added) : '');
+        $('pfSay').hidden = !take; $('pfTake').textContent = take || '';
+        info.classList.toggle('no-take', !take);
+        $('pfGo').href = c.dataset.url;
+        var f = picked();
+        $('pfPlace').textContent = (at + 1) + ' of ' + list.length + (f.length === 1 ? ' ' + f[0] : f.length ? ' filtered' : '');
+        setArrow($('pfPrev'), list[at - 1], 'previous'); setArrow($('pfNext'), list[at + 1], 'next');
+        var s = similar(c);
+        $('pfWhy').textContent = s.why;
+        $('pfSim').replaceChildren.apply($('pfSim'), s.cards.map(function (x) {
+          var a = document.createElement('a');
+          a.className = 'pf-card'; a.href = BASE + '/' + x.dataset.slug; a.dataset.to = x.dataset.slug; a.dataset.analytics = 'portfolio-similar';
+          a.innerHTML = '<div class="pf-thumb"><img alt="" decoding="async"></div><span class="pf-name"></span>';
+          a.querySelector('img').src = thumbOf(x); a.querySelector('.pf-name').textContent = nameOf(x);
+          return a;
+        }));
+        document.title = nameOf(c) + ' — UX portfolio examples for inspiration';
+        info.classList.remove('is-new');
+        if (animate) { void info.offsetWidth; info.classList.add('is-new'); }
+      }
+      function setArrow(a, c, word) {
+        if (c) { a.href = BASE + '/' + c.dataset.slug; a.removeAttribute('aria-disabled'); a.setAttribute('aria-label', word + ' portfolio: ' + nameOf(c)); a.removeAttribute('role'); }
+        else { a.removeAttribute('href'); a.setAttribute('role', 'link'); a.setAttribute('aria-disabled', 'true'); a.setAttribute('aria-label', word + ' portfolio'); }
+      }
+
+      /* ── The carousel ── */
+      var slides = [];
+      function build() {
+        list = [].slice.call(document.querySelectorAll('.pf-grid > .pf-card')).filter(function (c) { return !c.hidden; });
+        slides = list.map(function (c, i) {
+          var a = document.createElement('a'); a.className = 'pf-slide'; a.dataset.i = i; a.draggable = false;
+          a.innerHTML = '<img alt="" draggable="false">'; return a;
+        });
+        track.replaceChildren.apply(track, slides);
+      }
+      function paint() { // which slide is the page, which are neighbours, and only the pictures close by are loaded
+        slides.forEach(function (a, i) {
+          var c = list[i], on = i === at, near = Math.abs(i - at) <= 2, img = a.firstChild;
+          a.classList.toggle('is-on', on);
+          a.tabIndex = on ? 0 : -1;
+          if (on) a.removeAttribute('aria-hidden'); else a.setAttribute('aria-hidden', 'true');
+          a.href = on ? c.dataset.url : BASE + '/' + c.dataset.slug;
+          if (on) { a.target = '_blank'; a.rel = 'noopener'; } else { a.removeAttribute('target'); a.removeAttribute('rel'); }
+          a.dataset.analytics = on ? 'portfolio-visit' : 'portfolio-arrow';
+          a.setAttribute('aria-label', on ? 'visit ' + nameOf(c) + '’s live site (opens in a new tab)' : nameOf(c));
+          if (near && !img.getAttribute('src')) {
+            img.src = thumbOf(c); // already loaded by the grid, so the zoom never starts on an empty box
+            if (shotOf(c)) { var big = new Image(); big.src = shotOf(c); big.decode().then(function () { img.src = big.src; }, function () {}); }
+          }
+        });
+      }
+      function step() { return slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : 1; }
+      function jump() { track.scrollTo({ left: at * step(), behavior: 'instant' }); }
+      function select(i, animate) {
+        if (i === at || !list[i]) return;
+        at = i; paint(); words(animate);
+        history.replaceState(history.state, '', BASE + '/' + list[at].dataset.slug + query());
+      }
+      function glide(i) { if (list[i]) track.scrollTo({ left: i * step(), behavior: calm() ? 'instant' : 'smooth' }); }
+      var frame = 0, quiet = false, quietTimer;
+      // Rotating a phone or resizing the window moves the scroller by itself: hold the same portfolio, and don't read that as a swipe
+      function hold() { if (!isOne) return; quiet = true; jump(); clearTimeout(quietTimer); quietTimer = setTimeout(function () { jump(); requestAnimationFrame(function () { quiet = false; }); }, 160); }
+      track.addEventListener('scroll', function () {
+        if (frame || quiet) return;
+        frame = requestAnimationFrame(function () { frame = 0; if (isOne && !quiet) select(Math.max(0, Math.min(list.length - 1, Math.round(track.scrollLeft / step()))), true); });
+      }, { passive: true });
+      window.addEventListener('resize', hold);
+      new ResizeObserver(hold).observe(track);
+
+      /* ── The zoom ── */
+      var logo = document.querySelector('.nav-logo'), menu = document.getElementById('navLinks');
+      function mark(els) { Object.keys(els).forEach(function (n) { if (els[n]) els[n].style.viewTransitionName = n; }); }
+      function clear() { document.querySelectorAll('[style*="view-transition-name"]').forEach(function (e) { e.style.viewTransitionName = ''; }); }
+      function sides() { return { 'pf-left': slides[at - 1], 'pf-right': slides[at + 1] }; }
+      function zoom(before, change, after) {
+        if (!document.startViewTransition || calm()) { change(); return Promise.resolve(); }
+        clear(); mark({ 'pf-logo': logo, 'pf-menu': innerWidth > 640 ? menu : null }); mark(before());
+        var t = document.startViewTransition(function () {
+          clear(); change();
+          mark({ 'pf-logo': logo, 'pf-menu': innerWidth > 640 ? menu : null }); mark(after());
+        });
+        t.finished.then(clear, clear);
+        t.ready.catch(function () {});
+        return t.updateCallbackDone;
+      }
+
+      function showOne(slug) {
+        var c = bySlug[slug];
+        if (c.hidden) document.getElementById('pfClearAll').click(); // a suggestion outside the current filter
+        document.body.classList.add('pf-is-one'); one.hidden = false; isOne = true;
+        quiet = true; build(); at = list.indexOf(c); paint(); words(false); hold();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+      function showGrid() {
+        var c = list[at];
+        document.body.classList.remove('pf-is-one'); one.hidden = true; isOne = false;
+        document.title = gridTitle;
+        window.scrollTo({ top: gridY, behavior: 'instant' });
+        if (c) { // land on the portfolio they were just looking at, only moving the page if it's off screen
+          var b = c.getBoundingClientRect();
+          if (b.top < 150 || b.bottom > innerHeight) window.scrollBy({ top: b.top - (innerHeight - b.height) / 2, behavior: 'instant' });
+        }
+        return c;
+      }
+      function open(slug, from, push) {
+        var wasOne = isOne; if (!wasOne) gridY = window.scrollY;
+        var done = zoom(function () { return { 'pf-hero': from }; }, function () { showOne(slug); }, function () { var m = sides(); m['pf-hero'] = slides[at]; return m; });
+        var url = BASE + '/' + slug + query();
+        if (push && !wasOne) { cameFromGrid = true; history.pushState({ pf: 1 }, '', url); } else if (push) history.replaceState(history.state, '', url);
+        done.then(function () { $('pfName').focus({ preventScroll: true }); });
+      }
+      function close() {
+        var c = list[at];
+        var done = zoom(function () { var m = sides(); m['pf-hero'] = window.scrollY < slides[at].offsetHeight ? slides[at] : null; return m; }, showGrid, function () { return { 'pf-hero': c.querySelector('.pf-thumb') }; });
+        done.then(function () { c.focus({ preventScroll: true }); });
+      }
+      function back() { // the browser's own back button and this link do the same thing
+        if (cameFromGrid) history.back();
+        else { history.replaceState(null, '', BASE + query()); close(); }
+      }
+      window.addEventListener('popstate', function () {
+        var slug = slugIn(location.pathname);
+        if (!slug && isOne) { cameFromGrid = false; close(); }
+        else if (slug && !isOne) { cameFromGrid = true; open(slug, bySlug[slug].hidden ? null : bySlug[slug].querySelector('.pf-thumb'), false); }
+      });
+
+      /* ── Clicks. A new tab (Cmd or Ctrl click) still works: every one of these is a real link. ── */
+      function plain(e) { return !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button); }
+      document.querySelector('.pf-grid').addEventListener('click', function (e) {
+        var c = e.target.closest('.pf-card'); if (!c || !plain(e)) return;
+        e.preventDefault(); open(c.dataset.slug, c.querySelector('.pf-thumb'), true);
+      });
+      $('pfSim').addEventListener('click', function (e) {
+        var c = e.target.closest('.pf-card'); if (!c || !plain(e)) return;
+        e.preventDefault(); open(c.dataset.to, c.querySelector('.pf-thumb'), true);
+      });
+      track.addEventListener('click', function (e) {
+        var a = e.target.closest('.pf-slide'); if (!a || !plain(e) || a.classList.contains('is-on')) return;
+        e.preventDefault(); glide(+a.dataset.i);
+      });
+      $('pfPrev').addEventListener('click', function (e) { if (plain(e)) { e.preventDefault(); glide(at - 1); } });
+      $('pfNext').addEventListener('click', function (e) { if (plain(e)) { e.preventDefault(); glide(at + 1); } });
+      $('pfBack').addEventListener('click', function (e) { if (plain(e)) { e.preventDefault(); back(); } });
+      document.addEventListener('keydown', function (e) {
+        if (!isOne || e.metaKey || e.ctrlKey || e.altKey || document.documentElement.classList.contains('vault-locked')) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); glide(at + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); glide(at - 1); }
+      });
+      document.querySelectorAll('[data-one]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          if (!plain(e)) return; e.preventDefault(); if (isOne) return;
+          var first = [].filter.call(document.querySelectorAll('.pf-grid > .pf-card'), function (c) { return !c.hidden; })[0];
+          if (first) open(first.dataset.slug, first.querySelector('.pf-thumb'), true);
+        });
+      });
+      document.querySelectorAll('.pf-view--one [data-cols]').forEach(function (b) {
+        b.addEventListener('click', function () { document.querySelector('.pf-view--desk:not(.pf-view--one) [data-cols="' + b.dataset.cols + '"]').click(); back(); });
+      });
+
+      /* ── Arriving on a portfolio's own link ── */
+      var start = slugIn(location.pathname);
+      if (start) { showOne(start); if (location.search.indexOf('key=') > -1) history.replaceState(null, '', BASE + '/' + start + query()); }
+      else if (location.pathname.replace(/\/$/, '') !== BASE && /^\/ux-portfolios\//.test(location.pathname) && !/index\.html$/.test(location.pathname)) history.replaceState(null, '', BASE + query());
     })();
   </script>
   <script src="/nav.js"></script>

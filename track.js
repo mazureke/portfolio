@@ -193,7 +193,8 @@
   }
 
   // ---------- page view and active time ----------
-  var path = location.pathname;
+  // A portfolio's own link (/ux-portfolios/<slug>) is the UX portfolios page opened at that portfolio, so it counts as that page.
+  var path = location.pathname.replace(/^\/ux-portfolios\/[a-z0-9-]+\/?$/, '/ux-portfolios');
   var page, active, checkpoint, lastActivity, maxScroll, sent, interacted = false;
   var clock = function () { return (window.performance && performance.now) ? performance.now() : Date.now(); };
 

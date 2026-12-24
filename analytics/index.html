@@ -708,13 +708,14 @@
       var m = /^(vault-card|skill-card|portfolio|tool-card):(.*)$/.exec(key || '');
       if (!m) return { name: key, kind: '' };
       var kinds = { 'vault-card': 'Vault', 'skill-card': 'Claude skill', portfolio: 'UX portfolio', 'tool-card': 'tool' };
-      return { name: m[1] === 'portfolio' ? m[2] : m[2].replace(/-/g, ' '), kind: kinds[m[1]] };
+      return { name: m[1] === 'portfolio' ? m[2].replace(/^\/ux-portfolios\/([a-z0-9-]+)$/, function (all, s) { return s.replace(/-/g, ' '); }) : m[2].replace(/-/g, ' '), kind: kinds[m[1]] };
     }
     function clickName(label) {
       var r = resourceName(label);
       if (r.kind) return r.name;
       var named = { portfolio: 'UX portfolio', menu: 'menu', footer: 'footer', 'case-study': 'case study card', 'desk-sticky': 'desk sticky note',
-        'next-case-study': 'next case study', download: 'download', email: 'email link', link: 'link in a page' };
+        'next-case-study': 'next case study', 'portfolio-visit': 'visit a portfolio’s live site', 'portfolio-arrow': 'next or previous portfolio',
+        'portfolio-one-at-a-time': 'one at a time view', 'portfolio-similar': 'you may also like', 'portfolio-found-via': 'found via credit', download: 'download', email: 'email link', link: 'link in a page' };
       return named[label] || label.replace(/[-:]/g, ' ');
     }
     function sourceName(s) { return !s || s === 'direct' ? 'unknown' : s; }
