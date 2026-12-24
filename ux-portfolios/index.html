@@ -165,29 +165,29 @@
     .pf-slide.is-on.can-open.takes-scroll { touch-action: pan-x pinch-zoom; }
     .pf-hint-touch { display: none; }
     @media (hover: none) { .pf-hint-touch { display: inline; } .pf-hint-mouse { display: none; } }
-    .pf-full { position: fixed; inset: 0; z-index: 900; overflow: hidden; overscroll-behavior: contain; --bar: 56px; }
+    .pf-full { position: fixed; inset: 0; z-index: 900; overflow: hidden; overscroll-behavior: contain; --bar: 56px; --foot: 72px; }
     .pf-full[hidden] { display: none; }
     .pf-full-back { position: absolute; inset: 0; background: var(--white); opacity: 0; }
     .pf-full-pic { position: absolute; left: 0; top: var(--bar); width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; transform-origin: 0 0; }
-    .pf-full-scroll { position: absolute; inset: var(--bar) 0 0; overflow-y: auto; overscroll-behavior: contain; background: var(--white); visibility: hidden; }
+    .pf-full-scroll { position: absolute; inset: var(--bar) 0 var(--foot); overflow-y: auto; overscroll-behavior: contain; background: var(--white); visibility: hidden; }
     .pf-full-scroll:focus { outline: none; }
     .pf-full.is-live .pf-full-scroll { visibility: visible; }
     .pf-full.is-live .pf-full-pic { visibility: hidden; }
     .pf-full-page { display: block; width: 100%; height: auto; }
-    .pf-full-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-s); padding: var(--space-xl) var(--space-m); background: var(--bg); border-top: 1px solid var(--line); }
-    .pf-full-end .vp-btn { width: auto; margin: 0; padding-left: var(--space-m); padding-right: var(--space-m); }
-    .pf-full-end .is-second { background: var(--white); color: var(--dark); border: 1px solid var(--line); }
+    .pf-full-foot { position: absolute; inset: auto 0 0; height: var(--foot); display: flex; align-items: center; justify-content: center; gap: var(--space-s); padding: 0 var(--space-m); background: var(--bg); border-top: 1px solid var(--line); opacity: 0; }
+    .pf-full-foot .vp-btn { width: auto; margin: 0; padding: 0 var(--space-m); white-space: nowrap; }
+    .pf-full-foot .is-second { min-width: 120px; background: var(--white); color: var(--dark); border: 1px solid var(--line); }
+    .pf-full-foot .vp-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
     .pf-full [hidden], .pf-go[hidden] { display: none; }
     .pf-full-bar { position: absolute; inset: 0 0 auto; height: var(--bar); display: flex; align-items: center; gap: var(--space-s); padding: 0 var(--space-xs) 0 var(--space-m); background: var(--bg); border-bottom: 1px solid var(--line); opacity: 0; }
     .pf-full-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pf-full-state { flex: 1; min-width: 0; font-size: var(--fs-small); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .pf-full-visit { font-size: var(--fs-small); white-space: nowrap; }
     .pf-full-x { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--dark); cursor: pointer; transition: background-color 0.2s; }
     .pf-full-x:hover { background: var(--off-white); }
     .pf-full-x:active { transform: scale(0.95); }
     .pf-full-x:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
     html.pf-locked { overflow: hidden; }
-    @media (max-width: 480px) { .pf-full-bar { padding-left: var(--space-s); } .pf-full-state { visibility: hidden; } }
+    @media (max-width: 480px) { .pf-full-bar { padding-left: var(--space-s); } .pf-full-foot { padding: 0 var(--space-s); } .pf-full-foot .vp-btn { flex: 1; } }
 
     .pf-sim { margin-top: var(--space-xl); padding-bottom: var(--space-xl); }
     .pf-sim-title { font-size: var(--fs-h2); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
@@ -351,7 +351,7 @@
       <p class="pf-empty" id="pfEmpty" hidden>No portfolios match these filters. <button type="button" class="pf-empty-reset" id="pfReset">clear filters</button></p>
       <!-- New portfolios go at the top. Add data-added="YYYY-MM-DD" and <span class="pf-new" hidden>New</span> in .pf-thumb: the newest date shows the tag, so each new batch takes it over from the last. A batch under 5 is topped up with the next newest cards, so at least 5 always have it. -->
       <div class="pf-grid">
-        <a href="/ux-portfolios/emmi-wu" class="pf-card" data-page="/ux-portfolios/portfolio-pages/emmi-wu.webp" data-saved="2026-12-24" data-slug="emmi-wu" data-url="https://www.emmiwu.com/" data-added="2026-12-22" data-type="product brand" data-style="minimal">
+        <a href="/ux-portfolios/emmi-wu" class="pf-card" data-page="/ux-portfolios/portfolio-pages/emmi-wu.webp" data-saved="2026-12-24" data-shot="/ux-portfolios/portfolio-shots/emmi-wu-2x.webp" data-slug="emmi-wu" data-url="https://www.emmiwu.com/" data-added="2026-12-22" data-type="product brand" data-style="minimal">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-shots/emmi-wu.webp" alt="" loading="lazy" decoding="async"
@@ -363,7 +363,7 @@
           </div>
           <p class="pf-domain">emmiwu.com</p>
         </a>
-        <a href="/ux-portfolios/joe-parker-rees" class="pf-card" data-page="/ux-portfolios/portfolio-pages/joe-parker-rees.webp" data-saved="2026-12-24" data-slug="joe-parker-rees" data-url="https://www.joeparkerrees.com/" data-added="2026-12-22" data-type="brand engineer" data-style="minimal">
+        <a href="/ux-portfolios/joe-parker-rees" class="pf-card" data-slug="joe-parker-rees" data-url="https://www.joeparkerrees.com/" data-added="2026-12-22" data-type="brand engineer" data-style="minimal">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-shots/joe-parker-rees.webp" alt="" loading="lazy" decoding="async"
@@ -651,7 +651,7 @@
           </div>
           <p class="pf-domain">remygodet.fr</p>
         </a>
-        <a href="/ux-portfolios/allisha-choi" class="pf-card" data-page="/ux-portfolios/portfolio-pages/allisha-choi.webp" data-saved="2026-12-24" data-slug="allisha-choi" data-url="https://www.allishachoi.com/" data-added="2026-12-14" data-type="brand" data-style="minimal">
+        <a href="/ux-portfolios/allisha-choi" class="pf-card" data-slug="allisha-choi" data-url="https://www.allishachoi.com/" data-added="2026-12-14" data-type="brand" data-style="minimal">
           <div class="pf-thumb">
             <span class="pf-new" hidden>New</span>
             <img src="/ux-portfolios/portfolio-shots/allisha-choi.webp" alt="" loading="lazy" decoding="async"
@@ -1214,14 +1214,16 @@
   <div class="pf-full" id="pfFull" role="dialog" aria-modal="true" hidden>
     <div class="pf-full-back" id="pfFullBack"></div>
     <img class="pf-full-pic" id="pfFullPic" alt="">
-    <div class="pf-full-scroll" id="pfFullScroll" tabindex="-1">
+    <div class="pf-full-scroll" id="pfFullScroll" tabindex="0" role="region" aria-label="saved homepage">
       <img class="pf-full-page" id="pfFullPage" alt="">
-      <div class="pf-full-end"><a class="vp-btn" id="pfFullGo" target="_blank" rel="noopener" data-analytics="portfolio-visit">visit the live site ↗<span class="pf-sr"> (opens in a new tab)</span></a><button type="button" class="vp-btn is-second" id="pfFullClose">back to the portfolio</button></div>
     </div>
     <div class="pf-full-bar" id="pfFullBar">
       <p class="pf-full-name" id="pfFullName"></p><p class="pf-full-state" id="pfFullState" role="status"></p>
-      <a class="text-link pf-full-visit" id="pfFullVisit" target="_blank" rel="noopener" data-analytics="portfolio-visit">visit the live site ↗<span class="pf-sr"> (opens in a new tab)</span></a>
-      <button type="button" class="pf-full-x" id="pfFullX" aria-label="close and go back to the portfolio"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button type="button" class="pf-full-x" id="pfFullX" aria-label="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="pf-full-foot" id="pfFullFoot">
+      <button type="button" class="vp-btn is-second" id="pfFullClose">back</button>
+      <a class="vp-btn" id="pfFullGo" target="_blank" rel="noopener" data-analytics="portfolio-visit">visit the live site ↗<span class="pf-sr"> (opens in a new tab)</span></a>
     </div>
   </div>
   <script>
@@ -1443,7 +1445,7 @@
       }
 
       /* ── The carousel ── */
-      var slides = [], seen = {};
+      var slides = [];
       function canOpen(c) { return c.hasAttribute('data-page'); } // there's a saved copy of the whole homepage
       function gone(c) { return c.hasAttribute('data-gone'); } // the live site is offline: no links to it, the saved copy stays
       function build() {
@@ -1463,7 +1465,7 @@
           if (on) a.removeAttribute('aria-hidden'); else a.setAttribute('aria-hidden', 'true');
           a.href = on && !gone(c) ? c.dataset.url : BASE + '/' + c.dataset.slug;
           if (on && !gone(c)) { a.target = '_blank'; a.rel = 'noopener'; } else { a.removeAttribute('target'); a.removeAttribute('rel'); }
-          a.classList.toggle('takes-scroll', on && canOpen(c) && !seen[c.dataset.slug] && !calm());
+          a.classList.toggle('takes-scroll', on && canOpen(c) && !calm());
           a.dataset.analytics = !on ? 'portfolio-arrow' : canOpen(c) ? 'portfolio-explore' : 'portfolio-visit';
           a.setAttribute('aria-label', !on ? nameOf(c) : canOpen(c) ? (window.matchMedia('(hover: none)').matches ? 'tap' : 'scroll') + ' to explore ' + nameOf(c) + '’s homepage here' : 'visit ' + nameOf(c) + '’s live site (opens in a new tab)');
           if (near && !img.getAttribute('src')) {
@@ -1598,16 +1600,17 @@
 
       /* ── Scroll to explore ──
          Scrolling on the picture grows it to fill the screen, then the whole homepage scrolls. It's a saved copy (portfolio-pages/),
-         so it still works after someone changes or drops their site. Scrolling up from the top, ×, Esc or the back button shrinks it.
-         After that, scrolling on the same picture moves the page again, so nobody gets stuck above the words. Reduced motion: click only. */
-      var full = $('pfFull'), pic = $('pfFullPic'), bar = $('pfFullBar'), fade = $('pfFullBack'), scroller = $('pfFullScroll'), whole = $('pfFullPage');
+         so it still works after someone changes or drops their site. Scrolling up from the top, "back", ×, Esc or the browser's back button
+         shrinks it, and scrolling down grows it again. Scrolling on past the end lands on the words, so nobody gets stuck above them.
+         Reduced motion: click only. */
+      var full = $('pfFull'), pic = $('pfFullPic'), bar = $('pfFullBar'), foot = $('pfFullFoot'), fade = $('pfFullBack'), scroller = $('pfFullScroll'), whole = $('pfFullPage');
       var now = 0, goal = 0, box = null, raf = 0, rest, fullEntry = false, isFull = false, byScroll = false;
       function draw() {
         var s0 = box.width / full.clientWidth, s = s0 + (1 - s0) * now, y0 = box.top - bar.offsetHeight;
         pic.style.transform = 'translate(' + box.left * (1 - now) + 'px,' + y0 * (1 - now) + 'px) scale(' + s + ')';
         var cut = Math.max(0, 1 - box.height / (box.width * 0.625)) * 100 * (1 - now); // the carousel may show less of the height
         pic.style.clipPath = now === 1 ? 'none' : 'inset(0 0 ' + cut + '% 0 round ' + 16 / s + 'px)';
-        fade.style.opacity = Math.min(1, now * 1.6); bar.style.opacity = Math.max(0, (now - 0.6) / 0.4);
+        fade.style.opacity = Math.min(1, now * 1.6); bar.style.opacity = foot.style.opacity = Math.max(0, (now - 0.6) / 0.4);
       }
       function tick() {
         raf = 0; now += (goal - now) * 0.2;
@@ -1623,8 +1626,8 @@
         now = 0; isFull = false; pic.src = a.querySelector('img').src; whole.src = c.dataset.page; whole.alt = nameOf(c) + '’s homepage, saved as a picture';
         full.hidden = false; round();
         full.setAttribute('aria-label', nameOf(c) + '’s homepage'); $('pfFullName').textContent = nameOf(c);
-        $('pfFullState').textContent = 'homepage saved ' + dateText(c.dataset.saved).replace('Added ', '');
-        [$('pfFullVisit'), $('pfFullGo')].forEach(function (l) { l.hidden = gone(c); if (gone(c)) l.removeAttribute('href'); else l.href = c.dataset.url; });
+        $('pfFullState').textContent = 'saved ' + dateText(c.dataset.saved).replace('Added ', '');
+        $('pfFullGo').hidden = gone(c); if (gone(c)) $('pfFullGo').removeAttribute('href'); else $('pfFullGo').href = c.dataset.url;
         draw();
       }
       function filled() {
@@ -1643,7 +1646,7 @@
       function shrink() {
         clearTimeout(rest);
         if (isFull) {
-          full.classList.remove('is-live'); free(); seen[list[at].dataset.slug] = 1; paint(); hold(); round();
+          full.classList.remove('is-live'); free(); paint(); hold(); round();
           slides[at].focus({ preventScroll: true });
         }
         isFull = false; goal = 0; run();
@@ -1652,9 +1655,14 @@
         cancelAnimationFrame(raf); raf = 0; clearTimeout(rest); free();
         now = goal = 0; isFull = false; full.hidden = true; full.classList.remove('is-live'); whole.removeAttribute('src');
       }
+      function onward() { // past the end of the homepage: on to the words
+        drop(); window.scrollTo({ top: window.scrollY + info.getBoundingClientRect().top - document.querySelector('.nav').offsetHeight - 16, behavior: 'instant' });
+        info.classList.remove('is-new'); void info.offsetWidth; info.classList.add('is-new'); $('pfName').focus({ preventScroll: true });
+      }
+      function atEnd() { return scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2; }
       function opened() { goal = 1; run(); if (!slides[at].counted) { slides[at].counted = 1; byScroll = true; slides[at].click(); byScroll = false; } } // a real click, so the visit counter sees it too
       function settle() { clearTimeout(rest); if (isFull || !goal) return; if (goal > 0.25) opened(); else shrink(); }
-      var lastWheel = 0, upFromTop = false, upBy = 0;
+      var lastWheel = 0, upFromTop = false, downFromEnd = false, by = 0;
       function wheel(e) {
         if (!isOne || e.ctrlKey) return;
         if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { if (goal && !isFull) e.preventDefault(); return; }
@@ -1662,17 +1670,18 @@
         lastWheel = e.timeStamp;
         if (isFull) {
           if (!scroller.contains(e.target)) { e.preventDefault(); scroller.scrollTop += d; } // the same scroll that grew it keeps going
-          if (fresh) { upFromTop = scroller.scrollTop <= 0; upBy = 0; } // only a new scroll up from the very top, not the end of a fast one
-          if (upFromTop && d < 0 && (upBy -= d) > 60) { upFromTop = false; shrink(); }
+          if (fresh) { upFromTop = scroller.scrollTop <= 0; downFromEnd = atEnd(); by = 0; } // only a new scroll from the very top or end, not the tail of a fast one
+          by += d;
+          if (upFromTop && by < -60) { upFromTop = false; shrink(); } else if (downFromEnd && by > 60) { downFromEnd = false; onward(); }
           return;
         }
-        if (!goal && (now || d <= 0 || !e.target.closest('.takes-scroll'))) { if (now) e.preventDefault(); return; }
+        if (!goal && (now || d <= 0 || !e.target.closest('.takes-scroll') || slides[at].getBoundingClientRect().top < 0)) { if (now) e.preventDefault(); return; }
         e.preventDefault(); grow((goal || 0) + d / 500); clearTimeout(rest);
         if (goal === 1) opened(); else rest = setTimeout(settle, 260);
       }
       track.addEventListener('wheel', wheel, { passive: false }); full.addEventListener('wheel', wheel, { passive: false });
       var touch = null;
-      track.addEventListener('touchstart', function (e) { touch = e.touches.length === 1 && !goal && e.target.closest('.takes-scroll') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+      track.addEventListener('touchstart', function (e) { touch = e.touches.length === 1 && !goal && e.target.closest('.takes-scroll') && slides[at].getBoundingClientRect().top >= 0 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
       track.addEventListener('touchmove', function (e) {
         if (!touch || isFull) return;
         var up = touch.y - e.touches[0].clientY, side = Math.abs(touch.x - e.touches[0].clientX);
@@ -1680,9 +1689,13 @@
         if (e.cancelable) e.preventDefault(); grow(up / 220);
       }, { passive: false });
       ['touchend', 'touchcancel'].forEach(function (n) { track.addEventListener(n, function () { if (touch && goal && !isFull) settle(); touch = null; }); });
-      var pull = null; // phones: pulling down from the top shrinks it too
-      scroller.addEventListener('touchstart', function (e) { pull = scroller.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
-      scroller.addEventListener('touchmove', function (e) { if (pull !== null && e.touches[0].clientY - pull > 80) { pull = null; if (scroller.scrollTop <= 0) shrink(); } }, { passive: true });
+      var pull = null, push = null; // phones: pulling down from the top shrinks it, pushing up from the end goes on to the words
+      scroller.addEventListener('touchstart', function (e) { var y = e.touches.length === 1 ? e.touches[0].clientY : null; pull = scroller.scrollTop <= 0 ? y : null; push = atEnd() ? y : null; }, { passive: true });
+      scroller.addEventListener('touchmove', function (e) {
+        var y = e.touches[0].clientY;
+        if (pull !== null && y - pull > 80) { pull = null; if (scroller.scrollTop <= 0) shrink(); }
+        else if (push !== null && push - y > 80) { push = null; if (atEnd()) onward(); }
+      }, { passive: true });
       $('pfFullX').addEventListener('click', shrink); $('pfFullClose').addEventListener('click', shrink);
 
       /* ── Arriving on a portfolio's own link ──
