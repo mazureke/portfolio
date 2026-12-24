@@ -35,6 +35,7 @@
   var arrivedWithKey = hasKey() && !remembered();
   var unlocked = previewAs === 'subscriber' || (previewAs !== 'new' && (remembered() || hasKey()));
   if (hasKey()) remember();
+  if (hasKey()) window.emVaultLink = true; // for track.js: the page takes ?key= out of the address before it runs
   // A letter page (/newsletters/<slug>, Dec 22, 2026) has the real lock: the server decides from the reader pass
   // (api/_pass.js) and says so in data-letter-open. The browser note and ?key= can't open it.
   var letterPage = document.body && document.body.getAttribute('data-letter');

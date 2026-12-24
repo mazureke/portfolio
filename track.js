@@ -1,6 +1,6 @@
 // First-party analytics for dandydesign.ca (stage 1). Sends to /api/analytics/collect.
 // No cookies and no fingerprinting. A "visitor" is a tab session: a random ID kept in sessionStorage
-// that rotates after 30 minutes without real activity. Records page views (active time, max scroll),
+// that rotates when someone comes back to an old tab on a later day. Records page views (active time, max scroll),
 // named link clicks (a label plus a hostname or a same-site path), the first external referrer hostname
 // and allowlisted utm_source / utm_campaign, how many days this browser has visited and when it was last here, plus Vault funnel steps (window.emq, from vault.js and Resources:
 // which step, which way in, which outcome). Never reads what people type.
@@ -12,7 +12,7 @@
 
   var ENDPOINT = '/api/analytics/collect';
   var IDLE_CAP = 30000;            // credit time only within 30 s of the last real activity
-  var SESSION_TIMEOUT = 30 * 60000; // rotate the tab session after 30 min without real activity
+  var SESSION_TIMEOUT = 30 * 60000; // away this long AND into a new day (Alberta Time): a new visit
   var HEARTBEAT = 15000;
   var MAX_QUEUE = 50;
 
@@ -88,8 +88,10 @@
 
   function tag(value) {
     if (!value) return null;
-    value = String(value).trim().toLowerCase();
-    return /^[a-z0-9_.-]{1,40}$/.test(value) ? value : null;
+    // Kit's email tags hold the subject line, spaces and all: fold them the way the server does (cleanTag in
+    // api/_analytics.js) instead of dropping them, or backstage can't tell which letter it was (Dec 24, 2026).
+    value = String(value).trim().toLowerCase().replace(/[^a-z0-9_.-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 120).replace(/-+$/, '');
+    return value || null;
   }
 
   // People coming back (Emilie's yes, Dec 24, 2026). The browser keeps a small note, never an ID: the last day it was here
@@ -111,28 +113,76 @@
     } catch (e) { return null; }
   }
 
-  function startSession(isLanding) {
-    var ref = null, us = null, uc = null;
-    if (isLanding) {
+  // Where a visit started. A new visit reads it from the page's tags and referrer; someone coming back to an old tab
+  // keeps the source they first came from. via is a clue for when the browser gives neither (fixed words only):
+  //   'own-site'    this tab was opened from another of her pages: part of a visit already counted, never a new one
+  //   'vault-link'  an untagged ?key= link, like the ones in letters sent before Dec 20, 2026 (vault.js spots it)
+  function startSession(from) {
+    var ref = null, us = null, uc = null, via = null;
+    if (from) { ref = from.ref || null; us = from.us || null; uc = from.uc || null; via = from.via || null; }
+    else {
+      us = tag(LANDING_TAGS.source);
+      uc = tag(LANDING_TAGS.campaign);
       try {
         if (document.referrer) {
           var r = new URL(document.referrer);
-          if (r.host !== location.host) ref = r.hostname;
+          if (r.host !== location.host && !/^(www\.|subscribe\.)?dandydesign\.ca$/.test(r.hostname)) ref = r.hostname;
+          else if (!us) via = 'own-site';
         }
       } catch (e) {}
-      try {
-        us = tag(LANDING_TAGS.source);
-        uc = tag(LANDING_TAGS.campaign);
-      } catch (e) {}
+      if (!us && !ref && !via && window.emVaultLink === true) via = 'vault-link';
     }
     var note = dayNote();
-    var s = { sid: newId(), last: Date.now(), ref: ref, us: us, uc: uc, vn: note && note.n, vp: note && note.p };
+    var s = { sid: newId(), last: Date.now(), ref: ref, us: us, uc: uc, via: via, vn: note && note.n, vp: note && note.p };
     writeSession(s);
     return s;
   }
 
-  var session = readSession();
-  if (!session || !session.sid || Date.now() - (session.last || 0) > SESSION_TIMEOUT) session = startSession(true);
+  // Coming back to a tab later the same day is still the same visit (Emilie, Dec 24, 2026: it used to count as a second
+  // person with no source). A tab left open into another day starts a new visit.
+  function albertaDay(t) { return Math.floor((t - 6 * 3600000) / 86400000); } // UTC-6 all year
+  function isStale(s) {
+    var last = s.last || 0, now = Date.now();
+    return now - last > SESSION_TIMEOUT && albertaDay(last) !== albertaDay(now);
+  }
+
+  var session = readSession(), isNew = !session || !session.sid;
+  if (isNew) session = startSession(null);
+  else if (isStale(session)) session = startSession(session);
+
+  // A tab opened from another of her pages asks the tabs already open which visit it belongs to and joins it, so one
+  // person with two tabs is one visit. Nothing is stored: the ID still only lives in open tabs. If no tab answers
+  // (it was closed, or a phone put it to sleep) the visit stays marked 'own-site' and backstage doesn't count it again.
+  var channel = null;
+  function openChannel() {
+    if (channel || !window.BroadcastChannel) return;
+    try { channel = new BroadcastChannel('em_a'); } catch (e) { channel = null; return; }
+    channel.onmessage = function (e) {
+      var m = e.data;
+      if (!m || !m.ask || m.ask === session.sid || session.via === 'own-site') return;
+      channel.postMessage({ to: m.ask, path: location.pathname,
+        s: { sid: session.sid, last: session.last, ref: session.ref, us: session.us, uc: session.uc, via: session.via, vn: session.vn, vp: session.vp } });
+    };
+  }
+  function closeChannel() { if (channel) { channel.close(); channel = null; } } // an open channel can stop the back/forward cache
+  function joinVisit(done) {
+    openChannel();
+    if (!channel || !isNew || session.via !== 'own-site') return done();
+    var mine = session.sid, answer = channel.onmessage, from = '', best = null;
+    try { from = new URL(document.referrer).pathname; } catch (e) {}
+    channel.onmessage = function (e) {
+      var m = e.data;
+      if (!m || m.to !== mine || !m.s || !/^[A-Za-z0-9_-]{16,64}$/.test(m.s.sid || '')) return;
+      m.match = m.path === from; // the tab they clicked in, else the one used last
+      if (!best || (m.match && !best.match) || (m.match === best.match && m.s.last > best.s.last)) best = m;
+    };
+    channel.postMessage({ ask: mine });
+    setTimeout(function () {
+      if (channel) channel.onmessage = answer;
+      if (best) { session = best.s; session.last = Date.now(); writeSession(session); }
+      done();
+    }, 200);
+  }
 
   var lastWrite = 0;
   function touchSession(now) {
@@ -197,7 +247,7 @@
     if (!queue.length) return;
     var batch = queue.splice(0, MAX_QUEUE);
     var body = JSON.stringify({
-      v: 1, sid: session.sid, ref: session.ref, us: session.us, uc: session.uc, vn: session.vn || null, vp: session.vp || null, it: interacted, events: batch
+      v: 1, sid: session.sid, ref: session.ref, us: session.us, uc: session.uc, vn: session.vn || null, vp: session.vp || null, via: session.via || null, it: interacted, events: batch
     });
     var ok = false;
     try {
@@ -214,11 +264,11 @@
   // ---------- activity ----------
   function activity(real) {
     var now = clock();
-    // After 30 minutes without real activity, this is a new visit: close the old page, start fresh.
-    if (Date.now() - session.last > SESSION_TIMEOUT) {
+    // Back in a tab left open since another day: close the old page, start a new visit.
+    if (isStale(session)) {
       pageSnapshot(false);
       flush();
-      session = startSession(false);
+      session = startSession(session);
       newPage();
       interacted = false;
       pageSnapshot(true);
@@ -342,11 +392,12 @@
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('focus', onFocusChange);
     window.addEventListener('blur', onFocusChange);
-    window.addEventListener('pagehide', function () { pageSnapshot(false); flush(); });
+    window.addEventListener('pagehide', function () { pageSnapshot(false); flush(); closeChannel(); });
     // Back/forward cache: the same page view continues, but the time away is never credited.
     window.addEventListener('pageshow', function (e) {
       if (!e.persisted) return;
-      if (Date.now() - session.last > SESSION_TIMEOUT) { session = startSession(false); newPage(); interacted = false; }
+      openChannel();
+      if (isStale(session)) { session = startSession(session); newPage(); interacted = false; }
       checkpoint = clock();
       lastActivity = checkpoint;
       wasCounting = counting();
@@ -358,8 +409,9 @@
 
   // Wait until the page has loaded so tracking never competes with the content.
   function whenIdle() {
-    if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 2000 });
-    else setTimeout(start, 200);
+    var go = function () { joinVisit(start); };
+    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2000 });
+    else setTimeout(go, 200);
   }
   if (document.readyState === 'complete') whenIdle();
   else window.addEventListener('load', whenIdle, { once: true });

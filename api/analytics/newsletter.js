@@ -141,11 +141,11 @@ module.exports = async (req, res) => {
         .map(c => ({ url: noQuery(c.url), clicks: c.unique_clicks || 0 }))
         .filter(c => c.clicks > 0).sort((x, y) => y.clicks - x.clicks).slice(0, 5);
       const subject = info.broadcast && info.broadcast.subject;
-      const tag = subject ? a.cleanTag(subject) : null, sent = info.broadcast && info.broadcast.send_at;
+      const tag = a.letterKey(subject), sent = info.broadcast && info.broadcast.send_at;
       let visits = null;
       if (tag && sent) { // visits from before it was sent are test copies
         const v = await q(`SELECT count(*)::int AS n FROM analytics_sessions
-          WHERE env = $1 AND bot_signal IS NULL AND utm_source IN ('kit', 'convertkit') AND utm_campaign = $2 AND created_at >= $3::timestamptz`, [env, tag, sent]);
+          WHERE env = $1 AND bot_signal IS NULL AND utm_source IN ('kit', 'convertkit') AND ${a.letterRule(tag, 'utm_campaign')} AND created_at >= $2::timestamptz`, [env, sent]);
         visits = (v[0] && v[0].n) || 0;
       }
       return a.send(res, 200, { links, visits });

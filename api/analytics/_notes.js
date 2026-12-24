@@ -10,7 +10,7 @@ module.exports = [
   ],
   [
     "sources",
-    "Where each visit came from. A dandydesign.ca/go/ link wins; otherwise the site they clicked from. \"Unknown\" means the browser didn't say: they typed your address, used a bookmark, or clicked in an app that hides it. LinkedIn's app often does, so some LinkedIn visits land there."
+    "Where each visit came from. A dandydesign.ca/go/ link wins; otherwise the site or app they clicked from. \"Older email or vault link\" means they used a link that opens the vault but has no tag, like the ones in letters sent before December 20, 2026. \"Unknown\" means the browser gave no clue: they typed your address, used a bookmark, or clicked in a message or an app that hides it. Before December 24, 2026, taps in LinkedIn's app, older vault links and second tabs could land there too."
   ],
   [
     "avg time",

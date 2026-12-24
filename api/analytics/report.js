@@ -70,6 +70,10 @@ function addDays(ymd, n) {
   return d.toISOString().slice(0, 10);
 }
 
+// A tab opened from another of her pages, or from one of her addresses to another (dandydesign.ca to subscribe.): its page
+// views and clicks count, but it's part of a visit already counted, so it's never a visit of its own (Dec 24, 2026).
+const OWN = `(s.utm_source IS NULL AND (coalesce(s.via, '') = 'own-site' OR coalesce(s.referrer_host, '') IN ('dandydesign.ca', 'subscribe.dandydesign.ca')))`;
+
 // Sessions labelled bot / human / unknown (explainable rules), filtered by the traffic choice; their events
 // with the Alberta day and hour. $1 env, $2 traffic, $3 first day to fetch.
 const BASE = `
@@ -79,24 +83,29 @@ WITH cls AS (
          WHEN s.interacted AND EXISTS (SELECT 1 FROM analytics_events e WHERE e.session_id = s.id
               AND (e.kind = 'click' OR e.active_ms >= 2000)) THEN 'human'
          ELSE 'unknown' END AS cls,
+    ${OWN} AS own,
     (s.created_at AT TIME ZONE '${TZ}')::date AS day, (s.created_at AT TIME ZONE '${TZ}') AS lts
   FROM analytics_sessions s
   WHERE s.env = $1 AND s.last_seen_at >= (($3::date)::timestamp AT TIME ZONE '${TZ}') /*TESTS*/
 ),
 ss AS (SELECT * FROM cls WHERE CASE $2 WHEN 'all' THEN true WHEN 'bots' THEN cls = 'bot' ELSE cls <> 'bot' END),
 ev AS (
-  SELECT e.*, (e.created_at AT TIME ZONE '${TZ}')::date AS day, (e.created_at AT TIME ZONE '${TZ}') AS lts,
+  SELECT e.*, ss.own, (e.created_at AT TIME ZONE '${TZ}')::date AS day, (e.created_at AT TIME ZONE '${TZ}') AS lts,
     extract(hour FROM e.created_at AT TIME ZONE '${TZ}')::int AS hour
   FROM analytics_events e JOIN ss ON ss.id = e.session_id
   WHERE e.created_at >= (($3::date)::timestamp AT TIME ZONE '${TZ}')
 )`;
+
+// Visits whose browser gave no clue at all.
+const UNKNOWN = `NOT own AND utm_source IS NULL AND referrer_host IS NULL AND via IS NULL`;
+const UNKNOWN_MAX = 200;
 
 const RESOURCE_KEY = `CASE WHEN label = 'portfolio' THEN 'portfolio:' || coalesce(target, 'unknown') ELSE label END`;
 const IS_RESOURCE = `(label LIKE 'vault-card:%' OR label LIKE 'skill-card:%' OR label = 'portfolio')`;
 
 // One window of the four counted numbers. $4 start, $5 end (Alberta local times, end not included), $6 vault paths.
 const TOTALS = `${BASE}
-  SELECT count(DISTINCT session_id)::int AS visitors,
+  SELECT (count(DISTINCT session_id) FILTER (WHERE NOT own))::int AS visitors,
     (count(*) FILTER (WHERE kind = 'page'))::int AS views,
     (count(DISTINCT session_id) FILTER (WHERE kind = 'page' AND path = ANY($6)))::int AS vault_visitors,
     (count(*) FILTER (WHERE kind = 'click' AND ${IS_RESOURCE}))::int AS resource_clicks
@@ -107,7 +116,7 @@ const TOTALS = `${BASE}
 // second day ever (its first was inside the window). $4 start, $5 end; $6 the window's first day.
 const BACK = `${BASE}
   SELECT count(*)::int AS n FROM ss
-  WHERE visit_days >= 2 AND (prev_visit_day < $6::date OR visit_days = 2) AND lts >= $4::timestamp AND lts < $5::timestamp`;
+  WHERE NOT own AND visit_days >= 2 AND (prev_visit_day < $6::date OR visit_days = 2) AND lts >= $4::timestamp AND lts < $5::timestamp`;
 
 function pickSeries(r) {
   r = r || {};
@@ -218,7 +227,7 @@ module.exports = async (req, res) => {
     const { kitGet } = require('./newsletter');
     await Promise.all(['completed', 'sending', 'scheduled', 'draft'].map(st => kitGet(q, '/broadcasts/stats?status=' + st + '&per_page=25', true)
       .then(b => (b.broadcasts || []).forEach(x => {
-        const tag = a.cleanTag(x.subject), status = (x.stats && x.stats.status) || st;
+        const tag = a.letterKey(x.subject), status = (x.stats && x.stats.status) || st;
         if (!tag) return;
         const sentAt = /^(completed|sending)$/.test(status) && x.send_at && !isNaN(Date.parse(x.send_at)) ? new Date(x.send_at).toISOString() : null;
         const was = letters.get(tag);
@@ -228,8 +237,8 @@ module.exports = async (req, res) => {
           if (sentAt && (!was.sentAt || sentAt < was.sentAt)) was.sentAt = sentAt;
         }
       })).catch(e => console.error('analytics letter names failed:', e.message))));
-    // tags are plain slugs ([a-z0-9_.-], cleanTag) and dates come from toISOString, so both are safe to write into the query
-    const rules = [...letters].map(([tag, l]) => `(s.utm_campaign = '${tag}'` + (l.sentAt ? ` AND s.created_at < '${l.sentAt}'::timestamptz` : '') + ')');
+    // keys are only [a-z0-9] (letterKey) and dates come from toISOString, so both are safe to write into the query
+    const rules = [...letters].map(([tag, l]) => `(${a.letterRule(tag, 's.utm_campaign')}` + (l.sentAt ? ` AND s.created_at < '${l.sentAt}'::timestamptz` : '') + ')');
     if (rules.length) noTests = `AND NOT coalesce(s.utm_source IN ('kit', 'convertkit') AND (${rules.join(' OR ')}), false)`;
   }
 
@@ -293,12 +302,12 @@ module.exports = async (req, res) => {
     // One point per day, or per hour for today or yesterday (backstage groups days into weeks or months).
     const SERIES = `${BASE}
          SELECT ${span === 1 ? 'hour AS bucket' : 'day::text AS bucket'},
-           count(DISTINCT session_id)::int AS visitors,
+           (count(DISTINCT session_id) FILTER (WHERE NOT own))::int AS visitors,
            (count(*) FILTER (WHERE kind = 'page'))::int AS views,
            (count(DISTINCT session_id) FILTER (WHERE kind = 'page' AND path = ANY($6)))::int AS vault_visitors,
            (count(*) FILTER (WHERE kind = 'click' AND ${IS_RESOURCE}))::int AS resource_clicks
          FROM ev WHERE lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 1`;
-    const [cur, prev, now, series, resources, sources, pages, clicks, hiring, countries, devices] = await Promise.all([
+    const [cur, prev, now, series, resources, sources, pages, clicks, hiring, countries, devices, unknownPages, unknownVisits] = await Promise.all([
       q(TOTALS, [...p, curFrom, curTo, VAULT_PATHS]),
       q(TOTALS, [...p, prevFrom, prevTo, VAULT_PATHS]),
       q(TOTALS, [...p, today, tomorrow, VAULT_PATHS]),
@@ -309,8 +318,8 @@ module.exports = async (req, res) => {
          WHERE kind = 'click' AND ${IS_RESOURCE} AND lts >= $4::timestamp AND lts < $5::timestamp
          GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 50`, inPeriod),
       q(`${BASE}
-         SELECT utm_source, utm_campaign, referrer_host, count(*)::int AS n FROM ss
-         WHERE lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1, 2, 3 ORDER BY 4 DESC LIMIT 500`, inPeriod),
+         SELECT utm_source, utm_campaign, referrer_host, via, count(*)::int AS n FROM ss
+         WHERE NOT own AND lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1, 2, 3, 4 ORDER BY 5 DESC LIMIT 500`, inPeriod),
       q(`${BASE}
          SELECT path, count(*)::int AS n, round(avg(active_ms))::int AS avg_ms,
            round(avg(scroll_pct))::int AS avg_scroll, round(100.0 * avg((scroll_pct >= 90)::int))::int AS pct_end
@@ -333,10 +342,17 @@ module.exports = async (req, res) => {
          ORDER BY ss.created_at DESC LIMIT 500`, [...p, CASE_STUDIES]),
       q(`${BASE}
          SELECT coalesce(country, 'unknown') AS name, count(*)::int AS n FROM ss
-         WHERE lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 50`, inPeriod),
+         WHERE NOT own AND lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 50`, inPeriod),
       q(`${BASE}
          SELECT coalesce(device, 'unknown') AS name, count(*)::int AS n FROM ss
-         WHERE lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 2 DESC`, inPeriod)
+         WHERE NOT own AND lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 2 DESC`, inPeriod),
+      // What is known about the unknown ones (Emilie, Dec 24, 2026): the page each landed on, then every visit.
+      q(`${BASE}
+         SELECT landing_path AS path, count(*)::int AS n FROM ss
+         WHERE ${UNKNOWN} AND lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 50`, inPeriod),
+      q(`${BASE}
+         SELECT to_char(lts, 'Mon FMDD, FMHH12:MI am') AS at, landing_path AS path, device, country FROM ss
+         WHERE ${UNKNOWN} AND lts >= $4::timestamp AND lts < $5::timestamp ORDER BY created_at DESC LIMIT ${UNKNOWN_MAX}`, inPeriod)
     ]);
 
     // Zero-filled chart buckets.
@@ -353,14 +369,15 @@ module.exports = async (req, res) => {
 
     // A letter is named only when its tag matches one sent letter in Kit.
     const detailName = r => {
-      const l = /^(kit|convertkit)$/i.test(r.utm_source || '') && letters.get(r.utm_campaign);
-      return l && l.sentAt && !l.shared ? 'letter: ' + l.subject : a.sourceDetail(r.utm_source, r.utm_campaign, r.referrer_host);
+      const hits = /^(kit|convertkit)$/i.test(r.utm_source || '') ? [...letters].filter(([key]) => a.isLetterTag(key, r.utm_campaign)).map(x => x[1]) : [];
+      const l = hits.length === 1 && hits[0]; // two emails could match: can't tell which
+      return l && l.sentAt && !l.shared ? 'letter: ' + l.subject : a.sourceDetail(r.utm_source, r.utm_campaign, r.referrer_host, r.via);
     };
 
     // Sources: channels (LinkedIn, search…) with their parts, and the finer list (each /go link or site).
     const chan = new Map(), detail = new Map(), codes = new Map();
     for (const r of sources) {
-      const c = a.channelOf(r.utm_source, r.referrer_host);
+      const c = a.channelOf(r.utm_source, r.referrer_host, r.via);
       const dname = c + ' \u00b7 ' + detailName(r);
       const ch = chan.get(c) || { name: c, n: 0, parts: new Map() };
       ch.n += r.n; ch.parts.set(dname, (ch.parts.get(dname) || 0) + r.n); chan.set(c, ch);
@@ -384,6 +401,7 @@ module.exports = async (req, res) => {
       previous: totals(prev[0], count(prevFrom, prevTo)),
       todaySoFar: totals(now[0], count(today, tomorrow)),
       chart: { unit: span === 1 ? 'hour' : 'day', buckets },
+      unknown: { pages: unknownPages, visits: unknownVisits, max: UNKNOWN_MAX },
       resources, channels, sourceDetails, pages, clicks, countries, devices, skipped, check, lastVisit, funnel, notes: require('./_notes'),
       hiring: hiring.filter(h => within(h, curFrom, curTo)).slice(0, 50).map(h => ({ at: h.at, source: fromLabel(h),
         country: h.country, city: h.city, caseStudies: h.case_studies || [], resume: h.resume === true }))

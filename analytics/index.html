@@ -302,6 +302,7 @@
     .bs-kids .k-name { overflow-wrap: anywhere; }
     .bs-kids, .bs-kids .bs-n { color: var(--text-2); }
     .bs-kids-li { padding-bottom: var(--space-xs); }
+    .bs-kids-more { display: block; }
     .bs-list.bs-sub { margin-top: var(--space-m); padding: var(--space-s) 0 0; border-top: 1px solid var(--line); }
     .bs-sub .bs-list-head { margin-bottom: 0; }
     .bs-sub .bs-h3 { margin: 0; }
@@ -339,7 +340,8 @@
     @media (prefers-reduced-motion: reduce) { .bs-drawer[open] { animation: none; } }
     .bs-empty { font-size: var(--fs-small); color: var(--text-2); margin: 0; padding: 7px 0; }
     .bs-visit { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: var(--space-s); font-size: var(--fs-small); padding: 8px 0; border-top: 1px solid var(--line); }
-    .bs-list-head + .bs-visit { border-top: 0; }
+    .bs-visits { list-style: none; margin: 0; padding: 0; }
+    .bs-visit:first-child { border-top: 0; }
     .bs-visit .when { color: var(--text-2); }
     .bs-visit .what { min-width: 0; overflow-wrap: anywhere; }
     .bs-visit .from { display: block; color: var(--text-2); }
@@ -693,7 +695,7 @@
       '/case-study-to-presentation': 'case study skill', '/barstool': 'Barstool', '/proposify': 'Proposify', '/veerum': 'VEERUM',
       '/max-retail': 'Max Retail', '/about': 'about', '/links': 'links', '/subscribe': 'subscribe', '/thanks': 'thanks',
       '/privacy': 'privacy', '/community': 'community', '/emilie_mazurek_resume.pdf': 'resume (PDF)' };
-    function pageName(p) { return PAGE_NAMES[p] || p; }
+    function pageName(p) { var m = /^\/newsletters\/([a-z0-9-]+)$/.exec(p || ''); return PAGE_NAMES[p] || (m ? 'letter: ' + m[1].replace(/-/g, ' ') : p); }
     function resourceName(key) {
       var m = /^(vault-card|skill-card|portfolio|tool-card):(.*)$/.exec(key || '');
       if (!m) return { name: key, kind: '' };
@@ -712,7 +714,7 @@
     // ---------- the strip ----------
     var METRICS = [
       { key: 'visitors', name: 'visits', unit: 'visits',
-        note: ['One trip to your site, from arriving to leaving. A visit can include many page views.', 'After 30 minutes away, a new visit starts, so one person can make several.'] },
+        note: ['One trip to your site, from arriving to leaving. A visit can include many page views.', 'Opening a second tab, or coming back to an open one the same day, is still the same visit. Coming back in a new tab later starts a new one.'] },
       { key: 'views', name: 'page views', unit: 'page views',
         note: ['Every page opened. Someone who reads home, then resources, makes 1 visit and 2 page views.', 'Opening the same page again counts again.'] },
       { key: 'vaultVisitors', name: 'Vault visits', unit: 'Vault visits',
@@ -995,7 +997,7 @@
       function draw() {
         var t = q.value.trim().toLowerCase();
         var hits = o.items.filter(function (it) { return !t || o.text(it).toLowerCase().indexOf(t) !== -1; });
-        count.textContent = t ? hits.length + ' of ' + o.items.length + ' match' : o.items.length + (o.capped ? ' (top ' + o.items.length + ')' : '') + ' ' + o.unit;
+        count.textContent = t ? hits.length + ' of ' + o.items.length + ' match' : o.items.length + (o.capped ? ' (' + (o.capWord || 'top') + ' ' + o.items.length + ')' : '') + ' ' + o.unit;
         body.textContent = '';
         if (o.cols) body.appendChild(el('div', { class: 'bs-cols' + (o.dest ? ' dest' : o.cols.length === 3 ? ' three' : ''), 'aria-hidden': 'true' }, o.cols.map(function (c) { return el('span', { text: c }); })));
         if (!hits.length) { body.appendChild(el('p', { class: 'bs-empty', text: 'No matches.' })); return; }
@@ -1087,11 +1089,31 @@
         }
       });
     }
+    function landed(path) { return path ? pageName(path) : 'page not recorded'; }
     function sourcesCard(d) {
-      var groups = sourceGroups(d);
+      var groups = sourceGroups(d), unk = d.unknown || { pages: [], visits: [] };
+      // Nothing says where an unknown visit came from, so it shows what is known: the top pages they landed on, with every visit in the side panel (Dec 24, 2026).
+      groups.forEach(function (g) { if (g.name === 'unknown') g.kids = unk.pages.slice(0, KIDS).map(function (p) { return { name: 'landed on ' + landed(p.path), n: p.n }; }); });
       var card = list('bsSources', 'sources', 'No visits in this period yet.', groups, { cols: ['came from', 'visits', 'share'], share: true, limit: 50, all: true });
       nestKids(card, groups);
+      if (unk.visits.length) groups.forEach(function (g, i) {
+        if (g.name !== 'unknown') return;
+        var under = card.querySelectorAll('.bs-rows > li.bs-group')[i].nextElementSibling;
+        var b = el('button', { type: 'button', class: 'bs-textbtn bs-kids-more', 'aria-haspopup': 'dialog', text: unk.visits.length === 1 ? 'see this visit' : 'see each unknown visit' });
+        b.addEventListener('click', function () { openUnknown(unk, b); });
+        under.appendChild(b);
+      });
       return card;
+    }
+    // Every unknown visit, newest first: when, the page they landed on, then device and country.
+    function openUnknown(unk, opener) {
+      openDrawer({ title: 'unknown visits', items: unk.visits, unit: unk.visits.length === 1 ? 'visit' : 'visits', capped: unk.visits.length >= unk.max, capWord: 'latest',
+        text: function (v) { return [landed(v.path), DEVICES[v.device] || '', countryName(v.country), v.at].join(' '); },
+        make: function (v) {
+          return el('li', { class: 'bs-visit' }, [el('span', { class: 'when', text: v.at }),
+            el('span', { class: 'what' }, [landed(v.path), el('span', { class: 'from', text: [DEVICES[v.device] || 'device unknown', v.country ? countryName(v.country) : 'country unknown'].join(', ') })])]);
+        },
+        wrap: function (rows) { return el('ul', { class: 'bs-visits', role: 'list' }, rows); } }, opener);
     }
     var DEVICES = { desktop: 'computer', mobile: 'phone', tablet: 'tablet' };
     function audienceCard(d) {
