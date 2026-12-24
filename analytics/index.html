@@ -302,7 +302,6 @@
     .bs-kids .k-name { overflow-wrap: anywhere; }
     .bs-kids, .bs-kids .bs-n { color: var(--text-2); }
     .bs-kids-li { padding-bottom: var(--space-xs); }
-    .bs-kids-more { display: block; }
     .bs-list.bs-sub { margin-top: var(--space-m); padding: var(--space-s) 0 0; border-top: 1px solid var(--line); }
     .bs-sub .bs-list-head { margin-bottom: 0; }
     .bs-sub .bs-h3 { margin: 0; }
@@ -340,6 +339,15 @@
     @media (prefers-reduced-motion: reduce) { .bs-drawer[open] { animation: none; } }
     .bs-empty { font-size: var(--fs-small); color: var(--text-2); margin: 0; padding: 7px 0; }
     .bs-visit { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: var(--space-s); font-size: var(--fs-small); padding: 8px 0; border-top: 1px solid var(--line); }
+    /* a row that opens the side panel: the name is the button, and the whole row is its target */
+    .bs-row.opens { position: relative; }
+    @media (max-width: 639px) { .bs-row.opens { min-height: 44px; } } /* a comfortable tap */
+    .bs-open { display: inline-flex; align-items: flex-start; gap: 4px; font: inherit; font-weight: 700; color: var(--dark); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+    .bs-open::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-sm); }
+    .bs-open svg { flex: none; width: 14px; height: 14px; margin-top: 1px; color: var(--text-2); }
+    .bs-open:hover .t, .bs-open:active .t { text-decoration: underline; text-underline-offset: 4px; }
+    .bs-open:focus-visible { outline: none; }
+    .bs-open:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
     .bs-visits { list-style: none; margin: 0; padding: 0; }
     .bs-visit:first-child { border-top: 0; }
     .bs-visit .when { color: var(--text-2); }
@@ -949,7 +957,9 @@
     // ---------- ranked lists: bar behind the row, top 5, "show all" ----------
     var SHOWN = 10; // rows a list shows before its expand button appears (her pick, Dec 21: Plausible's pattern)
     function rowEl(it, max) {
-      var label = it.icon
+      var opener = it.open && el('button', { type: 'button', class: 'bs-open', 'aria-haspopup': 'dialog', 'aria-label': 'see visits that landed on ' + it.name }, [el('span', { class: 't', text: it.name }), chev().firstChild]);
+      if (opener) opener.addEventListener('click', function () { it.open(opener); });
+      var label = opener ? el('span', null, [opener]) : it.icon
         ? el('span', { class: 'has-ico', title: it.full || it.name }, [it.icon.cloneNode(true), el('span', { class: 'bs-name' }, [it.name, it.sub ? el('span', { class: 'sub', text: ' ' + it.sub }) : null])])
         : el('span', { title: it.full || it.name }, [it.name, it.sub ? el('span', { class: 'sub', text: ' ' + it.sub }) : null]);
       if (it.dest != null) // the link, where it goes (its own column, so destinations scan down), then the count
@@ -959,7 +969,7 @@
           el('span', { class: 'bs-n', text: fmt(it.n) })
         ]);
       if (it.share != null) // count, then its share of the list's total (her pick, Dec 21)
-        return el('li', { class: 'bs-row three' }, [
+        return el('li', { class: 'bs-row three' + (it.open ? ' opens' : '') }, [
           el('div', { class: 'bs-bar', style: '--w:' + Math.max(2, it.n / max * 100) + '%' }, [label]),
           el('span', { class: 'bs-n', text: fmt(it.n) }),
           el('span', { class: 'bs-n sub', text: it.share })
@@ -997,7 +1007,7 @@
       function draw() {
         var t = q.value.trim().toLowerCase();
         var hits = o.items.filter(function (it) { return !t || o.text(it).toLowerCase().indexOf(t) !== -1; });
-        count.textContent = t ? hits.length + ' of ' + o.items.length + ' match' : o.items.length + (o.capped ? ' (' + (o.capWord || 'top') + ' ' + o.items.length + ')' : '') + ' ' + o.unit;
+        count.textContent = t ? hits.length + ' of ' + o.items.length + ' match' : o.items.length + (o.capped ? ' (top ' + o.items.length + ')' : '') + ' ' + o.unit;
         body.textContent = '';
         if (o.cols) body.appendChild(el('div', { class: 'bs-cols' + (o.dest ? ' dest' : o.cols.length === 3 ? ' three' : ''), 'aria-hidden': 'true' }, o.cols.map(function (c) { return el('span', { text: c }); })));
         if (!hits.length) { body.appendChild(el('p', { class: 'bs-empty', text: 'No matches.' })); return; }
@@ -1089,20 +1099,12 @@
         }
       });
     }
-    function landed(path) { return path ? pageName(path) : 'page not recorded'; }
+    // Sources only say where people came from. Where they landed is on the content page, under pages (Emilie, Dec 24, 2026;
+    // Plausible and GA4 keep the two apart the same way).
     function sourcesCard(d) {
-      var groups = sourceGroups(d), unk = d.unknown || { pages: [], visits: [] };
-      // Nothing says where an unknown visit came from, so it shows what is known: the top pages they landed on, with every visit in the side panel (Dec 24, 2026).
-      groups.forEach(function (g) { if (g.name === 'unknown') g.kids = unk.pages.slice(0, KIDS).map(function (p) { return { name: 'landed on ' + landed(p.path), n: p.n }; }); });
+      var groups = sourceGroups(d);
       var card = list('bsSources', 'sources', 'No visits in this period yet.', groups, { cols: ['came from', 'visits', 'share'], share: true, limit: 50, all: true });
       nestKids(card, groups);
-      if (unk.visits.length) groups.forEach(function (g, i) {
-        if (g.name !== 'unknown') return;
-        var under = card.querySelectorAll('.bs-rows > li.bs-group')[i].nextElementSibling;
-        var b = el('button', { type: 'button', class: 'bs-textbtn bs-kids-more', 'aria-haspopup': 'dialog', text: unk.visits.length === 1 ? 'see this visit' : 'see each unknown visit' });
-        b.addEventListener('click', function () { openUnknown(unk, b); });
-        under.appendChild(b);
-      });
       return card;
     }
     // What the visitor did. Says only what was recorded: "no scroll or click" can be a bot, or someone who left at once.
@@ -1110,13 +1112,14 @@
       if (!v.interacted) return 'no scroll or click';
       return [v.pages > 1 ? v.pages + ' pages' : '1 page', v.clicks ? v.clicks + (v.clicks === 1 ? ' click' : ' clicks') : null, clock(v.ms) + ' active'].filter(Boolean).join(', ');
     }
-    // Every unknown visit, newest first: when, the page they landed on, device and country, then what they did.
-    function openUnknown(unk, opener) {
-      openDrawer({ title: 'unknown visits', items: unk.visits, unit: unk.visits.length === 1 ? 'visit' : 'visits', capped: unk.visits.length >= unk.max, capWord: 'latest',
-        text: function (v) { return [landed(v.path), DEVICES[v.device] || '', countryName(v.country), v.at, didWhat(v)].join(' '); },
+    // The visits that started on one page, newest first: when, where from, device and country, then what they did.
+    function openLanded(p, all, opener) {
+      var visits = all.filter(function (v) { return v.path === p.path; });
+      openDrawer({ title: 'landed on ' + landed(p.path), items: visits, unit: visits.length < p.n ? 'of ' + fmt(p.n) + ' visits, latest first' : visits.length === 1 ? 'visit' : 'visits',
+        text: function (v) { return [v.source, DEVICES[v.device] || '', countryName(v.country), v.at, didWhat(v)].join(' '); },
         make: function (v) {
           return el('li', { class: 'bs-visit' }, [el('span', { class: 'when', text: v.at }),
-            el('span', { class: 'what' }, [landed(v.path), el('span', { class: 'from', text: [DEVICES[v.device] || 'device unknown', v.country ? countryName(v.country) : 'country unknown'].join(', ') }), el('span', { class: 'from', text: didWhat(v) })])]);
+            el('span', { class: 'what' }, ['from ' + (v.source === 'unknown' ? 'an unknown source' : v.source), el('span', { class: 'from', text: [DEVICES[v.device] || 'device unknown', v.country ? countryName(v.country) : 'country unknown'].join(', ') }), el('span', { class: 'from', text: didWhat(v) })])]);
         },
         wrap: function (rows) { return el('ul', { class: 'bs-visits', role: 'list' }, rows); } }, opener);
     }
@@ -1234,15 +1237,24 @@
         d.resources.map(function (r) { var x = resourceName(r.key); return { name: x.name, sub: x.kind ? '(' + x.kind + ')' : '', n: r.n }; }),
         { unit: 'resources', tabs: t.el });
     }
+    // Pages: the ones viewed, or the ones visits started on (Plausible's "entry pages"). Each landing page opens its visits.
+    function landed(path) { return path ? pageName(path) : 'page not recorded'; }
+    function pagesCard(d) {
+      var t = cardTabs('bsPages', 'pages by', ['viewed', 'landed on'], function () { return pagesCard(state.data); });
+      if (t.cur === 'landed on') return list('bsPages', 'pages', 'No visits in this period yet.',
+        d.landings.pages.map(function (p) { return { name: landed(p.path), n: p.n, open: function (b) { openLanded(p, d.landings.visits, b); } }; }),
+        { cols: ['first page', 'visits', 'share'], share: true, unit: 'pages', limit: 50, all: true, tabs: t.el });
+      return list('bsPages', 'pages', 'No page views in this period yet.',
+        d.pages.map(function (p) { return { name: pageName(p.path), n: p.n, extra: clock(p.avg_ms), full: pageName(p.path) + ': ' + p.pct_end + '% reached the end, average scroll ' + p.avg_scroll + '%' }; }),
+        { cols: ['page', 'avg time', 'views'], unit: 'pages', tabs: t.el });
+    }
     function renderContent(d) {
       renderStrip('bsContentStrip', [
         { key: 'views', name: 'page views', value: fmt(d.current.views), delta: versus(d.current.views, d.previous.views, d.previousComplete), note: metric('views').note },
         { key: 'resourceClicks', name: 'resource clicks', value: fmt(d.current.resourceClicks), delta: versus(d.current.resourceClicks, d.previous.resourceClicks, d.previousComplete), note: metric('resourceClicks').note }
       ], 'content');
       var grid = $('bsContentGrid'); grid.textContent = '';
-      grid.appendChild(list('bsPages', 'pages', 'No page views in this period yet.',
-        d.pages.map(function (p) { return { name: pageName(p.path), n: p.n, extra: clock(p.avg_ms), full: pageName(p.path) + ': ' + p.pct_end + '% reached the end, average scroll ' + p.avg_scroll + '%' }; }),
-        { cols: ['page', 'avg time', 'views'], unit: 'pages' }));
+      grid.appendChild(pagesCard(d));
       grid.appendChild(resourcesCard(d));
     }
 

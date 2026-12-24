@@ -96,9 +96,7 @@ ev AS (
   WHERE e.created_at >= (($3::date)::timestamp AT TIME ZONE '${TZ}')
 )`;
 
-// Visits whose browser gave no clue at all.
-const UNKNOWN = `NOT own AND utm_source IS NULL AND referrer_host IS NULL AND via IS NULL`;
-const UNKNOWN_MAX = 200;
+const PER_PAGE = 100; // visits listed for each landing page
 
 const RESOURCE_KEY = `CASE WHEN label = 'portfolio' THEN 'portfolio:' || coalesce(target, 'unknown') ELSE label END`;
 const IS_RESOURCE = `(label LIKE 'vault-card:%' OR label LIKE 'skill-card:%' OR label = 'portfolio')`;
@@ -307,7 +305,7 @@ module.exports = async (req, res) => {
            (count(DISTINCT session_id) FILTER (WHERE kind = 'page' AND path = ANY($6)))::int AS vault_visitors,
            (count(*) FILTER (WHERE kind = 'click' AND ${IS_RESOURCE}))::int AS resource_clicks
          FROM ev WHERE lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 1`;
-    const [cur, prev, now, series, resources, sources, pages, clicks, hiring, countries, devices, unknownPages, unknownVisits] = await Promise.all([
+    const [cur, prev, now, series, resources, sources, pages, clicks, hiring, countries, devices, landPages, landVisits] = await Promise.all([
       q(TOTALS, [...p, curFrom, curTo, VAULT_PATHS]),
       q(TOTALS, [...p, prevFrom, prevTo, VAULT_PATHS]),
       q(TOTALS, [...p, today, tomorrow, VAULT_PATHS]),
@@ -346,17 +344,19 @@ module.exports = async (req, res) => {
       q(`${BASE}
          SELECT coalesce(device, 'unknown') AS name, count(*)::int AS n FROM ss
          WHERE NOT own AND lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 2 DESC`, inPeriod),
-      // What is known about the unknown ones (Emilie, Dec 24, 2026): the page each landed on, then every visit and
-      // whether the visitor did anything (no scroll, tap or key and a second or two is often a bot posing as a browser).
+      // Where visits started (Emilie, Dec 24, 2026): each landing page, then its latest visits, where they came from and
+      // whether the visitor did anything (no scroll, tap or key can be a bot posing as a browser, or someone who left at once).
       q(`${BASE}
          SELECT landing_path AS path, count(*)::int AS n FROM ss
-         WHERE ${UNKNOWN} AND lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 50`, inPeriod),
-      q(`${BASE}
-         SELECT to_char(lts, 'Mon FMDD, FMHH12:MI am') AS at, landing_path AS path, device, country, interacted,
-           e.pages, e.ms, e.clicks
-         FROM ss CROSS JOIN LATERAL (SELECT (count(*) FILTER (WHERE kind = 'page'))::int AS pages, coalesce(sum(active_ms), 0)::int AS ms,
-           (count(*) FILTER (WHERE kind = 'click'))::int AS clicks FROM analytics_events WHERE session_id = ss.id) e
-         WHERE ${UNKNOWN} AND lts >= $4::timestamp AND lts < $5::timestamp ORDER BY created_at DESC LIMIT ${UNKNOWN_MAX}`, inPeriod)
+         WHERE NOT own AND lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 50`, inPeriod),
+      q(`${BASE},
+         latest AS (SELECT *, row_number() OVER (PARTITION BY landing_path ORDER BY created_at DESC) AS nth FROM ss
+           WHERE NOT own AND lts >= $4::timestamp AND lts < $5::timestamp)
+         SELECT to_char(l.lts, 'Mon FMDD, FMHH12:MI am') AS at, l.landing_path AS path, l.device, l.country, l.interacted,
+           l.utm_source, l.utm_campaign, l.referrer_host, l.via, e.pages, e.ms, e.clicks
+         FROM latest l CROSS JOIN LATERAL (SELECT (count(*) FILTER (WHERE kind = 'page'))::int AS pages, coalesce(sum(active_ms), 0)::int AS ms,
+           (count(*) FILTER (WHERE kind = 'click'))::int AS clicks FROM analytics_events WHERE session_id = l.id) e
+         WHERE l.nth <= ${PER_PAGE} ORDER BY l.created_at DESC LIMIT 1000`, inPeriod)
     ]);
 
     // Zero-filled chart buckets.
@@ -376,6 +376,13 @@ module.exports = async (req, res) => {
       const hits = /^(kit|convertkit)$/i.test(r.utm_source || '') ? [...letters].filter(([key]) => a.isLetterTag(key, r.utm_campaign)).map(x => x[1]) : [];
       const l = hits.length === 1 && hits[0]; // two emails could match: can't tell which
       return l && l.sentAt && !l.shared ? 'letter: ' + l.subject : a.sourceDetail(r.utm_source, r.utm_campaign, r.referrer_host, r.via);
+    };
+
+    // One visit's source in the words the sources card uses: "Google search", "LinkedIn (contact: portfolio)".
+    const cameFrom = r => {
+      const c = a.channelOf(r.utm_source, r.referrer_host, r.via), d = detailName(r);
+      if (d === c || d === 'other LinkedIn links') return c;
+      return /^(search|AI assistants|other sites|other tagged links)$/.test(c) ? d : c + ' (' + d + ')';
     };
 
     // Sources: channels (LinkedIn, search…) with their parts, and the finer list (each /go link or site).
@@ -405,7 +412,8 @@ module.exports = async (req, res) => {
       previous: totals(prev[0], count(prevFrom, prevTo)),
       todaySoFar: totals(now[0], count(today, tomorrow)),
       chart: { unit: span === 1 ? 'hour' : 'day', buckets },
-      unknown: { pages: unknownPages, visits: unknownVisits, max: UNKNOWN_MAX },
+      landings: { pages: landPages, visits: landVisits.map(v => ({ at: v.at, path: v.path, source: cameFrom(v), device: v.device, country: v.country,
+        interacted: v.interacted === true, pages: v.pages, ms: v.ms, clicks: v.clicks })) },
       resources, channels, sourceDetails, pages, clicks, countries, devices, skipped, check, lastVisit, funnel, notes: require('./_notes'),
       hiring: hiring.filter(h => within(h, curFrom, curTo)).slice(0, 50).map(h => ({ at: h.at, source: fromLabel(h),
         country: h.country, city: h.city, caseStudies: h.case_studies || [], resume: h.resume === true }))
