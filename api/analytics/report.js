@@ -98,6 +98,23 @@ ev AS (
 
 const PER_PAGE = 100; // visits listed for each landing page
 
+// What each visit did after its first page (Emilie, Dec 24, 2026). step: went on to another page (next lists them in the
+// order first seen), clicked a link without opening another page here, stayed (scrolled, tapped or typed), or none (no scroll
+// or click: can be a bot posing as a browser, or someone who left at once). A few visits have no landing page recorded,
+// because a click arrived before the page did: their first page event is the landing page.
+const LANDED = `,
+landed AS (
+  SELECT s.*, coalesce(s.landing_path, e.first) AS start, o.next, e.ms, e.clicks,
+    CASE WHEN o.next IS NOT NULL THEN 'page' WHEN e.clicks > 0 THEN 'link' WHEN s.interacted THEN 'stayed' ELSE 'none' END AS step
+  FROM ss s
+  CROSS JOIN LATERAL (SELECT (array_agg(path ORDER BY created_at, id) FILTER (WHERE kind = 'page'))[1] AS first,
+    coalesce(sum(active_ms), 0)::int AS ms, (count(*) FILTER (WHERE kind = 'click'))::int AS clicks
+    FROM analytics_events WHERE session_id = s.id) e
+  CROSS JOIN LATERAL (SELECT array_agg(path ORDER BY at, path) AS next FROM (SELECT path, min(created_at) AS at FROM analytics_events
+    WHERE session_id = s.id AND kind = 'page' AND path <> coalesce(s.landing_path, e.first) GROUP BY path) x) o
+  WHERE NOT s.own AND s.lts >= $4::timestamp AND s.lts < $5::timestamp
+)`;
+
 const RESOURCE_KEY = `CASE WHEN label = 'portfolio' THEN 'portfolio:' || coalesce(target, 'unknown') ELSE label END`;
 const IS_RESOURCE = `(label LIKE 'vault-card:%' OR label LIKE 'skill-card:%' OR label = 'portfolio')`;
 
@@ -305,7 +322,7 @@ module.exports = async (req, res) => {
            (count(DISTINCT session_id) FILTER (WHERE kind = 'page' AND path = ANY($6)))::int AS vault_visitors,
            (count(*) FILTER (WHERE kind = 'click' AND ${IS_RESOURCE}))::int AS resource_clicks
          FROM ev WHERE lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 1`;
-    const [cur, prev, now, series, resources, sources, pages, clicks, hiring, countries, devices, landPages, landVisits] = await Promise.all([
+    const [cur, prev, now, series, resources, sources, pages, clicks, hiring, countries, devices, landSteps, landVisits] = await Promise.all([
       q(TOTALS, [...p, curFrom, curTo, VAULT_PATHS]),
       q(TOTALS, [...p, prevFrom, prevTo, VAULT_PATHS]),
       q(TOTALS, [...p, today, tomorrow, VAULT_PATHS]),
@@ -344,19 +361,14 @@ module.exports = async (req, res) => {
       q(`${BASE}
          SELECT coalesce(device, 'unknown') AS name, count(*)::int AS n FROM ss
          WHERE NOT own AND lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 2 DESC`, inPeriod),
-      // Where visits started (Emilie, Dec 24, 2026): each landing page, then its latest visits, where they came from and
-      // whether the visitor did anything (no scroll, tap or key can be a bot posing as a browser, or someone who left at once).
-      q(`${BASE}
-         SELECT landing_path AS path, count(*)::int AS n FROM ss
-         WHERE NOT own AND lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 50`, inPeriod),
-      q(`${BASE},
-         latest AS (SELECT *, row_number() OVER (PARTITION BY landing_path ORDER BY created_at DESC) AS nth FROM ss
-           WHERE NOT own AND lts >= $4::timestamp AND lts < $5::timestamp)
-         SELECT to_char(l.lts, 'Mon FMDD, FMHH12:MI am') AS at, l.landing_path AS path, l.device, l.country, l.interacted,
-           l.utm_source, l.utm_campaign, l.referrer_host, l.via, e.pages, e.ms, e.clicks
-         FROM latest l CROSS JOIN LATERAL (SELECT (count(*) FILTER (WHERE kind = 'page'))::int AS pages, coalesce(sum(active_ms), 0)::int AS ms,
-           (count(*) FILTER (WHERE kind = 'click'))::int AS clicks FROM analytics_events WHERE session_id = l.id) e
-         WHERE l.nth <= ${PER_PAGE} ORDER BY l.created_at DESC LIMIT 1000`, inPeriod)
+      // After they land: each landing page with what its visits did next, then its latest visits.
+      q(`${BASE}${LANDED}
+         SELECT start AS path, step, next[1] AS next, count(*)::int AS n FROM landed GROUP BY 1, 2, 3`, inPeriod),
+      q(`${BASE}${LANDED},
+         latest AS (SELECT *, row_number() OVER (PARTITION BY start ORDER BY created_at DESC) AS nth FROM landed)
+         SELECT to_char(lts, 'Mon FMDD, FMHH12:MI am') AS at, start AS path, step, next, device, country,
+           utm_source, utm_campaign, referrer_host, via, ms, clicks
+         FROM latest WHERE nth <= ${PER_PAGE} ORDER BY created_at DESC LIMIT 1000`, inPeriod)
     ]);
 
     // Zero-filled chart buckets.
@@ -396,6 +408,15 @@ module.exports = async (req, res) => {
       const code = a.sourceCode(r.utm_source, r.utm_campaign); if (code) codes.set(dname, code);
     }
     const byN = (x, y) => y.n - x.n || (x.name < y.name ? -1 : 1);
+    // Landing pages: visits, then how many went on (and to which page first), clicked a link, stayed, or did nothing.
+    const land = new Map();
+    for (const r of landSteps) {
+      const x = land.get(r.path) || { path: r.path, n: 0, page: 0, link: 0, stayed: 0, none: 0, next: [] };
+      x.n += r.n; x[r.step] += r.n; if (r.step === 'page') x.next.push({ name: r.next, n: r.n });
+      land.set(r.path, x);
+    }
+    const landPages = [...land.values()].sort((x, y) => y.n - x.n || (String(x.path) < String(y.path) ? -1 : 1)).slice(0, 50);
+    landPages.forEach(x => x.next.sort(byN));
     const channels = [...chan.values()].map(ch => ({ name: ch.name, n: ch.n, parts: ch.parts.size })).sort(byN);
     const sourceDetails = [...detail].map(([name, n]) => ({ name, n, code: codes.get(name) || undefined })).sort(byN).slice(0, 50);
     const fromLabel = h => {
@@ -413,7 +434,7 @@ module.exports = async (req, res) => {
       todaySoFar: totals(now[0], count(today, tomorrow)),
       chart: { unit: span === 1 ? 'hour' : 'day', buckets },
       landings: { pages: landPages, visits: landVisits.map(v => ({ at: v.at, path: v.path, source: cameFrom(v), device: v.device, country: v.country,
-        interacted: v.interacted === true, pages: v.pages, ms: v.ms, clicks: v.clicks })) },
+        step: v.step, next: v.next || [], ms: v.ms, clicks: v.clicks })) },
       resources, channels, sourceDetails, pages, clicks, countries, devices, skipped, check, lastVisit, funnel, notes: require('./_notes'),
       hiring: hiring.filter(h => within(h, curFrom, curTo)).slice(0, 50).map(h => ({ at: h.at, source: fromLabel(h),
         country: h.country, city: h.city, caseStudies: h.case_studies || [], resume: h.resume === true }))

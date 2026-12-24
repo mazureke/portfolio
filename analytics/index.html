@@ -339,9 +339,20 @@
     @media (prefers-reduced-motion: reduce) { .bs-drawer[open] { animation: none; } }
     .bs-empty { font-size: var(--fs-small); color: var(--text-2); margin: 0; padding: 7px 0; }
     .bs-visit { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: var(--space-s); font-size: var(--fs-small); padding: 8px 0; border-top: 1px solid var(--line); }
+    /* after they land: one split bar for each landing page, its numbers in words under it in the same order */
+    .bs-key { display: flex; flex-wrap: wrap; gap: 4px var(--space-s); list-style: none; margin: 0 0 var(--space-xs); padding: 0; font-size: var(--fs-small); color: var(--text-2); }
+    .bs-key li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .bs-key li::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
+    .bs-lands { list-style: none; margin: 0; padding: 0; }
+    .bs-lands:focus { outline: none; }
+    .bs-land { position: relative; padding: 12px 0; border-top: 1px solid var(--line); font-size: var(--fs-small); }
+    .bs-land-top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-s); }
+    .bs-split { display: flex; gap: 2px; height: 12px; margin: 8px 0 6px; }
+    .bs-split span { background: var(--c); border-radius: 2px; min-width: 3px; }
+    .bs-land-say { margin: 0; color: var(--text-2); }
+    .bs-next { margin-bottom: var(--space-m); }
+    .bs-next .bs-h3, .bs-visits-h { margin: 0 0 4px; }
     /* a row that opens the side panel: the name is the button, and the whole row is its target */
-    .bs-row.opens { position: relative; }
-    @media (max-width: 639px) { .bs-row.opens { min-height: 44px; } } /* a comfortable tap */
     .bs-open { display: inline-flex; align-items: flex-start; gap: 4px; font: inherit; font-weight: 700; color: var(--dark); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
     .bs-open::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-sm); }
     .bs-open svg { flex: none; width: 14px; height: 14px; margin-top: 1px; color: var(--text-2); }
@@ -957,9 +968,7 @@
     // ---------- ranked lists: bar behind the row, top 5, "show all" ----------
     var SHOWN = 10; // rows a list shows before its expand button appears (her pick, Dec 21: Plausible's pattern)
     function rowEl(it, max) {
-      var opener = it.open && el('button', { type: 'button', class: 'bs-open', 'aria-haspopup': 'dialog', 'aria-label': 'see visits that landed on ' + it.name }, [el('span', { class: 't', text: it.name }), chev().firstChild]);
-      if (opener) opener.addEventListener('click', function () { it.open(opener); });
-      var label = opener ? el('span', null, [opener]) : it.icon
+      var label = it.icon
         ? el('span', { class: 'has-ico', title: it.full || it.name }, [it.icon.cloneNode(true), el('span', { class: 'bs-name' }, [it.name, it.sub ? el('span', { class: 'sub', text: ' ' + it.sub }) : null])])
         : el('span', { title: it.full || it.name }, [it.name, it.sub ? el('span', { class: 'sub', text: ' ' + it.sub }) : null]);
       if (it.dest != null) // the link, where it goes (its own column, so destinations scan down), then the count
@@ -969,7 +978,7 @@
           el('span', { class: 'bs-n', text: fmt(it.n) })
         ]);
       if (it.share != null) // count, then its share of the list's total (her pick, Dec 21)
-        return el('li', { class: 'bs-row three' + (it.open ? ' opens' : '') }, [
+        return el('li', { class: 'bs-row three', style: it.color ? '--c:' + it.color : null }, [
           el('div', { class: 'bs-bar', style: '--w:' + Math.max(2, it.n / max * 100) + '%' }, [label]),
           el('span', { class: 'bs-n', text: fmt(it.n) }),
           el('span', { class: 'bs-n sub', text: it.share })
@@ -1009,6 +1018,7 @@
         var hits = o.items.filter(function (it) { return !t || o.text(it).toLowerCase().indexOf(t) !== -1; });
         count.textContent = t ? hits.length + ' of ' + o.items.length + ' match' : o.items.length + (o.capped ? ' (top ' + o.items.length + ')' : '') + ' ' + o.unit;
         body.textContent = '';
+        if (o.intro && !t) body.appendChild(o.intro); // steps aside while searching, so the matches are at the top
         if (o.cols) body.appendChild(el('div', { class: 'bs-cols' + (o.dest ? ' dest' : o.cols.length === 3 ? ' three' : ''), 'aria-hidden': 'true' }, o.cols.map(function (c) { return el('span', { text: c }); })));
         if (!hits.length) { body.appendChild(el('p', { class: 'bs-empty', text: 'No matches.' })); return; }
         body.appendChild(o.wrap(hits.map(o.make)));
@@ -1109,19 +1119,28 @@
     }
     // What the visitor did. Says only what was recorded: "no scroll or click" can be a bot, or someone who left at once.
     function didWhat(v) {
-      if (!v.interacted) return 'no scroll or click';
-      return [v.pages > 1 ? v.pages + ' pages' : '1 page', v.clicks ? v.clicks + (v.clicks === 1 ? ' click' : ' clicks') : null, clock(v.ms) + ' active'].filter(Boolean).join(', ');
+      if (v.step === 'none') return 'no scroll or click';
+      var pages = v.next.length + 1;
+      return [pages > 1 ? pages + ' pages' : '1 page', v.clicks ? v.clicks + (v.clicks === 1 ? ' click' : ' clicks') : null, clock(v.ms) + ' active'].filter(Boolean).join(', ');
     }
-    // The visits that started on one page, newest first: when, where from, device and country, then what they did.
+    function wentTo(v) { return v.next.length ? 'then ' + v.next.slice(0, 4).map(landed).join(', ') + (v.next.length > 4 ? ' and ' + (v.next.length - 4) + ' more' : '') : ''; }
+    // One landing page: what its visits did next, then the visits themselves, newest first.
     function openLanded(p, all, opener) {
-      var visits = all.filter(function (v) { return v.path === p.path; });
-      openDrawer({ title: 'landed on ' + landed(p.path), items: visits, unit: visits.length < p.n ? 'of ' + fmt(p.n) + ' visits, latest first' : visits.length === 1 ? 'visit' : 'visits',
-        text: function (v) { return [v.source, DEVICES[v.device] || '', countryName(v.country), v.at, didWhat(v)].join(' '); },
+      var seen = all.filter(function (v) { return v.path === p.path; });
+      var rows = p.next.map(function (x) { return { name: 'went to ' + landed(x.name), n: x.n, color: DID[0].color }; }).concat([
+        { name: 'clicked a link, no other page here', n: p.link, color: DID[1].color }, { name: 'scrolled or tapped, then left', n: p.stayed, color: DID[1].color },
+        { name: 'no scroll or click', n: p.none, color: DID[2].color }]).filter(function (r) { return r.n; });
+      var max = Math.max.apply(null, rows.map(function (r) { return r.n; }));
+      var intro = el('section', { class: 'bs-next', 'aria-labelledby': 'bsNextH' }, [el('h3', { class: 'bs-h3', id: 'bsNextH', text: 'what they did next' }),
+        el('ul', { class: 'bs-rows', role: 'list' }, rows.map(function (r) { return rowEl(Object.assign({ share: pct(r.n, p.n) }, r), max); }))]);
+      openDrawer({ title: 'landed on ' + landed(p.path), items: seen, intro: intro, unit: seen.length < p.n ? 'of ' + fmt(p.n) + ' visits, latest first' : seen.length === 1 ? 'visit' : 'visits',
+        text: function (v) { return [v.source, DEVICES[v.device] || '', countryName(v.country), v.at, wentTo(v), didWhat(v)].join(' '); },
         make: function (v) {
           return el('li', { class: 'bs-visit' }, [el('span', { class: 'when', text: v.at }),
-            el('span', { class: 'what' }, ['from ' + (v.source === 'unknown' ? 'an unknown source' : v.source), el('span', { class: 'from', text: [DEVICES[v.device] || 'device unknown', v.country ? countryName(v.country) : 'country unknown'].join(', ') }), el('span', { class: 'from', text: didWhat(v) })])]);
+            el('span', { class: 'what' }, ['from ' + (v.source === 'unknown' ? 'an unknown source' : v.source), v.next.length ? el('span', { class: 'from', text: wentTo(v) }) : null,
+              el('span', { class: 'from', text: didWhat(v) }), el('span', { class: 'from', text: [DEVICES[v.device] || 'device unknown', v.country ? countryName(v.country) : 'country unknown'].join(', ') })])]);
         },
-        wrap: function (rows) { return el('ul', { class: 'bs-visits', role: 'list' }, rows); } }, opener);
+        wrap: function (rows) { return el('div', null, [el('h3', { class: 'bs-h3 bs-visits-h', text: 'visits' }), el('ul', { class: 'bs-visits', role: 'list' }, rows)]); } }, opener);
     }
     var DEVICES = { desktop: 'computer', mobile: 'phone', tablet: 'tablet' };
     function audienceCard(d) {
@@ -1237,13 +1256,38 @@
         d.resources.map(function (r) { var x = resourceName(r.key); return { name: x.name, sub: x.kind ? '(' + x.kind + ')' : '', n: r.n }; }),
         { unit: 'resources', tabs: t.el });
     }
-    // Pages: the ones viewed, or the ones visits started on (Plausible's "entry pages"). Each landing page opens its visits.
+    // Pages: the ones viewed, or what people did after the page they landed on (Emilie, Dec 24, 2026: a plain list of landing
+    // pages said little; what happens next is the useful part). Each landing page opens where they went and its visits.
     function landed(path) { return path ? pageName(path) : 'page not recorded'; }
+    var DID = [
+      { key: 'went to another page', say: 'went on', color: 'var(--periwinkle)', n: function (p) { return p.page; } },
+      { key: 'stayed on that page', say: 'stayed', color: 'var(--mint-chart)', n: function (p) { return p.link + p.stayed; } },
+      { key: 'no scroll or click', say: 'did nothing', color: '#B3B3B3', n: function (p) { return p.none; } }];
+    var LANDS = 5; // landing pages shown before "show more"
+    function landEl(p, all) {
+      var name = landed(p.path), did = DID.filter(function (x) { return x.n(p); });
+      var b = el('button', { type: 'button', class: 'bs-open', 'aria-haspopup': 'dialog', 'aria-label': name + ': see what they did next' }, [el('span', { class: 't', text: name }), chev().firstChild]);
+      b.addEventListener('click', function () { openLanded(p, all, b); });
+      return el('li', { class: 'bs-land' }, [el('div', { class: 'bs-land-top' }, [b, el('span', { class: 'bs-n', text: fmt(p.n) + (p.n === 1 ? ' visit' : ' visits') })]),
+        el('div', { class: 'bs-split', 'aria-hidden': 'true' }, did.map(function (x) { return el('span', { style: '--c:' + x.color + ';flex:' + x.n(p) + ' 1 0' }); })),
+        el('p', { class: 'bs-land-say', text: did.map(function (x) { return fmt(x.n(p)) + ' ' + x.say; }).join(', ') })]);
+    }
     function pagesCard(d) {
-      var t = cardTabs('bsPages', 'pages by', ['viewed', 'landed on'], function () { return pagesCard(state.data); });
-      if (t.cur === 'landed on') return list('bsPages', 'pages', 'No visits in this period yet.',
-        d.landings.pages.map(function (p) { return { name: landed(p.path), n: p.n, open: function (b) { openLanded(p, d.landings.visits, b); } }; }),
-        { cols: ['first page', 'visits', 'share'], share: true, unit: 'pages', limit: 50, all: true, tabs: t.el });
+      var t = cardTabs('bsPages', 'pages by', ['viewed', 'after they land'], function () { return pagesCard(state.data); });
+      if (t.cur === 'after they land') {
+        var card = list('bsPages', 'pages', 'No visits in this period yet.', [], { tabs: t.el }), all = d.landings.pages;
+        if (!all.length) return card;
+        card.querySelector('.bs-empty').remove();
+        card.appendChild(el('ul', { class: 'bs-key', role: 'list' }, DID.map(function (x) { return el('li', { style: '--c:' + x.color, text: x.key }); })));
+        var ul = el('ul', { class: 'bs-lands', role: 'list' }), add = function (p) { ul.appendChild(landEl(p, d.landings.visits)); };
+        all.slice(0, LANDS).forEach(add); card.appendChild(ul);
+        if (all.length > LANDS) {
+          var more = el('button', { type: 'button', class: 'bs-textbtn', text: 'show ' + (all.length - LANDS) + ' more' });
+          more.addEventListener('click', function () { more.remove(); all.slice(LANDS).forEach(add); ul.children[LANDS].querySelector('.bs-open').focus(); });
+          card.appendChild(more);
+        }
+        return card;
+      }
       return list('bsPages', 'pages', 'No page views in this period yet.',
         d.pages.map(function (p) { return { name: pageName(p.path), n: p.n, extra: clock(p.avg_ms), full: pageName(p.path) + ': ' + p.pct_end + '% reached the end, average scroll ' + p.avg_scroll + '%' }; }),
         { cols: ['page', 'avg time', 'views'], unit: 'pages', tabs: t.el });
