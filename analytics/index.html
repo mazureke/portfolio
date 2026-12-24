@@ -300,6 +300,7 @@
     .bs-kids:focus { outline: none; }
     .bs-kids li { display: grid; grid-template-columns: minmax(0, 1fr) 64px 56px; gap: var(--space-s); padding: 4px 0; }
     .bs-kids .k-name { overflow-wrap: anywhere; }
+    #bsAi .bs-kids li { grid-template-columns: minmax(0, 1fr) auto; } /* no share column here, so the counts line up with the tool's */
     .bs-kids, .bs-kids .bs-n { color: var(--text-2); }
     .bs-kids-li { padding-bottom: var(--space-xs); }
     .bs-list.bs-sub { margin-top: var(--space-m); padding: var(--space-s) 0 0; border-top: 1px solid var(--line); }
@@ -1083,7 +1084,7 @@
         var pre = c.name + ' \u00b7 ', kids = d.sourceDetails.filter(function (s) { return s.name.indexOf(pre) === 0; }).map(function (s) {
           return { name: s.name.slice(pre.length), n: s.n, full: s.code || null }; });
         var name = c.name === 'search' ? 'search engines' : c.name;
-        if (kids.length === 1 && /^(search|AI assistants|other sites|other tagged links)$/.test(c.name)) name = kids[0].name;
+        if (kids.length === 1 && kids[0].name !== 'came back later' && /^(search|AI assistants|other sites|other tagged links)$/.test(c.name)) name = kids[0].name;
         if (kids.length === 1 && (kids[0].name === name || kids[0].name === 'other LinkedIn links')) kids = [];
         return { name: name, n: c.n, kids: kids };
       });
@@ -1137,7 +1138,7 @@
         text: function (v) { return [v.source, DEVICES[v.device] || '', countryName(v.country), v.at, wentTo(v), didWhat(v)].join(' '); },
         make: function (v) {
           return el('li', { class: 'bs-visit' }, [el('span', { class: 'when', text: v.at }),
-            el('span', { class: 'what' }, ['from ' + (v.source === 'unknown' ? 'an unknown source' : v.source), v.next.length ? el('span', { class: 'from', text: wentTo(v) }) : null,
+            el('span', { class: 'what' }, ['from ' + (v.source === 'unknown' ? 'an unknown source' : v.source) + (v.back ? ', came back later' : ''), v.next.length ? el('span', { class: 'from', text: wentTo(v) }) : null,
               el('span', { class: 'from', text: didWhat(v) }), el('span', { class: 'from', text: [DEVICES[v.device] || 'device unknown', v.country ? countryName(v.country) : 'country unknown'].join(', ') })])]);
         },
         wrap: function (rows) { return el('div', null, [el('h3', { class: 'bs-h3 bs-visits-h', text: 'visits' }), el('ul', { class: 'bs-visits', role: 'list' }, rows)]); } }, opener);
@@ -1155,9 +1156,23 @@
       card.appendChild(c);
       return card;
     }
+    // AI lookups: an AI tool opened a page to answer someone. Not visits: the person never saw the site.
+    function aiCard(d) {
+      var tools = [];
+      d.ai.rows.forEach(function (r) {
+        var t = tools.filter(function (x) { return x.name === r.tool; })[0];
+        if (!t) tools.push(t = { name: r.tool, n: 0, kids: [] });
+        t.n += r.n; t.kids.push({ name: pageName(r.path), n: r.n });
+      });
+      tools.sort(function (x, y) { return y.n - x.n; });
+      var card = list('bsAi', 'AI lookups', d.ai.since ? 'No AI tool opened a page to answer someone in this period.' : 'No AI tool has opened a page to answer someone yet. Counting began Dec 24, 2026.',
+        tools, { cols: ['opened a page to answer someone', 'times'], limit: 50, all: true });
+      if (tools.length) nestKids(card, tools);
+      return card;
+    }
     function renderTraffic(d) {
       var grid = $('bsTrafficGrid'); grid.textContent = '';
-      grid.appendChild(sourcesCard(d)); grid.appendChild(audienceCard(d));
+      grid.appendChild(sourcesCard(d)); grid.appendChild(audienceCard(d)); if (d.ai) grid.appendChild(aiCard(d));
     }
 
     // ---------- overview: the top 5 of each job at a glance (Plausible and Ghost keep sources, pages and

@@ -2,7 +2,8 @@
 // No cookies and no fingerprinting. A "visitor" is a tab session: a random ID kept in sessionStorage
 // that rotates when someone comes back to an old tab on a later day. Records page views (active time, max scroll),
 // named link clicks (a label plus a hostname or a same-site path), the first external referrer hostname
-// and allowlisted utm_source / utm_campaign, how many days this browser has visited and when it was last here, plus Vault funnel steps (window.emq, from vault.js and Resources:
+// and allowlisted utm_source / utm_campaign, how many days this browser has visited and when it was last here,
+// the last known source (when a visit has none of its own), plus Vault funnel steps (window.emq, from vault.js and Resources:
 // which step, which way in, which outcome). Never reads what people type.
 //
 // Turned off by: Do Not Track or Global Privacy Control, or visiting any page with ?analytics=off
@@ -113,6 +114,18 @@
     } catch (e) { return null; }
   }
 
+  // The last source this browser came from (Emilie's yes, Dec 24, 2026), so someone who comes back by typing the address or
+  // from a bookmark isn't "unknown". Only the source, never an ID: { s, c } the link's tag, r the site, v the vault link, t
+  // when. Kept 90 days (Google Analytics looks back as far), then ignored.
+  var FROM = 'em_from', FROM_DAYS = 90;
+  function lastSource() {
+    try {
+      var f = JSON.parse((local && local.getItem(FROM)) || 'null');
+      return f && f.t > 0 && Date.now() - f.t >= 0 && Date.now() - f.t < FROM_DAYS * 86400000 ? f : null;
+    } catch (e) { return null; }
+  }
+  function beenHere() { try { return Boolean(local && (local.getItem(NOTE) || local.getItem(FROM))); } catch (e) { return false; } }
+
   // Where a visit started. A new visit reads it from the page's tags and referrer; someone coming back to an old tab
   // keeps the source they first came from. via is a clue for when the browser gives neither (fixed words only):
   //   'own-site'    this tab was opened from another of her pages: part of a visit already counted, never a new one
@@ -132,8 +145,13 @@
       } catch (e) {}
       if (!us && !ref && !via && window.emVaultLink === true) via = 'vault-link';
     }
+    var bk = from ? true : beenHere(), was = null; // read before the notes below are written
+    if (!from && (us || ref || via === 'vault-link')) {
+      try { if (local) local.setItem(FROM, JSON.stringify({ s: us, c: uc, r: ref, v: via, t: Date.now() })); } catch (e) {}
+    } else if (!us && !ref && !via) was = lastSource();
     var note = dayNote();
-    var s = { sid: newId(), last: Date.now(), ref: ref, us: us, uc: uc, via: via, vn: note && note.n, vp: note && note.p };
+    var s = { sid: newId(), last: Date.now(), ref: ref, us: us, uc: uc, via: via, vn: note && note.n, vp: note && note.p,
+      bk: bk, fs: was && was.s, fc: was && was.c, fr: was && was.r, fv: was && was.v };
     writeSession(s);
     return s;
   }
@@ -161,7 +179,8 @@
       var m = e.data;
       if (!m || !m.ask || m.ask === session.sid || session.via === 'own-site') return;
       channel.postMessage({ to: m.ask, path: location.pathname,
-        s: { sid: session.sid, last: session.last, ref: session.ref, us: session.us, uc: session.uc, via: session.via, vn: session.vn, vp: session.vp } });
+        s: { sid: session.sid, last: session.last, ref: session.ref, us: session.us, uc: session.uc, via: session.via, vn: session.vn, vp: session.vp,
+          bk: session.bk, fs: session.fs, fc: session.fc, fr: session.fr, fv: session.fv } });
     };
   }
   function closeChannel() { if (channel) { channel.close(); channel = null; } } // an open channel can stop the back/forward cache
@@ -236,8 +255,8 @@
   function pageSnapshot(force) {
     tally();
     var ms = Math.round(active);
-    if (!force && ms === sent.active && maxScroll === sent.scroll) return;
-    sent = { active: ms, scroll: maxScroll };
+    if (!force && ms === sent.active && maxScroll === sent.scroll && interacted === sent.it) return; // a scroll or tap on its own is news too
+    sent = { active: ms, scroll: maxScroll, it: interacted };
     // Keep one snapshot per page event in the queue (they are cumulative).
     for (var i = queue.length - 1; i >= 0; i--) if (queue[i].id === page) queue.splice(i, 1);
     queue.push({ id: page, kind: 'page', path: path, activeMs: ms, scroll: maxScroll });
@@ -247,7 +266,9 @@
     if (!queue.length) return;
     var batch = queue.splice(0, MAX_QUEUE);
     var body = JSON.stringify({
-      v: 1, sid: session.sid, ref: session.ref, us: session.us, uc: session.uc, vn: session.vn || null, vp: session.vp || null, via: session.via || null, it: interacted, events: batch
+      v: 1, sid: session.sid, ref: session.ref, us: session.us, uc: session.uc, vn: session.vn || null, vp: session.vp || null, via: session.via || null,
+      bk: session.bk, fs: session.fs || null, fc: session.fc || null, fr: session.fr || null, fv: session.fv || null, wd: navigator.webdriver === true,
+      it: interacted, events: batch
     });
     var ok = false;
     try {

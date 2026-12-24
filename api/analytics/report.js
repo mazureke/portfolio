@@ -79,7 +79,7 @@ const OWN = `(s.utm_source IS NULL AND (coalesce(s.via, '') = 'own-site' OR coal
 const BASE = `
 WITH cls AS (
   SELECT s.*,
-    CASE WHEN s.bot_signal IS NOT NULL THEN 'bot'
+    CASE WHEN s.bot_signal IS NOT NULL OR (s.datacenter AND NOT s.interacted) THEN 'bot' -- a rented server that never scrolled or clicked
          WHEN s.interacted AND EXISTS (SELECT 1 FROM analytics_events e WHERE e.session_id = s.id
               AND (e.kind = 'click' OR e.active_ms >= 2000)) THEN 'human'
          ELSE 'unknown' END AS cls,
@@ -97,6 +97,9 @@ ev AS (
 )`;
 
 const PER_PAGE = 100; // visits listed for each landing page
+
+// What a.sourceOf needs to say where a visit came from.
+const SOURCE = `utm_source, utm_campaign, referrer_host, via, from_source, from_campaign, from_ref, from_via, coalesce(been_here, false) AS been_here`;
 
 // What each visit did after its first page (Emilie, Dec 24, 2026). step: went on to another page (next lists them in the
 // order first seen), clicked a link without opening another page here, stayed (scrolled, tapped or typed), or none (no scroll
@@ -286,6 +289,15 @@ module.exports = async (req, res) => {
     back = { current: c[0].n, previous: v[0].n, since: since[0] && since[0].d };
     back.previousComplete = Boolean(w.hasPrev && back.since && back.since < prevStart);
   } catch (e) { console.error('analytics coming back failed:', e.message); }
+  // AI lookups: pages an AI tool opened to answer someone. Apart from visits, and never fails the report.
+  let ai = null;
+  try {
+    const [rows, first] = await Promise.all([
+      q(`SELECT tool, path, count(*)::int AS n FROM analytics_ai_lookups WHERE env = $1 AND (created_at AT TIME ZONE '${TZ}') >= $2::timestamp
+           AND (created_at AT TIME ZONE '${TZ}') < $3::timestamp GROUP BY 1, 2 ORDER BY 3 DESC, 1, 2 LIMIT 500`, [env, curFrom, curTo]),
+      q(`SELECT (min(created_at) AT TIME ZONE '${TZ}')::date::text AS d FROM analytics_ai_lookups WHERE env = $1`, [env])]);
+    ai = { rows, since: first[0] && first[0].d };
+  } catch (e) { console.error('analytics ai lookups failed:', e.message); }
   const span = w.days, lastDay = w.end;                        // lastDay: the last day shown in the chart
   const p = [env, traffic, prevStart];
   const inPeriod = [...p, curFrom, curTo];
@@ -332,9 +344,8 @@ module.exports = async (req, res) => {
          SELECT ${RESOURCE_KEY} AS key, count(*)::int AS n FROM ev
          WHERE kind = 'click' AND ${IS_RESOURCE} AND lts >= $4::timestamp AND lts < $5::timestamp
          GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 50`, inPeriod),
-      q(`${BASE}
-         SELECT utm_source, utm_campaign, referrer_host, via, count(*)::int AS n FROM ss
-         WHERE NOT own AND lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1, 2, 3, 4 ORDER BY 5 DESC LIMIT 500`, inPeriod),
+      q(`${BASE}${LANDED}
+         SELECT ${SOURCE}, step = 'none' AS quiet, count(*)::int AS n FROM landed GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ORDER BY n DESC LIMIT 1000`, inPeriod),
       q(`${BASE}
          SELECT path, count(*)::int AS n, round(avg(active_ms))::int AS avg_ms,
            round(avg(scroll_pct))::int AS avg_scroll, round(100.0 * avg((scroll_pct >= 90)::int))::int AS pct_end
@@ -367,7 +378,7 @@ module.exports = async (req, res) => {
       q(`${BASE}${LANDED},
          latest AS (SELECT *, row_number() OVER (PARTITION BY start ORDER BY created_at DESC) AS nth FROM landed)
          SELECT to_char(lts, 'Mon FMDD, FMHH12:MI am') AS at, start AS path, step, next, device, country,
-           utm_source, utm_campaign, referrer_host, via, ms, clicks
+           ${SOURCE}, step = 'none' AS quiet, ms, clicks
          FROM latest WHERE nth <= ${PER_PAGE} ORDER BY created_at DESC LIMIT 1000`, inPeriod)
     ]);
 
@@ -392,7 +403,8 @@ module.exports = async (req, res) => {
 
     // One visit's source in the words the sources card uses: "Google search", "LinkedIn (contact: portfolio)".
     const cameFrom = r => {
-      const c = a.channelOf(r.utm_source, r.referrer_host, r.via), d = detailName(r);
+      const { channel: c, raw } = a.sourceOf(r), d = detailName(raw);
+      if (/^unknown/.test(c)) return 'unknown';
       if (d === c || d === 'other LinkedIn links') return c;
       return /^(search|AI assistants|other sites|other tagged links)$/.test(c) ? d : c + ' (' + d + ')';
     };
@@ -400,12 +412,14 @@ module.exports = async (req, res) => {
     // Sources: channels (LinkedIn, search…) with their parts, and the finer list (each /go link or site).
     const chan = new Map(), detail = new Map(), codes = new Map();
     for (const r of sources) {
-      const c = a.channelOf(r.utm_source, r.referrer_host, r.via);
-      const dname = c + ' \u00b7 ' + detailName(r);
+      const { channel: c, raw, back } = a.sourceOf(r), unknown = /^unknown/.test(c);
+      // someone back with no new clue goes under the source they last came from, on a line of its own (with the site's
+      // name where the group holds different sites)
+      const dname = c + ' \u00b7 ' + (unknown ? c : !back ? detailName(raw) : /^(AI assistants|other sites|other tagged links)$/.test(c) ? detailName(raw) + ', came back later' : 'came back later');
       const ch = chan.get(c) || { name: c, n: 0, parts: new Map() };
       ch.n += r.n; ch.parts.set(dname, (ch.parts.get(dname) || 0) + r.n); chan.set(c, ch);
       detail.set(dname, (detail.get(dname) || 0) + r.n);
-      const code = a.sourceCode(r.utm_source, r.utm_campaign); if (code) codes.set(dname, code);
+      const code = back ? '' : a.sourceCode(r.utm_source, r.utm_campaign); if (code) codes.set(dname, code);
     }
     const byN = (x, y) => y.n - x.n || (x.name < y.name ? -1 : 1);
     // Landing pages: visits, then how many went on (and to which page first), clicked a link, stayed, or did nothing.
@@ -433,9 +447,9 @@ module.exports = async (req, res) => {
       previous: totals(prev[0], count(prevFrom, prevTo)),
       todaySoFar: totals(now[0], count(today, tomorrow)),
       chart: { unit: span === 1 ? 'hour' : 'day', buckets },
-      landings: { pages: landPages, visits: landVisits.map(v => ({ at: v.at, path: v.path, source: cameFrom(v), device: v.device, country: v.country,
+      landings: { pages: landPages, visits: landVisits.map(v => ({ at: v.at, path: v.path, source: cameFrom(v), back: a.sourceOf(v).back, device: v.device, country: v.country,
         step: v.step, next: v.next || [], ms: v.ms, clicks: v.clicks })) },
-      resources, channels, sourceDetails, pages, clicks, countries, devices, skipped, check, lastVisit, funnel, notes: require('./_notes'),
+      ai, resources, channels, sourceDetails, pages, clicks, countries, devices, skipped, check, lastVisit, funnel, notes: require('./_notes'),
       hiring: hiring.filter(h => within(h, curFrom, curTo)).slice(0, 50).map(h => ({ at: h.at, source: fromLabel(h),
         country: h.country, city: h.city, caseStudies: h.case_studies || [], resume: h.resume === true }))
     });

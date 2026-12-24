@@ -25,6 +25,11 @@
       "status": 404,
       "dest": "/404"
     },
+    {
+      "src": "/((?!api/|go/|analytics)[A-Za-z0-9/_-]*)",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(ChatGPT-User|Claude-User|Claude-Agent|Perplexity-User|MistralAI-User|DuckAssistBot|meta-externalfetcher|Meta-ExternalFetcher).*" }],
+      "dest": "/api/ai-page?aipath=$1"
+    },
     { "src": "/go/([A-Za-z0-9-]+)/?", "dest": "/api/go?name=$1" },
     { "src": "/newsletters/?", "status": 307, "headers": { "Location": "/resources/?area=newsletters" } },
     { "src": "/newsletters/([a-z0-9-]+)/?", "dest": "/api/letter?slug=$1" },

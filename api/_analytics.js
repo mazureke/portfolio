@@ -10,14 +10,17 @@
 // allowlisted utm_source / utm_campaign, a coarse device group, Vercel's country/region/city headers,
 // a bot signal, how many days the browser has visited and when it was last here (from a note the browser keeps; no ID),
 // a clue for visits with no tag or referrer (via: which app they tapped in, an older vault link, or
-// another of her own pages; fixed words only), and Vault funnel steps (a fixed step word plus a fixed detail word: banner or popup, new or existing,
-// or why it stopped). Never stored: IP addresses, user agents, query strings, emails or typed text.
+// another of her own pages; fixed words only), the last known source and whether the browser was here before (from
+// notes the browser keeps; no ID), whether the visit came from a data centre (yes or no), and Vault funnel steps (a fixed step word plus a fixed detail word: banner or popup, new or existing,
+// or why it stopped). Apart from visits: AI lookups (which AI tool opened which page to answer someone, and when). Never stored: IP addresses, user agents, query strings, emails or typed text.
 // Rows are kept for one year (Emilie's call, Dec 18, 2026), then pruned once a day.
 
 const RETENTION_DAYS = 365;
 const INITIAL_ACTIVE_ALLOWANCE_MS = 30000; // a first snapshot can already hold one heartbeat of time
 const MAX_BODY_BYTES = 16384;
 const MAX_EVENTS = 50;
+
+const { isDatacenter } = require('./_datacenter');
 
 // ---------- database ----------
 
@@ -40,7 +43,7 @@ function setQueryRunner(fn) {
 
 // Idempotent schema. Each statement is safe to run on every cold start. To change the schema later,
 // append new statements here (never edit or drop existing ones) and bump SCHEMA_VERSION.
-const SCHEMA_VERSION = 6;
+const SCHEMA_VERSION = 7;
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS analytics_sessions (
      id            text PRIMARY KEY,
@@ -95,7 +98,23 @@ const SCHEMA = [
   `ALTER TABLE analytics_sessions ADD COLUMN IF NOT EXISTS visit_days integer`,
   `ALTER TABLE analytics_sessions ADD COLUMN IF NOT EXISTS prev_visit_day date`,
   // v6 (Dec 24, 2026): a clue about where a visit came from when it has no tag and no referrer.
-  `ALTER TABLE analytics_sessions ADD COLUMN IF NOT EXISTS via text`
+  `ALTER TABLE analytics_sessions ADD COLUMN IF NOT EXISTS via text`,
+  // v7 (Dec 24, 2026): for a visit with no source of its own, the last one this browser came from; whether the browser was
+  // here before; whether the address is a data centre's (never the address itself). And AI lookups, apart from visits.
+  `ALTER TABLE analytics_sessions ADD COLUMN IF NOT EXISTS from_source text`,
+  `ALTER TABLE analytics_sessions ADD COLUMN IF NOT EXISTS from_campaign text`,
+  `ALTER TABLE analytics_sessions ADD COLUMN IF NOT EXISTS from_ref text`,
+  `ALTER TABLE analytics_sessions ADD COLUMN IF NOT EXISTS from_via text`,
+  `ALTER TABLE analytics_sessions ADD COLUMN IF NOT EXISTS been_here boolean`,
+  `ALTER TABLE analytics_sessions ADD COLUMN IF NOT EXISTS datacenter boolean`,
+  `CREATE TABLE IF NOT EXISTS analytics_ai_lookups (
+     id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+     env         text NOT NULL,
+     tool        text NOT NULL,
+     path        text NOT NULL,
+     created_at  timestamptz NOT NULL DEFAULT now()
+   )`,
+  `CREATE INDEX IF NOT EXISTS analytics_ai_lookups_created_idx ON analytics_ai_lookups (created_at)`
 ];
 
 let schemaReady = null;
@@ -121,6 +140,7 @@ async function maybePrune(q) {
     [String(RETENTION_DAYS)]
   );
   await q(`DELETE FROM analytics_owner_sessions WHERE expires_at < now()`);
+  await q(`DELETE FROM analytics_ai_lookups WHERE created_at < now() - ($1 || ' days')::interval`, [String(RETENTION_DAYS)]);
   return true;
 }
 
@@ -287,6 +307,11 @@ function parseBatch(body) {
       utmCampaign: body.uc == null ? null : cleanTag(body.uc),
       via: VIA_FROM_PAGE.has(body.via) ? body.via : null,
       note: cleanNote(body.vn, body.vp),
+      // The last source this browser came from (track.js sends it only when the visit has none of its own).
+      from: { source: body.fs == null ? null : cleanTag(body.fs), campaign: body.fc == null ? null : cleanTag(body.fc),
+        ref: body.fr == null ? null : cleanHost(body.fr), via: body.fv === 'vault-link' ? body.fv : null },
+      beenHere: typeof body.bk === 'boolean' ? body.bk : null,
+      automated: body.wd === true, // the browser says a script is driving it (navigator.webdriver)
       interacted: body.it === true,
       check: body.check === true, // the daily self-check's test visit: stored apart (env 'check'), never counted
       events
@@ -304,9 +329,31 @@ function deviceGroup(ua) {
 
 // Where a visit came from, grouped into channels (her call, Dec 18, 2026: LinkedIn often arrives with no
 // referrer, so tagged /go links plus grouping). Tags win over the referrer. Labels are for backstage.
+// AI tools, by the site or app a click came from, or the tag they add themselves (ChatGPT adds utm_source=chatgpt.com).
+// Claude rarely says so: its clicks mostly arrive with no clue at all.
+const AI_SITES = [
+  ['ChatGPT', /^(chatgpt\.com|chat\.openai\.com|com\.openai\.chatgpt)$/, /^(chatgpt|openai)(\.com)?$/],
+  ['Claude', /^(claude\.ai|claude\.com|com\.anthropic\.claude)$/, /^(claude(\.ai|\.com)?|anthropic)$/],
+  ['Perplexity', /(^|\.)perplexity\.ai$|^ai\.perplexity\.app\.android$/, /^perplexity(\.ai)?$/],
+  ['Gemini', /^gemini\.google\.com$|^com\.google\.android\.apps\.bard$/, /^gemini(\.google\.com)?$/],
+  ['Copilot', /^copilot\.(microsoft\.com|cloud\.microsoft|com)$|^com\.microsoft\.copilot$/, /^copilot(\.com|\.microsoft\.com)?$/],
+  ['Grok', /^(grok\.com|x\.ai)$/, /^grok(\.com)?$/], ['Meta AI', /^(www\.)?meta\.ai$/, /^meta\.ai$/],
+  ['Mistral', /^chat\.mistral\.ai$/, /^mistral(\.ai)?$/], ['DeepSeek', /^chat\.deepseek\.com$/, /^deepseek(\.com)?$/],
+  ['NotebookLM', /^notebooklm\.google\.com$/, /^notebooklm$/], ['Duck.ai', /^duck\.ai$/, /^duck\.ai$/]
+];
+const aiFromTag = tag => (AI_SITES.find(x => x[2].test(tag || '')) || [])[0] || null;
+const aiFromSite = ref => (AI_SITES.find(x => x[1].test(ref || '')) || [])[0] || null;
+// AI tools that open a page because someone asked them something (not their training or search crawlers), by the name
+// they give. Keep the names in vercel.json's rule for /api/ai-page the same as these.
+const AI_LOOKUPS = [['ChatGPT', /ChatGPT-User/i], ['Claude', /Claude-User/i], ['Claude, browsing for someone', /Claude-Agent/i],
+  ['Perplexity', /Perplexity-User/i], ['Mistral', /MistralAI-User/i], ['DuckDuckGo', /DuckAssistBot/i], ['Meta AI', /Meta-ExternalFetcher/i]];
+const aiTool = ua => (AI_LOOKUPS.find(x => x[1].test(String(ua || ''))) || [])[0] || null;
+async function recordLookup(q, tool, path) {
+  await q(`INSERT INTO analytics_ai_lookups (env, tool, path) VALUES ($1, $2, $3)`, [process.env.VERCEL_ENV || 'development', tool, path]);
+}
 const CHANNEL_RULES = [
   ['LinkedIn', /(^|\.)linkedin\.com$|^lnkd\.in$|^com\.linkedin\.android$/],
-  ['AI assistants', /^(chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com)$/],
+  ['AI assistants', { test: aiFromSite }],
   ['email', /(^|\.)kit\.com$|(^|\.)convertkit\.com$|^mail\.google\.com$|^outlook\.(live|office|office365)\.com$|^mail\.yahoo\.com$|^com\.google\.android\.gm$/],
   ['search', /(^|\.)google\.[a-z.]+$|(^|\.)bing\.com$|^duckduckgo\.com$|^search\.yahoo\.com$|(^|\.)ecosia\.org$|^search\.brave\.com$|(^|\.)yandex\.[a-z]+$|^com\.google\.android\.googlequicksearchbox$/]
 ];
@@ -323,6 +370,7 @@ function appOf(ua) { for (const [name, re] of APPS) if (re.test(ua)) return name
 const VAULT_LINK = 'older email or vault link'; // the same key was in old letters, old welcome emails and an old Gumroad address
 function channelOf(utmSource, ref, via) {
   if (utmSource) {
+    if (aiFromTag(utmSource)) return 'AI assistants';
     if (/^(linkedin|li)$/.test(utmSource)) return 'LinkedIn';
     if (/newsletter|kit|email/.test(utmSource)) return 'email';
     if (utmSource === 'resume') return 'resume';
@@ -333,6 +381,18 @@ function channelOf(utmSource, ref, via) {
   if (!ref) return via === 'linkedin-app' ? 'LinkedIn' : via === 'vault-link' ? VAULT_LINK : APP_NAMES[via] ? 'other sites' : 'unknown';
   for (const [name, re] of CHANNEL_RULES) if (re.test(ref)) return name;
   return 'other sites';
+}
+// Where a visit came from, with what the browser remembers when the visit itself gives no clue (Emilie's yes, Dec 24,
+// 2026; Google Analytics does the same and calls it "last non-direct click"): { channel, detail(), back }. When nothing is
+// known, "unknown" says what it can: someone who came back, or a visit with no scroll or click (quiet).
+const UNKNOWN_BACK = 'unknown: came back', UNKNOWN_QUIET = 'unknown: no scroll or click';
+function sourceOf(r) {
+  const channel = channelOf(r.utm_source, r.referrer_host, r.via);
+  if (channel !== 'unknown') return { channel, raw: r, back: false };
+  const raw = { utm_source: r.from_source, utm_campaign: r.from_campaign, referrer_host: r.from_ref, via: r.from_via };
+  const was = channelOf(raw.utm_source, raw.referrer_host, raw.via);
+  if (was !== 'unknown') return { channel: was, raw, back: true };
+  return { channel: r.been_here ? UNKNOWN_BACK : r.quiet ? UNKNOWN_QUIET : channel, raw: r, back: Boolean(r.been_here) };
 }
 // The finer label inside a channel: the /go link's name, or the site.
 const GO_LINKS = require('./_go-links.json');
@@ -347,8 +407,6 @@ const SITE_NAMES = [
   ['Google search', /^(www\.)?google\.[a-z.]+$|^com\.google\.android\.googlequicksearchbox$/], ['Bing search', /(^|\.)bing\.com$/],
   ['DuckDuckGo search', /^duckduckgo\.com$/], ['Yahoo search', /^search\.yahoo\.com$/], ['Ecosia search', /(^|\.)ecosia\.org$/],
   ['Brave search', /^search\.brave\.com$/], ['Yandex search', /(^|\.)yandex\.[a-z]+$/],
-  ['ChatGPT', /^(chatgpt\.com|chat\.openai\.com)$/], ['Perplexity', /^perplexity\.ai$/], ['Claude', /^claude\.ai$/],
-  ['Gemini', /^gemini\.google\.com$/], ['Copilot', /^copilot\.microsoft\.com$/],
   ['Gmail', /^mail\.google\.com$|^com\.google\.android\.gm$/], ['Outlook', /^outlook\.(live|office|office365)\.com$/], ['Yahoo Mail', /^mail\.yahoo\.com$/]
 ];
 function sourceDetail(utmSource, utmCampaign, ref, via) {
@@ -359,10 +417,12 @@ function sourceDetail(utmSource, utmCampaign, ref, via) {
     // Kit's automatic email tags. Only report.js can say which email (it matches the tag to a sent letter in Kit); without a
     // match it stays unnamed, never a guess from the tag (Emilie, Dec 22, 2026: accuracy first).
     if (/^(kit|convertkit)$/i.test(utmSource)) return 'an email, name not known';
+    if (aiFromTag(utmSource)) return aiFromTag(utmSource);
     // Any other tagged link: "<source> · <campaign>".
     return utmSource + (utmCampaign ? ' · ' + utmCampaign : '');
   }
   if (!ref) return via === 'linkedin-app' ? 'other LinkedIn links' : via === 'vault-link' ? VAULT_LINK : APP_NAMES[via] || 'unknown';
+  if (aiFromSite(ref)) return aiFromSite(ref);
   for (const [name, re] of SITE_NAMES) if (re.test(ref)) return name;
   return ref.replace(/^www\./, '');
 }
@@ -398,6 +458,7 @@ function browserLabel(ua) {
 function botSignal(ua) {
   if (!ua) return 'no user agent';
   if (/headlesschrome|phantomjs|puppeteer|playwright|selenium|webdriver/i.test(ua)) return 'automation in user agent';
+  if (/-(agent|user)\/\d/i.test(ua)) return 'AI agent in user agent'; // Claude-Agent/1.0: an AI browsing for someone
   if (/bot|crawler|spider|crawling|slurp|facebookexternalhit|preview|monitor|lighthouse|pingdom|curl|wget|python-requests|axios|node-fetch|go-http/i.test(ua)) return 'crawler pattern in user agent';
   return null;
 }
@@ -417,6 +478,7 @@ function context(req) {
     env: process.env.VERCEL_ENV || 'development',
     device: deviceGroup(ua),
     bot: botSignal(ua),
+    datacenter: isDatacenter(clientIp(req)),
     app: appOf(ua),
     country: headerText(req, 'x-vercel-ip-country', 2),
     region: headerText(req, 'x-vercel-ip-country-region', 8),
@@ -430,16 +492,20 @@ async function record(q, batch, ctx) {
   const landing = batch.events.find(e => e.kind === 'page');
   // The clue only matters when there's no tag or referrer. The app they tapped in says more than an old vault link does.
   const via = batch.utmSource || batch.ref ? null : batch.via === 'own-site' ? 'own-site' : ctx.app || batch.via || null;
+  const from = batch.utmSource || batch.ref || via ? {} : batch.from; // only for a visit with no source of its own
+  for (const k of ['source', 'campaign', 'ref', 'via']) if (from[k] === undefined) from[k] = null;
   // A session keeps its first source and context. Later batches only refresh last_seen and interaction.
   await q(
     `INSERT INTO analytics_sessions
-       (id, env, landing_path, referrer_host, utm_source, utm_campaign, device, country, region, city, bot_signal, interacted, visit_days, prev_visit_day, via)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14::date, $15)
+       (id, env, landing_path, referrer_host, utm_source, utm_campaign, device, country, region, city, bot_signal, interacted, visit_days, prev_visit_day, via,
+        from_source, from_campaign, from_ref, from_via, been_here, datacenter)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14::date, $15, $16, $17, $18, $19, $20, $21)
      ON CONFLICT (id) DO UPDATE SET
        last_seen_at = now(),
        interacted = analytics_sessions.interacted OR EXCLUDED.interacted`,
     [batch.sid, ctx.env, landing ? landing.path : null, batch.ref, batch.utmSource, batch.utmCampaign,
-     ctx.device, ctx.country, ctx.region, ctx.city, ctx.bot, batch.interacted, batch.note.days, batch.note.prev, via]
+     ctx.device, ctx.country, ctx.region, ctx.city, ctx.bot || (batch.automated ? 'automated browser' : null), batch.interacted, batch.note.days, batch.note.prev, via,
+     from.source, from.campaign, from.ref, from.via, batch.beenHere, ctx.datacenter]
   );
 
   for (const e of batch.events) {
@@ -470,6 +536,7 @@ function send(res, code, payload) {
 }
 
 module.exports = {
+  allowedHost, cleanPath, aiTool, recordLookup, AI_LOOKUPS, sourceOf,
   RETENTION_DAYS, MAX_BODY_BYTES,
   getRunner, setQueryRunner, ensureSchema, maybePrune,
   sameOrigin, optedOut, clientIp, tooMany,
