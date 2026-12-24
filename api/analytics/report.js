@@ -346,12 +346,16 @@ module.exports = async (req, res) => {
       q(`${BASE}
          SELECT coalesce(device, 'unknown') AS name, count(*)::int AS n FROM ss
          WHERE NOT own AND lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 2 DESC`, inPeriod),
-      // What is known about the unknown ones (Emilie, Dec 24, 2026): the page each landed on, then every visit.
+      // What is known about the unknown ones (Emilie, Dec 24, 2026): the page each landed on, then every visit and
+      // whether the visitor did anything (no scroll, tap or key and a second or two is often a bot posing as a browser).
       q(`${BASE}
          SELECT landing_path AS path, count(*)::int AS n FROM ss
          WHERE ${UNKNOWN} AND lts >= $4::timestamp AND lts < $5::timestamp GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 50`, inPeriod),
       q(`${BASE}
-         SELECT to_char(lts, 'Mon FMDD, FMHH12:MI am') AS at, landing_path AS path, device, country FROM ss
+         SELECT to_char(lts, 'Mon FMDD, FMHH12:MI am') AS at, landing_path AS path, device, country, interacted,
+           e.pages, e.ms, e.clicks
+         FROM ss CROSS JOIN LATERAL (SELECT (count(*) FILTER (WHERE kind = 'page'))::int AS pages, coalesce(sum(active_ms), 0)::int AS ms,
+           (count(*) FILTER (WHERE kind = 'click'))::int AS clicks FROM analytics_events WHERE session_id = ss.id) e
          WHERE ${UNKNOWN} AND lts >= $4::timestamp AND lts < $5::timestamp ORDER BY created_at DESC LIMIT ${UNKNOWN_MAX}`, inPeriod)
     ]);
 

@@ -1105,13 +1105,18 @@
       });
       return card;
     }
-    // Every unknown visit, newest first: when, the page they landed on, then device and country.
+    // What the visitor did. Says only what was recorded: "no scroll or click" can be a bot, or someone who left at once.
+    function didWhat(v) {
+      if (!v.interacted) return 'no scroll or click';
+      return [v.pages > 1 ? v.pages + ' pages' : '1 page', v.clicks ? v.clicks + (v.clicks === 1 ? ' click' : ' clicks') : null, clock(v.ms) + ' active'].filter(Boolean).join(', ');
+    }
+    // Every unknown visit, newest first: when, the page they landed on, device and country, then what they did.
     function openUnknown(unk, opener) {
       openDrawer({ title: 'unknown visits', items: unk.visits, unit: unk.visits.length === 1 ? 'visit' : 'visits', capped: unk.visits.length >= unk.max, capWord: 'latest',
-        text: function (v) { return [landed(v.path), DEVICES[v.device] || '', countryName(v.country), v.at].join(' '); },
+        text: function (v) { return [landed(v.path), DEVICES[v.device] || '', countryName(v.country), v.at, didWhat(v)].join(' '); },
         make: function (v) {
           return el('li', { class: 'bs-visit' }, [el('span', { class: 'when', text: v.at }),
-            el('span', { class: 'what' }, [landed(v.path), el('span', { class: 'from', text: [DEVICES[v.device] || 'device unknown', v.country ? countryName(v.country) : 'country unknown'].join(', ') })])]);
+            el('span', { class: 'what' }, [landed(v.path), el('span', { class: 'from', text: [DEVICES[v.device] || 'device unknown', v.country ? countryName(v.country) : 'country unknown'].join(', ') }), el('span', { class: 'from', text: didWhat(v) })])]);
         },
         wrap: function (rows) { return el('ul', { class: 'bs-visits', role: 'list' }, rows); } }, opener);
     }
