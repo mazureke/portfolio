@@ -776,7 +776,7 @@
     function metric(key) { return METRICS.filter(function (m) { return m.key === key; })[0]; }
     // The overview row (her pick, Dec 21): visits · new subscribers · people coming back · resource clicks.
     function renderOverviewStrip(d) {
-      var n = state.news, subs = n && n.subscribers;
+      var n = state.news, subs = n && n.subscribers, back = d.back || {};
       var go = el('button', { type: 'button', class: 'bs-textbtn bs-stat-more', text: 'see the newsletter' });
       go.addEventListener('click', function () { showJob('newsletter', true); });
       renderStrip('bsStrip', [
@@ -784,8 +784,11 @@
         { key: 'subs', name: 'new subscribers', value: subs ? fmt(subs.newInPeriod) : '\u2013',
           note: ['People who joined your list in this period, from Kit.', 'Counts every sign-up place: the vault, the subscribe page and other newsletters. Your own tests are left out.'],
           more: n && n.error ? el('span', { class: 'bs-today', text: 'Kit didn\u2019t answer just now.' }) : n && n.connected === false ? el('span', { class: 'bs-today', text: 'Kit isn\u2019t connected here.' }) : go },
-        { key: 'back', name: 'people coming back', value: '\u2013',
-          note: ['Not counted yet.', 'Telling a returning visitor from a new one needs a privacy decision first, so it waits for your OK.'] },
+        { key: 'back', name: 'people coming back', value: back.since ? fmt(back.current) : '\u2013',
+          delta: back.since && back.previousComplete ? versus(back.current, back.previous, true) : null,
+          note: ['People who were here on an earlier day, each counted once.', 'It misses people who switch devices or clear their browser. Safari forgets after 7 days away.'],
+          // until the whole period has been counted, say when counting began
+          more: !back.since ? el('span', { class: 'bs-today', text: 'starts with the next visit' }) : back.since >= d.start ? el('span', { class: 'bs-today', text: 'since ' + day(back.since) }) : null },
         { key: 'resourceClicks', name: 'resource clicks', value: fmt(d.current.resourceClicks), delta: versus(d.current.resourceClicks, d.previous.resourceClicks, d.previousComplete), note: metric('resourceClicks').note, pick: true }
       ], 'strip');
     }

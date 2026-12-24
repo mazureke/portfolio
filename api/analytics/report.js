@@ -102,6 +102,13 @@ const TOTALS = `${BASE}
     (count(*) FILTER (WHERE kind = 'click' AND ${IS_RESOURCE}))::int AS resource_clicks
   FROM ev WHERE lts >= $4::timestamp AND lts < $5::timestamp`;
 
+// People coming back: browsers that were here on an earlier day, each counted once. Only the first visit of a day carries
+// the note, so a returning browser's first day in the window is either one whose last visit was before the window, or its
+// second day ever (its first was inside the window). $4 start, $5 end; $6 the window's first day.
+const BACK = `${BASE}
+  SELECT count(*)::int AS n FROM ss
+  WHERE visit_days >= 2 AND (prev_visit_day < $6::date OR visit_days = 2) AND lts >= $4::timestamp AND lts < $5::timestamp`;
+
 function pickSeries(r) {
   r = r || {};
   return { visitors: r.visitors || 0, views: r.views || 0, vaultVisitors: r.vault_visitors || 0, resourceClicks: r.resource_clicks || 0 };
@@ -245,6 +252,16 @@ module.exports = async (req, res) => {
   } catch (e) { console.error('analytics coverage read failed:', e.message); }
   const w = periodWindow(period, from, to, today, clock, firstDay);
   const { start, live, curFrom, curTo, prevStart, prevFrom, prevTo } = w;
+  // The day this began to be counted: nobody can be seen coming back before the day after it.
+  let back = { current: null, previous: null, since: null };
+  try {
+    const pb = [env, traffic, prevStart];
+    const [since, c, v] = await Promise.all([
+      q(`SELECT (min(created_at) AT TIME ZONE '${TZ}')::date::text AS d FROM analytics_sessions WHERE env = $1 AND visit_days IS NOT NULL`, [env]),
+      q(BACK, [...pb, curFrom, curTo, curFrom]), q(BACK, [...pb, prevFrom, prevTo, prevFrom])]);
+    back = { current: c[0].n, previous: v[0].n, since: since[0] && since[0].d };
+    back.previousComplete = Boolean(w.hasPrev && back.since && back.since < prevStart);
+  } catch (e) { console.error('analytics coming back failed:', e.message); }
   const span = w.days, lastDay = w.end;                        // lastDay: the last day shown in the chart
   const p = [env, traffic, prevStart];
   const inPeriod = [...p, curFrom, curTo];
@@ -362,7 +379,7 @@ module.exports = async (req, res) => {
       env, traffic, period, today, start, prevStart, prevEnd: w.prevEnd, days: span, timezone: 'Alberta Time', firstDay,
       // The earlier period only counts as real when tracking had started by its first day.
       previousComplete: Boolean(w.hasPrev && firstDay && firstDay <= prevStart),
-      lastDay, live, asOf: live ? clock.slice(0, 5) : null,
+      back, lastDay, live, asOf: live ? clock.slice(0, 5) : null,
       current: totals(cur[0], count(curFrom, curTo)),
       previous: totals(prev[0], count(prevFrom, prevTo)),
       todaySoFar: totals(now[0], count(today, tomorrow)),

@@ -2,7 +2,7 @@
 // No cookies and no fingerprinting. A "visitor" is a tab session: a random ID kept in sessionStorage
 // that rotates after 30 minutes without real activity. Records page views (active time, max scroll),
 // named link clicks (a label plus a hostname or a same-site path), the first external referrer hostname
-// and allowlisted utm_source / utm_campaign, plus Vault funnel steps (window.emq, from vault.js and Resources:
+// and allowlisted utm_source / utm_campaign, how many days this browser has visited and when it was last here, plus Vault funnel steps (window.emq, from vault.js and Resources:
 // which step, which way in, which outcome). Never reads what people type.
 //
 // Turned off by: Do Not Track or Global Privacy Control, or visiting any page with ?analytics=off
@@ -92,6 +92,25 @@
     return /^[a-z0-9_.-]{1,40}$/.test(value) ? value : null;
   }
 
+  // People coming back (Emilie's yes, Dec 24, 2026). The browser keeps a small note, never an ID: the last day it was here
+  // and how many different days it has visited. The first visit of a day carries what the note said, which is enough to
+  // count each returning browser once in any period (BACK in api/analytics/report.js) without telling visits apart by
+  // person. Days are Alberta days. A note older than a year is ignored, like the visits themselves.
+  var NOTE = 'em_days';
+  function dayNote() {
+    if (!local) return null;
+    try {
+      var today = new Date(Date.now() - 6 * 3600000).toISOString().slice(0, 10); // UTC-6 all year
+      var was = JSON.parse(local.getItem(NOTE) || 'null'), ok = was && /^\d{4}-\d{2}-\d{2}$/.test(was.d) && was.n > 0;
+      if (ok && was.d === today) return null; // already counted today
+      var age = ok ? (Date.parse(today) - Date.parse(was.d)) / 86400000 : 0;
+      if (!ok || !(age > 0 && age <= 365)) was = null;
+      var n = was ? Math.min(was.n + 1, 366) : 1;
+      local.setItem(NOTE, JSON.stringify({ d: today, n: n }));
+      return { n: n, p: was ? was.d : null };
+    } catch (e) { return null; }
+  }
+
   function startSession(isLanding) {
     var ref = null, us = null, uc = null;
     if (isLanding) {
@@ -106,7 +125,8 @@
         uc = tag(LANDING_TAGS.campaign);
       } catch (e) {}
     }
-    var s = { sid: newId(), last: Date.now(), ref: ref, us: us, uc: uc };
+    var note = dayNote();
+    var s = { sid: newId(), last: Date.now(), ref: ref, us: us, uc: uc, vn: note && note.n, vp: note && note.p };
     writeSession(s);
     return s;
   }
@@ -177,7 +197,7 @@
     if (!queue.length) return;
     var batch = queue.splice(0, MAX_QUEUE);
     var body = JSON.stringify({
-      v: 1, sid: session.sid, ref: session.ref, us: session.us, uc: session.uc, it: interacted, events: batch
+      v: 1, sid: session.sid, ref: session.ref, us: session.us, uc: session.uc, vn: session.vn || null, vp: session.vp || null, it: interacted, events: batch
     });
     var ok = false;
     try {

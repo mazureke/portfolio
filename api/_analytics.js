@@ -8,7 +8,8 @@
 // What is stored: a random tab-session ID, page events (path, cumulative active time, max scroll %),
 // named clicks (a label plus a hostname or same-site path), the first external referrer hostname,
 // allowlisted utm_source / utm_campaign, a coarse device group, Vercel's country/region/city headers,
-// a bot signal, and Vault funnel steps (a fixed step word plus a fixed detail word: banner or popup, new or existing,
+// a bot signal, how many days the browser has visited and when it was last here (from a note the browser keeps; no ID),
+// and Vault funnel steps (a fixed step word plus a fixed detail word: banner or popup, new or existing,
 // or why it stopped). Never stored: IP addresses, user agents, query strings, emails or typed text.
 // Rows are kept for one year (Emilie's call, Dec 18, 2026), then pruned once a day.
 
@@ -38,7 +39,7 @@ function setQueryRunner(fn) {
 
 // Idempotent schema. Each statement is safe to run on every cold start. To change the schema later,
 // append new statements here (never edit or drop existing ones) and bump SCHEMA_VERSION.
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS analytics_sessions (
      id            text PRIMARY KEY,
@@ -87,7 +88,11 @@ const SCHEMA = [
   `ALTER TABLE analytics_owner_sessions ADD COLUMN IF NOT EXISTS browser text`,
   `ALTER TABLE analytics_owner_sessions ADD COLUMN IF NOT EXISTS last_seen_at timestamptz`,
   // v4: which site each sign-in is on (staging and live share this database; each sets its own skip cookie).
-  `ALTER TABLE analytics_owner_sessions ADD COLUMN IF NOT EXISTS env text`
+  `ALTER TABLE analytics_owner_sessions ADD COLUMN IF NOT EXISTS env text`,
+  // v5 (Dec 24, 2026): people coming back. How many different days this browser has visited, and the last one before this
+  // visit. Only on the first visit of a day; empty on the rest and on visits from before this was counted.
+  `ALTER TABLE analytics_sessions ADD COLUMN IF NOT EXISTS visit_days integer`,
+  `ALTER TABLE analytics_sessions ADD COLUMN IF NOT EXISTS prev_visit_day date`
 ];
 
 let schemaReady = null;
@@ -207,6 +212,15 @@ function cleanInt(value, min, max) {
   return Math.min(max, Math.max(min, Math.round(n)));
 }
 
+// The browser's note about earlier days: { days, prev }. Anything that doesn't add up counts as no note.
+function cleanNote(n, prev) {
+  if (n === 1) return { days: 1, prev: null };
+  if (!Number.isInteger(n) || n < 2 || n > 366 || typeof prev !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(prev)) return { days: null, prev: null };
+  const t = Date.parse(prev + 'T12:00:00Z'), age = (Date.now() - t) / 86400000;
+  if (isNaN(t) || new Date(t).toISOString().slice(0, 10) !== prev || age < 0 || age > 367) return { days: null, prev: null };
+  return { days: n, prev };
+}
+
 // Returns { batch } or { error }. Unknown fields are ignored; bad events reject the whole batch so a
 // broken client shows up in logs instead of quietly half-recording.
 function parseBatch(body) {
@@ -259,6 +273,7 @@ function parseBatch(body) {
       ref: body.ref == null ? null : cleanHost(body.ref),
       utmSource: body.us == null ? null : cleanTag(body.us),
       utmCampaign: body.uc == null ? null : cleanTag(body.uc),
+      note: cleanNote(body.vn, body.vp),
       interacted: body.it === true,
       check: body.check === true, // the daily self-check's test visit: stored apart (env 'check'), never counted
       events
@@ -391,13 +406,13 @@ async function record(q, batch, ctx) {
   // A session keeps its first source and context. Later batches only refresh last_seen and interaction.
   await q(
     `INSERT INTO analytics_sessions
-       (id, env, landing_path, referrer_host, utm_source, utm_campaign, device, country, region, city, bot_signal, interacted)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+       (id, env, landing_path, referrer_host, utm_source, utm_campaign, device, country, region, city, bot_signal, interacted, visit_days, prev_visit_day)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14::date)
      ON CONFLICT (id) DO UPDATE SET
        last_seen_at = now(),
        interacted = analytics_sessions.interacted OR EXCLUDED.interacted`,
     [batch.sid, ctx.env, landing ? landing.path : null, batch.ref, batch.utmSource, batch.utmCampaign,
-     ctx.device, ctx.country, ctx.region, ctx.city, ctx.bot, batch.interacted]
+     ctx.device, ctx.country, ctx.region, ctx.city, ctx.bot, batch.interacted, batch.note.days, batch.note.prev]
   );
 
   for (const e of batch.events) {
